@@ -392,7 +392,7 @@ def status(program=None, run=subprocess.run):
         return {'supported': False}
     program = program or this_program()
     try:
-        out = run(['powershell', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PS_STATUS],
+        out = run([powershell_exe(), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', PS_STATUS],
                   capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60, creationflags=NOWIN)
         raw = parse_status(out.stdout)
     except (OSError, subprocess.SubprocessError, ValueError):
@@ -418,8 +418,30 @@ def parse_status(stdout):
     return json.loads(text)
 
 
+# PowerShell ends a single-quoted string at any of these, not only at ' (secapp-160: a path or rule name with a ’ in it,
+# such as C:\Users\O’Brien, ended the string early, so the rules weren't added, and what followed it was read as code)
+PS_SINGLE_QUOTES = "'\u2018\u2019\u201a\u201b"
+
+
 def _ps_quote(s):
-    return "'" + str(s).replace("'", "''") + "'"
+    """s as a PowerShell single-quoted string: each quote character doubled, which PowerShell reads as that one character."""
+    return "'" + ''.join(c + c if c in PS_SINGLE_QUOTES else c for c in str(s)) + "'"
+
+
+def powershell_exe(name='powershell', inner=False):
+    """Windows PowerShell by its full path on Windows (secapp-160), so a powershell.exe in the current folder or next to
+    Python is never run in its place (Windows looks there first for a bare name); Sysnative from a 32-bit Python on
+    64-bit Windows, except for inner (the one PowerShell itself starts, which sees System32 as the 64-bit one).
+    Elsewhere, or when it isn't where Windows keeps it, the bare name as before."""
+    if os.name != 'nt':
+        return name
+    root = os.environ.get('SystemRoot') or r'C:\Windows'
+    tail = os.path.join('WindowsPowerShell', 'v1.0', 'powershell.exe')
+    for d in (['Sysnative'] if sys.maxsize <= 2 ** 32 and not inner else []) + ['System32']:
+        exe = os.path.join(root, d, tail)
+        if os.path.isfile(exe):
+            return exe
+    return name
 
 
 def _elevated(exe, args):
@@ -455,7 +477,7 @@ def elevate_command(program, private=True, public=False):
     """The elevated PowerShell for add_script, handed over as -EncodedCommand (UTF-16: any letter in the path survives,
     and there is no script file to write or tamper with)."""
     enc = base64.b64encode(add_script(program, private, public).encode('utf-16-le')).decode('ascii')
-    return _elevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
+    return _elevated(powershell_exe('powershell.exe', inner=True), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
 
 
 def disable_script(ids):
@@ -470,11 +492,11 @@ def disable_script(ids):
 def disable_command(ids):
     """The elevated PowerShell for disable_script(ids), handed over as -EncodedCommand (no script file to tamper with)."""
     enc = base64.b64encode(disable_script(ids).encode('utf-16-le')).decode('ascii')
-    return _elevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
+    return _elevated(powershell_exe('powershell.exe', inner=True), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', enc])
 
 
 def _powershell(command, run, timeout):
-    out = run(['powershell', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command],
+    out = run([powershell_exe(), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', command],
               capture_output=True, text=True, timeout=timeout, creationflags=NOWIN)
     return out.returncode
 

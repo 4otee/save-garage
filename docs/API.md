@@ -1,7 +1,11 @@
 # Local API
 
 Save Garage serves its web UI and a JSON API from the same address, `http://127.0.0.1:7283` by default. Requests
-are accepted only from allowed client networks (this computer by default) with a matching `Host` header, and POST
+are accepted only from allowed client networks (this computer by default) with a matching `Host` header and, when a
+request has an `Origin`, only from this server's own page (`http://127.0.0.1:<port>` or `http://localhost:<port>`,
+the port the engine listens on; another port is another program's page and gets `403`). A body is at most 256 MiB
+(a JSON one 64 MiB), and a negative `Content-Length` is `bad_request`. Every answer carries
+`X-Content-Type-Options: nosniff` and `Cross-Origin-Resource-Policy: same-origin`. POST
 bodies are JSON (the [Xbox save](#xbox-saves-experimental-not-tested-on-an-xbox-yet) endpoints also take raw files). Long tasks run in the background: a POST returns at once and progress appears in `state.job`.
 
 A desktop app (the Windows or macOS program that shows the UI in its own window) starts the engine on a random port
