@@ -207,7 +207,7 @@ Names are `area:verb`. Payloads are plain objects; ids are 8-hex garment ids; `w
 | `look:wear` | looks | `{look, source}` | builder (applies `load`) |
 | `check:result` | builder | `{who, pieces: {id: STATUS}, blocking: [code]}` | browse, index (footer) |
 | `write:request` | index | `{who}` (after index applied `{type: 'slot'}` with the slot picked in the Write sheet) | builder (stage) |
-| `write:done` | builder | `{who, ok, code}`, exactly once per write:request, failures too (index waits 15 s, then says it failed) | index |
+| `write:done` | builder | `{who, ok, code}` (and `ids`, `names`, `need` on a refusal), exactly once per write:request, failures too (index waits 15 s, then says it failed) | index |
 | `share:open` | index, share | `{}` | share |
 | `toast` | any | `{text, kind, undo}` (English text, index translates it; `undo`: true shows the shell's own toast with an Undo button that calls builder.undo, else the page's toast) | index |
 | `announce` | any | `{text}` (English) | index (live region) |
@@ -311,7 +311,7 @@ strip: one chip per piece with thumbnail, name, status and way of wearing, and a
 wear-style toggle, eye, pin and heart are in the selected piece's details under the strip), `apply(action)` ->
 bool (one undo step), `undo(who?)`, `redo(who?)`, `diff(who?)` -> `{added: [id], removed: [id], changed: [{id, from,
 to}]}`, `target(who?)` -> the engine target, `status(id, who?)`, `check(who?)` -> Promise<CheckResult|null>,
-`stage(who?)` -> Promise<{ok, code}>. Listens to item:try, look:wear, write:request; emits item:select, check:result,
+`stage(who?)` -> Promise<{ok, code}> (a refusal also carries `ids`, `names` and `need`: the pieces that stop it, their names, and the switch that lets them through, 'allow', 'untested', 'ack' or ''), `blockers(who?)` -> [{code, ids, need}] from the last check (1.60.0). Listens to item:try, look:wear, write:request; emits item:select, check:result,
 write:done, toast (what came off, with Undo), announce ("Put on X, took off Y"). The strip starts from what the save
 shows the character wearing (`store.seed()` once the save's outfits are read). The selected piece is shown under the
 strip with its whole name, kind and colour (chips cut long names short; their title holds the whole name).

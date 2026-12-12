@@ -449,7 +449,7 @@ async function openWrite(ctx) {
       <ul class="wdx-counts">${statusCounts(o, check).map(([s, k]) => `<li class="wdx-st wdx-st-${s}">${icon(STATUS_ICON[s])}<span>${STATUS_TEXT[s].replace('{0}', k)}</span></li>`).join('')}</ul>
       ${slots.length ? `<label class="wdx-field"><span>Outfit slot</span><select data-wdx-slot>${slots.map(opt).join('')}</select></label><p class="wdx-fine" data-wdx-slot-note></p>`
         : '<p class="wdx-warn">This save has no outfit slot the editor can write to.</p>'}
-      ${counts.refused ? `<p class="wdx-warn" role="alert">${icon('lock')}<span>Some pieces can’t be written. Take off the ones marked refused first.</span></p>` : ''}
+      ${counts.refused ? refusedHtml(ctx, who, o) : ''}
       ${counts.experimental ? `<p class="wdx-fine">${icon('flask')}<span>Experimental pieces are in this outfit. The game may not show them.</span></p>` : ''}
       <p class="wdx-fine">This puts the outfit in your edits, as the Outfit editor does. Nothing is written until you press Save edits to this save.</p>
       ${npcWear(ctx, who, o, d)}`;
@@ -500,6 +500,58 @@ function wearNow(ctx, on) {
   if (ok) dlg?.close?.();
 }
 
+// 1.60.0 (outfitsize-160; Discord 1581313397792833556, frogy0211: Cyborg mask and Necktie, model 2 refused with Lucia,
+// the switch they needed out of sight): the pieces that stop the write, by name, and for the ones the outfit's own
+// "Allow pieces the game hasn't given" lets through, the button that turns it on here (builder.blockers)
+const ALLOW_NEED = {lucia: 'These pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”:',
+  jason: 'These pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”:'};
+function pieceNames(ctx, ids, who) {
+  return namesOf(ctx, ids, who).map(x => (x.name ? `<span class="wdx-tag" data-no-i18n>${ctx.esc(x.name)}</span>` : '<span class="wdx-tag">Piece (no name yet)</span>')).join(' ');
+}
+function refusedHtml(ctx, who, o) {
+  let bl = [];
+  try { bl = ctx.builder.blockers?.(who) || []; } catch { bl = []; }
+  const allow = bl.filter(b => b.need === 'allow').flatMap(b => b.ids), rest = bl.filter(b => b.need !== 'allow');
+  if (!allow.length || o.allowUnwritten) return `<p class="wdx-warn" role="alert">${icon('lock')}<span>Some pieces can’t be written. Take off the ones marked refused first.</span></p>`;
+  return `<div class="wdx-warn" role="alert"><p>${icon('lock')}<span>${ALLOW_NEED[who] || ALLOW_NEED.lucia}</span> ${pieceNames(ctx, allow, who)}</p>
+    <p class="wdx-fine">Allowed pieces are experimental: the game may hide the outfit or drop the piece. Or take them off.</p>
+    ${rest.length ? '<p class="wdx-fine">Other pieces can’t be written either. Problems and options, under the pieces you wear, says why.</p>' : ''}
+    <button type="button" class="btn small" data-wdx-write-allow>${icon('check-circle')}<span>Allow them for this outfit</span></button></div>`;
+}
+async function writeAllow(ctx) {
+  const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
+  const slot = dlg?.querySelector('[data-wdx-slot]')?.value || '';
+  if (slot && ctx.store.outfit(who).slot !== slot) ctx.builder.apply({type: 'slot', slot, who});
+  ctx.builder.apply({type: 'allow', on: true, who});
+  try { await ctx.builder.check(who); } catch { /* the dialog says what the last check said */ }
+  ctx.announce('Allowed for this outfit. Pieces the game hasn’t given can now be saved in it (experimental).');
+  if (dlg?.open) openWrite(ctx);
+}
+
+// a write refused (builder.stage's {code, names, need}): what stops it, the pieces by name, and what to do
+function writeWhy(ctx, who, r) {
+  const names = (r.names || []).join(', '), n = names ? [names] : [];
+  const W = WHO_NAME[who] || 'Lucia';
+  const say = (withNames, without) => (n.length ? ctx.t(withNames, ...n) : ctx.t(without));
+  if (r.need === 'allow') return say(W === 'Jason' ? 'These pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”: {0}. Turn it on under Problems and options, or take them off, then add the outfit again.'
+    : 'These pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”: {0}. Turn it on under Problems and options, or take them off, then add the outfit again.',
+  W === 'Jason' ? 'Some pieces need “Allow pieces the game hasn’t given Jason (this outfit only)”. Turn it on under Problems and options, or take them off, then add the outfit again.'
+    : 'Some pieces need “Allow pieces the game hasn’t given Lucia (this outfit only)”. Turn it on under Problems and options, or take them off, then add the outfit again.');
+  if (r.need === 'untested') return say('These pieces need “Allow pieces with an untested way of wearing”: {0}. Turn it on under Problems and options, or take them off.',
+    'Some pieces need “Allow pieces with an untested way of wearing”. Turn it on under Problems and options, or take them off.');
+  if (r.code === 'unknown_label') return ctx.t('The outfit’s name isn’t one the game uses here. Pick another name, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
+  if (r.need === 'ack') return say('These pieces are worn in a way the game hasn’t used for them: {0}. Wear them the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.',
+    'A piece is worn in a way the game hasn’t used for it. Wear it the usual way, or turn on “Also save untested ways of wearing a piece and untested names” under Problems and options.');
+  const fixed = {no_engine: 'Writing needs the Save Garage app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.',
+    empty_outfit: 'Put something on first. Pick clothes in Browse, or start from a look.', slot_worn: 'That outfit slot holds the outfit being worn now. Pick another slot.',
+    too_many_kits: 'That’s too many pieces for one outfit.', options_not_staged: 'Your experimental options didn’t reach your edits. Reload the page and try again.'}[r.code];
+  if (fixed) return ctx.t(fixed);
+  if (r.code === 'slot_clash') return say('These pieces sit at the same place on the body, which hides the outfit in the game: {0}. Keep one of them.',
+    'Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.');
+  return say('These pieces can’t be saved in an outfit: {0}. Take them off. Problems and options, under the pieces you wear, says why.',
+    'The outfit couldn’t go into your edits. Problems and options, under the pieces you wear, says why.');
+}
+
 function show(dlg) {
   if (dlg.open) return;
   try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); }
@@ -527,10 +579,9 @@ async function writeGo(ctx) {
     ctx.announce(text);
     ctx.host.toast?.(text, 'ok');
   } else {
-    const why = {no_engine: 'Writing needs the Save Garage app.', no_slot: 'Pick an outfit slot first.', timeout: 'The outfit didn’t reach your edits. Try again.'}[r.code]
-      || 'The outfit couldn’t go into your edits. The Outfit editor shows why.';
+    const why = writeWhy(ctx, who, r);
     ctx.announce(why);
-    ctx.host.toast?.(ctx.t(why), 'error');
+    ctx.host.toast?.(why, 'error');
   }
 }
 
@@ -887,6 +938,7 @@ export async function mount(root, host = {}) {
     if (t.closest?.('[data-wdx-share]')) { B.emit('share:open', {}); return; }          // the Share module opens its sheet
     if (t.closest?.('[data-wdx-write]')) { openWrite(ctx); return; }
     if (t.closest?.('[data-wdx-write-go]')) { writeGo(ctx); return; }
+    if (t.closest?.('[data-wdx-write-allow]')) { writeAllow(ctx); return; }
     if (t.closest?.('[data-wdx-wear-now]')) { wearNow(ctx, true); return; }       // 1.60.0 (npcdress)
     if (t.closest?.('[data-wdx-wear-undo]')) { wearNow(ctx, false); return; }
     if (t.closest?.('[data-wdx-dlg-close]')) { t.closest('dialog')?.close(); return; }
