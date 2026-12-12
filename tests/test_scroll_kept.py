@@ -17,7 +17,9 @@ class ScrollKept(unittest.TestCase):
         self.assertIn('function keepScrolls() {', APP)
 
     def test_the_wheel_scrolls_the_page_over_a_3d_view(self):
-        self.assertIn("const v = e.target.closest?.('.opv-3d-view, [data-gp3d-host], [data-ge3d-host]');", APP)
+        # 1.60.0 (garagebugs-160): every in-page 3D view, the Car Editor Studio keeps its own zoom
+        self.assertIn("const v = e.target.closest?.('.opv-3d-view, [data-gp3d-host], [data-ge3d-host], [data-gn3d-host], [data-w3d-host], .m3d-canvas');", APP)
+        self.assertIn("if (v.closest('.st-stage, .st-rz-host')) return;", APP)
         self.assertIn("if (!v || !main.contains(v) || e.ctrlKey || v.matches(':focus-visible')) return;", APP)
         self.assertIn('}, {capture: true, passive: true});', APP)
 
