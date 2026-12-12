@@ -343,6 +343,7 @@ class DeleteStepGate(unittest.TestCase):
                     unittest.mock.patch.dict(app.RELAY, {'r': None}),
                     unittest.mock.patch.object(app.G, 'health', self.health),
                     unittest.mock.patch.object(app.G, 'limited_until', 0.0),
+                    unittest.mock.patch.object(app.G, 'reach_stats', None),   # 1.60.0: stats an earlier test cached
                     unittest.mock.patch.dict(app.CFG, {app.POOL_SETTING: {'keys': True}}, clear=False)]
         for c in self.ctx:
             c.__enter__()
