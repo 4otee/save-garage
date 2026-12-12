@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "Esperando a fila gratuita do GarlicSaves reabrir (fechada agora); o serviço reserva do Save Garage também está ocupado, tentando os dois",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "Esperando a fila gratuita do GarlicSaves reabrir (fechada agora, {0} esperando); o serviço reserva do Save Garage também está ocupado, tentando os dois",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "Esperando o limite do GarlicSaves passar; o serviço reserva do Save Garage também está ocupado, tentando os dois",
-"waiting for GarlicSaves’ free queue": "esperando a fila gratuita do GarlicSaves"
+"waiting for GarlicSaves’ free queue": "esperando a fila gratuita do GarlicSaves",
+"Save Garage’s page didn’t load completely": "A página do Save Garage não carregou por completo",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "Alguns arquivos da página não carregaram, então ela não pode ser mostrada. Nada foi alterado no seu PS5 nem nos seus saves.",
+"To fix it:": "Para resolver:",
+"Close Save Garage completely and start it again.": "Feche o Save Garage por completo e abra de novo.",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Se continuar acontecendo, baixe o instalador ou o zip mais recente e instale por cima desta cópia. Seus saves e configurações continuam.",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Verifique se o seu antivírus não colocou em quarentena nem bloqueou arquivos na pasta do Save Garage. Se fez isso, restaure os arquivos ou permita o Save Garage e instale de novo.",
+"Hide this message": "Ocultar esta mensagem"
 }

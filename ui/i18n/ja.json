@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "GarlicSavesの無料キューの再開を待っています（現在停止中）。Save Garageのバックアップサービスも混雑しているため、両方を試しています",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "GarlicSavesの無料キューの再開を待っています（現在停止中、{0} 件待ち）。Save Garageのバックアップサービスも混雑しているため、両方を試しています",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "GarlicSavesの制限が解けるのを待っています。Save Garageのバックアップサービスも混雑しているため、両方を試しています",
-"waiting for GarlicSaves’ free queue": "GarlicSavesの無料キューを待機中"
+"waiting for GarlicSaves’ free queue": "GarlicSavesの無料キューを待機中",
+"Save Garage’s page didn’t load completely": "Save Garage のページを最後まで読み込めませんでした",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "ページのファイルの一部を読み込めなかったため、表示できません。PS5 やセーブデータは何も変更されていません。",
+"To fix it:": "直し方:",
+"Close Save Garage completely and start it again.": "Save Garage を完全に終了して、もう一度起動してください。",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "それでも続く場合は、最新のインストーラーまたは zip をダウンロードして、このコピーの上にインストールしてください。セーブデータと設定はそのまま残ります。",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "ウイルス対策ソフトが Save Garage のフォルダー内のファイルを隔離またはブロックしていないか確認してください。そうなっていたら、ファイルを復元するか Save Garage を許可してから、もう一度インストールしてください。",
+"Hide this message": "このメッセージを隠す"
 }

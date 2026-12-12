@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "Ждём, когда бесплатная очередь GarlicSaves снова откроется (сейчас закрыта); резервный сервис Save Garage тоже занят, пробуем оба",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "Ждём, когда бесплатная очередь GarlicSaves снова откроется (сейчас закрыта, ждут: {0}); резервный сервис Save Garage тоже занят, пробуем оба",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "Ждём снятия лимита GarlicSaves; резервный сервис Save Garage тоже занят, пробуем оба",
-"waiting for GarlicSaves’ free queue": "ждёт бесплатную очередь GarlicSaves"
+"waiting for GarlicSaves’ free queue": "ждёт бесплатную очередь GarlicSaves",
+"Save Garage’s page didn’t load completely": "Страница Save Garage загрузилась не полностью",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "Часть файлов страницы не загрузилась, поэтому её нельзя показать. На PS5 и в твоих сохранениях ничего не изменилось.",
+"To fix it:": "Как исправить:",
+"Close Save Garage completely and start it again.": "Полностью закрой Save Garage и запусти снова.",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Если это повторяется, скачай последний установщик или zip и установи поверх этой копии. Сохранения и настройки останутся.",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Проверь, не поместил ли антивирус в карантин или не заблокировал ли файлы в папке Save Garage. Если да, восстанови их или разреши Save Garage, а затем установи снова.",
+"Hide this message": "Скрыть это сообщение"
 }

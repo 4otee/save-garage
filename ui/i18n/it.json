@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "In attesa che la coda gratuita di GarlicSaves riapra (chiusa ora); anche il servizio di riserva di Save Garage è occupato, si provano entrambi",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "In attesa che la coda gratuita di GarlicSaves riapra (chiusa ora, {0} in attesa); anche il servizio di riserva di Save Garage è occupato, si provano entrambi",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "In attesa che passi il limite di GarlicSaves; anche il servizio di riserva di Save Garage è occupato, si provano entrambi",
-"waiting for GarlicSaves’ free queue": "in attesa della coda gratuita di GarlicSaves"
+"waiting for GarlicSaves’ free queue": "in attesa della coda gratuita di GarlicSaves",
+"Save Garage’s page didn’t load completely": "La pagina di Save Garage non si è caricata del tutto",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "Alcuni file della pagina non si sono caricati, quindi non può essere mostrata. Non è stato cambiato nulla sulla tua PS5 né nei tuoi salvataggi.",
+"To fix it:": "Per risolvere:",
+"Close Save Garage completely and start it again.": "Chiudi del tutto Save Garage e riavvialo.",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Se continua a succedere, scarica l’installer o lo zip più recente e installalo sopra questa copia. I tuoi salvataggi e le tue impostazioni restano.",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Controlla che l’antivirus non abbia messo in quarantena o bloccato file nella cartella di Save Garage. Se l’ha fatto, ripristinali o consenti Save Garage, poi installalo di nuovo.",
+"Hide this message": "Nascondi questo messaggio"
 }
