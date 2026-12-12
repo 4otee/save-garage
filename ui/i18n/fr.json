@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason : vêtements portés maintenant par-dessus le look du PNJ",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "« Porter maintenant » est réservé à un personnage qui a un look de PNJ. Choisis d’abord le look dans Échange de PNJ, ou enregistre-le.",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "Une pièce que seuls les PNJ portent ne peut pas être mise ainsi. Les vêtements du PNJ se mettent avec l’option vêtements du look dans Échange de PNJ.",
-"About dressing a model": "À propos de l’habillage d’un modèle"
+"About dressing a model": "À propos de l’habillage d’un modèle",
+"Save info": "Infos de la sauvegarde",
+"Save file name": "Nom du fichier de la sauvegarde",
+"File date": "Date du fichier"
 }

@@ -9662,5 +9662,8 @@
 "Jason: clothes worn now over the NPC look": "Jason：现在穿在 NPC 外观上面的衣服",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "“现在就穿”只适用于换成 NPC 外观的角色。请先在 NPC 换装里选好外观，或先保存它。",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "只有 NPC 穿的部件不能这样穿。NPC 自己的衣服要通过 NPC 换装里外观的衣服选项穿上。",
-"About dressing a model": "关于为模型换装"
+"About dressing a model": "关于为模型换装",
+"Save info": "存档信息",
+"Save file name": "存档文件名",
+"File date": "文件日期"
 }

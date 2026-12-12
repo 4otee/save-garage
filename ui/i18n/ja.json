@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason：NPCの外観の上に今すぐ着る服",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "「今すぐ着る」はNPCの外観になっているキャラクター専用です。先にNPCスワップで外観を選ぶか、保存してください。",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "NPCだけが着るパーツはこの方法では着られません。NPC本人の服は、NPCスワップで外観の服のオプションから着せられます。",
-"About dressing a model": "モデルの着せ替えについて"
+"About dressing a model": "モデルの着せ替えについて",
+"Save info": "セーブ情報",
+"Save file name": "セーブデータのファイル名",
+"File date": "ファイルの日時"
 }

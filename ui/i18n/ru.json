@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason: одежда надета сейчас поверх образа NPC",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "«Надеть сейчас» работает только для персонажа с образом NPC. Сначала выберите образ в «Замене на NPC» или сохраните его.",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "Вещь, которую носят только NPC, так надеть нельзя. Собственная одежда NPC надевается через пункт одежды у образа в «Замене на NPC».",
-"About dressing a model": "О переодевании модели"
+"About dressing a model": "О переодевании модели",
+"Save info": "Сведения о сохранении",
+"Save file name": "Имя файла сохранения",
+"File date": "Дата файла"
 }

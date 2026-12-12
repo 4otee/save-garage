@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason: ملابس تُرتدى الآن فوق مظهر NPC",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "\"ارتدِه الآن\" مخصص لشخصية عليها مظهر NPC فقط. اختر المظهر في تبديل NPC أولًا، أو احفظه.",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "لا يمكن ارتداء قطعة لا يرتديها إلا NPC بهذه الطريقة. تُرتدى ملابس NPC نفسها من خيار الملابس للمظهر في تبديل NPC.",
-"About dressing a model": "عن تلبيس نموذج"
+"About dressing a model": "عن تلبيس نموذج",
+"Save info": "معلومات ملف الحفظ",
+"Save file name": "اسم ملف الحفظ",
+"File date": "تاريخ الملف"
 }

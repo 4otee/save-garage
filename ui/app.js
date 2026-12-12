@@ -1511,6 +1511,18 @@
   const label = s => isAuto(s) ? 'Autosave' : (m => m ? `Manual save ${Number(m[1]) + 1}` : 'Manual save')(/SARC([0-9]{4})$/.exec(s.inner || s.file || ''));
   // the slot as a badge, next to the save's title in the save bar and the save picker
   const slotTag = s => `<span class="slot-tag${isAuto(s) ? ' is-auto' : ''}">${label(s)}</span>`;
+  // 1.60.0 (staff, kidsonyerks: "how do i know what the latest save is? the tool used to tell me the sarc"): the save's
+  // own file id beside its slot badge, as the PS5's and the Xbox's folders name it: SARC0000 to SARC0014 for the manual
+  // saves (SARC0000 is Manual save 1), memory.dat for the PS5's Autosave (sdimg_sce_sdmemory), SARC0015 for the Xbox's.
+  // From a save of state.slots (inner), a file name (SARC0003, memory.dat, sdimg_SAVEDATASARC0003) or a platform save.
+  const slotIdOf = x => {
+    const t = typeof x === 'string' ? x : String(x?.inner || x?.name || x?.slot || x?.file || '');
+    const m = /SARC[0-9]{4}$/i.exec(t);
+    return m ? m[0].toUpperCase() : /(?:^|[/_])(?:memory\.dat|sce_sdmemory)$/i.test(t) ? 'memory.dat' : '';
+  };
+  const slotIdTag = x => (id => id ? `<span class="slot-id" title="Save file name"><span data-no-i18n>${esc(id)}</span></span>` : '')(slotIdOf(x));
+  // a Unix time in seconds (an ASAV header's: when the game saved) as a savedAt, or null outside 2020 to 2099
+  const unixIso = t => Number.isFinite(t) && t >= 1577836800 && t < 4102444800 ? new Date(Math.floor(t) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
   const missionName = s => String(s.subtitle || (s.decrypt ? '' : s.file)).replace(/^\(Autosave\)\s*/, '');
   // a slot left out of the download because it couldn't be read (state.skipped): its title, else its file's number
   const skippedName = s => s.subtitle ? missionName(s) : s.file.replace(/^sdimg_(SAVEDATA)?/, '');
@@ -2537,9 +2549,10 @@
         delKind: 'recovery', delLabel: `${T('Recovered copy')}, ${dateOf('@' + r.created)}`,
         sub: `<span class="dl-sub">Download date: ${when(r.date)}</span>`, data: ` data-latest="${r.date === latestDate}" data-sent="${sent.has(r.date)}"`});
     };
-    const edited = f => card({act: 'saved-edit', id: f.id, icon: 'pc', title: slotLabel(f.name), date: '@' + f.modified,
+    // 1.60.0: with its file id (SARC0003, memory.dat), and Newest on the one edited last (files: newest first)
+    const edited = (f, i) => card({act: 'saved-edit', id: f.id, icon: 'pc', title: `${slotLabel(f.name)}${slotIdTag(f.name)}`, date: '@' + f.modified,
       sub: noteOf(f) ? `<span class="dl-sub sn-sub">${noteTag(f, true)}</span>` : '', delKind: 'edited', delLabel: `${T(slotLabel(f.name))}, ${dateOf('@' + f.modified)}`,
-      tags: otherPlatform(f.platform) ? [platTag(f.platform)] : []});
+      tags: [!i && files.length > 1 && '<span class="dl-tag newest">Newest</span>', otherPlatform(f.platform) && platTag(f.platform)].filter(Boolean)});
     const more = (key, summary, list, open) => `<details class="dl-more" data-keep="${key}" ${S.keep[key] ?? open ? 'open' : ''}><summary>${summary}${n(list.length)}</summary>
         <ul class="dl-list">${list.join('')}</ul></details>`;
     const recs = [...(history.recoveries || []), ...(history.elsewhereRecoveries || [])];
@@ -2696,9 +2709,14 @@
     if (f.error && !saves.length) return problemCard(f.found ? {code: f.error, found: f.found} : f.error, {level: 3, ctx: {errText: platErr}});
     const locked = ok.some(x => x.encrypted) && !keysReady();
     const froms = XBOX_FORMAT.filter(p => (f.platforms || []).includes(p));
+    // 1.60.0: each save's file id (the Xbox's SARC0015 for its Autosave, memory.dat for the PS5's), when the game saved it
+    // (the ASAV header's time) or else the file's own date (one file chosen, f.fileTime), and Newest on the newest
+    const timeOf = x => unixIso(x.time) || (saves.length === 1 ? f.fileTime || null : null);
+    const idOf = x => slotIdOf(from === 'ps5' ? x.name || x.slot || '' : x.slot || x.name || '');
+    const newest = newestOf(ok.map(x => ({savedAt: timeOf(x)})));
     const chip = x => `<button class="save" type="button" id="pf-save-${x.id}" data-act="${S.sendIntent ? 'plat-send' : 'plat-open'}" data-save="${x.id}" ${locked || running() ? 'disabled' : ''}>
-        <span class="k">${slotText(x.slot) || `<span data-no-i18n>${esc(x.name || '')}</span>`}</span><span class="t" data-no-i18n>${esc(x.title ? missionName({subtitle: x.title}) : x.path || x.name || x.slot || '')}</span>
-        ${x.percent != null ? `<span class="pct" data-no-i18n>${esc(nf2.format(x.percent))}%</span>` : ''}</button>`;
+        <span class="k">${slotText(x.slot) || `<span data-no-i18n>${esc(x.name || '')}</span>`}${slotText(x.slot) ? slotIdTag(idOf(x)) : ''}</span><span class="t" data-no-i18n>${esc(x.title ? missionName({subtitle: x.title}) : x.path || x.name || x.slot || '')}</span>
+        ${x.percent != null ? `<span class="pct" data-no-i18n>${esc(nf2.format(x.percent))}%</span>` : ''}${saved(timeOf(x), newest, unixIso(x.time) ? 'Saved' : 'File date')}</button>`;
     const why = saves.filter(x => !x.supported);
     return `<div class="found" tabindex="-1" aria-labelledby="found-h">
         <div class="found-head" id="found-h">${platTag(from)}<span class="found-kind">${kindText(f.kind, from)}</span>${otherPlatform(from) || froms.length ? riskTag('platform') : ''}</div>
@@ -2729,7 +2747,9 @@
       // 1.57.1: an encrypted image a download renamed ("sdimg_SAVEDATASARC0001 (1)"): there too, under the name it had
       if (info.kind === 'enc-image' && info.images?.length && !fromEnc) { S.sendIntent = false; S.found = null; platSay(''); platRedraw(); encFile(blob, info.images[0], true); return; }
       const ok = (info.saves || []).filter(x => x.supported);
-      S.found = Object.assign(info, {from: info.platform});
+      // 1.60.0: a file chosen on its own (not a zip, nor a folder zipped here) has a date of its own, for a save without one
+      const fileTime = typeof File !== 'undefined' && blob instanceof File && !/\.zip$/i.test(String(name || '')) && blob.lastModified ? unixIso(blob.lastModified / 1000) : null;
+      S.found = Object.assign(info, {from: info.platform, fileTime});
       if (!info.supported) info.error = info.why || 'platform_no_saves';
       else if (ok.some(x => x.encrypted) && !keysReady()) platLoad(true);
       else if (ok.length === 1 && XBOX_FORMAT.filter(p => (info.platforms || []).includes(p)).length < 2) { platSay(''); (S.sendIntent ? platOpenForSend : platOpen)(ok[0].id); return; }
@@ -3183,7 +3203,10 @@
     const E = encState(), off = running() || E.busy ? 'disabled' : '';
     if (E.busy) return `<p class="loading" role="status">${E.busy === 'open' ? 'Starting the decryption…' : 'Reading the file…'}</p>`;
     const err = E.error ? problemCard(E.error, {level: 3, ctx: {kind: 'enc-open'}}) : '';
-    const pick = E.saves && E.saves.length > 1 ? `<p class="note">Choose the save to open.</p><div class="row">${E.saves.map(x => `<button class="btn small" type="button" data-act="enc-pick" data-name="${esc(x.name)}" ${off}>${esc(T(encName(x.name)))}</button>`).join('')}</div>` : '';
+    // 1.60.0: each with its file id and, from a folder, the file's date (an encrypted save's own time shows once it is
+    // decrypted), Newest on the newest
+    const newest = E.saves ? newestOf(E.saves) : null;
+    const pick = E.saves && E.saves.length > 1 ? `<p class="note">Choose the save to open.</p><div class="row">${E.saves.map(x => `<button class="btn small enc-save" type="button" data-act="enc-pick" data-name="${esc(x.name)}" ${off}>${esc(T(encName(x.name)))}${slotIdTag(x.name)}${saved(x.savedAt, newest, 'File date')}</button>`).join('')}</div>` : '';
     return err + pick;
   }
   function encRedraw() { for (const el of $$('[data-enc-box]')) swap(el, encBox()); }
@@ -3218,7 +3241,7 @@
     if (names.length === 1) return encFile(found[names[0]], names[0]);
     const own = files.filter(f => !/^(\._|\.DS_Store$)/.test(f.name));
     if (!names.length) E.error = {code: 'enc_none', found: {files: own.length, names: [...new Set(own.map(f => f.name))].sort((a, b) => a.localeCompare(b)).slice(0, 12)}};
-    else { E.files = found; E.saves = names.map(name => ({name})); }
+    else { E.files = found; E.saves = names.map(name => ({name, savedAt: found[name].lastModified ? unixIso(found[name].lastModified / 1000) : null})); }
     encRedraw();
     platFocus(E.error ? '[data-enc-box] .pb-card' : '[data-enc-box] [data-act="enc-pick"]');
   }
@@ -3276,7 +3299,7 @@
       <p class="detail">Choose the save it replaces above. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.</p>
       ${from ? `<p class="detail">Sending a save from an Xbox, VIctory or Whiplash with Data Transfer hasn’t been tested yet.</p>${journey('pick', from, true)}` : ''}
       <dl class="from-to"><div><dt>Your file</dt><dd><span>${slotLabel(returnFile.name)}</span> <span data-no-i18n>(${esc(returnFile.name)})</span></dd></div>
-        <div><dt>Replaces</dt><dd>${target ? `<span>${slotLabel(target.inner)}</span>: <span data-no-i18n>${esc(missionName(target))}</span>${noteTag(target)}` : '<span>Choose a save above.</span>'}</dd></div></dl>
+        <div><dt>Replaces</dt><dd>${target ? `<span>${slotLabel(target.inner)}</span>${slotIdTag(target)}: <span data-no-i18n>${esc(missionName(target))}</span>${noteTag(target)}` : '<span>Choose a save above.</span>'}</dd></div></dl>
       ${cross ? '<div class="callout">This moves progress between the Autosave and a manual save. Continue in the game loads the Autosave.</div>' : ''}
       <div class="row"><button class="btn${first ? ' primary' : ''}" data-act="attach-local" ${!target || running() ? 'disabled' : ''}>${ic('send', 1)}Use your file in this save</button>
         <button class="btn quiet" data-act="return-cancel">Cancel</button></div>
@@ -3368,10 +3391,12 @@
   // "Saved 30 Nov 2026, 14:32" under a save's mission title, and Newest on the newest save of the list (newest: that
   // time). Drawn in the page's language (so it works in lists the translation leaves alone too) and drawn again when the
   // language changes. Nothing when the time isn't known.
-  const savedBody = (iso, isNewest) => `<span class="sv">${esc(T('Saved'))} <time class="when" datetime="${esc(iso)}">${esc(savedOf(iso))}</time></span>`
+  // 1.60.0: word 'File date' where the time is the file's own (a save that holds no save time), not when the game saved
+  const SAVED_WORDS = new Set(['Saved', 'File date']);
+  const savedBody = (iso, isNewest, word) => `<span class="sv">${esc(T(SAVED_WORDS.has(word) ? word : 'Saved'))} <time class="when" datetime="${esc(iso)}">${esc(savedOf(iso))}</time></span>`
     + (isNewest ? `<span class="newest">${esc(T('Newest'))}</span>` : '');
-  const saved = (iso, newest) => savedOf(iso) ? `<span class="saved" data-no-i18n data-saved="${esc(iso)}"${iso === newest ? ' data-newest' : ''}>${savedBody(iso, iso === newest)}</span>` : '';
-  new MutationObserver(() => { for (const el of $$('[data-saved]')) el.innerHTML = savedBody(el.dataset.saved, el.hasAttribute('data-newest')); })
+  const saved = (iso, newest, word) => savedOf(iso) ? `<span class="saved" data-no-i18n data-saved="${esc(iso)}"${word === 'File date' ? ' data-word="File date"' : ''}${iso === newest ? ' data-newest' : ''}>${savedBody(iso, iso === newest, word)}</span>` : '';
+  new MutationObserver(() => { for (const el of $$('[data-saved]')) el.innerHTML = savedBody(el.dataset.saved, el.hasAttribute('data-newest'), el.dataset.word); })
     .observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
 
   // GTA VI copies (issue #159): a PS5 with the game from two store regions has a save folder for each title ID. The
@@ -3912,6 +3937,23 @@
     return [...(st.slots || [])].sort((a, b) => (b.file === 'sdimg_sce_sdmemory') - (a.file === 'sdimg_sce_sdmemory') || b.file.localeCompare(a.file));
   }
 
+  // 1.60.0: the open save's own facts the app has already read, as one short line on the Edit home. Its mission is the
+  // title and its money and 100% are the line below; what is left is its time played, from the stats the Edit home
+  // reads anyway (S.detail's featured time_played: owner 0 is Lucia plus Jason). Nothing is read for it: '' until then.
+  function timePlayedOf(s) {
+    const f = (S.detail[s?.file]?.featured || []).find(x => x.id === 'time_played');
+    if (!f?.entries?.length) return null;
+    const total = f.entries.find(e => e.owner === 0);
+    const ms = total ? Number(total.value) : f.entries.reduce((a, e) => a + (Number(e.value) || 0), 0);
+    return Number.isFinite(ms) && ms > 0 ? ms : null;
+  }
+  const playedText = ms => { const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60;
+    return h ? `${nf.format(h)} h ${m} min` : `${m} min`; };
+  function saveInfo(s) {
+    const ms = pendingDec(s) ? null : timePlayedOf(s);
+    return ms ? `<p class="save-info"><span class="si-k">Save info</span> <span class="si-v"><span>Time played</span> <strong>${playedText(ms)}</strong></span></p>` : '';
+  }
+
   function moneySummary(s) {
     const get = k => (s.items || []).filter(x => x.kind === k).reduce((a, x) => a + x.value, 0);
     const parts = [['bank', 'Bank'], ['savings', 'Family Savings'], ['cash', 'Cash']].filter(([k]) => (s.items || []).some(x => x.kind === k))
@@ -4066,9 +4108,10 @@
     // it, so "which save am I editing" never needs the save row. On the home screen it also has the account, money and
     // 100%; in a section it is a slim bar that stays at the top while the section scrolls.
     const head = `<section class="title-card save-head" aria-labelledby="save-h">
-        <div class="sh-meta">${slotTag(s)}${saved(s.savedAt, newest)}${s.modified && !st.localEdit ? '<span class="m">Edited</span>' : ''}</div>
+        <div class="sh-meta">${slotTag(s)}${slotIdTag(s)}${saved(s.savedAt, newest)}${s.modified && !st.localEdit ? '<span class="m">Edited</span>' : ''}</div>
         ${pendingDec(s) ? `<h1 id="save-h">${esc(label(s))}</h1>` : `<h1 id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}
         ${noteBlock(s, 'head')}
+        ${home ? saveInfo(s) : ''}
         ${home ? `${st.user?.name ? `<p>PS5 account: <strong>${esc(st.user.name)}</strong></p>` : ''}
         ${st.titleCopy?.several ? `<p>Game copy: <strong>${gtaCopy(st.titleCopy.title, st.titleCopy.region)}</strong></p>` : ''}
         ${pendingDec(s) ? '' : `<p>${moneySummary(s) || 'No money balances in this save'}.${overallOf(s) != null ? ` 100% completion: <strong>${nf2.format(overallOf(s))}%</strong>${afterOf(s) != null ? `, <strong class="gold">${nf2.format(afterOf(s))}%</strong> after your edits` : ''}.` : ''}${isAuto(s) ? ' Continue in the game loads this save.' : ''}${s.modified && !st.localEdit ? ' This save has edits waiting to be sent.' : ''}</p>`}` : ''}</section>`;
@@ -4080,7 +4123,7 @@
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
     const row = `<div class="saves" role="group" aria-label="Choose a save">${sortedSlots(st).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
-          <span class="k">${slotTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+          <span class="k">${slotTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
     if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
@@ -25734,12 +25777,12 @@
           : `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`; }).join('')
       + (ch.length > 60 ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - 60)} more changes</span><span></span></li>` : '') ||
       `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
-    const all = sortedSlots(st);
+    const all = sortedSlots(st), newest = newestOf(all);
     const total = Math.max(st.fileCount || 0, all.length);
     const allList = all.length ? `<div class="panel"><h2 class="h3">All ${total} saves are sent back</h2>
       <p class="detail">Everything the PS5 had for ${esc(st.user?.name || 'this account')} in GTA VI goes back, not only the save you edited. Edited saves carry your changes. The others are sent exactly as downloaded.</p>
       <details class="other-save" data-keep="sendList" ${S.keep.sendList ? 'open' : ''}><summary>${ic('chevron-down')}Show the saves</summary>
-      <ul class="review" style="max-height:none">${all.map(x => `<li><span>${esc(label(x))}${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt)}</span><span>${x.modified ? 'edited' : 'unchanged'}</span></li>`).join('')}${total > all.length ? `<li><span>${total - all.length} other file${total - all.length > 1 ? 's' : ''}</span><span>unchanged</span></li>` : ''}</ul></details></div>` : '';
+      <ul class="review" style="max-height:none">${all.map(x => `<li><span>${esc(label(x))}${slotIdTag(x)}${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt, newest)}</span><span>${x.modified ? 'edited' : 'unchanged'}</span></li>`).join('')}${total > all.length ? `<li><span>${total - all.length} other file${total - all.length > 1 ? 's' : ''}</span><span>unchanged</span></li>` : ''}</ul></details></div>` : '';
     if (job.kind === 'restore' && job.status === 'running')
       return `<section class="title-card"><h1>${job.slotFile || Array.isArray(job.slotFiles) ? 'Undo this save’s edits' : 'Undo all edits'}</h1></section>${jobBox('restore')}`;
     if (st.backupReady === false)             // the originals or the edited library don't match their hashes (pull request #34)
@@ -28171,12 +28214,13 @@
       if (!box) return;
       for (const other of $$('[data-backup-slots]')) if (other !== box) other.innerHTML = '';
       box.innerHTML = '<p class="loading" role="status">Reading the saves on this computer…</p>';
-      api('/api/offline-backups?' + new URLSearchParams({backup: id})).then(({slots, notes}) => {
+      api('/api/offline-backups?' + new URLSearchParams({backup: id})).then(({slots, notes, savedAt}) => {
         if (!box.isConnected) return;
-        const names = Object.keys(slots || {});
+        const names = Object.keys(slots || {}), times = savedAt || {};
+        const newest = newestOf(names.map(name => ({savedAt: times[name]})));
         box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
-            <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}"><span class="k">${slotLabel(name)}</span>
-              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}</button>`).join('')}</div>`
+            <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}"><span class="k">${slotLabel(name)}${slotIdTag(name)}</span>
+              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>`
           : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.</p><div class="row">${folderButton(id)}</div>`;
       }).catch(e => { if (box.isConnected) box.innerHTML = problemCard(e, {level: 3}); });
       return;

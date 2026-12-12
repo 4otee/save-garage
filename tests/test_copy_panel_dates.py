@@ -19,7 +19,7 @@ class CopyPanel(unittest.TestCase):
     def test_send_list_has_the_times(self):
         view = JS[JS.index('function viewSend()'):JS.index('const stallSlot')]
         all_list = view[view.index('const allList'):view.index('if (job.kind ===')]
-        self.assertIn('saved(x.savedAt)', all_list)
+        self.assertIn('saved(x.savedAt, newest)', all_list)       # 1.60.0: Newest on the newest too
 
     def test_words_are_translated(self):
         for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):

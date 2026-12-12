@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason: Kleidung jetzt über dem NPC-Look",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "„Jetzt tragen“ gibt es nur für eine Figur mit NPC-Look. Wähle den Look zuerst im NPC-Tausch oder speichere ihn.",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "Ein Teil, das nur NPCs tragen, kann so nicht getragen werden. Die eigene Kleidung des NPCs kommt über die Kleidungsoption des Looks im NPC-Tausch.",
-"About dressing a model": "Über das Einkleiden eines Modells"
+"About dressing a model": "Über das Einkleiden eines Modells",
+"Save info": "Spielstand-Infos",
+"Save file name": "Dateiname des Spielstands",
+"File date": "Dateidatum"
 }

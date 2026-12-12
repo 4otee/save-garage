@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason: ubrania założone teraz na wygląd NPC",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "„Załóż teraz” działa tylko dla postaci z wyglądem NPC. Najpierw wybierz wygląd w Zamianie na NPC albo go zapisz.",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "Elementu noszonego tylko przez NPC nie można tak założyć. Własne ubrania NPC zakłada się opcją ubrań wyglądu w Zamianie na NPC.",
-"About dressing a model": "O ubieraniu modelu"
+"About dressing a model": "O ubieraniu modelu",
+"Save info": "Informacje o zapisie",
+"Save file name": "Nazwa pliku zapisu",
+"File date": "Data pliku"
 }

@@ -480,6 +480,21 @@ input.ip { width: 11.5rem; font-weight: 600; direction: ltr; }
 .slot-tag { display: inline-flex; align-items: center; width: max-content; padding: .05rem .45rem; border-radius: 999px; border: 1px solid var(--sg-line-2);
   font: var(--sg-text-weight) var(--sg-text-label)/1.4 var(--sg-font-text); color: var(--sg-text-2); white-space: nowrap; }
 .slot-tag.is-auto { border-color: transparent; background: var(--sg-surface-3); color: var(--sg-text-1); font-weight: 600; }
+/* 1.60.0: the save's file id beside its slot badge (SARC0003, memory.dat), small and quiet: for telling the saves apart
+   and finding the same save on the console, never the thing read first */
+.slot-id { display: inline-flex; align-items: center; margin-inline-start: .4rem; font: 500 .75rem/1.4 var(--sg-font-mono); letter-spacing: .02em;
+  color: var(--sg-text-3); white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+.save .k { display: flex; flex-wrap: wrap; align-items: center; row-gap: .15rem; }
+.review .slot-id, .from-to .slot-id { margin-inline: .35rem 0; }
+.dl-title .slot-id { font-weight: 500; }
+.dl-tag.newest { min-height: 1.25rem; padding: 0 .5rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-control);
+  color: var(--sg-text-1); font-size: .75rem; font-weight: 600; line-height: 1.15; }
+.enc-save { flex-wrap: wrap; row-gap: .2rem; }
+.enc-save .saved { flex-basis: 100%; font-size: .75rem; }
+/* the open save's own facts on the Edit home (time played), one quiet line */
+.save-head .save-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.save-head .save-info .si-k { font-size: var(--sg-text-label); color: var(--sg-text-3); text-transform: uppercase; letter-spacing: .06em; }
+.save-head .save-info strong { color: var(--sg-text-1); font-variant-numeric: tabular-nums; }
 .pending .slot-line { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; font: var(--sg-text-weight) var(--sg-text-small)/1.4 var(--sg-font-text); color: var(--sg-text-1); }
 /* 1.57.0 (pendslot-157): "Saves to:" before the save Save edits saves to, and the Send back step's saves sent with edits */
 .pending .slot-to { color: var(--sg-text-2); }

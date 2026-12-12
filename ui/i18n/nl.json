@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason: kleren nu gedragen over de NPC-look",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "‘Nu dragen’ is alleen voor een personage met een NPC-look. Kies eerst de look in NPC-wissel, of sla hem op.",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "Een stuk dat alleen NPC’s dragen kan zo niet gedragen worden. De eigen kleren van de NPC gaan aan via de kledingoptie van de look in NPC-wissel.",
-"About dressing a model": "Over een model aankleden"
+"About dressing a model": "Over een model aankleden",
+"Save info": "Savegame-info",
+"Save file name": "Bestandsnaam van de savegame",
+"File date": "Bestandsdatum"
 }

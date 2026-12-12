@@ -9659,5 +9659,8 @@
 "Jason: clothes worn now over the NPC look": "Jason: kıyafetler şimdi NPC görünümünün üzerine giyildi",
 "Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.": "\"Şimdi giy\" yalnızca NPC görünümü olan bir karakter içindir. Önce görünümü NPC değişiminde seçin ya da kaydedin.",
 "A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.": "Yalnızca NPC’lerin giydiği bir parça bu şekilde giyilemez. NPC’nin kendi kıyafetleri, NPC değişiminde görünümün kıyafet seçeneğiyle giyilir.",
-"About dressing a model": "Bir modeli giydirme hakkında"
+"About dressing a model": "Bir modeli giydirme hakkında",
+"Save info": "Kayıt bilgisi",
+"Save file name": "Kayıt dosyasının adı",
+"File date": "Dosya tarihi"
 }
