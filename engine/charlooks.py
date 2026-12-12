@@ -1052,7 +1052,9 @@ FIELD_TOKEN = re.compile(r'^(-?\d{1,64}(\.\d{1,12})?|true|false)$')
 def _whole_copy(who, w):
     """A kept 'whole' (read()'s 'own', 1.60.0 nikolook) as the page sends it back, checked: {'records': {slot: [(kit,
     state)]}, 'cache': the array's text (sent as its entries, None for an empty one), 'fields': {key: token},
-    'director': {'rows': [(index, row bytes)], 'n'}}. bad_request otherwise."""
+    'director': {'rows': [(index, row bytes)], 'n'}}. bad_request otherwise. The cache is the save's own as recipe_copy()
+    kept it: an empty one, or entries the game wrote otherwise (their kit not first: CACHE_SKIP), go back as they were
+    (1.60.0 fixtests2: Put back refused those, while the look writes over them)."""
     bad = fl.FeatureError('bad_request', who)
     if not any(w_ == who for w_, _ in RECIPE) or not isinstance(w, dict) or set(w) - {'records', 'cache', 'fields', 'director'}:
         raise bad
@@ -1068,17 +1070,16 @@ def _whole_copy(who, w):
         out['records'][int(slot, 16)] = [tuple(x) for x in kits]
     if 'cache' in w:
         c = w['cache']
-        if (not isinstance(c, list) or not 0 < len(c) <= 4096
+        if (not isinstance(c, list) or not len(c) <= 4096
                 or not all(x is None or (isinstance(x, str) and len(x) <= 1 << 20 and x.isascii()) for x in c)):
             raise bad
         cb = b'[' + b','.join(EMPTY_ENTRY if x is None else x.encode('ascii') for x in c) + b']'
         try:
-            json.loads(cb)
+            v = json.loads(cb)
             els = fl.elements(cb, 0)
-            if len(els) != len(c) or any(cb[a] != ord('{') for a, _ in els):     # one object each, as kept
+            # one object each, as kept (the game's way or not: the save's own entries, given back as they were)
+            if len(els) != len(c) or any(cb[a] != ord('{') for a, _ in els) or not all(isinstance(x, dict) for x in v):
                 raise ValueError
-            for a, z in els:
-                _kitid(cb[a:z])
         except (ValueError, IndexError, fl.FeatureError) as e:
             raise bad from e
         out['cache'] = cb
