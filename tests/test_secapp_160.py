@@ -30,7 +30,7 @@ class ConsoleAnswer(unittest.TestCase):
     def test_folder_names_refused(self):
         for k, v in (('hostId', '../../../tmp/x'), ('hostId', '/tmp/evil'), ('hostId', 'C:\\Users\\x'), ('hostId', ''),
                      ('hostId', 'C0151B94DE3'), ('hostId', 'C0151B94DE35/..'), ('firmware', '../../x'),
-                     ('firmware', '1423000'), ('firmware', 'unknown'), ('host', 'not an address'), ('host', None)):
+                     ('firmware', '1423000'), ('host', 'not an address'), ('host', None)):
             self.assertIsNone(app.console_answer(dict(CONSOLE, **{k: v})), (k, v))
         self.assertIsNone(app.console_answer(None))
 
@@ -241,3 +241,10 @@ class ResultArchive(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ConsoleAnswerUnknownFirmware(unittest.TestCase):
+    def test_unknown_firmware_is_still_a_console(self):
+        # dt_discovery says 'unknown' when a console's answer has no system-version; that is safe in a file name
+        c = app.console_answer({'host': '192.0.2.10', 'hostId': 'C0151B94DE35', 'firmware': 'unknown', 'name': 'PS5'})
+        self.assertEqual(c['firmware'], 'unknown')
