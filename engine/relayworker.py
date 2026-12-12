@@ -306,7 +306,16 @@ class RelayCrypto:
     STOPPABLE = True                # its jobs take stop= (a threading.Event): set, the request is cut at once
     STATUS_TIMEOUT = 5
     CONNECT_TIMEOUT = 10
-    TIMEOUT = 300                   # seconds for one whole request: sending the save, the job and the answer
+    # 1.60.0 (curl 28 after the 13:58Z relay deploy, on 1.59.5): one request is the upload, the wait for a work place,
+    # the job and the answer's download, under one curl --max-time. It was 300 s, which the relay's own limits could
+    # fill before its answer started (210 s to send the body, then up to 90 s for the wait and the job); the relay now
+    # starts every answer within 240 s of the request's arrival (SG_RELAY_CRYPT_TOTAL) and gives its write 180 s, so
+    # 420 s covers both, and a 32 MiB save on a slow line has its download too. A request that moves no byte for
+    # STALL_TIME seconds is given up at once (curl --speed-limit/--speed-time, as garlic.Garlic's): longer than the
+    # relay is ever silent while it works (its job deadline is 90 s once the body is in), so only a dead connection
+    # trips it, instead of waiting out the whole 420 s.
+    TIMEOUT = 420                   # seconds for one whole request: sending the save, the job and the answer
+    STALL_TIME = 150                # seconds with no byte sent or received before a request is given up
     BUSY_TRIES = 4                  # tries in all while the service says it is busy (with a Retry-After it can wait for)
     BUSY_WAIT = 60                  # the longest Retry-After it waits for
 
@@ -495,6 +504,7 @@ class RelayCrypto:
         got = got if cwd else str(dest)
         cmd = [self.curl, '-q', '-sS'] + garlic.revoke_args(self.curl) + [
                '-m', str(self.TIMEOUT), '--connect-timeout', str(self.CONNECT_TIMEOUT),
+               '--speed-limit', '1', '--speed-time', str(self.STALL_TIME),
                '-X', 'POST', '--data-binary', '@' + sent] + list(garlic.ANSWER_ARGS) + ['-o', got,
                '-K', '-', self.url]
         try:
