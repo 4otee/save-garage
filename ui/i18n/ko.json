@@ -9769,5 +9769,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5에서 확인된 그대로 한꺼번에 기록합니다: Niko의 얼굴, 안경, 바지, 신발과 Jason 자신의 티셔츠.",
 "Trunk left as it is, the rest of the edit was saved:": "트렁크는 그대로 두고 나머지 편집은 저장했습니다:",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "트렁크 칸이나 가방에는 아이템을 1개부터 {0}개까지 넣을 수 있습니다. 트렁크 탭에서 수를 다시 정한 뒤 저장하세요.",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "세이브에 여기 {0}개가 있습니다. 저장해도 그대로 유지됩니다. 여기서 정하는 수는 1부터 {1}까지입니다."
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "세이브에 여기 {0}개가 있습니다. 저장해도 그대로 유지됩니다. 여기서 정하는 수는 1부터 {1}까지입니다.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "아래에서 이 파일로 바꿀 세이브를 고르세요. 파일이 그 세이브 자리에 들어가고, PS5에서는 그 세이브의 미션 이름이 유지돼요. 이 다운로드의 다른 세이브는 그대로 PS5로 돌아가요.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "이 다운로드에는 세이브가 하나 있어요. 파일이 그 세이브 자리에 들어가고, PS5에서는 그 세이브의 미션 이름이 유지돼요. 이 다운로드의 다른 세이브는 그대로 PS5로 돌아가요.",
+"Choose a save below.": "아래에서 세이브를 고르세요.",
+"Choose the save your file replaces": "이 파일로 바꿀 세이브 선택",
+"Replace the Autosave with your file?": "자동 저장을 내 파일로 바꿀까요?",
+"Replace Manual save {0} with your file?": "수동 저장 {0}을(를) 내 파일로 바꿀까요?"
 }

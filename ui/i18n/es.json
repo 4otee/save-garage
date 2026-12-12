@@ -9769,5 +9769,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Se escribe entero, como se confirmó en una PS5: la cara, las gafas, los pantalones y los zapatos de Niko con la camiseta de Jason.",
 "Trunk left as it is, the rest of the edit was saved:": "Maletero sin cambios, el resto de la edición se guardó:",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "Un hueco del maletero o una bolsa admite de 1 a {0} de un objeto. Vuelve a poner el número en la pestaña Maleteros y guarda.",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "La partida tiene {0} aquí. Al guardar se queda como está; un número que pongas aquí va de 1 a {1}."
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "La partida tiene {0} aquí. Al guardar se queda como está; un número que pongas aquí va de 1 a {1}.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Elige abajo la partida que tu archivo reemplaza. Tu archivo ocupa el lugar de esa partida y conserva su título de misión en la PS5. Las demás partidas de esta descarga vuelven tal como están.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Esta descarga tiene una partida. Tu archivo ocupa el lugar de esa partida y conserva su título de misión en la PS5. Las demás partidas de esta descarga vuelven tal como están.",
+"Choose a save below.": "Elige una partida abajo.",
+"Choose the save your file replaces": "Elige la partida que tu archivo reemplaza",
+"Replace the Autosave with your file?": "¿Reemplazar el guardado automático con tu archivo?",
+"Replace Manual save {0} with your file?": "¿Reemplazar el guardado manual {0} con tu archivo?"
 }

@@ -238,7 +238,10 @@ class EveryList(unittest.TestCase):
         self.assertIn('const all = sortedSlots(st), newest = newestOf(all);', view)
         self.assertIn('${esc(label(x))}${slotIdTag(x)}', view)
         self.assertIn('saved(x.savedAt, newest)', view)
-        self.assertIn('<span>${slotLabel(target.inner)}</span>${slotIdTag(target)}', block('  function returnPanel(s) {', '  function viewConnect()'))
+        panel = block('  function returnPanel(s) {', '  function viewConnect()')
+        # sendpick-160: Replaces names the save picked or the only one offered (saveLine), and the card's own list has ids
+        self.assertIn('const saveLine = x => `<span>${slotLabel(x.inner)}</span>${slotIdTag(x)}', panel)
+        self.assertIn('<span class="k">${slotTag(x)}${slotIdTag(x)}</span>', panel)
 
     def test_styles(self):
         for sel in ('.slot-id {', '.save .k {', '.dl-tag.newest {', '.enc-save .saved {', '.save-head .save-info {'):

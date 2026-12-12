@@ -9769,5 +9769,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Écrit en entier, comme confirmé sur une PS5 : le visage, les lunettes, le pantalon et les chaussures de Niko avec le t-shirt de Jason.",
 "Trunk left as it is, the rest of the edit was saved:": "Coffre laissé tel quel, le reste de la modification a été enregistré :",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "Un emplacement de coffre ou un sac prend de 1 à {0} d’un objet. Indiquez à nouveau le nombre dans l’onglet Coffres, puis enregistrez.",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "La sauvegarde a {0} ici. L’enregistrement le garde tel quel ; un nombre que vous indiquez ici va de 1 à {1}."
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "La sauvegarde a {0} ici. L’enregistrement le garde tel quel ; un nombre que vous indiquez ici va de 1 à {1}.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Choisis ci-dessous la sauvegarde que ton fichier remplace. Ton fichier prend la place de cette sauvegarde et en garde le titre de mission sur la PS5. Les autres sauvegardes de ce téléchargement sont renvoyées telles quelles.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Ce téléchargement a une seule sauvegarde. Ton fichier prend la place de cette sauvegarde et en garde le titre de mission sur la PS5. Les autres sauvegardes de ce téléchargement sont renvoyées telles quelles.",
+"Choose a save below.": "Choisis une sauvegarde ci-dessous.",
+"Choose the save your file replaces": "Choisis la sauvegarde que ton fichier remplace",
+"Replace the Autosave with your file?": "Remplacer la sauvegarde automatique par ton fichier ?",
+"Replace Manual save {0} with your file?": "Remplacer la sauvegarde manuelle {0} par ton fichier ?"
 }

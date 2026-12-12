@@ -9769,5 +9769,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Записывается целиком, как подтверждено на PS5: лицо, очки, брюки и обувь Niko с собственной футболкой Jason.",
 "Trunk left as it is, the rest of the edit was saved:": "Багажник оставлен как есть, остальная правка сохранена:",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "В ячейку багажника или сумку помещается от 1 до {0} единиц предмета. Задайте число заново на вкладке Багажники и сохраните.",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "В сохранении здесь {0}. При сохранении это останется как есть; число, которое вы задаёте здесь, от 1 до {1}."
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "В сохранении здесь {0}. При сохранении это останется как есть; число, которое вы задаёте здесь, от 1 до {1}.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Выбери ниже сохранение, вместо которого встанет твой файл. Твой файл займёт место этого сохранения, а название миссии на PS5 останется прежним. Остальные сохранения этой загрузки вернутся без изменений.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "В этой загрузке одно сохранение. Твой файл займёт место этого сохранения, а название миссии на PS5 останется прежним. Остальные сохранения этой загрузки вернутся без изменений.",
+"Choose a save below.": "Выбери сохранение ниже.",
+"Choose the save your file replaces": "Выбери сохранение, вместо которого встанет твой файл",
+"Replace the Autosave with your file?": "Заменить автосохранение твоим файлом?",
+"Replace Manual save {0} with your file?": "Заменить ручное сохранение {0} твоим файлом?"
 }

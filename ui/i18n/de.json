@@ -9769,5 +9769,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Wird als Ganzes geschrieben, wie auf einer PS5 bestätigt: Nikos Gesicht, Brille, Hose und Schuhe mit Jasons eigenem T-Shirt.",
 "Trunk left as it is, the rest of the edit was saved:": "Kofferraum unverändert gelassen, der Rest der Änderung wurde gespeichert:",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "Ein Kofferraumplatz oder eine Tasche nimmt 1 bis {0} von einem Gegenstand. Stelle die Zahl im Tab Kofferräume neu ein und speichere dann.",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "Der Spielstand hat hier {0}. Beim Speichern bleibt das so; eine Zahl, die du hier einstellst, geht von 1 bis {1}."
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "Der Spielstand hat hier {0}. Beim Speichern bleibt das so; eine Zahl, die du hier einstellst, geht von 1 bis {1}.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Wähle unten den Spielstand, den deine Datei ersetzt. Deine Datei nimmt den Platz dieses Spielstands ein und behält auf der PS5 dessen Missionstitel. Die anderen Spielstände dieses Downloads gehen unverändert zurück.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Dieser Download hat einen Spielstand. Deine Datei nimmt den Platz dieses Spielstands ein und behält auf der PS5 dessen Missionstitel. Die anderen Spielstände dieses Downloads gehen unverändert zurück.",
+"Choose a save below.": "Wähle unten einen Spielstand.",
+"Choose the save your file replaces": "Wähle den Spielstand, den deine Datei ersetzt",
+"Replace the Autosave with your file?": "Die automatische Speicherung durch deine Datei ersetzen?",
+"Replace Manual save {0} with your file?": "Manuelle Speicherung {0} durch deine Datei ersetzen?"
 }

@@ -9769,5 +9769,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5’te doğrulandığı gibi bütün olarak yazılır: Niko’nun yüzü, gözlüğü, pantolonu ve ayakkabıları, Jason’ın kendi tişörtüyle.",
 "Trunk left as it is, the rest of the edit was saved:": "Bagaj olduğu gibi bırakıldı, düzenlemenin geri kalanı kaydedildi:",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "Bir bagaj yuvası veya çanta bir eşyadan 1 ile {0} arasında alır. Sayıyı Bagajlar sekmesinde yeniden ayarlayın, sonra kaydedin.",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "Kayıtta burada {0} var. Kaydetmek bunu olduğu gibi bırakır; burada ayarladığınız sayı 1 ile {1} arasındadır."
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "Kayıtta burada {0} var. Kaydetmek bunu olduğu gibi bırakır; burada ayarladığınız sayı 1 ile {1} arasındadır.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Dosyanızın yerine geçeceği kaydı aşağıdan seçin. Dosyanız o kaydın yerini alır ve PS5’te görev başlığını korur. Bu indirmedeki diğer kayıtlar olduğu gibi geri gider.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Bu indirmede bir kayıt var. Dosyanız o kaydın yerini alır ve PS5’te görev başlığını korur. Bu indirmedeki diğer kayıtlar olduğu gibi geri gider.",
+"Choose a save below.": "Aşağıdan bir kayıt seçin.",
+"Choose the save your file replaces": "Dosyanızın yerine geçeceği kaydı seçin",
+"Replace the Autosave with your file?": "Otomatik kayıt dosyanızla değiştirilsin mi?",
+"Replace Manual save {0} with your file?": "Elle kayıt {0} dosyanızla değiştirilsin mi?"
 }

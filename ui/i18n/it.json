@@ -9769,5 +9769,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Scritto per intero, come confermato su una PS5: viso, occhiali, pantaloni e scarpe di Niko con la maglietta di Jason.",
 "Trunk left as it is, the rest of the edit was saved:": "Bagagliaio lasciato com’era, il resto della modifica è stato salvato:",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "Uno spazio del bagagliaio o una borsa contiene da 1 a {0} di un oggetto. Reimposta il numero nella scheda Bagagliai, poi salva.",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "Il salvataggio ha {0} qui. Salvando resta com’è; un numero che imposti qui va da 1 a {1}."
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "Il salvataggio ha {0} qui. Salvando resta com’è; un numero che imposti qui va da 1 a {1}.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Scegli qui sotto il salvataggio che il tuo file sostituisce. Il tuo file prende il posto di quel salvataggio e ne mantiene il titolo di missione sulla PS5. Gli altri salvataggi di questo download vengono reinviati così come sono.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Questo download ha un solo salvataggio. Il tuo file prende il posto di quel salvataggio e ne mantiene il titolo di missione sulla PS5. Gli altri salvataggi di questo download vengono reinviati così come sono.",
+"Choose a save below.": "Scegli un salvataggio qui sotto.",
+"Choose the save your file replaces": "Scegli il salvataggio che il tuo file sostituisce",
+"Replace the Autosave with your file?": "Sostituire il salvataggio automatico con il tuo file?",
+"Replace Manual save {0} with your file?": "Sostituire il salvataggio manuale {0} con il tuo file?"
 }

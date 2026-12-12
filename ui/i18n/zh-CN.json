@@ -9772,5 +9772,11 @@
 "Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "按 PS5 上确认的样子整体写入：Niko 的脸、眼镜、裤子和鞋子，配 Jason 自己的 T 恤。",
 "Trunk left as it is, the rest of the edit was saved:": "后备箱保持原样，其余编辑已保存：",
 "A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "后备箱的一个格子或一个包可放 1 到 {0} 个同一物品。请在后备箱选项卡重新设置数量，然后保存。",
-"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "存档里这里有 {0} 个。保存时保持原样；你在这里设置的数量为 1 到 {1}。"
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "存档里这里有 {0} 个。保存时保持原样；你在这里设置的数量为 1 到 {1}。",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "请在下方选择你的文件要替换的存档。你的文件会取代那个存档，并在 PS5 上沿用它的任务名称。这次下载中的其他存档会原样传回。",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "这次下载只有一个存档。你的文件会取代那个存档，并在 PS5 上沿用它的任务名称。这次下载中的其他存档会原样传回。",
+"Choose a save below.": "请在下方选择一个存档。",
+"Choose the save your file replaces": "选择你的文件要替换的存档",
+"Replace the Autosave with your file?": "用你的文件替换自动存档？",
+"Replace Manual save {0} with your file?": "用你的文件替换手动存档 {0}？"
 }
