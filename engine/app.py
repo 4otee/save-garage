@@ -4407,14 +4407,94 @@ def summarize(plog):
 
 
 RESTORE_HOURS = float(os.environ.get('SAVEGARAGE_RESTORE_HOURS', 6))
+# 1.60.0 (nostory-160): a download whose saves were made ready to send (job_send_prep, job_upload) carries SEND_MARK.
+# From then on the Send back step may have said to delete the PS5's save, so after a restart that download comes back
+# for up to SEND_RESTORE_DAYS, not only RESTORE_HOURS: players deleted the save, Save Garage was closed or restarted
+# more than six hours after the download, and the step showed no download, so the PS5 had no save and nothing to send.
+SEND_MARK = 'send-ready'
+SEND_RESTORE_DAYS = 7
 
 
 def restorable(made, snapshot):
     """Whether the automatic restore after a restart may pick up a download (snapshot), or a recovery made from it: made,
     when it was downloaded or recovered (Unix time), at most RESTORE_HOURS ago and not later than now (a clock that went
-    back); not sent back since; not an earlier download used again (reused-from.txt, pull request #33)."""
-    return (0 <= time.time() - made <= RESTORE_HOURS * 3600 and not (snapshot / 'uploaded').exists()
+    back), or SEND_RESTORE_DAYS for one whose saves were made ready to send (SEND_MARK); not sent back since; not an
+    earlier download used again (reused-from.txt, pull request #33)."""
+    hours = SEND_RESTORE_DAYS * 24 if (snapshot / SEND_MARK).exists() else RESTORE_HOURS
+    return (0 <= time.time() - made <= hours * 3600 and not (snapshot / 'uploaded').exists()
             and not (snapshot / 'reused-from.txt').exists())
+
+
+def mark_send_ready(sess):
+    """SEND_MARK on the download sess is (or was recovered from): its saves are ready to send, so the Send back step may
+    say to delete the PS5's save now. Never a reason for the job to fail."""
+    try:
+        (source_snapshot(sess) / SEND_MARK).touch()
+    except OSError as exc:
+        log('Could not mark the download as ready to send: %r' % exc)
+
+
+def has_story_saves(path):
+    """Whether a download kept on this computer has a story save in its original (orig/): one a download that found no
+    story save on the PS5 (it was deleted there, or never saved) doesn't have."""
+    try:
+        return any(SLOT_RE.fullmatch(p.name) for p in (path / 'orig').iterdir())
+    except OSError:
+        return False
+
+
+def edited_copy(path):
+    """Whether a download (or a recovered copy of one) holds edits saved on this computer: what is listed under mod/
+    (patch_finish, job_repack) or a file put into one of its saves (before-recovery/)."""
+    try:
+        mod = path / 'mod'
+        if mod.is_dir() and (any(mod.glob('*' + SAVED_EDITS[0])) or any(mod.glob('*' + ENCRYPT_PENDING))):
+            return True
+        before = path / 'before-recovery'
+        return before.is_dir() and any(before.iterdir())
+    except OSError:
+        return False
+
+
+KEPT_SEND = {'key': None, 'at': 0.0, 'value': None}
+
+
+def kept_send():
+    """1.60.0 (nostory-160): state.keptSend, for a player who deleted the GTA VI save on the PS5 and has nothing to send
+    open (no download, one with no story save, or one with no edits saved): the download of this PS5 on this computer to
+    send back instead. {'id': what POST /api/open-history and /api/local-open-folder take, 'date': the download's date,
+    'edited': edits saved in it, 'sent': sent back before}, or None. The newest download (or its newest recovered copy)
+    with edits saved and not sent back, when no later download was sent back; else the newest download with a story
+    save, whose saves go back as they were downloaded. Never the download open now. Kept for a few seconds: the page
+    asks for the state every second or two."""
+    with LOCK:
+        if not STATE.get('console') or STATE.get('localEdit'):
+            return None
+        active = STATE.get('session')
+        history = snapshot_history()
+    open_snap = source_snapshot(Path(active)).name if active else None
+    key = (STATE['console'].get('hostId'), open_snap, tuple(sorted(history)))
+    if KEPT_SEND['key'] == key and time.monotonic() - KEPT_SEND['at'] < 5:
+        return KEPT_SEND['value']
+    edited = fallback = None
+    for name, path in sorted(history.items(), reverse=True):
+        if name == open_snap or not has_story_saves(path):
+            continue
+        sent = (path / 'uploaded').exists()
+        if fallback is None:
+            fallback = {'id': name, 'date': name, 'edited': False, 'sent': sent}
+        if sent:
+            break                               # sent back: what an older download holds is older than what the PS5 had
+        copies = recovery_copies(path)
+        if copies:
+            edited = {'id': recovery_key(copies[0]), 'date': name, 'edited': True, 'sent': False}
+            break
+        if edited_copy(path):
+            edited = {'id': name, 'date': name, 'edited': True, 'sent': False}
+            break
+    value = edited or fallback
+    KEPT_SEND.update(key=key, at=time.monotonic(), value=value)
+    return value
 
 
 # What a save's edits were and what they changed (its "changes", which the Send step lists) are kept next to it in the
@@ -5100,6 +5180,11 @@ def restore_session(selected_session=None):
     sessions = sorted(p for p in (console_dir() / 'sessions').glob('*') if p.is_dir() and re.fullmatch(r'[0-9]{8}-[0-9]{6}', p.name))
     recovery = None
     automatic = not selected_session
+    if automatic:
+        # 1.60.0 (nostory-160): only a download kept whole with a story save in it. A download tried after the PS5's save
+        # was deleted (no GTA VI save there: no orig/, or no story save in it) was the newest folder, so the restore after
+        # a restart picked it, found nothing, and the download with the player's edits stayed closed.
+        sessions = [p for p in sessions if kept_download(p) and has_story_saves(p)]
     if selected_session and '/' in selected_session:
         recovery = resolve_recovery(selected_session, snapshot_history())
         if not recovery:
@@ -5174,6 +5259,10 @@ def restore_session(selected_session=None):
                 s['applied'], s['changes'] = saved_edits(sess, f.name)
                 s['editedAt'] = saved_edit_date(sess, f.name)
             slots.append(s)
+    if not slots and not skipped and not automatic:
+        # 1.60.0 (nostory-160): a download with no story save (one tried after the PS5's save was deleted) is not opened:
+        # its Edit step said only "No story saves were found in this download", and Send back had nothing to send
+        raise Fail('no_story_slot')
     if automatic and not any(not s.get('decrypt') for s in slots):
         return                                  # nothing decrypted: the Download step offers to decrypt it (_pending_decrypt)
     # 1.57.0: one the player picked from the list opens even with nothing decrypted yet (a download GarlicSaves couldn't
@@ -7582,6 +7671,7 @@ def job_send_prep(target=None):
     user = STATE['user']
     if target and target.lower() != str(user['id']).lower():
         copy_to_user(sess, sess / 'lib', STATE['entryId'], target.lower())
+    mark_send_ready(sess)                       # the delete step may show now: this download comes back after a restart
     stage('send_ready', slotFile=None, slotIndex=None, slotCount=None)
 
 
@@ -7600,6 +7690,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     # 1.56.0: the edited saves are encrypted now, once (encrypt_pending). 1.57.0 (encfirst-157): the Send back step had
     # them encrypted already (job_send_prep), before it showed the delete step, so normally there is none left here
     encrypt_for_send(sess)
+    mark_send_ready(sess)
     user, entry_id = STATE['user'], STATE['entryId']
     if target and target.lower() != str(user['id']).lower():
         entry_id, user = copy_to_user(sess, lib, entry_id, target.lower())
@@ -8172,6 +8263,9 @@ def public_state(polling=False):
                     s['snapshot']['recovery'] = recovery_key(active)
         s.pop('session', None)
         s['hasSession'] = bool(STATE['session'])
+        # 1.60.0 (nostory-160): nothing to send open (no download, or one without edits saved): the download to send
+        # instead, for a player who already deleted the PS5's save
+        s['keptSend'] = None if STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')) else kept_send()
         if s['console']:
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
             rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)

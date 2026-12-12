@@ -9852,5 +9852,16 @@
 "Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "この外観では使えません。服が NPC だけが着るパーツで、Save Garage はそうしたパーツを、動作するセーブが書き方を示している外観にだけ入れます。Jason は今着ている服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。",
 "Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "この外観では使えません。服が NPC だけが着るパーツで、Save Garage はそうしたパーツを、動作するセーブが書き方を示している外観にだけ入れます。Lucia は今着ている服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。",
 "Not for this look: it has no clothes of its own in the game’s data.": "この外観では使えません。ゲームのデータにこの外観自身の服がありません。",
-"Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, use Wear it now with this look in the Outfit editor.": "チェーンだけです。Kodak の Tシャツ、ショートパンツ、スニーカー、腕時計、指輪は彼だけが着るパーツで、Save Garage はそれらのゲームの描画データを確認できないため、Jason は自分の服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。"
+"Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, use Wear it now with this look in the Outfit editor.": "チェーンだけです。Kodak の Tシャツ、ショートパンツ、スニーカー、腕時計、指輪は彼だけが着るパーツで、Save Garage はそれらのゲームの描画データを確認できないため、Jason は自分の服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。",
+"Already deleted the GTA VI save on your PS5?": "PS5のGTA VIのセーブデータをもう削除しましたか？",
+"Your edits are still on this computer, in an earlier download. Open it, then send it back to the PS5.": "編集内容はまだこのコンピューターの以前のダウンロードに残っています。それを開いてから、PS5に送り返してください。",
+"Save Garage keeps every download on this computer. Open your last download and send it back: the PS5 gets your saves as they were when you downloaded them.": "Save Garageはすべてのダウンロードをこのコンピューターに保管しています。最後のダウンロードを開いて送り返してください。PS5にはダウンロードしたときのままのセーブデータが戻ります。",
+"Don’t download again until the PS5 has a GTA VI save: a download now finds nothing to edit.": "PS5にGTA VIのセーブデータが戻るまで、もう一度ダウンロードしないでください。今ダウンロードしても編集するものが見つかりません。",
+"Open it to send": "開いて送る",
+"Send this download back unchanged: the PS5 gets your saves as they were when you downloaded them. Or edit a save first, then send it.": "このダウンロードをそのまま送り返します。PS5にはダウンロードしたときのままのセーブデータが戻ります。または先にセーブデータを編集してから送ってください。",
+"Send it back unchanged": "そのまま送り返す",
+"Your saved edits haven’t been sent to the PS5 yet.": "保存した編集内容はまだPS5に送られていません。",
+"Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "PS5のGTA VIのセーブデータをもう削除しましたか？ダウンロードしないでください。PS5にはもう渡せるセーブデータがありません。送り返すのステップから編集内容を送ってください。",
+"Go to Send back": "送り返すへ移動",
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "保存した編集内容はまだPS5に送られていません。PS5のGTA VIのセーブデータをもう削除した場合は、ダウンロードしないでください。送り返すのステップから編集内容を送ってください。それでもダウンロードしますか？"
 }

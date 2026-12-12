@@ -42,6 +42,12 @@ The whole app state, polled about once a second by the UI.
   "localEdit": false,                                 // a decrypted file is open on its own (absent until one has been)
   "draftSession": "a41e09c2d5b7f3e8016c4d9b",         // the open download, the same across restarts (with hasSession)
   "snapshot": {"date": "20261125-074227", "sent": false, "older": false},   // the open download (not with localEdit)
+  "keptSend": {"id": "20261125-074227", "date": "20261125-074227", "edited": true, "sent": false} | null,
+                                                      // 1.60.0: with nothing to send open (no download, or none with edits
+                                                      // saved), the download of this PS5 to send instead, for a player who
+                                                      // deleted the PS5's save: the newest with edits not sent back (id may
+                                                      // be a recovered copy's, "<date>/<copy>"), else the newest with a
+                                                      // story save. Opened with POST /api/open-history {"session": id}
   "recoveredFrom": "9b0c…", "recoveredSlot": "sdimg_SAVEDATASARC0002",        // only in a recovery copy
   "backupReady": true | false | null,                 // the backup check; null while a job runs
   "slots": [{
@@ -1135,7 +1141,7 @@ World tab sets the levels in it).
 | `/api/local-reopen` | `{"id": "…"}` | Opens a file saved on its own again |
 | `/api/local-close` | `{"selectionId": "…"}` | Closes the file open on its own, and brings back what was open before |
 | `/api/local-delete` | `{"kind": "edited" \| "download" \| "recovery", "id": "…"}` | Permanently removes a saved local edit, a download (latest or earlier), or a recovered copy from this computer (loopback only) and returns `{"ok": true, "state": ...}` |
-| `/api/open-history` | `{"session": "…"}` | Opens an earlier download of the PS5 chosen, or a recovery copy of one |
+| `/api/open-history` | `{"session": "…"}` | Opens an earlier download of the PS5 chosen, or a recovery copy of one (1.60.0: `no_story_slot` for one with no story save, such as a download tried after the PS5's save was deleted) |
 | `/api/open-backup-slot` | `{"backup": "…", "name": "…"}` | Opens a save of a download on its own, before a PS5 is chosen |
 | `/api/recover-slot?file=…&source=…&selectionId=…` | The decrypted file | Starts a `recover` job: the file into that save of the open download |
 | `/api/send-prep` | none, or `{"to": "<8-hex user ID>"}` | 1.57.0: gets the save ready to send before the Send back step shows its delete step: a `send-prep` job that encrypts and imports every save edited since it was last encrypted (stages `encrypting`, `preparing`, then `send_ready`; `job.encrypts` as for `/api/upload`) and, with `to`, signs the copy for that account. Checked as `/api/upload` is (`nothing_to_upload`, `bad_request`, `not_signed_in`). GarlicSaves busy or down ends it with that service's code, and the PS5 save stays where it is |
@@ -3018,7 +3024,10 @@ edits puts it back) and makes the copy the open download; its `recovery-source.j
 Save Garage leaves a `.recovery-*` working copy in the console's sessions folder, which the next recovery, or choosing the
 PS5 while no job runs, takes out. After a restart, the recovery in use (`active-recovery.txt`) comes back as a download
 does: within `RESTORE_HOURS` (6) of when it was made, not once its download was sent back, and not from a download used
-again (pull request #33); otherwise the latest download decides.
+again (pull request #33); otherwise the latest download decides. 1.60.0: the latest download kept whole (`orig/`) with a
+story save in it, so a download tried after the PS5's save was deleted never takes the place of the one with the edits;
+and a download whose saves were made ready to send (`send-ready` in its folder, written by `/api/send-prep` and the
+send-back, the point from which the Send back step may say to delete the PS5's save) comes back for 7 days, not 6 hours.
 
 In `state`: `selectionId` changes whenever what is open does (a download, a restore, a recovery, a file opened or
 closed). `/api/patch`, `/api/restore` and `/api/recover-slot` carry it, and one that no longer matches is refused with
