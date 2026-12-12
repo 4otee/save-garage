@@ -9553,5 +9553,6 @@
 "Close Save Garage completely and start it again.": "Beende Save Garage vollständig und starte es neu.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Wenn es wieder passiert, lade den neuesten Installer oder die neueste ZIP-Datei herunter und installiere sie über diese Kopie. Deine Spielstände und Einstellungen bleiben erhalten.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Prüfe, ob dein Virenschutz Dateien im Ordner von Save Garage in Quarantäne verschoben oder blockiert hat. Wenn ja, stelle sie wieder her oder lass Save Garage zu und installiere es dann erneut.",
-"Hide this message": "Diese Meldung ausblenden"
+"Hide this message": "Diese Meldung ausblenden",
+"This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "Dieses Outfit enthält Teile, die nur NPCs tragen können, deshalb lässt das Spiel einen gespeicherten Outfitplatz leer. Verwende stattdessen den NPC-Look."
 }

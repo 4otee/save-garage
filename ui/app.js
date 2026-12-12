@@ -9242,7 +9242,8 @@
     const picked = pick?.preset === p.id, n = p.kits.face + p.kits.hair + p.kits.body;
     const use = picked ? `<span class="of-srow-state is-on">${esc('Picked')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
       : `<button type="button" class="btn small" data-act="cl-use" data-who="${who}" data-id="${esc(p.id)}" ${on ? '' : 'disabled'}>${ic('user')}<span>${esc('Use this look')}</span></button>`;
-    const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room ? '' : 'disabled'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
+    const npc = !!p.outfit && clNpcN(p) > 0;      // 1.60.0 (npcslot, GitHub #312): pieces only NPCs can wear, so not offered
+    const outfit = p.outfit ? `<button type="button" class="btn small quiet" data-act="cl-outfit" data-who="${who}" data-id="${esc(p.id)}" ${on && room && !npc ? '' : 'disabled'} title="${esc(T(npc ? CL_NPC_SLOT : room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('hanger')}<span>${esc('Add the outfit to a free slot')}</span></button>` : '';
     const notes = [];
     if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
     if (p.confirmed) notes.push(`<li>${esc('Matches a save confirmed working on PS5 and Xbox.')}</li>`, ...CL_TIPS.map(t => `<li>${esc(t)}</li>`));   // charlooks CW: the look of a working save, and what players do to see it
@@ -9253,7 +9254,8 @@
     // 1.58.0 (playaswrite): a story character whose skin in the game's data is the player's own: head, face and hair only
     if (p.faceOnly && p.kind !== 'people') notes.push(`<li>${esc(who === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.')}</li>`);
     if (p.kind === 'people') notes.push(`<li>${esc(who === 'jason' ? 'One face of this kind of person, face and hair only: Jason’s own body and skin stay.' : 'One face of this kind of person, face and hair only: Lucia’s own body and skin stay.')}</li>`);
-    const nLeft = clLeftN(p);
+    if (npc) notes.push(`<li class="cl-npcslot">${esc(CL_NPC_SLOT)}</li>`);
+    const nLeft = npc ? 0 : clLeftN(p);           // what the free slot leaves out: said only when the slot is offered
     if (nLeft) notes.push(`<li>${esc(nLeft === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(nLeft)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
     return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span>${clProven(p) ? '' : ` ${CL_TAG[clStatus(p)](p)}`}</span>
         <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(clOutfitN(p))} pieces`)}` : ''}</span>
@@ -9270,6 +9272,12 @@
     ? {...p.outfit, kits: p.outfit.kits.split(' ').filter(Boolean).map(x => [x.slice(0, 8), x.length > 8 ? x.slice(9) : '44e21c90'])} : p?.outfit || null);
   const clOutfitN = p => (!p?.outfit ? 0 : typeof p.outfit.kits === 'string' ? p.outfit.kits.split(' ').filter(Boolean).length : p.outfit.kits.length);
   const clLeftN = p => (Array.isArray(p?.left) ? p.left.length : Number(p?.left) | 0);
+  // 1.60.0 (npcslot, GitHub #312): an outfit with a piece only NPCs can wear (the engine's 'npcOnly', charlooks.npc_only:
+  // not a catalogue item for the character) saved fine, but a PS5 player found the slot empty in the game (Jason's
+  // Finalchapter boss and guard outfits, 1.59.3). "Add the outfit to a free slot" is off for such a look and says why;
+  // the look itself (Use this look) still works and is unchanged.
+  const clNpcN = p => (Array.isArray(p?.npcOnly) ? p.npcOnly.length : Number(p?.npcOnly) | 0);
+  const CL_NPC_SLOT = 'This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.';
   const CL_GROUPS = [['story', 'Story characters'], ['people', 'Other people']];
   const clGroup = p => (p.kind === 'people' ? 'people' : 'story');
   const clSort = list => [...list].sort((a, b) => (!!b.confirmed - !!a.confirmed) || (clGroup(a) === clGroup(b) ? 0 : clGroup(a) === 'story' ? -1 : 1)
@@ -9535,6 +9543,7 @@
       if (!wdExp()) return;
       const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
       if (!p?.outfit) return;
+      if (clNpcN(p)) { toast(T(CL_NPC_SLOT)); return; }
       if (!oeChar(s.file, who)) await oeLoad(s.file);
       const oc = oeChar(s.file, who), slot = mdFreeSlot(s.file, who);
       if (!oc || oc.problem) { toast(oeErr[oc?.problem] || 'The Outfit editor can’t read this save’s outfits.', 'error'); return; }

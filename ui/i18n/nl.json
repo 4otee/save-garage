@@ -9553,5 +9553,6 @@
 "Close Save Garage completely and start it again.": "Sluit Save Garage helemaal af en start het opnieuw.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Gebeurt het steeds weer, download dan de nieuwste installer of zip en installeer die over deze kopie. Je saves en instellingen blijven bewaard.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Controleer of je antivirus geen bestanden in de map van Save Garage in quarantaine heeft gezet of heeft geblokkeerd. Zo ja, zet ze terug of sta Save Garage toe, en installeer het daarna opnieuw.",
-"Hide this message": "Dit bericht verbergen"
+"Hide this message": "Dit bericht verbergen",
+"This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "Deze outfit gebruikt stukken die alleen NPC’s kunnen dragen, dus laat de game een opgeslagen outfitslot leeg. Gebruik in plaats daarvan de NPC-look."
 }

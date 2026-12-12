@@ -224,7 +224,9 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   replaces a colour too). Everything else in the record stays where it was, byte for
   byte (garments, piercings, tattoos and make-up she bought, nails, first-person hands, body hair). The outfit part is
   not written here: the page puts the character's outfit into a free saved-outfit slot through the Outfit editor (with
-  "Allow pieces the game hasn't written", as the costume looks), so all its checks apply.
+  "Allow pieces the game hasn't written", as the costume looks), so all its checks apply. 1.60.0 (npcslot, GitHub
+  #312): only an outfit whose every piece is slot_wearable() (a catalogue item for the character); one with a piece
+  only NPCs can wear ('npcOnly' in read()) is not offered, as the game left such a slot empty on a PS5.
   RESTORE: read() gives the character's look records as they are when no preset kit is in them ('own': the records and
   the file's size); the page keeps that copy (this browser) before the first look is written, and {'restore':
   {'records': {slot: [[kit, state]]}, 'size': n}} writes it back, kit for kit, and gives the file the copy's length
@@ -1107,16 +1109,39 @@ def plan(t, who, choice):
     return out
 
 
+def slot_wearable(who, kit):
+    """Whether a piece of a look's outfit is one a saved-outfit slot of the player keeps (1.60.0, npcslot, GitHub #312):
+    a catalogue wardrobe item for this character (items.ITEMS layer 4 with its code: the clothes the player buys and
+    owns), one Save Garage can give (not items.OWNER_ONLY). Any other piece is the other character's own (its ped data
+    only: research/npcreskin/01-decode.md "none (NPC-only)"); in a saved outfit such pieces haven't stayed on a player,
+    and a PS5 player found the slot empty in the game (1.59.3, Jason's Finalchapter boss and guard outfits). The look
+    itself (the swap, and a confirmed look's clothes in the outfit she wears) is a different write and does work."""
+    try:
+        g = int(kit, 16)
+    except (TypeError, ValueError):
+        return False
+    e = items.ITEMS.get(g)
+    return bool(e and e.get('l') == 4 and items.WHO_CODE[who] in e.get('c', '') and g not in items.OWNER_ONLY)
+
+
+def npc_only(who, kits):
+    """The pieces of an outfit ([[kit, state]]) that aren't slot_wearable(): the page doesn't offer such an outfit for a
+    free saved-outfit slot and says why (1.60.0, npcslot)."""
+    return [list(k) for k in kits if not slot_wearable(who, k[0])]
+
+
 def _short(p):
     """read()'s entry for a generated look (1.58.0), short (a thousand of them): its outfit's kits as one string ('item'
-    or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count."""
+    or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count, and (1.60.0,
+    npcslot) how many of its pieces only NPCs can wear (npc_only) as 'npcOnly'."""
     kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
     return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
             'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p),
             'kits': {g: len(p[g]) for g in GROUPS}, 'parts': [g for g in GROUPS if p.get(g)],
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
-            'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES)}
+            'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES),
+            'npcOnly': len(npc_only(p['who'], kits))}
 
 
 _GEN = None
@@ -1152,7 +1177,8 @@ def cache_missing(t, who):
 
 def read(b, lazy=False):
     """{'presets': {who: [{'id', 'name', 'about', 'model', 'src', 'outfits', 'kits': {group: n}, 'outfit': {'kits',
-    'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'gen': generated (1.58.0),
+    'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'npcOnly': [[kit, state]]
+    (the outfit's pieces only NPCs can wear, npc_only(): 1.60.0, npcslot), 'gen': generated (1.58.0),
     'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0), 'playerConfirmed': {'platform', 'note',
     'source'} when players reported it working (PLAYER_CONFIRMED, 1.59.0; absent otherwise), 'fromSave': True for a
     community save's look (COMMUNITY, 1.59.1; absent otherwise)}]}, 'characters': {who:
@@ -1174,6 +1200,7 @@ def read(b, lazy=False):
                                     'kits': {g: len(p[g]) for g in GROUPS},
                                     'outfit': {'kits': kits, 'label': 'cbe62f7c', 'flag': 0, 'allowUnwritten': True} if kits else None,
                                     'left': [k for k in p['outfit'] if k[1] not in OUTFIT_STATES],
+                                    'npcOnly': npc_only(who, kits),
                                     'confirmed': bool(p.get('confirmed')), 'tested': proven(p), 'note': p.get('note'),
                                     'parts': [g for g in PARTS if p.get(g)],
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
