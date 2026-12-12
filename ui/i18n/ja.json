@@ -9878,5 +9878,8 @@
 "The game keeps one at most, and none beside hair the barber doesn't sell.": "ゲームが保持するのは最大1つで、理髪店で売っていない髪の横には1つも保持しません。",
 "Putting her own look back doesn't return them; the barber sells them again.": "本人の外観に戻しても、それらは戻りません。理髪店でまた買えます。",
 "Putting his own look back doesn't return them; the barber sells them again.": "本人の外観に戻しても、それらは戻りません。理髪店でまた買えます。",
-"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: 理髪店の髪型の行（{1}）は戻しませんでした。{2}の外観の保存済みコピーの髪は理髪店で売っていない髪で、ゲームはその横に行を保持しないためです（行があるとポニーテールとピアスが戻ったとプレイヤーから報告されています）。"
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: 理髪店の髪型の行（{1}）は戻しませんでした。{2}の外観の保存済みコピーの髪は理髪店で売っていない髪で、ゲームはその横に行を保持しないためです（行があるとポニーテールとピアスが戻ったとプレイヤーから報告されています）。",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "実験的。プレイヤーがPS5でテスト済み：バッグは最大{0}個。地面に置いたバッグは一度に{1}個までしか残りません。",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "上で{0}、{1}、{2}、{3}、{4}スロットのいずれかを選ぶと、この乗り物にトランクを追加します。",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "トランクはそのままにしました。{0}スロットのトランクには「実験的」が必要です："
 }

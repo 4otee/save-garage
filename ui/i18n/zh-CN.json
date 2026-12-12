@@ -9881,5 +9881,8 @@
 "The game keeps one at most, and none beside hair the barber doesn't sell.": "游戏最多保留一行，在理发店不卖的头发旁边则一行都不保留。",
 "Putting her own look back doesn't return them; the barber sells them again.": "恢复她原来的外观不会把它们放回；理发店会再次出售。",
 "Putting his own look back doesn't return them; the barber sells them again.": "恢复他原来的外观不会把它们放回；理发店会再次出售。",
-"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}：理发店发型行（{1}）没有放回，因为 {2} 外观的保存副本中的头发是理发店不卖的，游戏不会在它旁边保留行（玩家看到有这样一行时，马尾和穿孔会回来）。"
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}：理发店发型行（{1}）没有放回，因为 {2} 外观的保存副本中的头发是理发店不卖的，游戏不会在它旁边保留行（玩家看到有这样一行时，马尾和穿孔会回来）。",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "实验性，已由一位玩家在 PS5 上测试：最多 {0} 个包；地上同时只会留下 {1} 个放下的包。",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "在上方选择 {0}、{1}、{2}、{3} 或 {4} 个槽位，为此载具添加后备箱。",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "后备箱保持原样，{0} 槽位的后备箱需要开启“实验性”："
 }

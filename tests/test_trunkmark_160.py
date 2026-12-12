@@ -244,7 +244,7 @@ class TheTrunksTab(unittest.TestCase):
         self.assertIn("${st.dirty ? `<span class=\"gtr-pill is-edited\">Unsaved edit</span>` : st.staged ? ", body)
         self.assertIn("T('Saved edit')", body)
         self.assertIn('const none = gaTrunkNone(s.file, sel), noneSizes = none && !gaExpSaved();', body)
-        self.assertIn('(noneSizes ? [] : cat.sizes || [0, 2, 4, 6, 10])', body)
+        self.assertIn('[...(noneSizes ? [] : cat.sizes || [0, 2, 4, 6, 10]), ...sizes16]', body)   # trunk16: 16 after
         self.assertIn('${st.staged ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset"', body)
         act = JS[JS.index('  function gaTrunkAct(b) {'):JS.index('  function panelGarage(s) {')]
         self.assertEqual(act.count('gaTrunkResize(gaTrunkEnsure(s.file, v), '), 2)
