@@ -76,7 +76,9 @@ class Data(unittest.TestCase):
     def test_names_status_and_no_duplicates(self):
         """One look each, over the generated one: the name, 'community', never confirmed or proven; read() gives
         'fromSave' and 'tested' False and the generated list no longer has them. Nicole credits the save's creator and
-        is "Not tested yet"; Niko Bellic (1.60.0) is the confirmed recipe, "Confirmed on PS5 (community)", no creator."""
+        is "Not tested yet"; Niko Bellic (1.60.0) is the confirmed recipe, "Confirmed on PS5 (community)", no creator.
+        1.60.0 (testedflips): players have seen Nicole in the game on a PS5, so she is "Confirmed by players" (no label
+        of her own) with the note about the scars and smudged make-up they saw."""
         r = L.read(MS.save())
         for who, pid in LOOKS.items():
             p = L.PRESETS[(who, pid)]
@@ -90,8 +92,11 @@ class Data(unittest.TestCase):
             self.assertEqual((e[0]['name'], e[0]['src'], e[0]['fromSave'], e[0]['tested'], e[0]['confirmed']),
                              (NAMES[pid], 'community', True, False, False))
             if who == 'lucia':
-                self.assertIsNone(L.player_confirmed(p))
-                self.assertNotIn('playerConfirmed', e[0])
+                pc = {'platform': 'PS5', 'note': 'Some players see scars and smudged make-up on her',
+                      'source': L.PLAYER_CONFIRMED['nicole']['source']}
+                self.assertEqual(L.player_confirmed(p), pc)
+                self.assertEqual(e[0]['playerConfirmed'], pc)
+                self.assertNotIn('label', e[0]['playerConfirmed'])
             else:
                 self.assertEqual(e[0]['playerConfirmed']['label'], 'Confirmed on PS5 (community)')
             self.assertIn('outfit', e[0]['parts'])
@@ -183,7 +188,7 @@ class Write(unittest.TestCase):
             d = data(who)
             out, log = go(b, who, preset=LOOKS[who])
             self.assertEqual(log[0]['parts'], list(L.PARTS))
-            self.assertEqual((log[0]['confirmed'], log[0]['tested'], log[0]['players']), (False, False, False))
+            self.assertEqual((log[0]['confirmed'], log[0]['tested'], log[0]['players']), (False, False, True))   # testedflips
             recs, worn, cache, ptr = state(out, who)
             kits = look_kits(who)
             self.assertTrue(kits <= set(recs[MS.LOOK]), (who, kits - set(recs[MS.LOOK])))     # the base look record

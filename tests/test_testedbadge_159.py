@@ -88,7 +88,7 @@ const A = ctx.api, out = {rows: {}};
 const rows = h => Object.fromEntries([...h.matchAll(/<li class="of-srow[^"]*" data-clid="([^"]+)">([\s\S]*?)<\/li>\s*(?=<li class="(?:of-srow|cl-group-h)|<\/ul>)/g)]
   .map(m => [m[1], m[2].includes('<risk:caution>')]));
 (async () => {
-  for (const [who, q] of [['jason', 'cal'], ['jason', ''], ['lucia', ''], ['lucia', 'andrea'], ['lucia', 'mandy']]) {
+  for (const [who, q] of [['jason', 'cal'], ['jason', ''], ['lucia', ''], ['lucia', 'andy'], ['lucia', 'andrea'], ['lucia', 'mandy']]) {
     ctx.S.wd.clQ = q;
     Object.assign(out.rows, rows(A.wdCharLooksStage({file: 'f'}, who)));
   }
@@ -96,6 +96,9 @@ const rows = h => Object.fromEntries([...h.matchAll(/<li class="of-srow[^"]*" da
   await A.onCharLooks('cl-use', {dataset: {who: 'jason', id: 'cal'}});
   await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'vicki'}});
   out.review = A.clReview(ctx.D.charLooks, 'f');
+  ctx.D = {};
+  await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'andy'}});
+  out.reviewAndy = A.clReview(ctx.D.charLooks, 'f');
   ctx.D = {};
   await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'andrea'}});
   out.reviewAndrea = A.clReview(ctx.D.charLooks, 'f');
@@ -122,20 +125,24 @@ class Page(unittest.TestCase):
 
     def test_cards(self):
         """A hand-made untested look (Cal, GitHub #331) has the tag, in a search and in the grouped list; the proven
-        ones don't."""
+        ones don't. 1.60.0 (testedflips): nor does a look players confirmed (Andrea on Lucia, charlooks.PLAYER_CONFIRMED),
+        which says "Confirmed by players" instead."""
         rows = self.r['rows']
         self.assertIs(rows.get('cal'), True)
-        self.assertIs(rows.get('andrea'), True)
+        self.assertIs(rows.get('andy'), True)
+        self.assertIs(rows.get('andrea'), False)
         for pid in ('mandy', 'vicki', 'tal_sr', 'valentina'):
             self.assertIs(rows.get(pid), False, pid)
         self.assertGreater(len(rows), 60)
+        players = {pid for pid, e in L.PLAYER_CONFIRMED.items() if e.get('who') in (None, 'lucia')}
         for pid, tagged in rows.items():
-            self.assertIs(tagged, ('lucia', pid) not in PROVEN, pid)
+            self.assertIs(tagged, ('lucia', pid) not in PROVEN and pid not in players, pid)
 
     def test_lists_of_edits(self):
         self.assertEqual(self.r['review'], [{'label': 'Lucia will look like Vicki', 'plain': 'Experimental'},
                                             {'label': 'Jason will look like Cal', 'plain': 'Experimental, not tested yet'}])
-        self.assertEqual(self.r['reviewAndrea'], [{'label': 'Lucia will look like Andrea', 'plain': 'Experimental, not tested yet'}])
+        self.assertEqual(self.r['reviewAndy'], [{'label': 'Lucia will look like Andy', 'plain': 'Experimental, not tested yet'}])
+        self.assertEqual(self.r['reviewAndrea'], [{'label': 'Lucia will look like Andrea', 'plain': 'Experimental, confirmed by players'}])
         self.assertEqual([x['value'] for x in self.r['sent']],
                          ['Experimental, not tested yet', 'Experimental, not tested yet', 'Experimental', 'Experimental'])
 
