@@ -15,8 +15,8 @@ THE TABLES (section e4fcc5fa, CodeSaveBlock; unchanged from collectibles.py)
 
 WHICH KEY IS WHICH (names are joaat of lower-case strings; '#' = members of a numbered family whose prefix is not
 cracked, grouped by inverting joaat over the numeric suffix)
-  Unique (722 keys: 430 named, bddb04f2 + 3 probable magazines, 146 in the scan family, 30 Kenton treasures,
-          15 Wyman shells, 97 unidentified)
+  Unique (722 keys: 430 named, 13 books and comics (bddb04f2 + BOOKS), 146 in the scan family, 30 Kenton
+          treasures, 15 Wyman shells, 85 unidentified; the 3 'probable' magazines are named magazines now)
     basketballhoop0..99 ..................... 100  hoops (hoops.py)
     pinkflamingoslocation001a..107a (+18) ... 125  COCAINE FLAMINGOS
     streetartaholtrashloc001..112 ........... 112  Ahol Street Art (no checklist line)
@@ -41,9 +41,10 @@ cracked, grouped by inverting joaat over the numeric suffix)
                                                    owner's completed playthrough (all 30, nothing else in state 7),
                                                    found in one dive session in VIC (stateFlags 5 there)
     WYMAN_SHELLS_ALL (15 unnamed keys) ....... 15  the shells of Wyman's Classic Car Collection (1.55.0, WYMAN'S SHELLS)
-    97 others (in small one-digit families and un-numbered) ... not identified (the 5 playlist posters,
-                                                   6 Jason styles and ~15 magazines, books and comics are among them
-                                                   or in the scan family)
+    MAGAZINE_BOOKS (12 unnamed keys) ......... 12  books and comics (1.60.0, BOOKS AND COMICS below)
+    85 others (in small one-digit families and un-numbered) ... not identified (the 5 playlist posters,
+                                                   6 Jason styles and the last 3 books and comics are among them or in
+                                                   the scan family)
   Infinite (887 entries, 886 keys)
     480 keys without numeric suffix ......... 480  COLLECTIBLE CARDS
     golddoubloonlocation001..099 ............. 99  Gold Doubloons pickups (none found in these saves)
@@ -51,7 +52,8 @@ cracked, grouped by inverting joaat over the numeric suffix)
     # d693c97f + %03d 001..303 .............. 303  METEORITES (bb37d528 = #269 is listed twice; see PICKUPS)
 
 WHAT apply() WRITES
-  magazines  (proven)  8 named + bddb04f2: (0, 0) -> (1, 5), the game's two examples (A0, A1).
+  magazines  (proven)  the 11 named magazines, bddb04f2 and the 12 MAGAZINE_BOOKS: (0, 0) -> (1, 5), the shape the
+             game writes for every one of them (A0, A1 and BOOKS AND COMICS).
   bookswaps  (EXPERIMENTAL, choice['experimental'] has 'bookswaps') collectiblelibrarybook001..007: (1, 5), the
              magazine shape; no book swap was ever read in these saves.
              Both raise totalprogressmade.booksandmagazines to pct32(line + newly found, 30). No counter exists.
@@ -256,8 +258,8 @@ REFUSED (error code -> why; REASONS has the full text)
                              #046 is pinned and nothing in the save tells the others apart.
   waink      split_unknown   no WAiNK key is identified; probably in the same 146-key family.
   playlists  keys_unknown    the 5 posters (4 for The Sniper of La Perle, 1 for The Vault Radio) are not identified.
-  kenton     not_offered     read only (see KENTON): a set is found, returned to Kenton and paid for, and only part
-                             of that is in this section.
+  kenton     kenton_missions experimental, and held back until Kenton's missions are done (KENTON'S MISSIONS): marked
+                             before them, the treasures never spawn and his strand waits for returns that can't come.
 
 KENTON (read; 1.55.0 the key crack was tried and failed)
   The item database names the 36 treasures (Golden Glove 09d9f1b2, Ivory Saint eda94909, ...) with their props
@@ -274,6 +276,50 @@ KENTON (read; 1.55.0 the key crack was tried and failed)
               (foundCounts 3 + 3 + 3 + 1 = 10 of 10); Kenton's payments lifetimemoneyearned.soldkentontreasures
               ($7,100 owner, $7,700 VIC). The 1,000 test edit (fenced.doubloons = 1000) kept the line at 0.0 after the
               game's re-save, so the sale counter alone does not complete a set.
+
+KENTON'S MISSIONS (1.60.0; Discord thread 1581335750933348522, .trepidation: "Some people marked all treasures found
+  and now the Kenton mission is stuck")
+  Kenton's strand: Island Dreams (csc_trh_chart, 617a1865, the story; its dive finds 3 of the 4 N.S. del Ocio pickups,
+  numtimesused.metaldetector 3), then his texts send the wrecks ("Here r the spots man"), the player dives them and
+  brings each wreck's items back ("Return <wreck> items to Kenton"; he pays), then Treasure Hunter - Rivals
+  (csc_trh_rival, 8286bde8) and later Maritime Disputes (csc_trh_plane, 8acced29; "Kenton has more information on the
+  medallions"). The trophy This Was No Boat Accident is "Finish Kenton's last mission".
+  What the 97 distinct saves on the development machine show (research_scratch, saves/, the console sessions,
+  save-garage/data, the community saves; read only):
+    * every save with Rivals played (10 copies of 3 playthroughs: the owner's newest, saves/SARC0001, VIC) has the
+      treasures recovered in play: 30 distinct times over 68 to 219 minutes, numtimesused.metaldetector 32 to 45,
+      lifetimemoneyearned.soldkentontreasures $7,100 to $10,400, the counter 6 or 8. In the owner's newest playthrough
+      Rivals came with the hunt (43 records, story 13.86 %) and Maritime Disputes after it, never before;
+    * no save without the hunt has Rivals (61 with Island Dreams and no treasure found, up to 223 records);
+    * the swept saves (20 with Island Dreams only: one timestamp, timestamp 1, or 30 times within 117 s, which no diver
+      can do; metal detector at 2 or 3) never have Rivals, and the two played on after the sweep stayed stuck: a
+      player's save swept on 22 Nov and played 5.8 days more (176 records) and another swept on 28 Nov and played 4
+      days more (178 records) still have no Rivals, the counter at 1 and 0 (the Ocio set alone), $200 and $0 paid. So
+      the game counts a set on its own return at Kenton's shop, not from this table: a treasure already marked
+      returned never spawns at its wreck, nothing can be brought back, and the strand waits for returns that can't
+      come. saves/SARC0009 has Rivals and Maritime Disputes with treasures at (1, 5), but both missions' best times
+      are 0 with medal 4 (written by a tool, not played), so it doesn't count against this.
+  So 'kenton' is held back (code kenton_missions; read() reports kentonGate) until the save has both missions'
+  completion records (KENTON_MISSIONS); 'everything' leaves it out and logs kenton_left_out. A save whose records
+  can't be read stays held.
+  The way out (experimental 'kentonback', choice['repair'] 'kenton_back'), offered only while the gate is shut: every
+  Kenton treasure and Ocio pickup a bulk edit marked (timestamp 1 or below, a timestamp SWEEP_MIN entries share, or a
+  treasure with KENTON_BURST found treasures within KENTON_BURST_S seconds of it: the owner's dives reach 11, the
+  sweeps 30) goes back to all zero, the counter goes down to what the items still found back (the checklist's own
+  rule: the Ocio set when its pickups hold 10 doubloons, and a set per 6 treasures), never up, and the line follows
+  (pct32(min(n, 5), 5)). Treasures the player brought back keep their own times. Not tested on a PS5: whether the
+  treasures spawn at their wrecks again and Kenton takes them.
+
+BOOKS AND COMICS (1.60.0; Discord, red.john666: Save Garage gave 25 of 30)
+  The line counts 34 (11 magazines, 12 books, 4 comics, 7 book swaps), 30 needed; up to 1.59 only 19 keys were
+  identified (11 + bddb04f2 + 7 book swaps), so a save got 30 only with the player's own finds. Every unnamed unique key
+  the game writes found with timestamp 1, the magazine shape, in the game-written saves on the development machine is
+  one of 12 keys (MAGAZINE_BOOKS), and in all 80 saves that aren't bulk-edited 100% saves (8 distinct states with books
+  found) their number is exactly the line less the magazines and book swaps found (saves/SARC0001: 26 = 11 + 3 + 12;
+  SARC0005: 12 = 4 + 8; SARC0002: 6 = 1 + 5; community saves: 2 = 0 + 2, 3 = 1 + 2, 6 = 3 + 3, 18 = 8 + 7 + 3). No other
+  unnamed key is ever at timestamp 1 outside the bulk-edited 100% saves (all 97 unnamed keys at 1 there). So they are the books and comics the players found, and 'magazines' writes them as it writes
+  the magazines. 3 books or comics are still unidentified (34 - 31): read() reports them as 'notIdentified', and the
+  line reaches 30 with the experimental book swaps, or with any 3 of the 34 the player found.
 
 THE SCAN FAMILY AND THE MISSIONS (1.52.0; Discord, aliamin2006, Save Garage 1.50.0, PS5)
   After the Completion tab's WAiNK pick (scantargets: all 146 keys -> (save time, 5)) on a save where Wyman's Classic
@@ -333,6 +379,7 @@ import carddata
 import checklist
 import discovery
 import gangs
+import tasks
 
 FEATURE = 'collectibles'
 SEC = 0xe4fcc5fa
@@ -391,7 +438,13 @@ FLAMINGOS = {s: fl.joaat('pinkflamingoslocation' + s) for s in FLAMINGO_SUFFIXES
 MAGAZINE_TOPICS = ('cars', 'conspiracy', 'fishing', 'fitness', 'guns', 'prepper', 'superrich', 'wealth',
                    'maleporno', 'femaleporno', 'spanishgossip')
 MAGAZINES = {t: fl.joaat('collectiblemagazine' + t) for t in MAGAZINE_TOPICS}
-MAGAZINE_UNNAMED = {'bddb04f2': 0xbddb04f2}               # the A1 find that moved the line 1 -> 2: a book or comic
+# 1.60.0 (BOOKS AND COMICS): the books and comics the game writes found as (1, 5), read from game-written saves (names
+# not cracked; with bddb04f2, 13 of the 16)
+MAGAZINE_BOOKS = (0x01832c64, 0x224543af, 0x366ba856, 0x4354f2a1, 0x6e69f5f0, 0x71722012, 0x970debe3, 0xb472752c,
+                  0xb62aeacf, 0xdcda07aa, 0xf117fc1a, 0xf23c4e7e)
+# the A1 find that moved the line 1 -> 2 (a book or comic), then the 12 above: labelled by their hex ids
+MAGAZINE_UNNAMED = dict([('bddb04f2', 0xbddb04f2)] + [('%08x' % k, k) for k in MAGAZINE_BOOKS])
+MAGAZINE_LINE_TOTAL = 34                                  # 11 magazines + 12 books + 4 comics + 7 book swaps (30 needed)
 MAGAZINE_PROBABLE = ()                                    # all three earlier 'probable' keys are named magazines now
 BOOKSWAPS = {'%03d' % n: fl.joaat('collectiblelibrarybook%03d' % n) for n in range(1, 8)}
 WATCH_BRANDS = (('blancgiroux', 12), ('crowex', 13), ('novak', 9))
@@ -432,6 +485,10 @@ KENTON_TREASURES = (0x82c98b2b, 0x6582624d, 0xee45df9f, 0xd6057100, 0xdf7ca845, 
                     0x5e98f6be, 0x2b67b3f1, 0x52ca3266, 0x653a219b, 0x521b7e54, 0x0f8ac5dd, 0x6c8870a3, 0x2b02365a,
                     0x4254a188, 0xa539f30a, 0x2708959b, 0x2e399177, 0x6dab17f2, 0xeed658e3)
 KENTON_SETS = ('numcollected', 'collectiblesetscompleted')  # dc34099e, story000: the KENTON SETS COMPLETED counter
+# KENTON'S MISSIONS (1.60.0): the treasures wait for both records (ScriptGameCompletion content id = joaat(mission id))
+KENTON_MISSIONS = (('rival', 0x8286bde8, 'Treasure Hunter - Rivals'),       # csc_trh_rival
+                   ('plane', 0x8acced29, 'Maritime Disputes'))              # csc_trh_plane
+KENTON_BURST, KENTON_BURST_S = 20, 150        # this many found treasures within this many seconds of one: a bulk edit
 CARD_SETS_DONE = ('numcollected', 'sportcardsetscompleted')  # 3207163f, cracked 1.56.0: card sets completed (CARDS BACK)
 CARD_SETS_TURNED_IN = CARD_SETS_DONE                         # its 1.55.0 name (read as 'setsTurnedIn')
 ALL_SETS = ('numcollected', 'allsets')                       # Kenton's sets + the card sets in every game-written save
@@ -495,7 +552,7 @@ CATEGORIES = (
     ('magazinestyles', 'styles', 'experimental', 'unproven_format'),
     ('flamingos', None, 'experimental', 'unproven_format'),
     ('scantargets', 'waink', 'experimental', 'unproven_format'),       # the 146-key family: underwater + WAiNK, not split
-    ('unidentified', None, 'experimental', 'unproven_format'),         # the 97 unnamed unique keys (the 5 posters among them)
+    ('unidentified', None, 'experimental', 'unproven_format'),         # the 85 unnamed unique keys (the 5 posters among them)
     ('kenton', 'kenton', 'experimental', 'unproven_format'),
     ('extras', None, 'experimental', 'unproven_format'),               # Ahol street art, gold doubloons, meteorites
     ('underwater', 'underwater', 'alias', None),
@@ -529,13 +586,16 @@ REASONS = {
                    'unscanned on the in-game map and cannot be rescanned once that activity is over (GitHub #242). This '
                    'family waits only for the story to be complete (GitHub #240; the five Wyman cars gate the unnamed '
                    'keys, not this family, since the shells it watches are among the unnamed keys). Experimental.',
-    'unidentified': 'The 97 unique keys no group names (the 5 playlist posters, 6 of Jason\'s styles and some magazines, '
-                    'books and comics are among them). Every one is found in both 100% saves. The 15 shells of Wyman\'s '
+    'unidentified': 'The 85 unique keys no group names (the 5 playlist posters, 6 of Jason\'s styles and the last 3 books '
+                    'and comics are among them). Every one is found in both 100% saves. The 15 shells of Wyman\'s '
                     'Classic Car Collection are never marked (WYMAN\'S SHELLS). Experimental.',
     'kenton': 'The 30 treasures of the five other wrecks (stateFlags 7 once returned, as the game writes it) and the four '
               'N.S. del Ocio doubloon pickups (3 + 3 + 3 + 1 = 10), numcollected.collectiblesetscompleted = 6 and the line '
               'at 100. Kenton\'s payment (lifetimemoneyearned.soldkentontreasures) is not written: no money is made up. '
-              'The sets show as completed; whether the game also wants them handed over is not known. Experimental.',
+              'The sets show as completed; whether the game also wants them handed over is not known. Held back until '
+              'the save has Treasure Hunter - Rivals and Maritime Disputes: marked before them, the treasures never '
+              'spawn at their wrecks and Kenton\'s missions wait for returns that can\'t come (KENTON\'S MISSIONS). '
+              'Experimental.',
     'extras': 'Collectibles with no checklist line: the 112 Ahol street-art spots, the 99 gold doubloon pickups and the 303 '
               'meteorites (the second listing of bb37d528 stays empty, as in the 100% saves), written as the game '
               'writes a pickup, with numcollected.collectibles and the Ahol map category (see PICKUPS); they are not '
@@ -629,6 +689,54 @@ def scan_gate(tabs, st, category='scantargets'):
     waiting = (['story'] if 'story' in needs and not (story is not None and story >= 99.999) else []) \
         + (['wyman'] if 'wyman' in needs and not all(cars.values()) else [])
     return {'open': not waiting, 'waitingFor': waiting, 'storyPercent': story, 'wymanCars': cars, 'category': category}
+
+
+def kenton_gate(s):
+    """Whether Kenton's treasures may be marked (KENTON'S MISSIONS): {'open', 'waitingFor': the KENTON_MISSIONS ids
+    without a completion record, or ['records'] when the save's records can't be read, 'missions': [{'id', 'title',
+    'done'}]}."""
+    try:
+        done = {h for h, _ in tasks.records(s)}
+    except (fl.money.SaveError, ValueError, KeyError, TypeError, IndexError, AttributeError):   # FeatureError too
+        done = None
+    missions = [{'id': m, 'title': t, 'done': done is not None and h in done} for m, h, t in KENTON_MISSIONS]
+    waiting = ['records'] if done is None else [m['id'] for m in missions if not m['done']]
+    return {'open': not waiting, 'waitingFor': waiting, 'missions': missions}
+
+
+def _kenton_swept(tabs, stamps):
+    """[(table, key)] of the Kenton treasures and Ocio pickups a bulk edit marked found (KENTON'S MISSIONS): timestamp 1
+    or below, a timestamp SWEEP_MIN entries share, or (treasures) KENTON_BURST found treasures within KENTON_BURST_S
+    seconds. Entries the game wrote on a real return keep their own times and are never listed."""
+    tre = {k: _entry(tabs, 'U', tabs['U']['pos'][k][0]) for k in KENTON_TREASURES if k in tabs['U']['pos']}
+    times = [e[0] for e in tre.values() if e[1] in (DONE, RETURNED)]
+    out = []
+    for k, e in tre.items():
+        if e[1] in (DONE, RETURNED) and (e[0] <= 1 or stamps.get(e[0], 0) >= SWEEP_MIN
+                                         or sum(1 for t in times if abs(t - e[0]) <= KENTON_BURST_S) >= KENTON_BURST):
+            out.append(('U', k))
+    for k in DOUBLOONS_OCIO:
+        ps = tabs['I']['pos'].get(k)
+        e = _entry(tabs, 'I', ps[0]) if ps else None
+        if e and e[1] == DONE and (e[0] <= 1 or stamps.get(e[0], 0) >= SWEEP_MIN):
+            out.append(('I', k))
+    return out
+
+
+def _kenton_backed(tabs, edits=None):
+    """The Kenton sets the items still found back, counting the edits queued: the Ocio set once its pickups hold 10
+    doubloons, and one set per 6 treasures found (checklist._kenton's rule)."""
+    def ent(name, k):
+        i = tabs[name]['pos'][k][0]
+        e = list(_entry(tabs, name, i))
+        for n, col in enumerate(COLS[name][1:]):
+            v = (edits or {}).get((name, col), {}).get(i)
+            if v is not None:
+                e[n] = int(v)
+        return e
+    dbl = sum(e[2] for e in (ent('I', k) for k in DOUBLOONS_OCIO if k in tabs['I']['pos']) if e[1] == DONE)
+    tre = sum(1 for k in KENTON_TREASURES if k in tabs['U']['pos'] and ent('U', k)[1] in (DONE, RETURNED))
+    return (1 if dbl >= 10 else 0) + tre // 6
 
 
 def _stamps(tabs):
@@ -856,7 +964,8 @@ def _ahol_map(s):
 
 # ---------------------------------------------------------------------------------------------- read
 def _unnamed_unique(tabs):
-    """The unique keys no group names (97 in every save; the 15 Wyman shells are named since 1.55.0)."""
+    """The unique keys no group names (85 in every save; the 15 Wyman shells are named since 1.55.0, the 12 books and
+    comics since 1.60.0)."""
     known = _known_sets()[0]
     return [k for k in tabs['U']['pos'] if k not in known]
 
@@ -935,7 +1044,8 @@ def read(b):
     cat('magazines', 'MAGAZINES, BOOKS & COMICS FOUND', len(mags), fm, _line(st, 'magazines'),
         {'named': {n: fl.hexid(k) for n, k in MAGAZINES.items()}, 'unnamed': sorted(MAGAZINE_UNNAMED),
          'probable': [fl.hexid(k) for k in MAGAZINE_PROBABLE], 'probableFound': _found(tabs, U, MAGAZINE_PROBABLE)[0],
-         'gameTotal': 34, 'needed': 30, 'identified': len(mags) + len(BOOKSWAPS)})
+         'books': [fl.hexid(k) for k in MAGAZINE_BOOKS], 'gameTotal': MAGAZINE_LINE_TOTAL, 'needed': 30,
+         'identified': len(mags) + len(BOOKSWAPS), 'notIdentified': MAGAZINE_LINE_TOTAL - len(mags) - len(BOOKSWAPS)})
     cat('bookswaps', 'MAGAZINES, BOOKS & COMICS FOUND (book swaps)', len(BOOKSWAPS), fb, _line(st, 'magazines'),
         {'names': 'collectiblelibrarybook001..007', 'gameTotal': 7})
     stamps = _stamps(tabs)
@@ -995,7 +1105,7 @@ def read(b):
     unk_keys = [k for k in tabs[U]['pos'] if k not in _known_sets()[0]]
     gate_unid = scan_gate(tabs, st, 'unidentified')
     held_unid = {'scanGate': gate_unid, 'blocked': None if gate_unid['open'] else 'mission_scans'}
-    cat('unidentified', 'UNIDENTIFIED COLLECTIBLES (97 unnamed unique keys, the playlist posters among them)', len(unk_keys),
+    cat('unidentified', 'UNIDENTIFIED COLLECTIBLES (85 unnamed unique keys, the playlist posters among them)', len(unk_keys),
         _found(tabs, U, unk_keys), {'label': 'UNIQUE PLAYLISTS COMPLETED', 'of': 2, 'percentRowCandidates': _unnamed_pct(st)},
         dict(held_unid, wymanShells={c: _found(tabs, U, ks)[0] for c, ks in WYMAN_SHELLS.items()},
              wymanShellsLeftOut=len(WYMAN_SHELLS_ALL)))
@@ -1016,9 +1126,12 @@ def read(b):
     kl, sets = _line(st, 'kenton'), st.value(*KENTON_SETS)
     t_found = sum(1 for e in tre if e[1] in (DONE, RETURNED)) + sum(1 for e in dbl if e[1] == DONE)
     t_other = sum(1 for e in tre if e[1] not in (0, DONE, RETURNED)) + sum(1 for e in dbl if e[1] not in (0, DONE))
+    k_gate = kenton_gate(s)
+    k_swept = _kenton_swept(tabs, stamps)
     cat('kenton', 'KENTON SETS COMPLETED', len(KENTON_TREASURES) + len(DOUBLOONS_OCIO),
         (t_found, t_other, len(KENTON_TREASURES) - len(tre)), kl,
-        {'counter': sets, 'counterRow': 'numcollected.collectiblesetscompleted',
+        {'kentonGate': k_gate, 'blocked': None if k_gate['open'] else 'kenton_missions',
+         'counter': sets, 'counterRow': 'numcollected.collectiblesetscompleted',
          'counterMatches': None if sets is None or kl['percent'] is None
          else abs(fl.pct32(sets, kl['of']) - kl['percent']) <= 2e-6,
          'treasures': {'entries': len(KENTON_TREASURES), 'found': sum(1 for e in tre if e[1] in (DONE, RETURNED)),
@@ -1044,6 +1157,10 @@ def read(b):
     repairs = {'cardItems': None if card_items is None else {'missing': card_items['missing'], 'held': card_items['held']},
                'cardsBack': None if back_read is None else {'ready': back_read['ready'], 'experimental': True},
                'wymanShells': {'swept': [x['key'] for x in shells if x['swept']], 'experimental': True},
+               # KENTON'S MISSIONS: the bulk-marked treasures and Ocio pickups, only while his missions wait
+               'kentonBack': {'swept': [] if k_gate['open'] else [fl.hexid(k) for _, k in k_swept],
+                              'treasures': 0 if k_gate['open'] else sum(1 for t, _ in k_swept if t == 'U'),
+                              'waitingFor': k_gate['waitingFor'], 'experimental': True},
                'hideoutWatches': {'stuck': [{'owner': h['owner'], 'name': h['name'], 'watch': h['watch']}
                                             for h in hideouts if h['swept'] and not h['taken']], 'experimental': True},
                'magazineStyles': {'unlockable': mag_store['unlockable'], 'toUnlock': mag_store['toUnlock'],
@@ -1064,9 +1181,9 @@ def read(b):
                        'turnedIn': sum(1 for i in range(N_ENTRIES['I']) if _entry(tabs, I, i)[3])},
             'possible': [c['key'] for c in cats if c['state'] == 'proven' and c['found'] < c['entries']],
             'risk': 'medium',
-            'notes': ['Proven: magazines (9 of 34), cards (480), luxury watches (34; garments not added). Experimental: '
-                      'book swaps (7), magazine styles (39), flamingos (125). Refused: underwater, WAiNK, playlists, Kenton.',
-                      'Kenton is read only: its counter (collectible sets completed), the 30 treasures and the doubloons.',
+            'notes': ['Proven: magazines, books and comics (24 of 34), cards (480), luxury watches (34; garments not added). '
+                      'Experimental: book swaps (7), magazine styles (39), flamingos (125), Kenton (once his missions are '
+                      'done). Refused: underwater, WAiNK, playlists.',
                       'Cards a player turned in (turnedIn) are reported; the card-set percentage may follow sets '
                       'turned in rather than cards found, which no save settles.',
                       'DISCOVERED STYLES reaches 70 / 70 only with the watches and the experimental magazine styles (73 keys).',
@@ -1194,9 +1311,11 @@ def _all_found(tabs, edits, name, keys):
     return True
 
 
-REPAIRS = ('card_items', 'wyman_shells', 'hideout_watches', 'cards_back', 'magazine_styles_unlock', 'magazine_styles_back')
+REPAIRS = ('card_items', 'wyman_shells', 'hideout_watches', 'cards_back', 'magazine_styles_unlock', 'magazine_styles_back',
+           'kenton_back')
 REPAIR_EXP = {'wyman_shells': 'wymanshells', 'hideout_watches': 'hideoutwatches',     # repairs only offered as experiments
-              'cards_back': 'cardsback', 'magazine_styles_unlock': 'magstyleunlock', 'magazine_styles_back': 'magstylesback'}
+              'cards_back': 'cardsback', 'magazine_styles_unlock': 'magstyleunlock', 'magazine_styles_back': 'magstylesback',
+              'kenton_back': 'kentonback'}
 MAGSTYLE_BACK_DEFAULT = ['tattoo']                # the group whose store unlock only the game's own scan writes
 
 
@@ -1232,13 +1351,14 @@ def apply(b, choice=None):
                'cards': 'all' | [name | hex, ...] | 'sets_but_one'   the last: CARD SETS (experimental 'cardsets', 'give')
                'watch_items': 'skip',                   required for watches (no watch garments are added)
                'repair': ['card_items' | 'wyman_shells' | 'hideout_watches' | 'cards_back' | 'magazine_styles_unlock'
-                          | 'magazine_styles_back', ...]   (all but card_items experimental: 'wymanshells',
-                                                          'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback')
+                          | 'magazine_styles_back' | 'kenton_back', ...]   (all but card_items experimental:
+                                                          'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock',
+                                                          'magstylesback', 'kentonback')
                'card_sets': 'all' | [team, ...],        with 'cards_back': the sets whose player goes back (CARDS BACK)
                'magstyle_groups': 'all' | [group, ...], with 'magazine_styles_back' (MAGAZINE STYLES; default tattoo)
                'experimental': ['bookswaps', 'magazinestyles', 'flamingos', ...],   required for those
                '<category>': 'all' | [name | hex, ...]} -> (new bytes, log).
-    Refused categories raise their code (see REASONS)."""
+    Refused categories raise their code (see REASONS); 'kenton' named while his missions wait raises kenton_missions."""
     choice = choice or {}
     cats = _categories(choice)
     raw = choice.get('categories', 'all')
@@ -1281,6 +1401,8 @@ def apply(b, choice=None):
             if any(x not in CARD_TEAMS for x in back_sets):
                 raise fl.FeatureError('unknown_card_set')
             back_sets = list(dict.fromkeys(back_sets))
+    if 'kenton_back' in repairs and 'kenton' in cats:        # KENTON'S MISSIONS: marking and putting back are opposite edits
+        raise fl.FeatureError('bad_request')
     mag_back = None
     if 'magazine_styles_back' in repairs:         # MAGAZINE STYLES: marking or unlocking them and putting them back are opposite edits
         if 'magazinestyles' in cats or 'magazine_styles_unlock' in repairs:
@@ -1313,6 +1435,12 @@ def apply(b, choice=None):
             raise fl.FeatureError('mission_scans')
         cats.remove(held_cat)                     # 'everything': left out (THE SCAN FAMILY AND THE MISSIONS)
         gate_log.append({'what': held_cat + '_left_out', 'code': 'mission_scans', 'waitingFor': gate['waitingFor']})
+    k_gate = kenton_gate(s) if 'kenton' in cats or 'kenton_back' in repairs else None
+    if 'kenton' in cats and not k_gate['open']:  # KENTON'S MISSIONS: named, refused; in 'everything', left out
+        if any('kenton' in ALIASES.get(x, (x,)) for x in names):
+            raise fl.FeatureError('kenton_missions')
+        cats.remove('kenton')
+        gate_log.append({'what': 'kenton_left_out', 'code': 'kenton_missions', 'waitingFor': k_gate['waitingFor']})
     sels, plan = {}, None
     for c in cats:
         if c in NO_SELECT:
@@ -1372,6 +1500,17 @@ def apply(b, choice=None):
                     'kept': [n for g in mag_back for n in sorted(MAGSTYLES) if n[:-3] == g and n not in back
                              and _found(tabs, 'U', [MAGSTYLES[n]])[0]]})
 
+    k_back = None
+    if 'kenton_back' in repairs:                  # KENTON'S MISSIONS: the bulk-marked treasures back, while his missions wait
+        reset = [] if k_gate['open'] else _kenton_swept(tabs, stamps)
+        for name, k in reset:
+            _reset(tabs, name, tabs[name]['pos'][k][0], edits)
+        cur = st.value(*KENTON_SETS)
+        new = cur if cur is None or not reset else min(cur, _kenton_backed(tabs, edits))
+        k_back = {'what': 'kenton_back', 'experimental': True, 'label': "Kenton's treasures put back at their wrecks",
+                  'treasures': sum(1 for t, _ in reset if t == 'U'), 'ocioPickups': sum(1 for t, _ in reset if t == 'I'),
+                  'reset': [fl.hexid(k) for _, k in reset], 'counter': [cur, new], 'waitingFor': k_gate['waitingFor']}
+        log.append(k_back)
     back_log, back_items, back_cards = None, [], 0
     if back_sets is not None:                     # CARDS BACK: one player per set back to never found
         rows = _back_rows(b)
@@ -1479,6 +1618,10 @@ def apply(b, choice=None):
         for row in (0x66d7b9dd, 0x69ed6abb):           # which is the flamingos and which the playlists is not known: both are 100
             put(TP, row, 100.0, 'Cocaine flamingos / unique playlists, part of 100% completion')
         log[:] = [x for x in log if x.get('what') != 'flamingo_percent_not_written']
+    if k_back and k_back['reset'] and k_back['counter'][1] is not None:   # the counter down to what the items still
+        if k_back['counter'][1] != k_back['counter'][0]:                    # found back, and the line after it
+            put(KENTON_SETS[0], KENTON_SETS[1], k_back['counter'][1], 'Kenton sets completed')
+        put(TP, 'soldkentontreasures', fl.pct32(min(k_back['counter'][1], 5), 5), 'Kenton sets, part of 100% completion')
     if 'kenton' in cats and _all_found(tabs, edits, 'U', KENTON_TREASURES) and _all_found(tabs, edits, 'I', DOUBLOONS_OCIO):
         if (st.value(*KENTON_SETS) or 0) < 6:
             put(KENTON_SETS[0], KENTON_SETS[1], 6, 'Kenton sets completed')
