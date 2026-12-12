@@ -466,6 +466,8 @@
     save_range_not_gold: 'The shooting range rewards go with gold on all 42 courses. Pick the shooting ranges under Activities too, or win the rest in the game first.',
     save_range_character: 'This save doesn’t say which character it was made as, so the shooting range rewards can’t be given. Try a save the game wrote itself.',
     save_range_rewards_layout: 'This save’s inventory or unlock lists don’t look the way Save Garage expects, so the shooting range rewards are left out.',
+    // a shooting-range course's medal other than gold (activities2.py COURSE MEDALS, 1.60.0, experimental)
+    save_range_medals_experimental: 'Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.',
     save_read_only: 'That part of the save is read-only.',
     save_not_editable: 'Only numbers and true/false values can be changed.',
     save_bad_request: 'The edit didn’t match this save. Reload the page and try again.',
@@ -22632,34 +22634,46 @@
   // the activities pick: 'full' for verified, tested and experimental lines (races and drones, tested on a PS5: the game's
   // own per-item records), raises and the separate VC pick, else the counter. 'full' on a line neither verified nor
   // tested, and Bret's decks, need unverified_ok
-  // courses: the shooting-range courses picked one by one (issue #37), kept while the shooting ranges stay picked
+  // sel: the shooting-range courses picked one by one, kept while the shooting ranges stay picked: a list of courses to
+  // get gold (issue #37, 'courses') or, since 1.60.0, {medals: {course: medal}, experimental} (srSel)
   // again: S.comp[file].again (reapply.py): a line Apply again picks at 'full' (1.52.0: the race challenges, so their map
   // medals are raised) keeps that level here
-  function actPick(lines, cur, courses, again) {
+  function actPick(lines, cur, sel, again) {
     const level = {};
     for (const k of cur) { const l = lines.find(x => x.key === k) || {}; level[k] = k === 'vc' || l.confidence === 'verified' || l.confidence === 'tested' || l.confidence === 'experimental' || canRaise(l) || again?.[k]?.choice?.level?.[k] === 'full' ? 'full' : 'counter'; }
     return {lines: [...cur], level, unverified_ok: cur.has('bret') || [...cur].some(k => level[k] === 'full' && !['verified', 'tested'].includes((lines.find(x => x.key === k) || {}).confidence)),
-            ...(courses && cur.has('shootingranges') ? {courses} : {})};
+            ...(sel && cur.has('shootingranges') ? (Array.isArray(sel) ? {courses: sel} : sel) : {})};
   }
+  // the course-by-course part of an activities pick, to keep when another line goes in or out
+  const srSel = p => p?.medals ? {medals: p.medals, ...(p.experimental ? {experimental: true} : {})} : p?.courses || null;
   // a line picked or taken back; picking the shooting ranges as a whole drops a course-by-course pick
   function pickAct(file, key, on) {
     const d = draftOf(file).completion, lines = S.comp[file].activities2?.lines || [], cur = new Set(d.activities2?.lines || []);
     if (on) cur.add(key); else cur.delete(key);
-    if (cur.size) d.activities2 = actPick(lines, cur, key === 'shootingranges' ? null : d.activities2?.courses, S.comp[file].again); else delete d.activities2;
+    if (cur.size) d.activities2 = actPick(lines, cur, key === 'shootingranges' ? null : srSel(d.activities2), S.comp[file].again); else delete d.activities2;
   }
-  // the shooting-range courses below gold that will get it: ids (null: every one, the whole line; []: none)
-  function pickCourses(file, ids) {
+  // the shooting-range courses one by one (1.60.0, Discord FR 1581187025015414844): each course's medal as the page
+  // names it, and the medals a pick sets. A pick that only gives gold stays 'courses' (or the whole line, when it is every
+  // course below gold), the write tested on a PS5; bronze, silver, none and any lowered medal go as 'medals' with
+  // experimental (activities2.py COURSE MEDALS)
+  const srLine = file => (S.comp[file]?.activities2?.lines || []).find(l => l.key === 'shootingranges');
+  const srNow = x => (x.medal || 0) >= 4 ? 'gold' : x.medal === 3 ? 'silver' : x.medal === 2 ? 'bronze' : 'none';
+  // {course: medal} the pick in the draft sets, only the courses it changes
+  function srTargets(file) {
+    const p = draftOf(file).completion.activities2, sr = srLine(file);
+    if (!p?.lines?.includes('shootingranges') || !sr) return {};
+    if (p.medals) return {...p.medals};
+    return Object.fromEntries((p.courses || (sr.items || []).filter(x => srNow(x) !== 'gold').map(x => x.id)).map(id => [id, 'gold']));
+  }
+  function pickMedals(file, targets) {
     const d = draftOf(file).completion, lines = S.comp[file].activities2?.lines || [], cur = new Set(d.activities2?.lines || []);
-    const below = ((lines.find(l => l.key === 'shootingranges') || {}).items || []).filter(x => (x.medal || 0) < 4).map(x => x.id);
-    if (ids && !ids.length) cur.delete('shootingranges'); else cur.add('shootingranges');
-    const some = ids && ids.length && ids.length < below.length ? below.filter(id => ids.includes(id)) : null;
-    if (cur.size) d.activities2 = actPick(lines, cur, some, S.comp[file].again); else delete d.activities2;
-  }
-  // the courses a pick gets gold on: all of them below gold, the ones picked, or none
-  function srPicked(file) {
-    const p = draftOf(file).completion.activities2, sr = (S.comp[file]?.activities2?.lines || []).find(l => l.key === 'shootingranges');
-    if (!p?.lines?.includes('shootingranges') || !sr) return new Set();
-    return new Set(p.courses || (sr.items || []).filter(x => (x.medal || 0) < 4).map(x => x.id));
+    const items = srLine(file)?.items || [], t = {};
+    for (const x of items) if (targets[x.id] && targets[x.id] !== srNow(x)) t[x.id] = targets[x.id];
+    const ids = Object.keys(t), below = items.filter(x => srNow(x) !== 'gold').map(x => x.id), gold = ids.every(id => t[id] === 'gold');
+    if (ids.length) cur.add('shootingranges'); else cur.delete('shootingranges');
+    const sel = !ids.length || (gold && ids.length === below.length) ? null : gold ? below.filter(id => t[id]) : {medals: t, experimental: true};
+    if (cur.size) d.activities2 = actPick(lines, cur, sel, S.comp[file].again); else delete d.activities2;
+    if (d.rangeRewards && !rrGoldAfter(file)) delete d.rangeRewards;       // the rewards go with gold on every course
   }
   function pickComp(file, group, on) {
     const d = draftOf(file).completion, g = new Set(d.compendium?.groups || []);
@@ -22674,7 +22688,7 @@
   function compExpOn(file) {
     if (!(file in S.compExp)) S.compExp[file] = !!compExpKept()[file];
     const c = S.drafts[file]?.completion;
-    return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental || c?.encounters?.experimental
+    return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental || c?.encounters?.experimental || c?.activities2?.experimental
       || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback'].includes(x)));
   }
   function compExpSet(file, on) {
@@ -23466,9 +23480,8 @@
   // below gold, picked under Activities); Apply again (reapply.py) offers it on a save whose golds came without them
   const RR_KIND = {gun: 'Exclusive gun', finish: 'Finish', wrap: 'Gun wrap', tattoo: 'Tattoo'};
   function rrGoldAfter(file) {
-    const C = S.comp[file], sr = (C.activities2?.lines || []).find(l => l.key === 'shootingranges');
-    const below = (sr?.items || []).filter(x => (x.medal || 0) < 4), picked = srPicked(file);
-    return !!C.rangeRewards?.eligible || (!!sr && below.length > 0 && below.every(x => picked.has(x.id)));
+    const C = S.comp[file], sr = srLine(file), t = srTargets(file);
+    return sr?.items?.length ? sr.items.every(x => (t[x.id] || srNow(x)) === 'gold') : !!C.rangeRewards?.eligible;
   }
   function rangeRewards(s) {
     const C = S.comp[s.file].rangeRewards;
@@ -23954,7 +23967,7 @@
           : `<button class="btn small" data-act="act-line" data-value="vc" ${!vc.available || vc.done_line ? 'disabled' : ''}>${vc.done_line ? 'Done' : 'Apply'}</button>`}</div></div>` : '';
     const acts = `<div class="group"><div class="section-head"><h3>Activities</h3>${open.length > 1 ? '<button class="btn small" data-act="act-line" data-value="all">Complete all</button>' : ''}<p>Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.</p></div>
       <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${l.key === 'shootingranges' ? rrNote(s) : ''}</div>
-        <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
+        <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.medals ? (Object.keys(d.activities2.medals).length === 1 ? '1 course will change.' : `${nf.format(Object.keys(d.activities2.medals).length)} courses will change.`) : l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`
           : `<button class="btn small" data-act="act-line" data-value="${l.key}" ${l.counter >= l.of ? 'disabled' : ''}>${l.counter >= l.of ? 'Done' : 'Complete'}</button>`}</div>
@@ -23979,24 +23992,35 @@
     return `<span class="help"><span>${esc(`${nf.format(rr.given)} of ${nf.format(rr.total)} range rewards in this save.`)}</span> <span>${esc('To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.')}</span></span>`;
   }
 
-  // the 42 shooting-range courses one by one (GitHub issue #37), by venue and range, each with the medal it has: a tick gets
-  // it gold, so a player can leave some to finish in the game. Range and venue names are the game's
+  // the 42 shooting-range courses one by one (GitHub issue #37; 1.60.0, Discord FR 1581187025015414844: each course's
+  // medal, and gold on a number of courses), by venue and range, each with the medal it has and the medal to set. Gold is
+  // the line's tested write; bronze, silver, none and a lowered medal are experimental (activities2.py COURSE MEDALS), so
+  // they can be picked only with Experimental on. Range and venue names are the game's
   const SR_TIER = {beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', master: 'Master'};
   const SR_MEDAL = {none: 'None', passed: 'Passed', bronze: 'Bronze', silver: 'Silver', gold: 'Gold'};
+  const SR_PICK = ['none', 'bronze', 'silver', 'gold'];
   function rangeCourses(s, l) {
-    const picked = srPicked(s.file), below = l.items.filter(x => (x.medal || 0) < 4);
-    const n = below.filter(x => picked.has(x.id)).length;
+    const t = srTargets(s.file), exp = compExpOn(s.file), n = Object.keys(t).length, total = l.items.length;
+    const gold = l.items.filter(x => srNow(x) === 'gold').length, after = l.items.filter(x => (t[x.id] || srNow(x)) === 'gold').length;
     const venues = (l.venues || []).map(v => [v.id, v.label]);
-    const course = x => { const gold = (x.medal || 0) >= 4, on = gold || picked.has(x.id), id = 'sr-' + x.id.replace('/', '-');
-      return `<li class="${gold ? 'gold' : on ? 'on' : ''}"><label for="${id}"><input type="checkbox" id="${id}" data-sr="${esc(x.id)}" ${on ? 'checked' : ''} ${gold ? 'disabled' : ''}>
-        <span class="tier">${SR_TIER[x.tier] || esc(x.tier)}</span><span class="medal medal--${esc(x.medalName || 'none')}">${SR_MEDAL[x.medalName] || SR_MEDAL.none}</span></label></li>`; };
+    const course = x => { const now = srNow(x), want = t[x.id] || now, id = 'sr-' + x.id.replace('/', '-');
+      const opts = SR_PICK.map(k => `<option value="${k}" ${k === want ? 'selected' : ''} ${k !== now && k !== 'gold' && !exp ? 'disabled' : ''}>${esc(T(SR_MEDAL[k]))}</option>`).join('');
+      return `<li class="${t[x.id] ? 'on' : now === 'gold' ? 'gold' : ''}"><label for="${id}"><span class="tier">${SR_TIER[x.tier] || esc(x.tier)}</span><span class="medal medal--${esc(x.medalName || 'none')}">${SR_MEDAL[x.medalName] || SR_MEDAL.none}</span></label>
+        <select id="${id}" data-sr-medal="${esc(x.id)}">${opts}</select></li>`; };
     const ranges = v => [...new Set(l.items.filter(x => x.venue === v).map(x => x.range))].map(r => {
       const xs = l.items.filter(x => x.range === r);
       return `<div class="sr-range" role="group" aria-labelledby="sr-${esc(r)}"><h5 id="sr-${esc(r)}" data-no-i18n>${esc(xs[0].rangeLabel || r)}</h5><ul>${xs.map(course).join('')}</ul></div>`;
     }).join('');
+    const expNote = exp
+      ? `<p class="note">${riskTag('experimental')} <span>Bronze, silver, None and a lower medal than a course has are experimental.</span> <span>A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.</span> <span>Keep a copy of your save.</span></p>`
+      : `<p class="note"><span>Bronze, silver, None and a lower medal than a course has are experimental.</span> <span>Turn on Experimental at the top of this tab to pick them.</span></p>`;
     return `<details class="sr" data-keep="srCourses" ${S.keep.srCourses ? 'open' : ''}><summary>Pick courses${n ? ` <span class="wd-tag ga-tag--picked">${esc(`${nf.format(n)} picked`)}</span>` : ''}</summary>
-      <p class="note">Each course you tick gets gold, its unlock and one completion. The others keep what you played, and the medal counters are counted again from every course.</p>
-      <div class="row"><button class="btn small" data-act="sr-all" ${below.length && n < below.length ? '' : 'disabled'}>Pick all</button><button class="btn small quiet" data-act="sr-none" ${n ? '' : 'disabled'}>Clear</button></div>
+      <p class="note"><span>Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.</span></p>
+      ${expNote}
+      <p class="note"><span>Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.</span></p>
+      <p class="sr-tally"><span>${esc(`Courses with gold: ${gold} of ${total}.`)}</span>${n ? ` <span>${esc(`After this edit: ${after} of ${total}.`)}</span>` : ''}</p>
+      <div class="row sr-acts"><label class="sr-count"><span>Courses at gold</span> <input type="number" inputmode="numeric" min="${gold}" max="${total}" value="${after}" data-sr-count ${gold >= total ? 'disabled' : ''}></label><button class="btn small" data-act="sr-count" ${gold >= total ? 'disabled' : ''}>Set</button>
+        <button class="btn small" data-act="sr-all" ${after < total ? '' : 'disabled'}>Set all to gold</button><button class="btn small quiet" data-act="sr-none" ${n ? '' : 'disabled'}>Clear</button></div>
       ${venues.map(([v, name]) => `<h4 data-no-i18n>${esc(name)}</h4><div class="sr-grid">${ranges(v)}</div>`).join('')}</details>`;
   }
 
@@ -27573,7 +27597,7 @@
       cp.activities && {label: 'Meditation spots: all, as ' + (cp.activities.character === 'jason' ? 'Jason' : 'Lucia'), value: '', newValue: 'completed'},
       cp.robberies && {label: 'Robberies: ' + cp.robberies.lines.join(', '), value: '', newValue: 'fully hit'},
       cp.fencing && {label: 'Fencing: ' + cp.fencing.lines.join(', '), value: '', newValue: 'completed'},
-      cp.activities2 && {label: 'Activities: ' + cp.activities2.lines.map(k => k === 'vc' ? "Hit 'n' Run VC" : k).join(', ') + (cp.activities2.courses ? ` (${cp.activities2.courses.length} shooting-range courses)` : ''), value: '', newValue: 'completed'},
+      cp.activities2 && {label: 'Activities: ' + cp.activities2.lines.map(k => k === 'vc' ? "Hit 'n' Run VC" : k).join(', ') + (cp.activities2.courses ? ` (${cp.activities2.courses.length} shooting-range courses)` : cp.activities2.medals ? ` (${Object.keys(cp.activities2.medals).length} shooting-range courses)` : ''), value: '', newValue: 'completed'},
       cp.hoops && {label: 'Basketball hoops: all', value: '', newValue: 'scored'},
       cp.vehicles && {label: cp.vehicles.count === 'all' ? 'Vehicle compendium: every vehicle' : 'Vehicle compendium: up to 200 base models', value: '', newValue: 'discovered'},
       ...collReview(cp.collectibles),
@@ -27826,6 +27850,10 @@
       if (!b.checked && draftOf(S.slot).completion.shopIntros) { delete draftOf(S.slot).completion.shopIntros; renderPending(); renderCounts(); }   // shopintros.py
       if (!b.checked && draftOf(S.slot).completion.encounters) { delete draftOf(S.slot).completion.encounters; renderPending(); renderCounts(); }   // encounters.py
       if (!b.checked && draftOf(S.slot).completion.rangeRewards) { delete draftOf(S.slot).completion.rangeRewards; renderPending(); renderCounts(); }   // rangerewards.py
+      if (!b.checked && draftOf(S.slot).completion.activities2?.medals) {      // 1.60.0: course medals other than gold
+        const t = srTargets(S.slot); for (const k of Object.keys(t)) if (t[k] !== 'gold') delete t[k];
+        pickMedals(S.slot, t); renderPending(); renderCounts();
+      }
       if (!b.checked && S.stuntTick[S.slot]?.size) { const f = S.slot; S.stuntTick[f] = new Set(); setStunts(f, [...(S.stuntSel[f] || [])], []); }   // #231
       if (!b.checked && draftOf(S.slot).completion.gangs?.clear_found) { setGangClear(S.slot, [], true); }
       const cc = draftOf(S.slot).completion.collectibles;      // 1.55.0: the card sets and the two experimental repairs go too
@@ -28293,14 +28321,26 @@
       const lines = C.activities2.lines, v = b.dataset.value;
       const cur = new Set(d.activities2?.lines || []);
       if (a === 'act-line') { if (v === 'all') lines.filter(l => l.counter < l.of && l.key !== 'bret').forEach(l => cur.add(l.key)); else cur.add(v); } else cur.delete(v);
-      if (cur.size) d.activities2 = actPick(lines, cur, v === 'shootingranges' || v === 'all' ? null : d.activities2?.courses, C.again); else delete d.activities2;
+      if (cur.size) d.activities2 = actPick(lines, cur, v === 'shootingranges' || v === 'all' ? null : srSel(d.activities2), C.again); else delete d.activities2;
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
-    if (a === 'sr-all' || a === 'sr-none') {    // every shooting-range course below gold, or none
-      pickCourses(S.slot, a === 'sr-all' ? null : []);
+    if (a === 'sr-all' || a === 'sr-none') {    // every shooting-range course to gold, or none changed
+      const items = srLine(S.slot)?.items || [];
+      pickMedals(S.slot, a === 'sr-all' ? Object.fromEntries(items.map(x => [x.id, 'gold'])) : {});
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       $(`[data-act="${a}"]`)?.disabled ? $(`[data-act="${a === 'sr-all' ? 'sr-none' : 'sr-all'}"]`)?.focus({preventScroll: true}) : null;
+      return;
+    }
+    if (a === 'sr-count') {                     // gold on this many courses (1.60.0): the first courses below gold get it
+      const items = srLine(S.slot)?.items || [], box = $('[data-sr-count]'), t = srTargets(S.slot);
+      for (const k of Object.keys(t)) if (t[k] === 'gold') delete t[k];
+      let have = items.filter(x => (t[x.id] || srNow(x)) === 'gold').length;
+      const want = Math.min(items.length, Math.max(have, parseInt(box?.value, 10) || 0));
+      for (const x of items) { if (have >= want) break; if ((t[x.id] || srNow(x)) !== 'gold') { t[x.id] = 'gold'; have++; } }
+      pickMedals(S.slot, t);
+      S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $('[data-sr-count]')?.focus({preventScroll: true});
       return;
     }
     if (a === 'comp-line' || a === 'comp-line-undo') {
@@ -29546,11 +29586,12 @@
       return;
     }
     if (el.id === 'cheat-flag') onCheatFlag(el);
-    if (el.dataset.sr !== undefined && el.type === 'checkbox') {   // one shooting-range course in or out
-      const p = srPicked(S.slot);
-      if (el.checked) p.add(el.dataset.sr); else p.delete(el.dataset.sr);
-      pickCourses(S.slot, [...p]);
+    if (el.dataset.srMedal !== undefined) {     // one shooting-range course's medal (1.60.0)
+      const t = srTargets(S.slot), id = el.dataset.srMedal;
+      t[id] = el.value;
+      pickMedals(S.slot, t);
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
+      $(`[data-sr-medal="${CSS.escape(id)}"]`)?.focus({preventScroll: true});
     }
     if (el.dataset.pairRemember !== undefined && el.type === 'checkbox') {
       const on = el.checked;

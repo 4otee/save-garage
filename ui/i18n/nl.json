@@ -9607,5 +9607,17 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia draagt deze outfit, dus hij kan hier niet worden gewijzigd. Trek in de game eerst iets anders aan en sla daar op.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason draagt deze outfit, dus hij kan hier niet worden gewijzigd. Trek in de game eerst iets anders aan en sla daar op.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Dit is een kant-en-klare outfit. Wijzig hem hier zoals elke andere outfit: haal stukken weg, wissel ze of voeg er meer toe. Zijn kostuumonderdelen blijven toegestaan op deze outfitplek, maar niet in een kopie ervan op een andere plek.",
-"To change that outfit itself, save first, then pick it here.": "Sla eerst op om die outfit zelf te wijzigen en kies hem daarna hier."
+"To change that outfit itself, save first, then pick it here.": "Sla eerst op om die outfit zelf te wijzigen en kies hem daarna hier.",
+"1 course will change.": "1 baan verandert.",
+"{0} courses will change.": "{0} banen veranderen.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "Kies per baan de medaille. Een medaille geeft de baan zijn ontgrendeling en één voltooiing; de banen die je laat houden wat je speelde, en de medailletellers worden opnieuw geteld uit alle banen.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "Brons, zilver, Geen en een lagere medaille dan een baan heeft zijn experimenteel.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Een lagere medaille verlaagt ook de medailletellers, maar de kaart kan nog de medaille tonen die de game heeft opgeslagen.",
+"Turn on Experimental at the top of this tab to pick them.": "Zet Experimenteel aan bovenaan dit tabblad om ze te kiezen.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Goud van hier geeft de beloning van de schietbaan niet; de game geeft die als je de laatste baan in de game wint.",
+"After this edit: {0} of {1}.": "Na deze wijziging: {0} van {1}.",
+"Courses at gold": "Banen met goud",
+"Set": "Instellen",
+"Set all to gold": "Overal goud",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Brons, zilver, Geen en een lagere schietbaanmedaille zijn experimenteel: zet eerst Experimenteel aan bovenaan het tabblad Voltooiing."
 }

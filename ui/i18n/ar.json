@@ -9607,5 +9607,17 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "ترتدي Lucia هذا الزي، لذا لا يمكن تغييره هنا. ارتدِ شيئًا آخر في اللعبة واحفظ هناك أولًا.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "يرتدي Jason هذا الزي، لذا لا يمكن تغييره هنا. ارتدِ شيئًا آخر في اللعبة واحفظ هناك أولًا.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "هذا زي جاهز. غيّره هنا مثل أي زي آخر: انزع قطعًا أو بدّلها أو أضف المزيد. تبقى قطع الزي فيه مسموحة في خانة الزي هذه، لكن ليس في نسخة منه في خانة أخرى.",
-"To change that outfit itself, save first, then pick it here.": "لتغيير ذلك الزي نفسه، احفظ أولًا ثم اختره هنا."
+"To change that outfit itself, save first, then pick it here.": "لتغيير ذلك الزي نفسه، احفظ أولًا ثم اختره هنا.",
+"1 course will change.": "سيتغيّر مسار واحد.",
+"{0} courses will change.": "مسارات ستتغيّر: {0}.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "اختر ميدالية كل مسار. الميدالية تمنح المسار فتحه وإكمالًا واحدًا؛ المسارات التي تتركها تبقى كما لعبتها، وتُعدّ عدّادات الميداليات من جديد من كل المسارات.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "البرونزية والفضية و«لا شيء» وميدالية أقل مما في المسار ميزات تجريبية.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "الميدالية الأقل تخفّض عدّادات الميداليات أيضًا، لكن قد تُظهر الخريطة الميدالية التي سجّلتها اللعبة.",
+"Turn on Experimental at the top of this tab to pick them.": "فعّل «تجريبي» أعلى هذا التبويب لاختيارها.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "الحصول على الذهبية هنا لا يمنح مكافأة الميدان؛ تمنحها اللعبة عندما تفوز بآخر مسار داخل اللعبة.",
+"After this edit: {0} of {1}.": "بعد هذا التعديل: {0} من {1}.",
+"Courses at gold": "مسارات بالذهبية",
+"Set": "تعيين",
+"Set all to gold": "الذهبية لكل المسارات",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "البرونزية والفضية و«لا شيء» وميدالية ميدان رماية أقل ميزات تجريبية: فعّل «تجريبي» أعلى تبويب الإكمال أولًا."
 }

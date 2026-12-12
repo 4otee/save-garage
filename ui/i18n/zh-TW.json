@@ -9607,5 +9607,17 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia 正穿著這套服裝，所以無法在這裡更改。請先在遊戲中換上別的衣服並在那裡儲存。",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason 正穿著這套服裝，所以無法在這裡更改。請先在遊戲中換上別的衣服並在那裡儲存。",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "這是一套現成服裝。可以像其他服裝一樣在這裡更改：脫下部件、替換部件或加入更多。它的套裝部件在這個服裝槽位中仍然允許，但在複製到其他槽位的副本中不允許。",
-"To change that outfit itself, save first, then pick it here.": "要更改那套服裝本身，請先儲存，然後在這裡選擇它。"
+"To change that outfit itself, save first, then pick it here.": "要更改那套服裝本身，請先儲存，然後在這裡選擇它。",
+"1 course will change.": "將有 1 個關卡改變。",
+"{0} courses will change.": "將有 {0} 個關卡改變。",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "為每個關卡選擇獎牌。獲得獎牌的關卡會解鎖並記一次完成；你沒動的關卡維持你玩過的樣子，獎牌計數會依所有關卡重新統計。",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "銅牌、銀牌、無，以及低於關卡現有獎牌的獎牌都是實驗性的。",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "較低的獎牌也會降低獎牌計數，但地圖可能仍顯示遊戲記錄的獎牌。",
+"Turn on Experimental at the top of this tab to pick them.": "在本分頁頂部開啟「實驗性」即可選擇它們。",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "在這裡拿到金牌不會發放射擊場獎勵；遊戲會在你於遊戲中贏下最後一個關卡時發放。",
+"After this edit: {0} of {1}.": "本次編輯後：{0}/{1}。",
+"Courses at gold": "金牌關卡",
+"Set": "設定",
+"Set all to gold": "全部設為金牌",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "銅牌、銀牌、無以及較低的射擊場獎牌都是實驗性的：請先在完成度分頁頂部開啟「實驗性」。"
 }

@@ -9607,5 +9607,17 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia bu kıyafeti giyiyor, bu yüzden burada değiştirilemez. Oyunda başka bir şey giyin ve önce orada kaydedin.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason bu kıyafeti giyiyor, bu yüzden burada değiştirilemez. Oyunda başka bir şey giyin ve önce orada kaydedin.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Bu hazır bir kıyafet. Burada diğer kıyafetler gibi değiştirin: parçaları çıkarın, değiştirin ya da yenilerini ekleyin. Kostüm parçaları bu kıyafet yuvasında izinli kalır, ancak başka bir yuvadaki kopyasında kalmaz.",
-"To change that outfit itself, save first, then pick it here.": "O kıyafetin kendisini değiştirmek için önce kaydedin, sonra burada seçin."
+"To change that outfit itself, save first, then pick it here.": "O kıyafetin kendisini değiştirmek için önce kaydedin, sonra burada seçin.",
+"1 course will change.": "1 parkur değişecek.",
+"{0} courses will change.": "{0} parkur değişecek.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "Her parkurun madalyasını seçin. Madalya, parkura kilidinin açılmasını ve bir tamamlamayı verir; dokunmadığınız parkurlar oynadığınız gibi kalır ve madalya sayaçları tüm parkurlardan yeniden sayılır.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "Bronz, gümüş, Yok ve bir parkurun sahip olduğundan düşük bir madalya deneyseldir.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Daha düşük bir madalya madalya sayaçlarını da düşürür, ancak harita oyunun kaydettiği madalyayı göstermeye devam edebilir.",
+"Turn on Experimental at the top of this tab to pick them.": "Bunları seçmek için bu sekmenin üstünde Deneysel’i açın.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Buradan verilen altın, atış poligonunun ödülünü vermez; oyun ödülü, son parkuru oyunda kazandığınızda verir.",
+"After this edit: {0} of {1}.": "Bu düzenlemeden sonra: {0} / {1}.",
+"Courses at gold": "Altın alınan parkurlar",
+"Set": "Ayarla",
+"Set all to gold": "Hepsini altın yap",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronz, gümüş, Yok ve daha düşük bir atış poligonu madalyası deneyseldir: önce Tamamlanma sekmesinin üstünde Deneysel’i açın."
 }

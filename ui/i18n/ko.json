@@ -9607,5 +9607,17 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia가 이 의상을 입고 있어서 여기서 바꿀 수 없어요. 먼저 게임에서 다른 옷으로 갈아입고 거기서 저장하세요.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason이 이 의상을 입고 있어서 여기서 바꿀 수 없어요. 먼저 게임에서 다른 옷으로 갈아입고 거기서 저장하세요.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "완성된 의상이에요. 다른 의상처럼 여기서 바꿀 수 있어요. 아이템을 벗기거나, 바꾸거나, 더 추가하세요. 코스튬 파츠는 이 의상 슬롯에서는 계속 허용되지만, 다른 슬롯에 만든 복사본에서는 허용되지 않아요.",
-"To change that outfit itself, save first, then pick it here.": "그 의상 자체를 바꾸려면 먼저 저장한 다음 여기서 고르세요."
+"To change that outfit itself, save first, then pick it here.": "그 의상 자체를 바꾸려면 먼저 저장한 다음 여기서 고르세요.",
+"1 course will change.": "코스 1개가 바뀌어요.",
+"{0} courses will change.": "코스 {0}개가 바뀌어요.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "코스마다 메달을 고르세요. 메달을 주면 그 코스는 해금되고 한 번 완료한 것으로 기록돼요. 그대로 둔 코스는 플레이한 기록이 유지되고, 메달 카운터는 모든 코스에서 다시 세요.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "브론즈, 실버, 없음, 그리고 코스가 가진 것보다 낮은 메달은 실험적이에요.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "낮은 메달은 메달 카운터도 낮추지만, 지도에는 게임이 기록한 메달이 계속 보일 수 있어요.",
+"Turn on Experimental at the top of this tab to pick them.": "고르려면 이 탭 맨 위에서 실험적을 켜세요.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "여기서 골드를 받아도 사격장 보상은 주어지지 않아요. 보상은 게임에서 마지막 코스를 이기면 게임이 줘요.",
+"After this edit: {0} of {1}.": "이 편집 후: {1} 중 {0}.",
+"Courses at gold": "골드 코스",
+"Set": "설정",
+"Set all to gold": "모두 골드로",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "브론즈, 실버, 없음, 그리고 더 낮은 사격장 메달은 실험적이에요. 먼저 달성도 탭 맨 위에서 실험적을 켜세요."
 }

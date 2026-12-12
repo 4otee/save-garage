@@ -225,6 +225,28 @@ SHOOTING RANGE RECORDS (ContentPools ba7a26ca, 1.51.0; from pull request #128 by
               in a block and place fixed by the id's low 16 bits (the "middle of a list" above). The 18 ids are those
               unlocks. rangerewards.py writes them, as an experiment of its own, once all 42 courses read gold.
 
+COURSE MEDALS (1.60.0, Discord FR 1581187025015414844, johnnycagejc3: "set the shooting range gold medal progress to a
+  specific number, or tick individual shooting range courses")
+  pick        choice['medals'] {course id: 'none' | 'bronze' | 'silver' | 'gold'}: each course's medal on the scale
+              above (MEDAL_PICK; 'none' writes 1, passed, on a course the game has seen completed, else 0). A medal
+              from bronze up also gets the course's unlock and one completion, as 'courses' does for gold.
+  counters    recounted from all 42 courses (_medal_counts). Where the recount goes up, a counter is raised to it and
+              never lowered, as before. Where a lowered medal makes it go down, the counter drops by what the recount
+              dropped, never below the recount (_settle): a game-written save holds the recount, so it ends on the
+              recount; an older version's surplus (1.36's 3-as-gold) isn't taken away. The unlock counters only rise.
+  records     the courses' own medals in ContentPools are written only when every course reads gold after the pick
+              (which ContentId is which course isn't known). A lowered course keeps the pairs the game wrote, so the
+              map may still show its old medal: nothing in ContentPools is removed.
+  risk        gold is the line's tested write; bronze, silver and any lowered medal are experimental, not tested on a
+              PS5 yet, and need choice['experimental'] (FeatureError range_medals_experimental otherwise).
+  rewards     no reward is written here. The Hillinger M306 TMR (Discord 1581154859669786636, xorj2: gold from the editor
+              didn't unlock it, "got Black Eagle import TMR but cannot customise") has its own award 7ca7119e in the
+              award catalogue: it unlocks the TMR (weaponspec cf339c0d), its standard kit 14212680 and ammo 7bcb8955,
+              the shape of the twelve range rewards. In the saves here it is only in the game-written all-gold saves
+              (VIC and its copies, saves/SARC0001), never in the Save Garage-gold ones; but those two are also late
+              in the story, and rangerewards.py takes it for a story award. Nothing here says which event the game
+              gives it for, so it isn't written (rangerewards.py THE HILLINGER M306 TMR).
+
 POOL OPPONENTS DEFEATED 0/5 (pool; per-venue flag meaning inferred)
   rows        <68ea5b9f>.pool<venue> (bool) and gameswon.pool<venue> (int32) at 7 venues (delights, kowaachobee,
               rustyanchor, skeetersbar, thethirstywolf, zoticos, <02ee1e5a>); tablecompleted (fcc85334 =
@@ -395,6 +417,9 @@ ST = 'story000'
 TP = 'totalprogressmade'
 MEDALS = ('none', 'passed', 'bronze', 'silver', 'gold')   # highestmedal 0..4 (THE MEDAL SCALE in the docstring)
 BRONZE, SILVER, GOLD = 2, 3, 4
+PASSED = 1
+# a shooting-range course's medal as choice['medals'] names it (1.60.0): 'none' is no medal (_medal_target)
+MEDAL_PICK = {'none': 0, 'bronze': BRONZE, 'silver': SILVER, 'gold': GOLD}
 
 
 def H(x):
@@ -1133,32 +1158,70 @@ def _apply_racechallenges(ed, level):
     return cnt, new
 
 
-def _apply_shootingranges(ed, level, only=None):
-    """only: the course ids to write (choice['courses']), or None for all 42. Every other course keeps its values; the
-    medal and unlock counters are recounted from all the courses and never lowered."""
+def _medal_target(ed, rng, tier, want):
+    """The highestmedal a course gets for a medal pick (MEDAL_PICK): 'none' is 1 (passed, no medal) on a course the
+    game has seen completed, 0 on one it hasn't, as game-written saves hold them (THE MEDAL SCALE)."""
+    if want:
+        return want
+    return PASSED if ed.get('timescompleted', tier, rng) >= 1 else 0
+
+
+def _settle(ed, k, was, now, label):
+    """A medal counter after a course pick: raised to its recount and never lowered when the recount went up (as
+    before 1.60.0); when a pick lowered a medal (1.60.0, experimental) it drops by what the recount dropped, never
+    below the recount, so a counter an older version left above its rows keeps that surplus and isn't zeroed."""
+    if now >= was:
+        _raise_to(ed, k[0], k[1], k[2], now, label)
+        return
+    cur = ed.get(*k)
+    new = max(now, cur - (was - now))
+    if new != cur:
+        ed.put(k[0], k[1], k[2], new, label)
+
+
+def _apply_shootingranges(ed, level, only=None, medals=None, changes=None):
+    """only: the course ids to write (choice['courses']), or None for all 42. medals (1.60.0, choice['medals']):
+    {course id: highestmedal wanted (MEDAL_PICK)}, the courses to set one by one; it replaces only. Every other course
+    keeps its values; the medal and unlock counters are recounted from all the courses: never lowered by a gold pick,
+    lowered by what a lowered medal takes away (_settle). changes: a list that gets (course id, old, new) per medal
+    written."""
     if level == 'counter':
         new = max(0, LINE['shootingranges'][4] - ed.get('shootingrangegoldmedals'))
         return _counter(ed, 'shootingranges', new), new
     before = {(r, t): ed.get('highestmedal', t, r) for _, r, t in _courses()}
     after = dict(before)
     for venue, rng, tier in _courses():
-        if only is not None and course_id(rng, tier) not in only:
+        cid = course_id(rng, tier)
+        if medals is not None:
+            if cid not in medals:
+                continue
+            want = _medal_target(ed, rng, tier, medals[cid])
+        elif only is not None and cid not in only:
             continue
-        after[(rng, tier)] = max(before[(rng, tier)], GOLD)
-        if before[(rng, tier)] < GOLD:
-            ed.put('highestmedal', tier, rng, GOLD, '%s %s: gold medal' % (rng, tier))
-        if not ed.get('unlocked', tier, rng):
-            ed.put('unlocked', tier, rng, True, '%s %s: unlocked' % (rng, tier))
-        if ed.get('timescompleted', tier, rng) < 1:
-            ed.put('timescompleted', tier, rng, 1, '%s %s: times completed' % (rng, tier))
-    # every medal counter is raised to its recount and never lowered: a game-written save holds the recount already
-    # (so this adds what changed), and one an older version wrote with gold = 3 is not counted twice
+        else:
+            want = GOLD
+        old = before[(rng, tier)]
+        # a gold pick never lowers (a course at gold stays there); a medal pick sets the medal asked for
+        new = max(old, want) if medals is None or want == GOLD else want
+        after[(rng, tier)] = new
+        if new != old:
+            ed.put('highestmedal', tier, rng, new, '%s %s: %s medal' % (rng, tier, _medal_name(new) or new))
+            if changes is not None:
+                changes.append((cid, old, new))
+        if new >= BRONZE:                       # a medal is won by completing the course: its unlock and one completion
+            if not ed.get('unlocked', tier, rng):
+                ed.put('unlocked', tier, rng, True, '%s %s: unlocked' % (rng, tier))
+            if ed.get('timescompleted', tier, rng) < 1:
+                ed.put('timescompleted', tier, rng, 1, '%s %s: times completed' % (rng, tier))
+    # every medal counter is raised to its recount and never lowered by a gold pick: a game-written save holds the
+    # recount already (so this adds what changed), and one an older version wrote with gold = 3 is not counted twice;
+    # a lowered medal takes off what it counted (_settle)
     r0, r1 = _medal_counts(before), _medal_counts(after)
     gold_new = r1[('shootingrangegoldmedals', 0, ST)] - r0[('shootingrangegoldmedals', 0, ST)]
     for k in sorted(r1, key=str):
         if k == ('shootingrangegoldmedals', 0, ST):
             continue
-        _raise_to(ed, k[0], k[1], k[2], r1[k], '%s %s' % (k[0], k[2] if not k[1] else '%s/%s' % (k[1], k[2])))
+        _settle(ed, k, r0[k], r1[k], '%s %s' % (k[0], k[2] if not k[1] else '%s/%s' % (k[1], k[2])))
     # unlocks, recounted from the courses (unlocked, completed once) and never lowered: a range or venue with an unlocked
     # course is unlocked, challengesunlocked counts its unlocked courses and uniquechallengescompleted its completed ones,
     # a venue's shootingrangecoursesunlocked its unlocked ranges (as a genuine completion holds them all: 3 or 4 a range,
@@ -1182,7 +1245,7 @@ def _apply_shootingranges(ed, level, only=None):
                     ('shootingrangechallengesunlocked', sum(unl[v] for v, _ in VENUES))):
         _raise_to(ed, base, 0, ST, n, 'Shooting ranges: ' + base)
     _, lab, (b, q, o), _, _, _ = LINE['shootingranges']
-    _raise_to(ed, b, q, o, r1[(b, q, o)], lab.capitalize())
+    _settle(ed, (b, q, o), r0[(b, q, o)], r1[(b, q, o)], lab.capitalize())
     cnt = ed.get(b, q, o)
     _percent(ed, 'shootingranges', cnt)
     return cnt, gold_new
@@ -1352,7 +1415,11 @@ def apply(b, choice=None):
     other course keeps its values, and the medal and unlock counters are recounted from all 42, never lowered. The
     separate 'vc' pick takes 'full' and requires unverified_ok and the game's VC pool. 'full' on a line also raises that
     line's entries in the unlock lists. 'extras' (EXTRAS in the docstring) is a list, today only 'unlocks' (all 32
-    entries); an unknown extra is bad_request. With 'extras' and no 'lines', no line is written."""
+    entries); an unknown extra is bad_request. With 'extras' and no 'lines', no line is written.
+    'medals' (1.60.0, Discord FR 1581187025015414844): {course id: 'none' | 'bronze' | 'silver' | 'gold'}, each course's
+    medal set one by one (COURSE MEDALS in the docstring), instead of 'courses'; anything but 'gold' needs
+    'experimental': True (FeatureError range_medals_experimental), as lowering a medal or writing bronze or silver
+    hasn't been tested on a PS5."""
     choice = choice or {}
     extras = choice.get('extras', [])
     if not isinstance(extras, list) or any(not isinstance(x, str) or x not in EXTRA for x in extras):
@@ -1379,6 +1446,16 @@ def apply(b, choice=None):
                 or 'shootingranges' not in keys or levels['shootingranges'] != 'full':
             raise fl.FeatureError('bad_request')
         only = set(only)
+    picks = choice.get('medals')
+    if picks is not None:
+        if only is not None or not isinstance(picks, dict) or not picks \
+                or any(not isinstance(c, str) or c not in COURSE_IDS or not isinstance(v, str) or v not in MEDAL_PICK
+                       for c, v in picks.items()) \
+                or 'shootingranges' not in keys or levels['shootingranges'] != 'full':
+            raise fl.FeatureError('bad_request')
+        if any(v != 'gold' for v in picks.values()) and choice.get('experimental') is not True:
+            raise fl.FeatureError('range_medals_experimental')
+        picks = {c: MEDAL_PICK[v] for c, v in picks.items()}
     unverified = bool(choice.get('unverified_ok'))
     blocked = [k for k in keys if (LINE[k][5] in FULL_NEEDS_OK and levels[k] == 'full') or LINE[k][5] == 'counter_only']
     if (blocked or vc) and not unverified:
@@ -1394,6 +1471,9 @@ def apply(b, choice=None):
     # every course's own medals (SHOOTING RANGE RECORDS), when the whole line is written: which pool and ContentId is
     # which course isn't known, so a course-by-course pick writes the stats only
     ranges = levels.get('shootingranges') == 'full' and (only is None or only >= COURSE_IDS)
+    if ranges and picks is not None:    # a medal pick: only when every course reads gold after it (COURSE MEDALS)
+        ranges = all(picks[c] == GOLD if c in picks else (st.value('highestmedal', t, r) or 0) >= GOLD
+                     for c, r, t in ((course_id(r, t), r, t) for _, r, t in _courses()))
     if ranges:
         pools += list(RANGE_RECORDS)
     records, expect, rinfo = _race_records(s, pools, {VC_POOL_ID} if vc else set()) if pools else ({}, {}, None)
@@ -1430,6 +1510,14 @@ def apply(b, choice=None):
             expect[SCRIPT_PERSISTENT] = json.loads(new_t)
             log.append({'what': 'race_medals', 'ints': medals, 'confidence': 'experimental'})
     for k in keys:
+        if k == 'shootingranges' and picks is not None:
+            changes = []
+            value, new = _apply_shootingranges(ed, levels[k], medals=picks, changes=changes)
+            if changes:
+                log.append({'what': 'line', 'line': k, 'level': levels[k], 'added': new, 'counter': value, 'of': LINE[k][4],
+                            'confidence': LINE[k][5] if all(n == GOLD for _, _, n in changes) else 'experimental',
+                            'medals': {c: [_medal_name(o), _medal_name(n)] for c, o, n in changes}})
+            continue
         value, new = _apply_shootingranges(ed, levels[k], only) if k == 'shootingranges' else WRITERS[k](ed, levels[k])
         if new:
             log.append({'what': 'line', 'line': k, 'level': levels[k], 'added': new, 'counter': value, 'of': LINE[k][4],

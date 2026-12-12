@@ -9607,5 +9607,17 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "A Lucia está usando este traje, então ele não pode ser alterado aqui. Vista outra coisa no jogo e salve lá primeiro.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "O Jason está usando este traje, então ele não pode ser alterado aqui. Vista outra coisa no jogo e salve lá primeiro.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Este é um traje pronto. Altere-o aqui como qualquer outro traje: tire peças, troque-as ou adicione mais. As peças de fantasia dele continuam permitidas neste espaço de traje, mas não em uma cópia dele em outro espaço.",
-"To change that outfit itself, save first, then pick it here.": "Para alterar esse traje em si, salve primeiro e depois escolha-o aqui."
+"To change that outfit itself, save first, then pick it here.": "Para alterar esse traje em si, salve primeiro e depois escolha-o aqui.",
+"1 course will change.": "1 percurso vai mudar.",
+"{0} courses will change.": "{0} percursos vão mudar.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "Escolha a medalha de cada percurso. Uma medalha dá ao percurso o desbloqueio e uma conclusão; os percursos que você deixar mantêm o que você jogou, e os contadores de medalhas são recontados a partir de todos os percursos.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "Bronze, prata, Nenhuma e uma medalha mais baixa do que a que o percurso tem são experimentais.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Uma medalha mais baixa também baixa os contadores de medalhas, mas o mapa ainda pode mostrar a medalha que o jogo registrou.",
+"Turn on Experimental at the top of this tab to pick them.": "Ative Experimental no topo desta aba para escolhê-las.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "O ouro dado aqui não entrega a recompensa do estande de tiro; o jogo a dá quando você vence o último percurso no jogo.",
+"After this edit: {0} of {1}.": "Depois desta edição: {0} de {1}.",
+"Courses at gold": "Percursos com ouro",
+"Set": "Definir",
+"Set all to gold": "Ouro em todos",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronze, prata, Nenhuma e uma medalha mais baixa no estande de tiro são experimentais: ative Experimental no topo da aba Conclusão primeiro."
 }
