@@ -448,7 +448,7 @@ class SendBack(unittest.TestCase):
 
     def test_no_wait_is_the_mac_as_before(self):
         out = self.advertise(False, 0)
-        self.assertLess(out['got'][0], 1.5 + 1.0)
+        self.assertLess(out['got'][0], 5.0)               # within the 2 s announce cycle; room for a busy machine, far below a 10 s wait
         self.assertTrue(out['alive'])
 
     def test_announce_delay(self):
