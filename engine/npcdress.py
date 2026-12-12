@@ -38,7 +38,10 @@ THE GUARD (hold() and rekeep(), savedit runs them)
 WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 'jason': ...})
   The clothes of the outfit the character has on (the worn record) become exactly these garments; everything else in
   it (the look pieces, the player's own kits that aren't clothes) stays where it is, byte for byte, and so do the render
-  cache and the outfit pointers. Clothes are catalogue clothing (items.py, either character), the vests, the clothes of
+  cache and the outfit pointers. 1.60.0 (kodakoutfit): so does a piece of the look's own outfit the worn record holds
+  (charlooks.LOOK_PIECES: Kodak's chain, which no saved outfit can hold, so the Outfit editor never sends it), unless a
+  garment put on is the character's own piece at the place it takes (a necklace of Jason's): then it comes off, as the
+  look takes his necklace off for it (kept_pieces). Clothes are catalogue clothing (items.py, either character), the vests, the clothes of
   any look (charlooks presets' 'outfit', Kodak's chain) and the pieces of the game's bundled outfits. Only while an NPC
   look is on (pieces() finds look pieces and both pointers are on 9d26590d): 'no_npc_look' otherwise. The look itself
   goes in first in the same Save edits (savedit runs this after Character looks).
@@ -305,7 +308,8 @@ def plan(t, inv, who, want):
     if equip_slot_clash(put, rowmap):
         raise fl.FeatureError('slot_clash')
     first = next((i for i, (k, _) in enumerate(kits) if is_clothes(who, k)), 0)
-    keep = [(i, x) for i, x in enumerate(kits) if not is_clothes(who, x[0])]
+    stay = kept_pieces(who, kits, put)
+    keep = [(i, x) for i, x in enumerate(kits) if not is_clothes(who, x[0]) or x[0] in stay]
     new = [x for i, x in keep if i < first] + put + [x for i, x in keep if i >= first]
     flags = {}
     for k, _ in put:
@@ -315,6 +319,26 @@ def plan(t, inv, who, want):
         if is_clothes(who, k) and k not in {x for x, _ in put} and L.slot_wearable(who, k):
             flags.setdefault(int(k, 16), False)
     return st['kits'][0], kits, new, add, flags
+
+
+def kept_pieces(who, kits, put):
+    """The pieces of a look's own outfit (charlooks.LOOK_PIECES: Kodak's chain) the worn record holds that stay on
+    under the clothes put on (1.60.0, kodakoutfit): all of them, unless a garment put on is the player's catalogue piece
+    at a place they take (Jason's necklaces, a94cdcc3), as the look itself takes those out for them. {kit}."""
+    code = items.WHO_CODE[who]
+    taken = set()
+    for k, _ in put:
+        try:
+            e = items.ITEMS.get(int(k, 16))
+        except ValueError:
+            e = None
+        if e and code in e.get('c', ''):
+            taken.add(e.get('s'))
+    out = set()
+    for (w, _), d in L.LOOK_PIECES.items():
+        if w == who and not taken & set(d.get('slots', ())):
+            out |= {k for k, _ in d['kits']}
+    return {k for k, _ in kits if k in out} - {k for k, _ in put}
 
 
 def equip_slot_clash(put, rowmap):

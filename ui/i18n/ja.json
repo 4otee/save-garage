@@ -9848,5 +9848,9 @@
 "A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Save Garageが以前に始めた送信がこのコンピューターでまだ動いていて、PS5との接続を使っています。今回は何も送信されていません。",
 "Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "「終了してもう一度試す」を選んでください。Save Garageが終了するのは自分の以前の送信だけで、ほかのプログラムを終了することはありません。",
 "End it and try again": "終了してもう一度試す",
-"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garageは以前の送信を終了できませんでした。このコンピューターを再起動してから、もう一度お試しください。"
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garageは以前の送信を終了できませんでした。このコンピューターを再起動してから、もう一度お試しください。",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "この外観では使えません。服が NPC だけが着るパーツで、Save Garage はそうしたパーツを、動作するセーブが書き方を示している外観にだけ入れます。Jason は今着ている服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "この外観では使えません。服が NPC だけが着るパーツで、Save Garage はそうしたパーツを、動作するセーブが書き方を示している外観にだけ入れます。Lucia は今着ている服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。",
+"Not for this look: it has no clothes of its own in the game’s data.": "この外観では使えません。ゲームのデータにこの外観自身の服がありません。",
+"Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, use Wear it now with this look in the Outfit editor.": "チェーンだけです。Kodak の Tシャツ、ショートパンツ、スニーカー、腕時計、指輪は彼だけが着るパーツで、Save Garage はそれらのゲームの描画データを確認できないため、Jason は自分の服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。"
 }

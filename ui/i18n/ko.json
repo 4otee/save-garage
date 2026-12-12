@@ -9848,5 +9848,9 @@
 "A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Save Garage가 이전에 시작한 보내기가 이 컴퓨터에서 아직 실행 중이고 PS5 연결을 쓰고 있어요. 이번에는 아무것도 보내지 않았어요.",
 "Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "\"종료하고 다시 시도\"를 선택하세요. Save Garage는 자신의 이전 보내기만 종료하고, 다른 프로그램은 절대 종료하지 않아요.",
 "End it and try again": "종료하고 다시 시도",
-"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage가 이전 보내기를 종료하지 못했어요. 이 컴퓨터를 다시 시작한 다음 다시 시도하세요."
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage가 이전 보내기를 종료하지 못했어요. 이 컴퓨터를 다시 시작한 다음 다시 시도하세요.",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "이 외형에서는 안 돼요. 옷이 NPC만 입는 아이템이고, Save Garage는 작동하는 세이브가 쓰는 방법을 보여 주는 외형에만 그런 아이템을 넣어요. Jason은 지금 입은 옷 그대로예요. 이 외형으로 옷을 바꾸려면 의상 편집기의 이 외형으로 지금 입기를 사용하세요.",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "이 외형에서는 안 돼요. 옷이 NPC만 입는 아이템이고, Save Garage는 작동하는 세이브가 쓰는 방법을 보여 주는 외형에만 그런 아이템을 넣어요. Lucia는 지금 입은 옷 그대로예요. 이 외형으로 옷을 바꾸려면 의상 편집기의 이 외형으로 지금 입기를 사용하세요.",
+"Not for this look: it has no clothes of its own in the game’s data.": "이 외형에서는 안 돼요. 게임 데이터에 이 외형만의 옷이 없어요.",
+"Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, use Wear it now with this look in the Outfit editor.": "체인만 돼요. Kodak의 티셔츠, 반바지, 스니커즈, 시계, 반지는 그만 입는 아이템이고, Save Garage가 게임의 그리기 데이터를 확인할 수 없어서 Jason은 자기 옷 그대로예요. 이 외형으로 옷을 바꾸려면 의상 편집기의 이 외형으로 지금 입기를 사용하세요."
 }

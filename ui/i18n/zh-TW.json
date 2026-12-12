@@ -9848,5 +9848,9 @@
 "A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Save Garage 之前開始的一次傳送仍在這台電腦上執行，並佔用著 PS5 連接。這次沒有傳送任何內容。",
 "Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "請選擇「結束它並重試」。Save Garage 只會結束它自己之前的傳送，絕不會結束其他程序。",
 "End it and try again": "結束它並重試",
-"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage 無法結束它之前的傳送。請重新啟動這台電腦，然後重試。"
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage 無法結束它之前的傳送。請重新啟動這台電腦，然後重試。",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "這個造型不行：它的衣服是只有 NPC 穿的部件，而 Save Garage 只為有可用存檔示範寫法的造型穿上這類部件。Jason 保留身上穿的衣服。要在這個造型下換衣服，請在服裝編輯器中使用「用這個造型現在就穿」。",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "這個造型不行：它的衣服是只有 NPC 穿的部件，而 Save Garage 只為有可用存檔示範寫法的造型穿上這類部件。Lucia 保留身上穿的衣服。要在這個造型下換衣服，請在服裝編輯器中使用「用這個造型現在就穿」。",
+"Not for this look: it has no clothes of its own in the game’s data.": "這個造型不行：遊戲資料中沒有它自己的衣服。",
+"Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, use Wear it now with this look in the Outfit editor.": "只有鍊子：Kodak 的 T 恤、短褲、運動鞋、手錶和戒指是只有他穿的部件，Save Garage 無法核對遊戲中它們的繪製資料，所以 Jason 保留自己的衣服。要在這個造型下換衣服，請在服裝編輯器中使用「用這個造型現在就穿」。"
 }
