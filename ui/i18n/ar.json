@@ -9782,5 +9782,8 @@
 "Set Output to Headphones to All Audio.": "اضبط الإخراج إلى سماعات الرأس على كل الصوت.",
 "With Chat Audio, the headset plays only party chat.": "مع صوت الدردشة، لا تشغّل سماعة الرأس سوى الدردشة الجماعية.",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "في المرة القادمة، حدّد بيانات المستخدم فقط في نقل البيانات، واترك إعدادات الجهاز دون تحديد.",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "لا يوجد صوت في اللعبة بعد ذلك؟ على جهاز PS5، افتح الإعدادات، ثم الصوت، ثم إخراج الصوت، واضبط الإخراج إلى سماعات الرأس على كل الصوت."
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "لا يوجد صوت في اللعبة بعد ذلك؟ على جهاز PS5، افتح الإعدادات، ثم الصوت، ثم إخراج الصوت، واضبط الإخراج إلى سماعات الرأس على كل الصوت.",
+"Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "يضع علامة \"لم تُمنح بعد\" على {0} من ملابس هذه المهمة. لا أحد يملكها، لكن ملف الحفظ لا يزال يقول إن القصة منحتها، كما يحدث بعد إزالتها.",
+"Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "سيتم وضع علامة \"لم تُمنح بعد\". احفظ التعديلات لتطبيق ذلك. ثم العب المهمة مرة أخرى من بدايتها.",
+"This character’s inventory can’t be read, so its items aren’t checked here:": "لا يمكن قراءة مخزون هذه الشخصية، لذلك لا يتم فحص أغراضها هنا:"
 }

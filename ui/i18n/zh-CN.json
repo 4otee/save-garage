@@ -9785,5 +9785,8 @@
 "Set Output to Headphones to All Audio.": "把“输出到耳机”设为“所有音频”。",
 "With Chat Audio, the headset plays only party chat.": "设为“聊天音频”时，耳机里只有派对聊天。",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "下次在数据传输中只勾选用户数据，不要勾选主机设置。",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "之后游戏没有声音？在 PS5 上打开 设定 → 声音 → 音频输出，把“输出到耳机”设为“所有音频”。"
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "之后游戏没有声音？在 PS5 上打开 设定 → 声音 → 音频输出，把“输出到耳机”设为“所有音频”。",
+"Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "将此任务服装中的 {0} 件标记为尚未发放。没有人拥有它们，但存档仍记录剧情已发放它们，移除之后就会这样。",
+"Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "将被标记为尚未发放。保存编辑后生效。然后从头重玩该任务。",
+"This character’s inventory can’t be read, so its items aren’t checked here:": "无法读取此角色的物品栏，因此这里不检查其物品："
 }

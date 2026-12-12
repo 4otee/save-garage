@@ -9782,5 +9782,8 @@
 "Set Output to Headphones to All Audio.": "ヘッドホンへの出力 を すべての音声 にします。",
 "With Chat Audio, the headset plays only party chat.": "チャット音声 では、ヘッドセットからパーティーチャットしか聞こえません。",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "次回は、データ転送でユーザーデータだけにチェックを入れ、本体設定はチェックしないでください。",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "その後ゲームの音が出ない場合は、PS5で 設定 → サウンド → 音声出力 を開き、ヘッドホンへの出力 を すべての音声 にしてください。"
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "その後ゲームの音が出ない場合は、PS5で 設定 → サウンド → 音声出力 を開き、ヘッドホンへの出力 を すべての音声 にしてください。",
+"Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "このミッションの服のうち{0}着を「まだ渡されていない」状態にします。誰も持っていませんが、セーブデータではまだストーリーが渡したことになっています。取り除いた後はこうなります。",
+"Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "「まだ渡されていない」状態になります。編集を保存すると適用されます。その後、ミッションを最初からやり直してください。",
+"This character’s inventory can’t be read, so its items aren’t checked here:": "このキャラクターの所持品を読み取れないため、ここではそのアイテムを確認していません："
 }
