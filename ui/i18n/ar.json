@@ -5685,7 +5685,6 @@
 "A plate takes only the letters A to Z and numbers.": "لا تقبل اللوحة إلا الأحرف من A إلى Z والأرقام.",
 "A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.": "سيارة مُشارَكة تحمل جهاز تتبّع. لا يكتب Save Garage أجهزة التتبّع أبدًا، لذا لم تُضَف.",
 "A shared car comes with an edition this save doesn’t have, so it wasn’t added.": "سيارة مُشارَكة تأتي مع إصدار لا يملكه ملف الحفظ هذا، لذا لم تُضَف.",
-"A shared car has a part Save Garage knows only on other models, so it wasn’t added.": "سيارة مُشارَكة فيها قطعة لا يعرفها Save Garage إلا في طرازات أخرى، لذا لم تُضَف.",
 "A shared car holds something a vehicle code can’t carry.": "سيارة مُشارَكة تحوي شيئًا لا يستطيع رمز المركبة حمله.",
 "A shared car in this edit has no code or car in it.": "سيارة مُشارَكة في هذا التعديل لا تحوي رمزًا ولا سيارة.",
 "A shared car is an edition car. Add edition cars under Edition & Special.": "سيارة مُشارَكة هي سيارة إصدار. أضف سيارات الإصدارات من «الإصدارات والمركبات الخاصة».",
@@ -5759,7 +5758,6 @@
 "There isn’t room in the inventory for this car’s parts.": "لا يوجد مكان في المخزون لقطع هذه السيارة.",
 "This car carries a tracker. Save Garage never writes trackers, so it can’t go in.": "تحمل هذه السيارة جهاز تتبّع. لا يكتب Save Garage أجهزة التتبّع أبدًا، لذا لا يمكن إدخالها.",
 "This car comes with a game edition this save doesn’t have.": "تأتي هذه السيارة مع إصدار من اللعبة لا يملكه ملف الحفظ هذا.",
-"This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.": "في هذه السيارة قطعة لا يعرفها Save Garage إلا في طرازات أخرى. ربما يكون الرمز تالفًا، أو مصنوعًا لسيارة أخرى.",
 "This car has no parts record yet. Park it in the game once, then share it.": "لا يوجد لهذه السيارة سجل قطع بعد. اركنها مرة في اللعبة، ثم شاركها.",
 "This car holds something a vehicle code can’t carry.": "تحوي هذه السيارة شيئًا لا يستطيع رمز المركبة حمله.",
 "This car shares its record with another car, so it isn’t shared.": "تتقاسم هذه السيارة سجلها مع سيارة أخرى، لذا لا تُشارَك.",
@@ -9897,5 +9895,16 @@
 "Put the treasures back": "أعِد الكنوز",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "كنوز Kenton عليها علامة \"تم العثور\" من تعديل جماعي (تجريبي)",
 "{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "{0} من أصل {1} في اللعبة لم يتم التعرف عليها بعد (كتب أو قصص مصورة)، لذلك لا يمكن وضع علامة عليها هنا. لا يزال السطر يصل إلى {2} مع تبادل الكتب ضمن تجريبي، أو مع ما وجدته في اللعبة.",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "لا تحمل ملفات حفظ Xbox أي توقيع للحساب يعرفه Save Garage: فهي مختومة بمفتاح اللعبة نفسها، وهو واحد لكل اللاعبين. إذا كانت اللعبة تتحقق أيضًا داخل ملف الحفظ ممن أنشأه، فلا يمكن تغيير ذلك هنا. هذه ميزة تجريبية، وقد اختبرها لاعب على Xbox: حفظ PS5 معدّل كثيرًا وُضع في خانة هنا تم تحميله بلا مشاكل على Xbox عادي غير معدّل، مع القصة بنسبة 100% وتغييرات الجسم والأزياء ومظهر Vicki (احتاج المظهر إلى تحميل الحفظ مرة أخرى، كما على PS5). احتفظ بنسخة من حفظك."
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "لا تحمل ملفات حفظ Xbox أي توقيع للحساب يعرفه Save Garage: فهي مختومة بمفتاح اللعبة نفسها، وهو واحد لكل اللاعبين. إذا كانت اللعبة تتحقق أيضًا داخل ملف الحفظ ممن أنشأه، فلا يمكن تغيير ذلك هنا. هذه ميزة تجريبية، وقد اختبرها لاعب على Xbox: حفظ PS5 معدّل كثيرًا وُضع في خانة هنا تم تحميله بلا مشاكل على Xbox عادي غير معدّل، مع القصة بنسبة 100% وتغييرات الجسم والأزياء ومظهر Vicki (احتاج المظهر إلى تحميل الحفظ مرة أخرى، كما على PS5). احتفظ بنسخة من حفظك.",
+"Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.": "تعذّرت إضافة تغييراتك في Save Garage إليه، لذا فهو السيارة كما يحفظها الحفظ. يوضّح الحفظ أي تغيير مرفوض.",
+"Your changes take this car out of its garage spot, so it is the car as the save holds it.": "تغييراتك تُخرج هذه السيارة من مكانها في المرأب، لذا فهو السيارة كما يحفظها الحفظ.",
+"It has your changes to this car in Save Garage.": "يتضمن تغييراتك على هذه السيارة في Save Garage.",
+"Parts from other cars:": "قطع من سيارات أخرى:",
+"They go in exactly as they were shared, but the game may not show a part made for another car.": "تدخل كما شوركت تمامًا، لكن قد لا تعرض اللعبة قطعة صُنعت لسيارة أخرى.",
+"Left out:": "متروكة:",
+"part from another car": "قطعة من سيارة أخرى",
+"parts from other cars": "قطع من سيارات أخرى",
+"This car has no place for them: the game has no such slot on this model.": "لا مكان لها في هذه السيارة: ليس في اللعبة موضع كهذا على هذا الطراز.",
+"This car has a mod row of another model. The code may be damaged, or made for another car.": "في هذه السيارة صف تعديل لطراز آخر. ربما يكون الرمز تالفًا، أو مصنوعًا لسيارة أخرى.",
+"A shared car has a mod row of another model, so it wasn’t added.": "سيارة مُشارَكة فيها صف تعديل لطراز آخر، لذا لم تُضَف."
 }

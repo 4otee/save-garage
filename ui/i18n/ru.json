@@ -5685,7 +5685,6 @@
 "A plate takes only the letters A to Z and numbers.": "В номере могут быть только буквы от A до Z и цифры.",
 "A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.": "На присланной машине есть трекер. Save Garage никогда не записывает трекеры, поэтому она не добавлена.",
 "A shared car comes with an edition this save doesn’t have, so it wasn’t added.": "Присланная машина из издания, которого нет в этом сохранении, поэтому она не добавлена.",
-"A shared car has a part Save Garage knows only on other models, so it wasn’t added.": "У присланной машины есть деталь, которую Save Garage знает только у других моделей, поэтому она не добавлена.",
 "A shared car holds something a vehicle code can’t carry.": "В присланной машине есть то, что код машины не может передать.",
 "A shared car in this edit has no code or car in it.": "В присланной машине из этого изменения нет ни кода, ни машины.",
 "A shared car is an edition car. Add edition cars under Edition & Special.": "Присланная машина из издания. Машины из изданий добавляются в разделе «Издания и особый транспорт».",
@@ -5759,7 +5758,6 @@
 "There isn’t room in the inventory for this car’s parts.": "В инвентаре нет места для деталей этой машины.",
 "This car carries a tracker. Save Garage never writes trackers, so it can’t go in.": "На этой машине есть трекер. Save Garage никогда не записывает трекеры, поэтому её нельзя добавить.",
 "This car comes with a game edition this save doesn’t have.": "Эта машина из издания игры, которого нет в этом сохранении.",
-"This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.": "У этой машины есть деталь, которую Save Garage знает только у других моделей. Возможно, код повреждён или сделан для другой машины.",
 "This car has no parts record yet. Park it in the game once, then share it.": "У этой машины ещё нет записи деталей. Поставь её один раз на стоянку в игре, потом поделись.",
 "This car holds something a vehicle code can’t carry.": "В этой машине есть то, что код машины не может передать.",
 "This car shares its record with another car, so it isn’t shared.": "У этой машины общая запись с другой машиной, поэтому ею нельзя поделиться.",
@@ -9897,5 +9895,16 @@
 "Put the treasures back": "Вернуть сокровища",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "Сокровища Kenton, отмеченные найденными массовой правкой (экспериментально)",
 "{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "{0} из {1} в игре ещё не определены (книги или комиксы), поэтому их здесь нельзя отметить. Строка всё равно доходит до {2} с обменом книг в разделе «Экспериментально» или с теми, что ты нашёл в игре.",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "У сохранений Xbox нет подписи учётной записи, известной Save Garage: они запечатаны собственным ключом игры, одинаковым для всех игроков. Если игра ещё и проверяет внутри сохранения, кто его сделал, здесь это изменить нельзя. Это экспериментально, и проверено игроком на Xbox: сильно изменённое сохранение с PS5, положенное здесь в слот, без проблем загрузилось на обычном Xbox, с сюжетом на 100%, изменениями тела, нарядами и обликом Vicki (для облика пришлось загрузить сохранение ещё раз, как и на PS5). Сохрани копию своего сохранения."
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "У сохранений Xbox нет подписи учётной записи, известной Save Garage: они запечатаны собственным ключом игры, одинаковым для всех игроков. Если игра ещё и проверяет внутри сохранения, кто его сделал, здесь это изменить нельзя. Это экспериментально, и проверено игроком на Xbox: сильно изменённое сохранение с PS5, положенное здесь в слот, без проблем загрузилось на обычном Xbox, с сюжетом на 100%, изменениями тела, нарядами и обликом Vicki (для облика пришлось загрузить сохранение ещё раз, как и на PS5). Сохрани копию своего сохранения.",
+"Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.": "Ваши изменения в Save Garage не удалось добавить, поэтому это машина такой, какой она есть в сохранении. Сохранение покажет, какое изменение отклонено.",
+"Your changes take this car out of its garage spot, so it is the car as the save holds it.": "Ваши изменения убирают эту машину с её места в гараже, поэтому это машина такой, какой она есть в сохранении.",
+"It has your changes to this car in Save Garage.": "В нём ваши изменения этой машины в Save Garage.",
+"Parts from other cars:": "Детали с других машин:",
+"They go in exactly as they were shared, but the game may not show a part made for another car.": "Они попадут ровно такими, какими их поделились, но игра может не показать деталь, сделанную для другой машины.",
+"Left out:": "Пропущено:",
+"part from another car": "деталь с другой машины",
+"parts from other cars": "деталей с других машин",
+"This car has no place for them: the game has no such slot on this model.": "Для них на этой машине нет места: в игре у этой модели нет такого слота.",
+"This car has a mod row of another model. The code may be damaged, or made for another car.": "У этой машины есть строка тюнинга другой модели. Возможно, код повреждён или сделан для другой машины.",
+"A shared car has a mod row of another model, so it wasn’t added.": "У присланной машины есть строка тюнинга другой модели, поэтому она не добавлена."
 }

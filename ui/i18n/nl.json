@@ -5685,7 +5685,6 @@
 "A plate takes only the letters A to Z and numbers.": "Een kenteken bevat alleen de letters A tot Z en cijfers.",
 "A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.": "Een gedeelde auto heeft een tracker. Save Garage schrijft nooit trackers, dus hij is niet toegevoegd.",
 "A shared car comes with an edition this save doesn’t have, so it wasn’t added.": "Een gedeelde auto hoort bij een editie die deze savegame niet heeft, dus hij is niet toegevoegd.",
-"A shared car has a part Save Garage knows only on other models, so it wasn’t added.": "Een gedeelde auto heeft een onderdeel dat Save Garage alleen van andere modellen kent, dus hij is niet toegevoegd.",
 "A shared car holds something a vehicle code can’t carry.": "Een gedeelde auto bevat iets wat een voertuigcode niet kan bevatten.",
 "A shared car in this edit has no code or car in it.": "Een gedeelde auto in deze wijziging bevat geen code of auto.",
 "A shared car is an edition car. Add edition cars under Edition & Special.": "Een gedeelde auto is een editie-auto. Voeg editie-auto’s toe onder Editie en speciaal.",
@@ -5759,7 +5758,6 @@
 "There isn’t room in the inventory for this car’s parts.": "Er is geen ruimte in de inventaris voor de onderdelen van deze auto.",
 "This car carries a tracker. Save Garage never writes trackers, so it can’t go in.": "Deze auto heeft een tracker. Save Garage schrijft nooit trackers, dus hij kan er niet in.",
 "This car comes with a game edition this save doesn’t have.": "Deze auto hoort bij een game-editie die deze savegame niet heeft.",
-"This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.": "Deze auto heeft een onderdeel dat Save Garage alleen van andere modellen kent. De code is misschien beschadigd, of gemaakt voor een andere auto.",
 "This car has no parts record yet. Park it in the game once, then share it.": "Deze auto heeft nog geen onderdelenrecord. Parkeer hem één keer in de game en deel hem daarna.",
 "This car holds something a vehicle code can’t carry.": "Deze auto bevat iets wat een voertuigcode niet kan bevatten.",
 "This car shares its record with another car, so it isn’t shared.": "Deze auto deelt zijn record met een andere auto, dus hij wordt niet gedeeld.",
@@ -9897,5 +9895,16 @@
 "Put the treasures back": "Schatten terugzetten",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "Kentons schatten door een massabewerking als gevonden gemarkeerd (experimenteel)",
 "{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "{0} van de {1} in de game zijn nog niet geïdentificeerd (boeken of strips), dus ze kunnen hier niet worden gemarkeerd. De regel haalt toch {2} met de boekenruil onder Experimenteel, of met de exemplaren die je in de game hebt gevonden.",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "Xbox-saves hebben geen accounthandtekening die Save Garage kent: ze zijn verzegeld met de eigen sleutel van de game, die voor elke speler hetzelfde is. Als de game ook in de save controleert wie hem heeft gemaakt, kan dat hier niet worden veranderd. Dit is experimenteel, en door een speler getest op een Xbox: een flink bewerkte PS5-savegame, hier in een slot gezet, laadde zonder problemen op een gewone Xbox, met 100% verhaal, lichaamsaanpassingen, outfits en de look van Vicki (voor de look moest de savegame opnieuw geladen worden, net als op een PS5). Bewaar een kopie van je savegame."
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "Xbox-saves hebben geen accounthandtekening die Save Garage kent: ze zijn verzegeld met de eigen sleutel van de game, die voor elke speler hetzelfde is. Als de game ook in de save controleert wie hem heeft gemaakt, kan dat hier niet worden veranderd. Dit is experimenteel, en door een speler getest op een Xbox: een flink bewerkte PS5-savegame, hier in een slot gezet, laadde zonder problemen op een gewone Xbox, met 100% verhaal, lichaamsaanpassingen, outfits en de look van Vicki (voor de look moest de savegame opnieuw geladen worden, net als op een PS5). Bewaar een kopie van je savegame.",
+"Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.": "Je wijzigingen in Save Garage konden er niet in, dus het is de auto zoals de save hem bevat. Opslaan laat zien welke wijziging geweigerd wordt.",
+"Your changes take this car out of its garage spot, so it is the car as the save holds it.": "Je wijzigingen halen deze auto uit zijn garageplek, dus het is de auto zoals de save hem bevat.",
+"It has your changes to this car in Save Garage.": "Je wijzigingen aan deze auto in Save Garage zitten erin.",
+"Parts from other cars:": "Onderdelen van andere auto’s:",
+"They go in exactly as they were shared, but the game may not show a part made for another car.": "Ze gaan erin precies zoals ze gedeeld zijn, maar de game toont een onderdeel voor een andere auto misschien niet.",
+"Left out:": "Overgeslagen:",
+"part from another car": "onderdeel van een andere auto",
+"parts from other cars": "onderdelen van andere auto’s",
+"This car has no place for them: the game has no such slot on this model.": "Deze auto heeft er geen plek voor: de game heeft dat slot niet op dit model.",
+"This car has a mod row of another model. The code may be damaged, or made for another car.": "Deze auto heeft een modregel van een ander model. De code is misschien beschadigd, of gemaakt voor een andere auto.",
+"A shared car has a mod row of another model, so it wasn’t added.": "Een gedeelde auto heeft een modregel van een ander model, dus hij is niet toegevoegd."
 }

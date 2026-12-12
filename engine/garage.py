@@ -7352,12 +7352,18 @@ def _apply_main(b, req):
             g = a['garage']
             name = vn.text(sh['n1'], sh['n2'])
             plate = plate_text(sh['plate'])
+            left = sh.get('skipped') or []              # vehicleshare PARTS FROM OTHER CARS IN A CODE: left out, and why
             log.append({'what': 'garage', 'step': 'shared', 'model': fl.hexid(mh), 'key': fl.hexid(o['key']),
-                        'label': 'Shared car added: %s%s (%s%s, spot %d of %d), plate %s' % (
+                        'label': 'Shared car added: %s%s (%s%s, spot %d of %d), plate %s%s' % (
                             model_label(mh), ' "%s"' % name if name else '', property_label(g['pid']),
-                            ', parking' if g['ambient'] else '', a['k'] + 1, g['capacity'], plate or 'picked by the game'),
+                            ', parking' if g['ambient'] else '', a['k'] + 1, g['capacity'], plate or 'picked by the game',
+                            '; %d part%s from other cars left out, this model has no %s' % (
+                                len(left), '' if len(left) == 1 else 's',
+                                ', '.join(sorted({gmods.LABELS.get(x['slot'], x['slot']) for x in left})).lower())
+                            if left else ''),
                         'from': '', 'to': 'added', 'spot': o['spot'], 'property': fl.hexid(g['pid']), 'record': 'shared',
                         'plate': plate, 'appName': name, 'words': len(sh['build']['parts']), 'rows': len(o['rows']),
+                        'skipped': [{'word': x['word'], 'slot': x['slot'], 'why': x['why']} for x in left],
                         'experimental': True, 'tested': True})
             continue
         so = a.get('standout')
