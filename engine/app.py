@@ -4192,9 +4192,9 @@ def summarize(plog):
                 elif w == 'items' and x.get('step') == 'gun_full':   # what a full gun left out, for the Save edits
                     out[-1].update({k: x[k] for k in ('step', 'character', 'leftOut', 'kitsFull', 'partsLeft')   # card's
                                     if x.get(k) is not None})                                                    # warning (1.60.0, #364)
-                elif w == 'garage' and x.get('step') == 'trunk' and x.get('skipped') == 'qty_over':   # a car's trunk left as
-                    out[-1].update({k: x[k] for k in ('step', 'skipped', 'vehicle', 'over', 'qtyMax')   # it is, for the Save
-                                    if x.get(k) is not None})                                           # edits card (garagerefuse)
+                elif w == 'garage' and x.get('step') == 'trunk' and x.get('skipped') in ('qty_over', 'no_trunk'):   # a car's
+                    out[-1].update({k: x[k] for k in ('step', 'skipped', 'vehicle', 'over', 'qtyMax')   # trunk left as it is,
+                                    if x.get(k) is not None})   # for the Save edits card (garagerefuse; trunkmark: no_trunk)
         elif w == 'stat':
             label = x.get('label') or 'Stat'
             same = next((c for c in out if c.get('kind') == 'stat' and c['label'] == label), None)
