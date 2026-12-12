@@ -7077,6 +7077,35 @@ def receipts_short(files, total, missing):
     return '%d of %d files arrived; missing %s%s' % (files, total, ', '.join(names[:4]), more)
 
 
+# Linux (linuxsend-160, Discord 1.59.5: the PS5 found Save Garage for the download, never for the send-back, on two
+# Linux PCs, while Windows sent back): dt_source's report on its search listener (dt_source.REPORT_TAG lines: the
+# addresses UDP 1006 listens on, the route toward the PS5, other sockets on that port, the firewall service, and
+# nothing from the PS5 after 30 s and 120 s) goes into the job's details, so the next report says whether the PS5's
+# search reached the computer at all. The PS5's own address is never written there (connection_note): "the PS5".
+LISTENER_TAG = '[ddp] search port'
+_IPV4 = re.compile(r'\b\d{1,3}(?:\.\d{1,3}){3}\b')
+
+
+def listener_note(line, console_ip=''):
+    """A Show details line for dt_source's search listener report, or None for any other line: the PS5's address as
+    "the PS5", a public address as "a public address" (a computer's own LAN addresses stay, they name no one)."""
+    line = DT_PROMPT.sub('', line.strip())
+    if not line.startswith(LISTENER_TAG):
+        return None
+
+    def address(m):
+        ip = m[0]
+        if console_ip and ip == console_ip:
+            return 'PS5'
+        try:
+            a = ipaddress.ip_address(ip)
+        except ValueError:
+            return ip
+        return 'a public address' if a.is_global else ip
+    text = _IPV4.sub(address, line[len('[ddp] '):])
+    return text.replace('the PS5 at PS5', 'the PS5')
+
+
 def idle_detail(minutes, seen):
     """upload_no_ps5's detail: how long nothing came from the PS5, and how far it had got (seen: None, 'search',
     'control' or 'data')."""
@@ -7482,6 +7511,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
            'DT_AUTO_POWER': '1', 'DT_PORT': str(DT_PORTS['command']), 'DT_DATA_PORT': str(DT_PORTS['data']),
            'DT_DISCOVERY_PORT': str(DT_PORTS['discovery']), "DT_HOST_NAME": "Save Garage",
            'DT_ORACLE_HOST': '127.0.0.1', 'DT_ORACLE_PORT': str(relay().port), 'DT_SYSTEM_VERSION': c['firmware']}
+    if sys.platform.startswith('linux'):    # linuxsend-160: the PS5 the search listener's report is about (no answer to it)
+        env['DT_CONSOLE_HOST'] = c['host']
     if DT_ANNOUNCE:     # a Mac on Wi-Fi often misses the console's search broadcast, so the source announces itself
         env['DT_CONSOLE_IP'] = c['host']
     elif reach_out_after():     # Windows, when switched on: the same, when no search has come (#333)
@@ -7700,6 +7731,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             searched = True
             log('The PS5 searched for Save Garage.')
         if 'srch' in low or not line:
+            continue
+        note = listener_note(line, c['host'])
+        if note:
+            log(note)                   # linuxsend-160: what the search listener had, and whether anything came
             continue
         note = transfer_path_note(line) or data_address_note(line)
         if note:
