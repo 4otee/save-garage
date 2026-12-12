@@ -6420,7 +6420,7 @@
       out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, nowId: named ? named.id : null, problem: c.problem || null, picked: pick[who] || null,
         // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
         presets: clSort(list).map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
-          outfit: clOutfitN(p), confirmed: !!p.confirmed, tested: clProven(p), players: clPlayers(p), gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, skinUnsure: clSkinU(p), model: p.model || ''}))};
+          outfit: clOutfitN(p), confirmed: !!p.confirmed, tested: clProven(p), players: clPlayers(p), gen: !!p.gen, playersLabel: clPlayers(p) ? clPlayersLabel(p) : '', whole: clWhole(p), kind: p.kind || 'cast', faceOnly: !!p.faceOnly, skinUnsure: clSkinU(p), model: p.model || ''}))};
     }
     return out;
   }
@@ -9419,12 +9419,18 @@
   // 1.59.0 (npcswap): a look players reported working in the game (the engine's 'playerConfirmed': charlooks.
   // PLAYER_CONFIRMED, {platform, note, source}) says "Confirmed by players" in place of "Not tested yet"
   const clPlayers = p => !clProven(p) && !!p?.playerConfirmed;
+  // 1.60.0 (nikolook): the engine's 'label' of a report (Niko Bellic on Jason: "Confirmed on PS5 (community)")
+  const clPlayersLabel = p => (typeof p?.playerConfirmed?.label === 'string' && p.playerConfirmed.label) || 'Confirmed by players';
+  // 1.60.0 (nikolook): a look written whole, as a recipe confirmed on a console holds it (the engine's 'whole':
+  // charlooks.RECIPE, Niko Bellic on Jason): its parts can't be picked apart, so every box is ticked and fixed
+  const clWhole = p => p?.whole === true;
+  const CL_WHOLE_NOTE = 'Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.';
   const CL_TAG = {proven: () => `<span class="risk tested">${sign('tested')}Proven on PS5/Xbox</span>`,
-    players: p => `<span class="risk tested is-players" title="${esc([p?.playerConfirmed?.platform, p?.playerConfirmed?.note].filter(Boolean).join(': '))}">${sign('tested')}Confirmed by players</span>`,
+    players: p => `<span class="risk tested is-players" title="${esc([p?.playerConfirmed?.platform, p?.playerConfirmed?.note && T(p.playerConfirmed.note)].filter(Boolean).join(': '))}">${sign('tested')}${esc(clPlayersLabel(p))}</span>`,
     untested: () => riskTag('caution')};
   const clStatus = p => (clProven(p) ? 'proven' : clPlayers(p) ? 'players' : 'untested');
   // the parts a pick sends: 'outfit' only for a confirmed look; null when nothing would be left to change
-  const clPartsFor = (p, parts) => { const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || clCw(p) || clPieces(p))); return x.length ? x : null; };
+  const clPartsFor = (p, parts) => { if (clWhole(p)) return [...CL_PARTS]; const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || clCw(p) || clPieces(p))); return x.length ? x : null; };
   // 1.59.0 (jasonlook): every creator of a working swap save says to load the manual save again (2 to 8 times), and that
   // the Autosave can switch the characters back
   const CL_LOAD = 'Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.';
@@ -9453,10 +9459,14 @@
   function clKeep(file, who, own) {
     if (!own?.records || !Object.keys(own.records).length) return;
     const all = clAll();
-    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), ...(own.barber ? {barber: own.barber} : {}), at: Date.now()};
+    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), ...(own.barber ? {barber: own.barber} : {}), ...(clWholeOk(own.whole) ? {whole: own.whole} : {}), at: Date.now()};
     try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
   }
   const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
+  // 1.60.0 (nikolook): what a recipe look changes that the rest of the kept copy doesn't hold (read()'s 'own' 'whole':
+  // records, the render cache's entries (null: an empty one), a few values, the director rows); the engine checks it
+  const clWholeOk = w => !!w && typeof w === 'object' && !Array.isArray(w) && Object.keys(w).every(k => ['records', 'cache', 'fields', 'director'].includes(k))
+    && (w.cache === undefined || (Array.isArray(w.cache) && w.cache.every(x => x === null || typeof x === 'string')));
   // 1.59.0 (jasonlook): Jason's barber hairstyle row as the kept copy holds it (charlooks.style_row): a look with hair of
   // its own takes the row out, and "Put back" puts it back exactly (1.60.0, hairfix: Lucia's too)
   const clTok = v => typeof v === 'string' && /^(-?\d+|true|false)$/.test(v);
@@ -9475,7 +9485,8 @@
         const worn = v.restore.worn && clHex(v.restore.worn.active) && clHex(v.restore.worn.last)   // the outfit pointers (a confirmed look moves them)
           ? {worn: {active: v.restore.worn.active, last: v.restore.worn.last}} : {};
         const barber = clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber}};
+        const whole = clWholeOk(v.restore.whole) ? {whole: v.restore.whole} : {};   // 1.60.0 (nikolook)
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber, ...whole}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
         if (parts.length) out[who] = {preset: v.preset, parts, ...(v.ownSkin === true ? {ownSkin: true} : {})};   // 1.60.0 (npcskin)
@@ -9532,7 +9543,9 @@
     const notes = [];
     if (p.src === 'pick') notes.push(`<li>${esc('The look from a community outfit file, checked piece by piece against the game’s data for this character.')}</li>`);
     if (p.confirmed) notes.push(`<li>${esc('Matches a save confirmed working on PS5 and Xbox.')}</li>`, ...CL_TIPS.map(t => `<li>${esc(t)}</li>`));   // charlooks CW: the look of a working save, and what players do to see it
-    if (p.src === 'community') notes.push(`<li>${esc('Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.')}</li>`);
+    if (p.src === 'community' && !clPlayers(p)) notes.push(`<li>${esc('Written the way a community save holds it, with its clothes. Nobody has confirmed it in the game yet.')}</li>`);
+    if (clPlayers(p) && p.playerConfirmed.note) notes.push(`<li class="cl-players">${esc(p.playerConfirmed.note)}</li>`);   // 1.60.0 (nikolook): what players do to see it
+    if (clWhole(p)) notes.push(`<li class="cl-whole">${esc(CL_WHOLE_NOTE)}</li>`);
     if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
     // 1.58.0 (npcall): looks generated from the game's ped data for the game's other people, never tried in the game
     if (p.gen) notes.push(`<li>${esc('Made from the game’s data for this character. Nobody has tried this look in the game yet.')}</li>`);
@@ -9613,12 +9626,14 @@
     const offered = list.some(p => clCw(p) || clPieces(p)) ? CL_PARTS : CL_LOOK;   // the clothes: only where a confirmed look (or a community save's, 1.59.1, or one with pieces, 1.60.0) is offered
     const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null;
     const plain = pick?.preset && !clCw(picked) && !clPieces(picked);   // a pick that isn't one: no clothes part
+    const whole = clWhole(picked);                // 1.60.0 (nikolook): a look written whole, every part with it
     // 1.60.0 (kodakchain): for a look with pieces of its own outfit, the part is those pieces (the engine's label)
     const partName = g => (g === 'outfit' && clPieces(picked) && picked.pieces.label ? picked.pieces.label : clPartName(who, g));
     // 1.60.0 (hairfix): her looks with Hair take her barber hairstyle row out (charlooks.cuts_style), as saves where
     // she wears hair the barber doesn't sell hold none; said under the boxes while Hair is ticked
     const hairNote = who === 'lucia' && parts.includes('hair') ? `<p class="note cl-hair-note">${esc(CL_HAIR_NOTE)}</p>` : '';
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on && !(p === 'outfit' && plain) ? '' : 'disabled'}><span>${esc(partName(p))}</span></label>`).join('')}${hairNote}${clOwnSkinHtml(who, list, pick, on)}</fieldset>`;
+    const wholeNote = whole ? `<p class="note cl-whole-note">${esc(CL_WHOLE_NOTE)}</p>` : '';
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole ? '' : 'disabled'}><span>${esc(partName(p))}</span></label>`).join('')}${hairNote}${wholeNote}${clOwnSkinHtml(who, list, pick, on)}</fieldset>`;
   }
   // 1.60.0 (npcskin; Discord thread 1581189988060762162: Bailey, Cellerica Cassie and Kat show a darker or wrong skin,
   // the confirmed looks don't): a look whose skin may not match its character in the game (the engine's 'skinUnsure':
@@ -9864,7 +9879,7 @@
     } else if (a === 'cl-restore') {
       const kept = clKept(s.file, who);
       if (!kept) return;
-      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {}), ...(kept.barber ? {barber: kept.barber} : {})}});
+      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {}), ...(kept.barber ? {barber: kept.barber} : {}), ...(clWholeOk(kept.whole) ? {whole: kept.whole} : {})}});
     } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_LOOK]});
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;
@@ -10172,7 +10187,7 @@
   function nsCard(p, who, pick, nowId, on) {
     const picked = pick?.preset === p.id, st = clStatus(p);
     const pc = st === 'players' && (p.playerConfirmed.platform || p.playerConfirmed.note)
-      ? `<span class="ns-card-pc" data-no-i18n>${esc([p.playerConfirmed.platform, p.playerConfirmed.note].filter(Boolean).join(': '))}</span>` : '';
+      ? `<span class="ns-card-pc" data-no-i18n>${esc([p.playerConfirmed.platform, p.playerConfirmed.note && T(p.playerConfirmed.note)].filter(Boolean).join(': '))}</span>` : '';
     const act = picked
       ? `<span class="pa-tile-s">${ic('check')}<span>${esc('Picked')}</span></span><button type="button" class="btn small quiet" data-act="ns-unpick" data-who="${who}" data-id="${esc(p.id)}">${esc('Remove pick')}</button>`
       : `<button type="button" class="btn small${st === 'untested' ? '' : ' primary'}" data-act="ns-use" data-who="${who}" data-id="${esc(p.id)}" aria-label="${esc(T('Select'))}: ${esc(p.name)}" ${on ? '' : 'disabled'}>${esc('Select')}</button>`;

@@ -9763,5 +9763,8 @@
 "Save Garage model, HD parts": "Save Garage 模型，HD 零件",
 "This car’s HD files couldn’t be loaded, so it shows the normal model.": "無法載入這輛車的 HD 檔案，所以顯示一般模型。",
 "Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Save Garage 自己的高細節車輛檔案，從 savegarage.dev 只為畫面上的車載入。關閉：較輕的檔案。匯入的 3D 模型仍然優先。",
-"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 模型：Save Garage 自己的高細節車輛檔案，由遊戲檔案製作，只為畫面上的車從 savegarage.dev 載入。不必事先下載。在手機和慢速連線上預設關閉，除非你開啟。透過「匯入 3D 模型」帶入的車仍使用那些檔案。"
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 模型：Save Garage 自己的高細節車輛檔案，由遊戲檔案製作，只為畫面上的車從 savegarage.dev 載入。不必事先下載。在手機和慢速連線上預設關閉，除非你開啟。透過「匯入 3D 模型」帶入的車仍使用那些檔案。",
+"Confirmed on PS5 (community)": "已在 PS5 上確認（社群）",
+"Load the edited slot from Load Game to see it": "從「讀取遊戲」載入編輯過的存檔位即可看到",
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "按 PS5 上確認的樣子整體寫入：Niko 的臉、眼鏡、褲子和鞋子，配 Jason 自己的 T 恤。"
 }

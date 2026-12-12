@@ -620,7 +620,8 @@ function drawChars(ctx) {
     const tile = (p, i) => {
       const picked = c.picked?.preset === p.id, id = `wdx-ch-${w}-${i}`;
       // 1.59.0 (npcswap): a look players reported working (the host's 'players') says so in place of "Not tested yet"
-      const gen = p.tested === true ? '' : p.players ? `<span class="wdx-ch-ok">${icon('check')}<span>Confirmed by players</span></span>`
+      // 1.60.0 (nikolook): the host's 'playersLabel' when the report names its own ("Confirmed on PS5 (community)")
+      const gen = p.tested === true ? '' : p.players ? `<span class="wdx-ch-ok">${icon('check')}<span>${E(p.playersLabel || 'Confirmed by players')}</span></span>`
         : `<span class="wdx-ch-sub wdx-ch-gen">${icon('sign-caution')}<span>Not tested yet</span></span>`;
       const people = (p.kind === 'people' || p.faceOnly ? `<span class="wdx-ch-sub">${w === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.'}</span>` : '')
         // 1.60.0 (npcskin): the host's 'skinUnsure' (charlooks.skin_unsure); Keep the own skin is in NPC swap

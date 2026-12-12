@@ -9763,5 +9763,8 @@
 "Save Garage model, HD parts": "Save Garage のモデル、HD パーツ",
 "This car’s HD files couldn’t be loaded, so it shows the normal model.": "この車の HD ファイルを読み込めなかったため、通常のモデルを表示しています。",
 "Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Save Garage 独自の高精細な車ファイルを、savegarage.dev から画面の車の分だけ読み込みます。オフ：軽いファイル。インポートした 3D モデルが引き続き優先されます。",
-"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD モデル：Save Garage 独自の高精細な車ファイルです。ゲームのファイルから作られ、画面の車の分だけ savegarage.dev から読み込まれます。事前のダウンロードは不要です。スマートフォンや遅い回線ではオンにしない限りオフです。「3Dモデルをインポート」で取り込んだ車は引き続きそのファイルを使います。"
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD モデル：Save Garage 独自の高精細な車ファイルです。ゲームのファイルから作られ、画面の車の分だけ savegarage.dev から読み込まれます。事前のダウンロードは不要です。スマートフォンや遅い回線ではオンにしない限りオフです。「3Dモデルをインポート」で取り込んだ車は引き続きそのファイルを使います。",
+"Confirmed on PS5 (community)": "PS5で確認済み（コミュニティ）",
+"Load the edited slot from Load Game to see it": "確認するには、編集したスロットを「ゲームをロード」から読み込んでください",
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5で確認されたとおり、まとめて書き込みます：Nikoの顔、メガネ、ズボン、靴に、Jason自身のTシャツ。"
 }

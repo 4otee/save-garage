@@ -9763,5 +9763,8 @@
 "Save Garage model, HD parts": "Save Garage 모델, HD 파츠",
 "This car’s HD files couldn’t be loaded, so it shows the normal model.": "이 차의 HD 파일을 불러오지 못해 일반 모델을 표시합니다.",
 "Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Save Garage 자체의 고정밀 차량 파일을 savegarage.dev에서 화면에 있는 차만 불러옵니다. 끄면: 더 가벼운 파일. 가져온 3D 모델이 계속 우선합니다.",
-"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 모델: Save Garage 자체의 고정밀 차량 파일로, 게임 파일로 만들었고 화면에 있는 차만 savegarage.dev에서 불러옵니다. 미리 내려받을 것은 없습니다. 휴대폰과 느린 연결에서는 직접 켜지 않으면 꺼져 있습니다. “3D 모델 가져오기”로 들여온 차는 계속 그 파일을 씁니다."
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 모델: Save Garage 자체의 고정밀 차량 파일로, 게임 파일로 만들었고 화면에 있는 차만 savegarage.dev에서 불러옵니다. 미리 내려받을 것은 없습니다. 휴대폰과 느린 연결에서는 직접 켜지 않으면 꺼져 있습니다. “3D 모델 가져오기”로 들여온 차는 계속 그 파일을 씁니다.",
+"Confirmed on PS5 (community)": "PS5에서 확인됨 (커뮤니티)",
+"Load the edited slot from Load Game to see it": "보려면 수정한 슬롯을 게임 불러오기에서 불러오세요",
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5에서 확인된 그대로 한꺼번에 기록합니다: Niko의 얼굴, 안경, 바지, 신발과 Jason 자신의 티셔츠."
 }

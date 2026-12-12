@@ -6,7 +6,10 @@ Checked here: the two looks replace the generated `hitman` and `nicole` (one loo
 save's look kits, its worn record (drawn pieces and clothes, in its order) and its render-cache entries byte for byte in
 its order; Niko's own cache entries stay his (Kodak keeps Kodak's); the kept copy gives the save back byte for byte; the
 page says where the look comes from, in every language. When the community save is on this machine (it stays where it
-is: only kit ids and cache entries are compared), our write on clean game-written saves is compared with it."""
+is: only kit ids and cache entries are compared), our write on clean game-written saves is compared with it.
+1.60.0 (nikolook): Niko Bellic on Jason is now the recipe confirmed on a PS5 (tests/test_nikolook_160.py); here, the
+1.59.1 save's Niko is still known (charlooks.LEGACY): the save reads as Niko Bellic, its data and entries stay, and
+the Jason checks are what the recipe writes instead."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -69,22 +72,26 @@ def look_kits(who):
 
 class Data(unittest.TestCase):
     def test_names_status_and_no_duplicates(self):
-        """One look each, over the generated one: the name, the credit, 'community', never confirmed or proven; read()
-        gives 'fromSave' and 'tested' False and the generated list no longer has them."""
+        """One look each, over the generated one: the name, 'community', never confirmed or proven; read() gives
+        'fromSave' and 'tested' False and the generated list no longer has them. Nicole credits the save's creator and
+        is "Not tested yet"; Niko Bellic (1.60.0) is the confirmed recipe, "Confirmed on PS5 (community)", no creator."""
         r = L.read(MS.save())
         for who, pid in LOOKS.items():
             p = L.PRESETS[(who, pid)]
             self.assertEqual(p['name'], NAMES[pid])
             self.assertEqual((p['src'], p['cw'], p['community'], p['gen']), ('community', True, True, False))
-            self.assertEqual(p['about'], 'From a community save by 1djj')
+            self.assertEqual(p['about'], 'From a community save by 1djj' if who == 'lucia' else '')
             self.assertFalse(p.get('confirmed'))
             self.assertNotIn((who, pid), L.PROVEN)
-            self.assertIsNone(L.player_confirmed(p))
             e = [x for x in r['presets'][who] if x['id'] == pid]
             self.assertEqual(len(e), 1)
             self.assertEqual((e[0]['name'], e[0]['src'], e[0]['fromSave'], e[0]['tested'], e[0]['confirmed']),
                              (NAMES[pid], 'community', True, False, False))
-            self.assertNotIn('playerConfirmed', e[0])
+            if who == 'lucia':
+                self.assertIsNone(L.player_confirmed(p))
+                self.assertNotIn('playerConfirmed', e[0])
+            else:
+                self.assertEqual(e[0]['playerConfirmed']['label'], 'Confirmed on PS5 (community)')
             self.assertIn('outfit', e[0]['parts'])
             self.assertFalse([x for x in L.generated()[who] if x['id'] == pid])
             self.assertEqual(sum(x['name'] == NAMES[pid] for x in r['presets'][who]), 1)
@@ -101,22 +108,26 @@ class Data(unittest.TestCase):
         self.assertEqual(len(n['body']), 30)
         self.assertEqual([k for k, _ in n['outfit']], ['9e924043', '22b487e0', 'a81f31b0', '03397b6e', 'efaf92ce', '258d6501',
                                                        'c1115b40', '070ef40d', 'ec487e52'])
-        j = L.PRESETS[('jason', 'hitman')]
+        # the 1.59.1 Niko, still known (1.60.0, charlooks.LEGACY): its look kits, and its outfit as the save has it
+        j = data('jason')
         self.assertEqual([k for k, _ in j['face']], ['95ca904f', '443db09c', '8473d44f', 'ad50de1a', '10db4714', '29cc4614', '0b4c03e5'])
         self.assertEqual([k for k, _ in j['hair']], ['c19cac13'])
         self.assertEqual([k for k, _ in j['body']], ['c03ab001', '8c352341', '6326fdcb', 'c8679107', 'b654e5b7', '86ab54ee'])
         self.assertEqual(j['outfit'], [['c13e6c56', L.BASE], ['0e88fd75', L.BASE], ['e56230f8', '8b3a54bc'], ['38c22bfa', L.BASE],
                                        ['8b73b08d', '788c69c1']])
+        self.assertEqual(L.LEGACY[('jason', 'hitman')], {k for g in L.GROUPS for k, _ in j[g] if k not in C.OWN['jason']})
+        self.assertTrue(L.LEGACY[('jason', 'hitman')] <= L.WORN_KITS)
         for who, pid in LOOKS.items():
             d, p = data(who), L.PRESETS[(who, pid)]
             self.assertFalse({k for k, _ in d['worn']} & set(C.OWN[who]))       # never the player's own pieces
             self.assertFalse(set(d['cache']) & set(C.OWN[who]))
             self.assertEqual(set(d['cache']), set(d['zone'] + d['after'] + d['looked']))
-            self.assertEqual(p['worn'], d['worn'])
+            if who == 'lucia':
+                self.assertEqual(p['worn'], d['worn'])
 
     def test_own_entries_stay_this_looks(self):
-        """Niko's entries of Kodak's kit ids are his look's only: Kodak (tal_kb) writes the entries built from the
-        game's data, Niko the save's, and read() tells the two apart."""
+        """The 1.59.1 Niko's entries of Kodak's kit ids were his look's only: Kodak (tal_kb) writes the entries built
+        from the game's data and read() tells the looks apart. 1.60.0: Niko writes the recipe's cache, none of those."""
         b = BF.save()
         kodak = L.PRESETS[('jason', 'tal_kb')]
         for k in DRAWN_AS:
@@ -131,8 +142,8 @@ class Data(unittest.TestCase):
         out, _ = go(b, 'jason', preset='hitman')
         _, _, cache, _ = state(out, 'jason')
         got = {L._kitid(e): e for e in cache}
-        for k in DRAWN_AS:
-            self.assertEqual(got[k], data('jason')['cache'][k].encode(), k)
+        self.assertFalse(set(DRAWN_AS) & set(got))
+        self.assertEqual(b'[' + b','.join(cache) + b']', L.NK_CACHE)
         self.assertEqual(L.read(out)['characters']['jason']['now'], 'hitman')
         over, _ = go(out, 'jason', preset='tal_kb')                         # Kodak over Niko: Kodak's own entries again
         got = {L._kitid(e): e for e in state(over, 'jason')[2]}
@@ -164,8 +175,8 @@ class Write(unittest.TestCase):
         """On a clean save: the look records hold the look's kits; the worn record ends with the save's worn pieces
         (drawn pieces and clothes) in the save's order; the cache has the save's entries byte for byte, its zone from
         entry 12 in the save's order and the rest past entry 22 in the save's order; both pointers on the worn record;
-        the same edit again changes nothing."""
-        for who in L.WHO:
+        the same edit again changes nothing. (Nicole; 1.60.0: Niko is the recipe, tests/test_nikolook_160.py)"""
+        for who in ('lucia',):
             b = clean(who)
             d = data(who)
             out, log = go(b, who, preset=LOOKS[who])
@@ -204,28 +215,31 @@ class Write(unittest.TestCase):
             out, _ = go(b, who, preset=LOOKS[who])
             back, _ = go(out, who, preset='own')
             _, worn, cache, _ = state(back, who)
-            look = {k for k, _ in data(who)['worn']} - {k for k, _ in L.PRESETS[(who, LOOKS[who])]['outfit']}
+            p = L.PRESETS[(who, LOOKS[who])]
+            look = ({k for k, _ in data(who)['worn']} if who == 'lucia' else {k for g in L.GROUPS for k, _ in p[g]}) - {
+                k for k, _ in p['outfit']}
             self.assertFalse(look & {k for k, _ in worn}, who)
             self.assertFalse(look & {L._kitid(e) for e in cache}, who)
             self.assertEqual(L.read(back)['characters'][who]['now'], 'own')
 
     def test_his_beard_goes_his_skin_stays(self):
-        """Niko on a Jason with a barber beard worn: the beard and stubble leave the worn outfit and the look records;
-        his skin overlay and the barber beard colour kits stay in the records (the 1.59.0 rule every Jason look keeps)."""
+        """Niko on a Jason with a barber beard worn: the beard and stubble leave the worn outfit and the look records.
+        1.60.0: the recipe's lists are written whole, so of his facial kits only the skin overlay 0a10293e they hold
+        stays (the barber beard colour kits go with the rest of his kits outside the lists)."""
         b = BF.save(BF.FACIAL)
         out, _ = go(b, 'jason', preset='hitman')
         self.assertFalse([k for k in BF.FACIAL if k in MS.kits(out, BF.WORN, 'jason')])
         recs = MS.kits(out, BF.LOOK, 'jason')
         self.assertNotIn('a2793f3a', recs)
         self.assertNotIn('1f9f4954', recs)
-        self.assertEqual([k for k in BF.FACIAL if k in recs], BF.BEARD[1:] + ['0a10293e'])
+        self.assertEqual([k for k in BF.FACIAL if k in recs], ['0a10293e'])
         back, _ = go(out, 'jason', restore=L.read(b)['characters']['jason']['own'])
         self.assertEqual(back, b)
 
-    def test_barber_row_stays(self):
-        """Niko keeps Jason's barber hairstyle row, as the save does (it holds the creator's own row)."""
+    def test_barber_row(self):
+        """1.59.1's Niko kept Jason's barber hairstyle row, as the save does; 1.60.0's recipe takes it out."""
         p = L.PRESETS[('jason', 'hitman')]
-        self.assertFalse(L.cuts_style('jason', p, list(L.PARTS)))
+        self.assertTrue(L.cuts_style('jason', p, list(L.PARTS)))
 
 
 @unittest.skipUnless(SAVE.exists() and JL.PS5_ZIP.exists() and JL.ROWS[0].exists(),
@@ -246,7 +260,7 @@ class AgainstTheSave(unittest.TestCase):
 
     def test_against_the_save(self):
         report = []
-        for who in L.WHO:
+        for who in ('lucia',):                     # (1.60.0: Jason's Niko is the recipe, tests/test_nikolook_160.py)
             kits = look_kits(who)
             own = set(C.OWN[who])
             rrecs, rworn, rcache, rptr = state(self.ref, who)
@@ -301,7 +315,7 @@ class Page(unittest.TestCase):
         """Where the look comes from (NPC swap), its note (Character looks), Jason's clothes part, in every language;
         a community look can take the clothes part and stays "not tested yet" with it."""
         self.assertIn("p.src === 'community' ? 'From a community save'", APP)
-        self.assertIn("if (p.src === 'community') notes.push(`<li>${esc('%s')}</li>`);" % WORDS[1], APP)
+        self.assertIn("if (p.src === 'community' && !clPlayers(p)) notes.push(`<li>${esc('%s')}</li>`);" % WORDS[1], APP)
         self.assertIn("const clCw = p => !!(p?.confirmed || p?.fromSave);", APP)
         self.assertIn("(g !== 'outfit' || clCw(p) || clPieces(p))", APP)   # 1.60.0: or a look's pieces (Kodak's chain)
         self.assertIn("'%s'" % WORDS[2], APP)
