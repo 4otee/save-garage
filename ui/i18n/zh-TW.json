@@ -6850,9 +6850,9 @@
 "Off unless you turn it on. With it on, Save Garage writes the part you pick into this car even when this model has no slot or option for it. The game can crash, revert the car, or just not show the part. Offline only. Keep a backup of your save.": "預設關閉，需要你自己開啟。開啟後，即使這款車型沒有對應的槽位或選項，Save Garage 也會把你選的零件寫入這輛車。遊戲可能會當機、把車輛還原，或只是不顯示該零件。僅限離線使用。請保留一份存檔備份。",
 "Cars": "汽車",
 "Lights, siren and extras (police, tow, work cars)": "燈光、警笛和附加配件（警車、拖吊車、工程車）",
-"Nothing found. Try another word, like tow hook, light bar, wheels, bull bar or a car’s name.": "找不到結果。換個詞試試，例如 tow hook、light bar、wheels、bull bar 或車輛名稱。",
+"Nothing found. Try another word, like tow hook, light bar, wheels, bull bar or a car’s name.": "找不到結果。換個英文單字試試，例如 tow hook、light bar、wheels、bull bar 或車輛名稱。",
 "Pick a car to take parts from (type in the search box above to find one):": "選擇一輛車來取用零件（在上方搜尋框輸入以尋找）：",
-"Search cars and parts: tow hook, light bar, wheels, Buffalo…": "搜尋車輛和零件：tow hook、light bar、wheels、Buffalo…",
+"Search cars and parts: tow hook, light bar, wheels, Buffalo…": "搜尋車輛和零件（用英文單字）：tow hook、light bar、wheels、Buffalo…",
 "Import a car someone shared, or share one of your own.": "匯入別人分享的車輛，或分享你自己的車輛。",
 "Paste a code or open a vehicle file": "貼上代碼或開啟車輛檔案",
 "Pick where it goes": "選擇放置位置",
@@ -8954,7 +8954,7 @@
 "random parts": "隨機零件",
 "click a part to put it on your car": "點選零件即可裝到你的車上",
 "Basic model while wheels from another vehicle are on, so they show": "裝著其他載具的車輪時使用基本模型，好讓車輪顯示出來",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "搜尋所有載具的所有零件：骷髏、拖車鉤、車頂架…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "搜尋所有載具的所有零件（用英文單字）：skull、tow hook、roof rack…",
 "Search every part of every vehicle": "搜尋所有載具的所有零件",
 "Explanations in full": "完整說明",
 "Explanations: one line each, or in full. A click on one opens just that one.": "說明：每則一行，或完整顯示。點選其中一則只會展開那一則。",
@@ -9782,5 +9782,7 @@
 "Set Output to Headphones to All Audio.": "把「輸出到耳機」設為「所有音訊」。",
 "With Chat Audio, the headset plays only party chat.": "設為「聊天音訊」時，耳機裡只有派對聊天。",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "下次在資料傳輸中只勾選「使用者資料」，不要勾選「主機設定」。",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "之後遊戲沒有聲音？在 PS5 上開啟 設定 → 音效 → 音訊輸出，把「輸出到耳機」設為「所有音訊」。"
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "之後遊戲沒有聲音？在 PS5 上開啟 設定 → 音效 → 音訊輸出，把「輸出到耳機」設為「所有音訊」。",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "有優先資格金鑰？不需要在 Save Garage 裡輸入。優先資格在你的 GarlicSaves 帳號上，用該帳號登入即可。",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "完成度項目不會推進劇情，也不會跳過任務。你的劇情進度維持不變。"
 }

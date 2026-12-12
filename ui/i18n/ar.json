@@ -8954,7 +8954,7 @@
 "random parts": "قطعة عشوائية",
 "click a part to put it on your car": "انقر قطعة لتركيبها على سيارتك",
 "Basic model while wheels from another vehicle are on, so they show": "نموذج أساسي ما دامت عجلات مركبة أخرى مركّبة، لكي تظهر",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "ابحث في كل قطعة من كل مركبة: جمجمة، خطاف سحب، حامل سقف…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "ابحث في كل قطعة من كل مركبة (بكلمات إنجليزية): skull، tow hook، roof rack…",
 "Search every part of every vehicle": "ابحث في كل قطعة من كل مركبة",
 "Explanations in full": "الشروح كاملة",
 "Explanations: one line each, or in full. A click on one opens just that one.": "الشروح: سطر واحد لكل منها، أو كاملة. النقر على واحد يفتحه وحده.",
@@ -9782,5 +9782,7 @@
 "Set Output to Headphones to All Audio.": "اضبط الإخراج إلى سماعات الرأس على كل الصوت.",
 "With Chat Audio, the headset plays only party chat.": "مع صوت الدردشة، لا تشغّل سماعة الرأس سوى الدردشة الجماعية.",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "في المرة القادمة، حدّد بيانات المستخدم فقط في نقل البيانات، واترك إعدادات الجهاز دون تحديد.",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "لا يوجد صوت في اللعبة بعد ذلك؟ على جهاز PS5، افتح الإعدادات، ثم الصوت، ثم إخراج الصوت، واضبط الإخراج إلى سماعات الرأس على كل الصوت."
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "لا يوجد صوت في اللعبة بعد ذلك؟ على جهاز PS5، افتح الإعدادات، ثم الصوت، ثم إخراج الصوت، واضبط الإخراج إلى سماعات الرأس على كل الصوت.",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "لديك مفتاح للأولوية؟ لا تُدخله في Save Garage. الأولوية مرتبطة بحساب GarlicSaves الخاص بك، لذا يكفي أن تسجّل الدخول بهذا الحساب.",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "عناصر الإكمال لا تُقدّم القصة ولا تتخطى المهام. يبقى تقدم القصة حيث هو."
 }

@@ -8954,7 +8954,7 @@
 "random parts": "случайных деталей",
 "click a part to put it on your car": "щёлкните деталь, чтобы поставить её на свою машину",
 "Basic model while wheels from another vehicle are on, so they show": "Базовая модель, пока стоят колёса с другого транспорта, чтобы их было видно",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "Поиск по всем деталям всего транспорта: череп, буксировочный крюк, багажник на крышу…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "Поиск по всем деталям всего транспорта (слова на английском): skull, tow hook, roof rack…",
 "Search every part of every vehicle": "Поиск по всем деталям всего транспорта",
 "Explanations in full": "Полные пояснения",
 "Explanations: one line each, or in full. A click on one opens just that one.": "Пояснения: по одной строке или полностью. Щелчок по одному открывает только его.",
@@ -9782,5 +9782,7 @@
 "Set Output to Headphones to All Audio.": "Установи для «Вывод на наушники» значение «Весь звук».",
 "With Chat Audio, the headset plays only party chat.": "При «Звук чата» гарнитура воспроизводит только голосовой чат группы.",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "В следующий раз отметь в «Переносе данных» только «Данные пользователя» и оставь «Настройки консоли» неотмеченными.",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Потом нет звука в игре? На PS5 открой «Настройки», затем «Звук», затем «Аудиовыход», и установи для «Вывод на наушники» значение «Весь звук»."
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Потом нет звука в игре? На PS5 открой «Настройки», затем «Звук», затем «Аудиовыход», и установи для «Вывод на наушники» значение «Весь звук».",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Есть ключ Приоритета? Вводить его в Save Garage не нужно. Приоритет привязан к аккаунту GarlicSaves, так что достаточно войти с этим аккаунтом.",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Пункты прохождения не продвигают сюжет и не пропускают миссии. Прогресс сюжета остаётся там, где он есть."
 }
