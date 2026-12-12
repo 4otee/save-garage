@@ -239,6 +239,38 @@
      it, so they go back in the row with the other pills */
   :root[data-text-size] :is(#help-pill, #support-pill) { position: relative; inset: auto; }
 }
+/* a count like "2,098 of 5,792" (Wardrobe, Garage) may go onto two lines, and a number field is never wider than its
+   column (styles.css gives the money fields 12rem) */
+:root[data-text-size] .ga-stat-top .fig { white-space: normal; }
+:root[data-text-size] .cell input[type="number"] { max-width: 100%; }
+/* fields, their units and buttons, and the lists' pickers fit their column: a field's column (Money's cards), a finder's
+   picker (Completion), and the Garage's build presets and plates (sized by their longest car name otherwise) */
+:root[data-text-size] .cell { grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
+:root[data-text-size] .with-unit { min-width: 0; max-width: 100%; }
+:root[data-text-size] .with-unit input { min-width: 0; }
+:root[data-text-size] .finder > label { min-width: 0; max-width: 100%; }
+:root[data-text-size] select { min-width: 0; }
+:root[data-text-size] :is(.ga-bulk, .ge-plates) { grid-template-columns: minmax(0, 1fr); }
+:root[data-text-size] .ge-pl-bar > * { min-width: 0; max-width: 100%; }
+/* the small tags on a garment or a car (Arabic's "Edited saves only" is wider than a phone's row at 200%) */
+:root[data-text-size] .wd-tag { white-space: normal; max-width: 100%; }
+/* a weapon's tile keeps to its column (its type tag is cut short with an ellipsis, as at 100%), and Teleport's level
+   choices wrap their words (German's are long) */
+:root[data-text-size] .weapons > li { grid-template-columns: minmax(0, 1fr); }
+:root[data-text-size] .tp-level { max-width: 100%; }
+:root[data-text-size] .tp-level label { min-width: 0; max-width: 100%; }
+:root[data-text-size] .tp-level span { white-space: normal; }
+/* the section bar's All tasks and the save's name: the name goes under All tasks when both don't fit (pt-BR) */
+:root[data-text-size] .en-row { flex-wrap: wrap; row-gap: var(--sg-space-1); }
+@media (max-width: 600px) {
+  /* from 150% a phone has room for a few words a line: the Edit step's task cards put their icon above the title
+     instead of beside it (the arrow is only a picture: the whole card is the button), and Play as's button keeps
+     its words, not the arrow, so "Choose a character" isn't cut into syllables */
+  :root:is([data-text-size="150"], [data-text-size="175"], [data-text-size="200"]) .task { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ic" "t" "d" "s"; }
+  :root:is([data-text-size="150"], [data-text-size="175"], [data-text-size="200"]) .task-go { display: none; }
+  :root:is([data-text-size="150"], [data-text-size="175"], [data-text-size="200"]) .pa-card-go { padding-inline: var(--sg-space-3); border-radius: var(--sg-radius-lg); }
+  :root:is([data-text-size="150"], [data-text-size="175"], [data-text-size="200"]) .pa-card-go > .icon:last-child { display: none; }
+}
 
 /* ================================================================ the Display dialog (ui/appearance.js)
    It borrows the Colours dialog's look (.cv-dlg, .cv-opt in ui/colour-vision.css). */
