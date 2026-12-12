@@ -416,9 +416,9 @@ out.after = noteTag(S.state.slots[0]); out.calls = calls.length;
             'the save picker': '`<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}',   # 1.59.0: a decrypting save shows "name shows once decrypted" instead
             'the save on its card': "${noteBlock(s, 'head')}",
             'the section bar': '${esc(missionName(s))}</h1>`}${noteTag(s)}',
-            'a download’s saves': "${noteTag({note: notes?.[name]}, true)}</button>",
+            'a download’s saves': "${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>",
             'saves edited on this computer': 'sub: noteOf(f) ? `<span class="dl-sub sn-sub">${noteTag(f, true)}</span>`',
-            'the Send back list': "${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt)}",
+            'the Send back list': "${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt, newest)}",
             'sent with edits, and the save bar': '<span data-no-i18n>${esc(missionName(s))}</span>${noteTag(s)}</span>`;',
             'Copy to other saves': '<span data-no-i18n>${esc(missionName(x))}</span>${noteTag(x)}${x.modified',
             'Send to PS5 replaces': '${esc(missionName(target))}</span>${noteTag(target)}',

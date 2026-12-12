@@ -9633,5 +9633,8 @@
 "Courses at gold": "ゴールドのコース",
 "Set": "設定",
 "Set all to gold": "すべてゴールドに",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "ブロンズ、シルバー、なし、射撃場の低いメダルは実験的です。先に達成率タブの上部にある「実験的」をオンにしてください。"
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "ブロンズ、シルバー、なし、射撃場の低いメダルは実験的です。先に達成率タブの上部にある「実験的」をオンにしてください。",
+"Save info": "セーブ情報",
+"Save file name": "セーブデータのファイル名",
+"File date": "ファイルの日時"
 }
