@@ -9837,5 +9837,9 @@
 "On a work or school PC, ask its administrator to allow Save Garage.": "회사나 학교 PC라면 그 PC의 관리자에게 Save Garage를 허용해 달라고 요청하세요.",
 "The Xbox app isn’t installed for your Windows account. Install it from the Microsoft Store, open it once and sign in, then try again.": "이 Windows 계정에 Xbox 앱이 설치되어 있지 않습니다. Microsoft Store에서 설치하고 한 번 열어 로그인한 다음 다시 시도하세요.",
 "The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. Security software or a Windows policy most likely blocked it. Allow Save Garage in your antivirus or security app, or start Save Garage once with Run as administrator, then try again.": "Xbox 앱은 설치되어 있지만 Save Garage 도우미를 그 안에서 시작할 수 없었습니다. 보안 소프트웨어나 Windows 정책이 차단했을 가능성이 높습니다. 백신 프로그램이나 보안 앱에서 Save Garage를 허용하거나, Save Garage를 한 번 관리자 권한으로 실행한 다음 다시 시도하세요.",
-"The percentage in a save’s title in the game’s save list, such as ({0}), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.": "게임의 세이브 목록에서 세이브 제목에 표시되는 ({0}) 같은 퍼센트는 게임이 붙인 것입니다. 게임이 다시 저장할 때만 바뀌므로, 불러온 뒤 일시 정지 메뉴에서 진행 상황을 확인하세요."
+"The percentage in a save’s title in the game’s save list, such as ({0}), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.": "게임의 세이브 목록에서 세이브 제목에 표시되는 ({0}) 같은 퍼센트는 게임이 붙인 것입니다. 게임이 다시 저장할 때만 바뀌므로, 불러온 뒤 일시 정지 메뉴에서 진행 상황을 확인하세요.",
+"That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "고품질 스튜디오의 코드입니다. 고품질 3D 모델이 있는 차량에서 가져오세요: 위쪽의 3D 모델 가져오기를 한 다음 고품질 모델 사용을 켜세요.",
+"That isn’t a preset code. Preset codes start with SGP or SGT.": "프리셋 코드가 아닙니다. 프리셋 코드는 SGP 또는 SGT로 시작합니다.",
+"not in this car’s lists": "이 차량의 목록에 없음",
+"in lists this car can’t leave empty": "이 차량에서 비워 둘 수 없는 목록"
 }

@@ -243,7 +243,7 @@ eval(take("  // ---- EXPCODES' FORK: CAR EDITOR STUDIO", '  function geEditor(s,
   const vehicle = 'SGV1-' + stB64(Uint8Array.from([1, 2, 3, 4, 5, 6, 7, 8, 9]));
   assert.deepEqual(stPreRead(vehicle), {err: 'vehicle'});
   assert.deepEqual(stPreRead('SG1-L-AAAAAAAAAAAA'), {err: 'outfit'});
-  assert.deepEqual(stPreRead('SGT3.AAAAAAAAAAAAAAAAAAAA'), {err: 'not'});
+  assert.deepEqual(stPreRead('SGT3.AAAAAAAAAAAAAAAAAAAA'), {err: 'hq'});         // presetcode-160: the high-quality studio's code, said so
   assert.deepEqual(stPreRead('SGP4-' + code.slice(5)), {err: 'version'});
   assert.deepEqual(stPreRead(code.toLowerCase()).p.items, back.p.items);                // any case, dashes or not
   assert.deepEqual(stPreRead(code.slice(0, 5) + code.slice(5).replace(/-/g, '')).p.items, back.p.items);

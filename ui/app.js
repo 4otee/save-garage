@@ -17915,9 +17915,12 @@
     for (const sl of info.slots) { const p = info.cur(sl) ?? null; if (!stIsFactory(sl, p)) items.push([joaat(sl.slot), p || '']); }
     return items.length ? {id: stPreId(), name: String(name || '').trim().slice(0, 40) || T('My preset'), model: car.model, at: Date.now(), items: items.slice(0, 255)} : null;
   }
+  // -> {n: parts put on, skip: parts left out, why: {list: not in this car's lists, keep: a list this car can't leave
+  // empty}} (presetcode-160: the toast says which and why)
   function stPreApply(s, car, p) {
     const by = new Map((geSlots(s.file, car.model) || []).map(sl => [joaat(sl.slot), sl]));
     let n = 0, skip = 0;
+    const why = {list: 0, keep: 0};
     for (const [h, part] of p.items) {
       const sl = h ? by.get(h) : [...by.values()].find(x => (x.options || []).includes(part));   // SGP2: the list from the word
       if (!sl || (part ? !(sl.options || []).includes(part) : sl.nullable === false)) {
@@ -17928,14 +17931,21 @@
         const own = kw && pmWrites(s.file, car) && mmX() ? stRecWords(car).filter(x => kw.has(x)) : [];
         if (own.includes(part)) { n++; continue; }                            // on already
         if (own.length) { pmStore(s.file, car, true)['mg:f:' + cat] = {from: p.model, slot: 'f:' + cat, part, put: [part], drop: own.filter(x => x !== part), nodraw: true, mg: true, x: true}; n++; }
-        else skip++;
+        else { skip++; why[sl && !part ? 'keep' : 'list']++; }
         continue;
       }
       geSelect({dataset: {geSlot: sl.slot}, value: part});
       n++;
     }
-    return {n, skip};
+    return {n, skip, why};
   }
+  // what a preset left out on a car and why (presetcode-160): '' when nothing was
+  const stPreLeft = why => {
+    const out = [];
+    if (why?.list) out.push(`${nf.format(why.list)} ${T('not in this car’s lists')}`);
+    if (why?.keep) out.push(`${nf.format(why.keep)} ${T('in lists this car can’t leave empty')}`);
+    return out.length ? `${T('left out')}: ${out.join(', ')}` : '';
+  };
   const stB64 = u8 => { let t = ''; for (const b of u8) t += String.fromCharCode(b); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   const stUnB64 = t => Uint8Array.from(atob(String(t).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const stCrc = (() => {
@@ -17963,13 +17973,22 @@
   }
   const ST_PRE_ERR = {empty: 'Paste a preset code first.', vehicle: 'That is a vehicle code. Preset codes start with SGP.',
     outfit: 'That is an outfit code. Preset codes start with SGP.', not: 'That isn’t a preset code. Preset codes start with SGP.',
-    version: 'This preset code is from another version of Save Garage. Update Save Garage to read it.', bad: 'This preset code is incomplete or was changed. Copy it again in full.'};
+    version: 'This preset code is from another version of Save Garage. Update Save Garage to read it.', bad: 'This preset code is incomplete or was changed. Copy it again in full.',
+    // presetcode-160 (Discord thread 1581183661271678986): a high-quality studio code pasted here, and any other code
+    // pasted in the high-quality studio (stPreReadHq)
+    hq: 'That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.',
+    notHq: 'That isn’t a preset code. Preset codes start with SGP or SGT.'};
+  // a pasted code as a chat leaves it (presetcode-160): spaces and line breaks (a long code wraps), zero-width
+  // characters and soft hyphens, a dash made typographic, backticks or quotes (straight or curly) around it
+  const stPreClean = text => String(text || '').replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '').replace(/[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/g, '-')
+    .replace(/\s+/g, '').replace(/^[`'"<\u201c\u201d\u2018\u2019]+|[`'">\u201c\u201d\u2018\u2019]+$/g, '');
   // a code -> {p: preset} or {err: a key of ST_PRE_ERR}; all or nothing
   function stPreRead(text) {
-    const t = String(text || '').replace(/\s+/g, '');
+    const t = stPreClean(text);
     if (!t) return {err: 'empty'};
     if (/^SGV\d{1,3}-/i.test(t)) return {err: 'vehicle'};
     if (/^SG\d{1,3}-[A-Za-z]-/i.test(t)) return {err: 'outfit'};
+    if (/^SGT\d{1,3}\./i.test(t)) return {err: 'hq'};                  // its parts need the car files of that studio
     const m = /^SGP(\d{1,3})-([A-Za-z0-9_-]*)$/i.exec(t);
     if (!m) return {err: 'not'};
     const ver = +m[1];
@@ -18182,14 +18201,15 @@
       keepY();
       const p = a === 'st-pre-apply' ? stPreAll().find(x => x.id === b.dataset.id) || stBuiltin().find(x => x.id === b.dataset.id && !x.hand) : null;
       if (a === 'st-pre-apply' && !p) return;
-      let skip = 0;
+      let skip = 0, why = null;
       const did = stChange(s, car, () => {
         if (a === 'st-fresh') stFresh(s, car);
         else if (a === 'st-carbon') stCarbon(s, car, b.dataset.v || '');
-        else { skip = stPreApply(s, car, p).skip; if (p.cats) { mmKeep(s.file, car); pmDropEmpty(s.file, car); gaTidy(s.file); } }
+        else { ({skip, why} = stPreApply(s, car, p)); if (p.cats) { mmKeep(s.file, car); pmDropEmpty(s.file, car); gaTidy(s.file); } }
       }, a === 'st-fresh' ? T('Back to factory') : a === 'st-carbon' ? `${T('Full carbon')}: ${b.dataset.v ? stCarbonName(b.dataset.v) : T('Back to saved')}` : `${T('Preset')}: ${p.name}`);
-      if (!did) stSay(T(a === 'st-pre-apply' ? 'Nothing changed: this car’s lists don’t have the preset’s parts, or they are on already.' : 'Nothing changed on this car.'), true);
-      else if (skip) stSay(`${T('Preset')}: ${p.name} · ${T('left out')}: ${nf.format(skip)}`);
+      // presetcode-160: the parts left out are named by why, also when nothing else changed
+      if (!did) stSay(T(a === 'st-pre-apply' ? 'Nothing changed: this car’s lists don’t have the preset’s parts, or they are on already.' : 'Nothing changed on this car.') + (skip ? ` ${stPreLeft(why)}` : ''), true);
+      else if (skip) stSay(`${T('Preset')}: ${p.name} · ${stPreLeft(why)}`);
       geRefresh();
       return;
     }
@@ -20375,27 +20395,30 @@
     pmDropEmpty(s.file, car); gaTidy(s.file);
     return n;
   }
+  // -> {n: parts put on, skip, why: {list, keep}} as stPreApply's (presetcode-160: the toast says what was left out and
+  // why, where it said nothing before)
   function stPreApplyHq(s, car, p) {
     const hex = x => (x >>> 0).toString(16).padStart(8, '0');
     let n = 0;
+    const why = {list: 0, keep: 0}, left = k => { why[k]++; };
     // EXPCODES' FORK: 'none' items first (a none can then never wipe what this preset just put on), the tint set before the
     // single tints (picking it clears them); paint, light and door words go on through their own rows' route
     const gkFirst = x => (!x[1] ? 0 : stLightKind(x[1]) === 'gk' ? 1 : 2);
     for (const [cat0, w, from] of [...(p.items || [])].sort((x, y) => gkFirst(x) - gkFirst(y))) {
       const M = stChModel(s, car);
-      if (!M) return n;
+      if (!M) return {n, skip: why.list + why.keep, why};
       const lk = w ? stLightKind(w) : null;
-      if (lk && !M.cats.some(x => x.lk === lk)) { if (!M.words.includes(w) && (lk !== 'hb' || stLightFor(M, lk).some(o => o[0] === w))) { stLightPick(s, car, lk, w, true); n++; } continue; }
+      if (lk && !M.cats.some(x => x.lk === lk)) { if (!M.words.includes(w) && (lk !== 'hb' || stLightFor(M, lk).some(o => o[0] === w))) { stLightPick(s, car, lk, w, true); n++; } else if (!M.words.includes(w)) left('list'); continue; }
       const dd = MMHQ.data[mmHqCar(from)];
       const cat = cat0 ?? M.d.optCat.get(w) ?? (dd && !dd.failed ? dd.optCat.get(w) : null) ?? MMHQ.fitWords?.[String(w >>> 0)]?.[1] ?? 0;
       const own = M.cats.find(x => x.id === cat);
-      if (own && !w && (own.fac != null || own.slot?.nullable === false)) continue;
+      if (own && !w && (own.fac != null || own.slot?.nullable === false)) { if (own.cur != null) left('keep'); continue; }
       if (own && (!w || own.opts.includes(w))) {
         // counted only when the option really moved (a slot that can't be empty keeps its part)
         if (own.cur !== (w || null) && stChPutHq(s, car, M, cat, w || null) && stChModel(s, car)?.cats.find(x => x.id === cat)?.cur !== own.cur) n++;
         continue;
       }
-      if (!w || M.words.includes(w) || !/^[0-9a-f]{8}$/.test(String(from)) || from === car.model) continue;
+      if (!w || M.words.includes(w) || !/^[0-9a-f]{8}$/.test(String(from)) || from === car.model) { if (!M.words.includes(w) && (w || !own)) left('list'); continue; }
       const k = cat ? stMgKey(from, cat, w) : 'mg:w' + hex(w), st = pmStore(s.file, car, true);
       if ([k, 'mg:' + cat].some(x => st[x]?.part === hex(w) && st[x].from === from)) continue;
       const old = stFitClashHq(s, car, w);
@@ -20404,7 +20427,7 @@
       n++;
     }
     mmKeep(s.file, car); pmDropEmpty(s.file, car); gaTidy(s.file);
-    return n;
+    return {n, skip: why.list + why.keep, why};
   }
   // the share code: SGT2.<deflated JSON, base64url> (SGT1. the same without deflate, where the browser has none)
   const stB64Hq = u8 => { let t = ''; for (const b of u8) t += String.fromCharCode(b); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -20437,18 +20460,30 @@
     const as = [...new Set((p.items || []).map(x => mmHqCar(x[2])).filter(Boolean))];
     for (let i = 0; i < 150 && as.some(a => !mmHqData(a)); i++) await new Promise(r => setTimeout(r, 100));
   }
+  // a Save Garage studio preset (stPreRead's: SGP1, SGP2, SGP3) as this studio's: [list or null, word or 0, the model]
+  // (a list's joaat is this studio's category id, stChModel slotOfCat)
+  const stPreToHq = p => ({id: p.id, name: p.name, model: p.model, at: p.at, shared: true,
+    items: p.items.map(([h, w]) => [h ? parseInt(h, 16) >>> 0 : null, w ? parseInt(w, 16) >>> 0 : 0, p.model])});
+  // a code -> {p} or {err: a key of ST_PRE_ERR}. presetcode-160 (Discord thread 1581183661271678986, 12 Dec 2026): this
+  // studio read only its SGT codes, so a preset code of Save Garage's own studio (SGP3) was "not a Save Garage share
+  // code" on every car with high-quality 3D models; now both, and a code wrapped by a chat (stPreClean)
   async function stPreReadHq(code) {
-    const m = /^\s*SGT([123])\.([A-Za-z0-9_-]+)\s*$/.exec(String(code || ''));
-    if (!m) return null;
+    const t = stPreClean(code);
+    const m = /^SGT([123])\.([A-Za-z0-9_-]+)$/.exec(t);
+    if (!m) {
+      if (/^SGT\d{1,3}\./i.test(t)) return {err: /^SGT[123]\./i.test(t) ? 'bad' : 'version'};
+      const r = stPreRead(t);
+      return r.p ? {p: stPreToHq(r.p)} : {err: r.err === 'not' ? 'notHq' : r.err};
+    }
     try {
       let u8 = stUnB64Hq(m[2]);
-      if (m[1] === '3') return stPreRead3(u8);
+      if (m[1] === '3') { const p = stPreRead3(u8); return p ? {p} : {err: 'bad'}; }
       if (m[1] === '2') u8 = await stPipe(u8, new DecompressionStream('deflate-raw'));
       const j = JSON.parse(new TextDecoder().decode(u8)), ok = h => /^[0-9a-f]{8}$/.test(h);
-      if (j?.v !== 1 || !Array.isArray(j.i) || !Array.isArray(j.f) || !ok(j.m) || !j.f.every(ok) || j.i.length > 2000) return null;
+      if (j?.v !== 1 || !Array.isArray(j.i) || !Array.isArray(j.f) || !ok(j.m) || !j.f.every(ok) || j.i.length > 2000) return {err: 'bad'};
       const items = j.i.map(x => [parseInt(x[0], 36) >>> 0, parseInt(x[1], 36) >>> 0, j.f[x[2]]]).filter(x => ok(x[2]));
-      return items.length ? {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: String(j.n || 'Shared preset').slice(0, 40), model: j.m, at: Date.now(), items, shared: true} : null;
-    } catch { return null; }
+      return items.length ? {p: {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: String(j.n || 'Shared preset').slice(0, 40), model: j.m, at: Date.now(), items, shared: true}} : {err: 'bad'};
+    } catch { return {err: 'bad'}; }
   }
   // EXPCODES' FORK: READY-MADE PRESETS, read from the game's own special '90 Elegy (all-carbon panels, the widest steering angle)
   const ST_BUILTIN = [
@@ -20788,12 +20823,12 @@
       if (a === 'st-pre-save') { const n = stPreTakeHq(s, car, mmHqSpec(s.file, car), main.querySelector('[data-st-pre-name]')?.value); if (n) { stPrePutHq([n, ...all]); say(`${T('Preset saved')}: ${n.name}`, true); } }
       else if (a === 'st-pre-del' && p) { stPrePutHq(all.filter(x => x !== p)); if (ST.preCode?.id === p.id) ST.preCode = null; say(`${T('Preset deleted')}: ${p.name}`, true); }
       else if (a === 'st-pre-code' && p) { stPreCodeHq(p).then(code => { ST.preCode = {id: p.id, code}; navigator.clipboard?.writeText(code).then(() => { say(T('Share code copied'), true); geRefresh(); }, () => {}); geRefresh(); }); return; }
-      else if (a === 'st-pre-import') { stPreReadHq(main.querySelector('[data-st-pre-in]')?.value).then(n => { if (n) { stPrePutHq([n, ...stPreAllHq()]); say(`${T('Preset imported')}: ${n.name}`, true); } else say(T('That is not a Save Garage share code'), true); geRefresh(); }); return; }
+      else if (a === 'st-pre-import') { stPreReadHq(main.querySelector('[data-st-pre-in]')?.value).then(r => { const n = r.p; if (n) { stPrePutHq([n, ...stPreAllHq()]); say(`${T('Preset imported')}: ${n.name}`, true); } else say(T(ST_PRE_ERR[r.err] || ST_PRE_ERR.bad), true); geRefresh(); }); return; }
       else if (a === 'st-pre-apply' || a === 'st-preset' || a === 'st-fresh') {
         const before = stSnapHq(s.file), pmBefore = JSON.stringify(S.ga.ge.pm?.[car.id] || {});
         if (a === 'st-preset') { pmPreset(s, car, b.dataset.id, true); mmKeep(s.file, car); pmDropEmpty(s.file, car); if (pmWrites(s.file, car)) gaTidy(s.file); say(`${T('Look')}: ${PM_PRESETS.find(x => x.id === b.dataset.id)?.name || ''}`); }
         else if (a === 'st-fresh') { if (mmHqSpec(s.file, car) === 'wait') { say(T('Loading…'), true); return; } say(`${T('Back to factory')}: ${nf.format(stFreshHq(s, car))} ${T('parts')}`); }
-        else if (p && !ST.preWait) { ST.preWait = true; stPreReady(p).then(() => { ST.preWait = false; const n = stPreApplyHq(s, car, p); say(`${p.name}: ${nf.format(n)} ${T('parts put on')}`, !n); if (n) { ST.hist.push({...before, pm: pmBefore, car: car.id}); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; } geRefresh(); }); return; }
+        else if (p && !ST.preWait) { ST.preWait = true; stPreReady(p).then(() => { ST.preWait = false; const {n, skip, why} = stPreApplyHq(s, car, p); say(`${p.name}: ${nf.format(n)} ${T('parts put on')}${skip ? ` · ${stPreLeft(why)}` : ''}`, !n); if (n) { ST.hist.push({...before, pm: pmBefore, car: car.id}); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; } geRefresh(); }); return; }
         else if (p) return;
         ST.hist.push({...before, pm: pmBefore, car: car.id}); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = [];
       }
