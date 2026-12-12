@@ -2326,7 +2326,7 @@ def kill_proc():
     p = PROC['p']; PROC['p'] = None
     if p and p.poll() is None:
         try:
-            subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], capture_output=True, creationflags=NOWIN) if os.name == 'nt' else p.kill()
+            subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], stdin=subprocess.DEVNULL, capture_output=True, creationflags=NOWIN) if os.name == 'nt' else p.kill()
         except Exception:
             pass
 
@@ -2341,7 +2341,9 @@ def spawn(args, env=None, stdin_text=None):
 
 
 def run_tool(args, timeout=120):
-    r = subprocess.run(py_cmd(*args), cwd=str(DATA), env=vendor_env(), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, creationflags=NOWIN)
+    # stdin=DEVNULL (macstdio-160, macOS 10.12, 1.59.5): never Save Garage's own standard input, which may be closed or
+    # belong to a Terminal that has gone; the new Python then stopped at once (init_sys_streams, Errno 9) on Send back
+    r = subprocess.run(py_cmd(*args), cwd=str(DATA), env=vendor_env(), stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, creationflags=NOWIN)
     if r.returncode != 0:                       # a full drive, the data folder refused: said plainly (tool_os_fail)
         raise tool_os_fail(r.stdout + r.stderr) or Fail('tool_failed', (r.stdout + r.stderr)[-300:])
     return r.stdout
@@ -2829,7 +2831,7 @@ def local_ipv4s():
         except OSError:
             return []
     if MAC:
-        txt = subprocess.run(['/sbin/ifconfig'], capture_output=True, text=True, timeout=5).stdout
+        txt = subprocess.run(['/sbin/ifconfig'], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=5).stdout
         return re.findall(r'inet (\d+\.\d+\.\d+\.\d+) netmask \S+ broadcast (\d+\.\d+\.\d+\.\d+)', txt)
     return [(ip, ip.rsplit('.', 1)[0] + '.255') for ip in set(socket.gethostbyname_ex(socket.gethostname())[2])]
 

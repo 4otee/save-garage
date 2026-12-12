@@ -57,7 +57,7 @@ def open_in_file_manager(path):
         opener(path)                            # Windows: ShellExecute, the real path for the Xbox flow
         return
     cmd = ['open', path] if sys.platform == 'darwin' else ['xdg-open', path]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 class Controller:

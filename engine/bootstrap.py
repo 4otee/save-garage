@@ -39,6 +39,7 @@ import sys
 import time
 from pathlib import Path
 
+import stdfds
 import updater
 
 HEALTH_TIMEOUT = 90                 # seconds for the new version's server to answer /api/state
@@ -627,7 +628,8 @@ def stop(p):
     if p.poll() is not None:
         return
     if os.name == 'nt':
-        subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], capture_output=True, creationflags=updater.NOWIN)
+        subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], stdin=subprocess.DEVNULL, capture_output=True,
+                       creationflags=updater.NOWIN)
     else:
         p.terminate()
     try:
@@ -644,6 +646,9 @@ def trial(cmd, version, timeout=HEALTH_TIMEOUT, cwd=None):
     env = dict(os.environ)
     env[updater.TRIAL_ENV] = version
     host, port = address()
+    # the new version keeps this start's stdin, stdout and stderr (its words in the same Terminal, a desktop app's
+    # lifeline), each one checked first: a closed or dead one is os.devnull, never one it can't start with (macstdio-160)
+    stdfds.repair()
     p = subprocess.Popen(cmd, env=env, cwd=cwd if cwd and os.path.isdir(cwd) else None)
     end = time.monotonic() + timeout
     try:
@@ -823,6 +828,7 @@ def restart(layout, cwd=None):
     _flush()
     if cwd and os.path.isdir(cwd):
         os.chdir(cwd)
+    stdfds.repair()                         # macstdio-160: what the next start inherits is usable
     if os.name == 'nt':
         subprocess.Popen(cmd)
         os._exit(0)

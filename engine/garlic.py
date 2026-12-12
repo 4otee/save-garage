@@ -190,7 +190,8 @@ def schannel():
 def _takes_revoke_flag(curl):
     """Whether this curl knows REVOKE_FLAG: its version (curl --version's first line) is REVOKE_SINCE or newer."""
     try:
-        r = subprocess.run([curl, '--version'], capture_output=True, timeout=10, env=curl_env(), creationflags=NOWIN)
+        r = subprocess.run([curl, '--version'], stdin=subprocess.DEVNULL, capture_output=True, timeout=10, env=curl_env(),
+                           creationflags=NOWIN)
     except (subprocess.SubprocessError, OSError):
         return False
     m = re.match(rb'\s*curl ([0-9]+)\.([0-9]+)', r.stdout or b'')
@@ -1547,7 +1548,7 @@ class Garlic:
             # "unreachable" and blocked pairing and Try again while GarlicSaves worked. /api/v1/stats is part of the API
             # apps use, needs no key and is cached at the edge (max-age=5).
             cmd += [self.server + REACH_PATH]
-            r = subprocess.run(cmd, capture_output=True, timeout=15, env=curl_env(), creationflags=NOWIN)
+            r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=15, env=curl_env(), creationflags=NOWIN)
         except Exception:
             return False
         rc = curl_exit(r.returncode, r.stdout, cmd)
@@ -2331,7 +2332,8 @@ class Garlic:
         """curl --version's first line (version, libcurl, TLS library), '' when curl can't tell. Read once."""
         if self._curl_version is None:
             try:
-                r = subprocess.run([self.curl, '--version'], capture_output=True, timeout=10, env=curl_env(), creationflags=NOWIN)
+                r = subprocess.run([self.curl, '--version'], stdin=subprocess.DEVNULL, capture_output=True, timeout=10,
+                                   env=curl_env(), creationflags=NOWIN)
                 line = r.stdout.decode('utf-8', 'replace').strip().splitlines()[0] if r.stdout.strip() else ''
                 self._curl_version = line if len(line) <= 240 else line[:240].rsplit(' ', 1)[0] + ' ...'
             except (subprocess.SubprocessError, OSError, IndexError):

@@ -155,7 +155,7 @@ CURL_BIN = shutil.which("curl") or "curl"
 
 def _run_curl(args, *, check=True):
     result = subprocess.run(
-        [CURL_BIN, "-sS", *args], capture_output=True, timeout=120,
+        [CURL_BIN, "-sS", *args], stdin=subprocess.DEVNULL, capture_output=True, timeout=120,
     )
     if check and result.returncode != 0:
         raise ResignError(f"curl failed ({result.returncode}): {result.stderr.decode(errors='replace').strip()}")

@@ -257,7 +257,7 @@ class BootstrapEndToEndTests(unittest.TestCase):
         eng_dir.mkdir(parents=True)
         (inst / 'Save Garage.exe').write_bytes(b'MZ')
 
-        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py'):
+        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py', 'stdfds.py'):
             shutil.copy2(ROOT / 'engine' / fn, eng_dir / fn)
 
         main_src = (
@@ -299,7 +299,7 @@ class BootstrapEndToEndTests(unittest.TestCase):
         st_app = st_root / 'SaveGarage' / 'app'
         st_eng = st_app / 'engine'
         st_eng.mkdir(parents=True)
-        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py', 'main.py'):
+        for fn in ('bootstrap.py', 'updater.py', 'ed25519.py', 'stdfds.py', 'main.py'):
             shutil.copy2(eng_dir / fn, st_eng / fn)
         (st_eng / 'app.py').write_text(app_tpl.format(ver='1.0.1'), encoding='utf-8')
         (st_app / 'relay.token').write_text('b' * 64 + '\n', encoding='utf-8')
