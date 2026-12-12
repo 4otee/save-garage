@@ -13028,7 +13028,9 @@
   }
   // a plate as read() will show it, however it was written ("NZT EST", "NZTEST"), so the same plate is the same edit
   const gaPlateNorm = t => { if (!t) return ''; const p = gaParsePlate(t); return p.error ? String(t) : gaPlateText(p.l, p.r); };
-  const gaSig = e => e ? JSON.stringify([(e.add || []).map(a => [a.model, a.spot || '', a.record || '', !!a.edition, gaPlateNorm(a.plate), !!a.police, a.variant || '', a.standout || '']).sort(), [...(e.properties?.give || [])].sort(), !!e.experimental,
+  // a First free spot pick (spotAuto) is the same pick wherever the page places it: the draft names that spot only once
+  // the Garage tab has loaded (gaTidy's a.at), so its spot is left out here, or a saved save read as unsaved until then
+  const gaSig = e => e ? JSON.stringify([(e.add || []).map(a => [a.model, a.spotAuto ? '' : a.spot || '', a.record || '', !!a.edition, gaPlateNorm(a.plate), !!a.police, a.variant || '', a.standout || '']).sort(), [...(e.properties?.give || [])].sort(), !!e.experimental,
     (e.plates || []).map(p => [p.key, gaPlateNorm(p.to)]).sort(), (e.upgrades || []).map(u => [u.key, [...(u.add || [])].sort()]).sort(),
     [...(e.remove || [])].sort(), (e.replace || []).map(r => [r.key, r.model, !!r.police, r.variant || '', r.standout || '']).sort(), [...(Array.isArray(e.untag) ? e.untag : [])].sort(), !!e.tracker, [...(e.untrack || [])].sort(), String(e.renumber || ''),
     (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, m.put, m.drop]).sort(), (e.finishes || []).map(x => [x.key, x.finish]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
@@ -13805,7 +13807,8 @@
   function gaTrunkSaved(file, v, staged) {
     const ap = slotOf(file)?.applied?.garage, want = gaTrunkSig(staged);
     if (!ap || !want) return false;
-    if (v.pick) return (ap.add || []).some(a => a?.model === v.pick.model && (a.spot || '') === (v.pick.spot || '') && gaTrunkSig(a.trunkEdit) === want);
+    // a First free spot pick goes out with the spot the page shows it in and spotAuto (gaEdit): the same pick as one with no spot
+    if (v.pick) return (ap.add || []).some(a => a?.model === v.pick.model && (a.spotAuto ? '' : a.spot || '') === (v.pick.spot || '') && gaTrunkSig(a.trunkEdit) === want);
     return (ap.trunks || []).some(t => String(t?.guid || '').toLowerCase() === v.guid && gaTrunkSig(t) === want);
   }
   // TRUNKLESS MODELS (garage.py, 1.60.0; drakovich_: 10-slot trunks on a Carbon RS, an SFB 1000 and a Brigade held
