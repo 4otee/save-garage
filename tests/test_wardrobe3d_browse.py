@@ -25,7 +25,7 @@ NODE = shutil.which('node')
 WORDS = ['Everything', 'All', 'Colour', 'Where it comes from', 'Show only', 'Clear filters', 'Done', 'Filters',
          'Search every piece', 'Search the wardrobe', 'Clear the search', 'Categories', 'Kinds', 'Sort', 'Show as', 'Grid', 'List',
          'Pieces', 'Nothing matches. Try fewer words, another category or fewer filters.', 'Show everything',
-         'Hover or hold a piece to preview it. Enter or a tap puts it on, F keeps it as a favourite, [ and ] change its colour.',
+         'Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.',
          'Loading the wardrobe…', '{0} piece', '{0} pieces', 'Colours', 'Favourite', 'Added to favourites.', 'Removed from favourites.',
          'Turn on Experimental options in the Wardrobe to try these on.',
          'Black', 'White', 'Grey', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Brown', 'Beige', 'Metallic', 'Patterned',
@@ -200,7 +200,7 @@ console.log(JSON.stringify({bad, phone: phone.cols, desk: desk.cols, list: B.lay
         self.assertEqual(out['desk'], 3)
         self.assertEqual(out['list'], 1)
         self.assertEqual(out['empty'], [0, -1, 0])
-        self.assertEqual(out['consts'], [120, 60, 'browse', 'D'])
+        self.assertEqual(out['consts'], [350, 60, 'browse', 'D'])   # 1.60.0: a pointer passing over tiles no longer previews them
         self.assertEqual(out['frame'][0], out['frame'][1], 'auto-framing uses the viewer’s presets')
 
 

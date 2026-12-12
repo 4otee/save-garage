@@ -9610,5 +9610,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia 正穿着这套服装，所以无法在这里更改。请先在游戏中换上别的衣服并在那里保存。",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason 正穿着这套服装，所以无法在这里更改。请先在游戏中换上别的衣服并在那里保存。",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "这是一套现成服装。可以像其他服装一样在这里更改：脱下部件、替换部件或添加更多。它的套装部件在这个服装槽位中仍然允许，但在复制到其他槽位的副本中不允许。",
-"To change that outfit itself, save first, then pick it here.": "要更改那套服装本身，请先保存，然后在这里选择它。"
+"To change that outfit itself, save first, then pick it here.": "要更改那套服装本身，请先保存，然后在这里选择它。",
+"Piece (no name yet)": "单品（暂无名称）",
+"Kept when you randomise or clear": "随机或清空时保留",
+"Hidden in the 3D view": "在 3D 视图中隐藏",
+"Skip to": "跳到",
+"Go to the next or previous area": "转到下一个或上一个区域",
+"Move inside a group of buttons": "在一组按钮内移动",
+"Take the piece off": "脱下这件单品",
+"Quick mode": "快速模式",
+"No 3D view: faster, like the classic editor": "无 3D 视图：更快，和经典编辑器一样",
+"Back to the classic editor": "返回经典编辑器",
+"Quick mode on: the 3D view is off.": "快速模式已开启：3D 视图已关闭。",
+"Quick mode off: the 3D view is back.": "快速模式已关闭：3D 视图已恢复。",
+"Loading": "正在加载",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "悬停或长按单品即可预览。点击、轻点或按 Enter 穿上或脱下，F 设为收藏，[ 和 ] 更换颜色。"
 }

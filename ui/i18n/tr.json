@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia bu kıyafeti giyiyor, bu yüzden burada değiştirilemez. Oyunda başka bir şey giyin ve önce orada kaydedin.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason bu kıyafeti giyiyor, bu yüzden burada değiştirilemez. Oyunda başka bir şey giyin ve önce orada kaydedin.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Bu hazır bir kıyafet. Burada diğer kıyafetler gibi değiştirin: parçaları çıkarın, değiştirin ya da yenilerini ekleyin. Kostüm parçaları bu kıyafet yuvasında izinli kalır, ancak başka bir yuvadaki kopyasında kalmaz.",
-"To change that outfit itself, save first, then pick it here.": "O kıyafetin kendisini değiştirmek için önce kaydedin, sonra burada seçin."
+"To change that outfit itself, save first, then pick it here.": "O kıyafetin kendisini değiştirmek için önce kaydedin, sonra burada seçin.",
+"Piece (no name yet)": "Parça (henüz adı yok)",
+"Kept when you randomise or clear": "Rastgele seçimde ve temizlemede kalır",
+"Hidden in the 3D view": "3B görünümde gizli",
+"Skip to": "Şuraya geç",
+"Go to the next or previous area": "Sonraki ya da önceki bölüme geç",
+"Move inside a group of buttons": "Bir düğme grubunda gezin",
+"Take the piece off": "Parçayı çıkar",
+"Quick mode": "Hızlı mod",
+"No 3D view: faster, like the classic editor": "3B görünüm yok: klasik düzenleyici gibi daha hızlı",
+"Back to the classic editor": "Klasik düzenleyiciye dön",
+"Quick mode on: the 3D view is off.": "Hızlı mod açık: 3B görünüm kapalı.",
+"Quick mode off: the 3D view is back.": "Hızlı mod kapalı: 3B görünüm geri geldi.",
+"Loading": "Yükleniyor",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Önizlemek için bir parçanın üzerine gel ya da basılı tut. Tıklama, dokunma ya da Enter onu giydirir ya da çıkarır, F favorilere ekler, [ ve ] rengini değiştirir."
 }

@@ -102,11 +102,22 @@ out.again = b.apply({type: 'wear', id: G2});
 out.hist = store.history('lucia').undo.length;
 bus.emit('item:try', {id: T, who: 'lucia'});
 out.teeState = b.target().kits.find(k => k[0] === T)?.[1];
+// the strip's chip says the way it is worn; the toggle is in the selected piece's details (1.60.0)
+out.chipWay = /class="wdx-chip-way">Tucked in</.test(html);
+store.set({selected: T});
 out.seg = /data-wdx-state="44e21c90"/.test(html) && /data-wdx-state="cf0f312f"/.test(html) && html.includes('Tucked in') && html.includes('Standard');
+out.oneStop = (html.match(/data-wdx-b="select"[^>]*tabindex="0"/g) || []).length;
+out.noRawCode = !/>0x[0-9A-F]{8}</.test(html.replace(/<span class="wdx-chip-code"[^>]*>0x[0-9A-F]{8}<\/span>/g, ''));
+store.set({selected: null});
 b.apply({type: 'state', id: T, state: BASE});
 out.teeBase = b.target().kits.find(k => k[0] === T)?.[1];
 out.diff = b.diff();
 out.three = html.includes('Usual way in 3D');
+// a tile clicked twice fast: on, then off (item:try with off, 1.60.0); a double hide toggle ends where it began
+bus.emit('item:try', {id: H1, who: 'lucia'}); bus.emit('item:try', {id: H1, who: 'lucia', off: true});
+out.toggled = ids().includes(H1);
+b.apply({type: 'hide', id: T, hidden: true}); b.apply({type: 'hide', id: T, hidden: false});
+out.hiddenAfter = store.outfit('lucia').pieces.find(p => p.id === T)?.hidden;
 b.apply({type: 'pin', id: T, pinned: true}); b.apply({type: 'clear', keepPinned: true});
 out.cleared = ids(); out.clearToast = ev.toast.at(-1)?.undo;
 b.apply({type: 'clear'}); out.empty = ids();
@@ -156,6 +167,11 @@ console.log(JSON.stringify(out));''')
         o = self.out
         self.assertEqual(o['teeState'], 'cf0f312f', 'the way the save wears it')
         self.assertTrue(o['seg'], 'a toggle with the game\'s own states, in words')
+        self.assertTrue(o['chipWay'], 'the chip says how it is worn')
+        self.assertFalse(o['toggled'], 'a worn tile clicked again takes it off')
+        self.assertIs(o['hiddenAfter'], False)
+        self.assertEqual(o['oneStop'], 1, 'the strip is one Tab stop (roving tabindex)')
+        self.assertTrue(o['noRawCode'], 'no raw code on screen outside the details')
         self.assertEqual(o['teeBase'], '44e21c90')
         self.assertTrue(o['three'])
         self.assertEqual(o['diff']['removed'], ['000000a1'])

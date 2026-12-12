@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia lleva puesto este atuendo, así que no se puede cambiar aquí. Ponte otra cosa en el juego y guarda allí primero.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason lleva puesto este atuendo, así que no se puede cambiar aquí. Ponte otra cosa en el juego y guarda allí primero.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Este es un atuendo ya hecho. Cámbialo aquí como cualquier otro atuendo: quita piezas, cámbialas o añade más. Sus piezas de disfraz siguen permitidas en este espacio de atuendo, pero no en una copia suya en otro espacio.",
-"To change that outfit itself, save first, then pick it here.": "Para cambiar ese atuendo en sí, guarda primero y luego elígelo aquí."
+"To change that outfit itself, save first, then pick it here.": "Para cambiar ese atuendo en sí, guarda primero y luego elígelo aquí.",
+"Piece (no name yet)": "Prenda (aún sin nombre)",
+"Kept when you randomise or clear": "Se queda al aleatorizar o vaciar",
+"Hidden in the 3D view": "Oculta en la vista 3D",
+"Skip to": "Ir a",
+"Go to the next or previous area": "Ir a la zona siguiente o anterior",
+"Move inside a group of buttons": "Moverse dentro de un grupo de botones",
+"Take the piece off": "Quitar la prenda",
+"Quick mode": "Modo rápido",
+"No 3D view: faster, like the classic editor": "Sin vista 3D: más rápido, como el editor clásico",
+"Back to the classic editor": "Volver al editor clásico",
+"Quick mode on: the 3D view is off.": "Modo rápido activado: la vista 3D está apagada.",
+"Quick mode off: the 3D view is back.": "Modo rápido desactivado: la vista 3D ha vuelto.",
+"Loading": "Cargando",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Pasa el cursor o mantén pulsada una prenda para verla. Un clic, un toque o Intro la pone o la quita, F la guarda como favorita, [ y ] cambian su color."
 }

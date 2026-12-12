@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia trägt dieses Outfit, deshalb kann es hier nicht geändert werden. Zieh im Spiel etwas anderes an und speichere dort zuerst.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason trägt dieses Outfit, deshalb kann es hier nicht geändert werden. Zieh im Spiel etwas anderes an und speichere dort zuerst.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Das ist ein fertiges Outfit. Ändere es hier wie jedes andere Outfit: Teile ausziehen, tauschen oder weitere hinzufügen. Seine Kostümteile bleiben in diesem Outfitplatz erlaubt, aber nicht in einer Kopie davon in einem anderen Platz.",
-"To change that outfit itself, save first, then pick it here.": "Um dieses Outfit selbst zu ändern, speichere zuerst und wähle es dann hier aus."
+"To change that outfit itself, save first, then pick it here.": "Um dieses Outfit selbst zu ändern, speichere zuerst und wähle es dann hier aus.",
+"Piece (no name yet)": "Teil (noch ohne Namen)",
+"Kept when you randomise or clear": "Bleibt beim Zufallsmix und beim Leeren",
+"Hidden in the 3D view": "In der 3D-Ansicht ausgeblendet",
+"Skip to": "Springen zu",
+"Go to the next or previous area": "Zum nächsten oder vorigen Bereich",
+"Move inside a group of buttons": "Innerhalb einer Schaltflächengruppe wechseln",
+"Take the piece off": "Das Teil ausziehen",
+"Quick mode": "Schnellmodus",
+"No 3D view: faster, like the classic editor": "Ohne 3D-Ansicht: schneller, wie der klassische Editor",
+"Back to the classic editor": "Zurück zum klassischen Editor",
+"Quick mode on: the 3D view is off.": "Schnellmodus an: Die 3D-Ansicht ist aus.",
+"Quick mode off: the 3D view is back.": "Schnellmodus aus: Die 3D-Ansicht ist zurück.",
+"Loading": "Wird geladen",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Fahre über ein Teil oder halte es gedrückt, um es anzusehen. Ein Klick, ein Tippen oder Enter zieht es an oder aus, F merkt es als Favorit, [ und ] ändern die Farbe."
 }

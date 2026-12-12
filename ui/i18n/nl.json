@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia draagt deze outfit, dus hij kan hier niet worden gewijzigd. Trek in de game eerst iets anders aan en sla daar op.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason draagt deze outfit, dus hij kan hier niet worden gewijzigd. Trek in de game eerst iets anders aan en sla daar op.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Dit is een kant-en-klare outfit. Wijzig hem hier zoals elke andere outfit: haal stukken weg, wissel ze of voeg er meer toe. Zijn kostuumonderdelen blijven toegestaan op deze outfitplek, maar niet in een kopie ervan op een andere plek.",
-"To change that outfit itself, save first, then pick it here.": "Sla eerst op om die outfit zelf te wijzigen en kies hem daarna hier."
+"To change that outfit itself, save first, then pick it here.": "Sla eerst op om die outfit zelf te wijzigen en kies hem daarna hier.",
+"Piece (no name yet)": "Stuk (nog zonder naam)",
+"Kept when you randomise or clear": "Blijft staan bij willekeurig en wissen",
+"Hidden in the 3D view": "Verborgen in de 3D-weergave",
+"Skip to": "Ga naar",
+"Go to the next or previous area": "Naar het volgende of vorige deel",
+"Move inside a group of buttons": "Binnen een groep knoppen bewegen",
+"Take the piece off": "Het stuk uittrekken",
+"Quick mode": "Snelle modus",
+"No 3D view: faster, like the classic editor": "Geen 3D-weergave: sneller, zoals de klassieke editor",
+"Back to the classic editor": "Terug naar de klassieke editor",
+"Quick mode on: the 3D view is off.": "Snelle modus aan: de 3D-weergave staat uit.",
+"Quick mode off: the 3D view is back.": "Snelle modus uit: de 3D-weergave is terug.",
+"Loading": "Laden",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Ga over een stuk of houd het vast om het te bekijken. Een klik, een tik of Enter trekt het aan of uit, F bewaart het als favoriet, [ en ] veranderen de kleur."
 }

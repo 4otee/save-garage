@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia носит этот наряд, поэтому его нельзя изменить здесь. Надень в игре что-нибудь другое и сначала сохранись там.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason носит этот наряд, поэтому его нельзя изменить здесь. Надень в игре что-нибудь другое и сначала сохранись там.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Это готовый наряд. Меняй его здесь, как любой другой наряд: снимай вещи, заменяй их или добавляй новые. Его элементы костюма остаются разрешены в этом слоте наряда, но не в его копии в другом слоте.",
-"To change that outfit itself, save first, then pick it here.": "Чтобы изменить сам этот наряд, сначала сохрани, а потом выбери его здесь."
+"To change that outfit itself, save first, then pick it here.": "Чтобы изменить сам этот наряд, сначала сохрани, а потом выбери его здесь.",
+"Piece (no name yet)": "Вещь (пока без названия)",
+"Kept when you randomise or clear": "Остаётся при случайном выборе и очистке",
+"Hidden in the 3D view": "Скрыто в 3D-виде",
+"Skip to": "Перейти к",
+"Go to the next or previous area": "Перейти к следующей или предыдущей области",
+"Move inside a group of buttons": "Перемещаться внутри группы кнопок",
+"Take the piece off": "Снять вещь",
+"Quick mode": "Быстрый режим",
+"No 3D view: faster, like the classic editor": "Без 3D-вида: быстрее, как в классическом редакторе",
+"Back to the classic editor": "Вернуться к классическому редактору",
+"Quick mode on: the 3D view is off.": "Быстрый режим включён: 3D-вид выключен.",
+"Quick mode off: the 3D view is back.": "Быстрый режим выключен: 3D-вид вернулся.",
+"Loading": "Загрузка",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Наведи курсор или удерживай вещь для предпросмотра. Щелчок, касание или Enter надевает или снимает её, F добавляет в избранное, [ и ] меняют цвет."
 }

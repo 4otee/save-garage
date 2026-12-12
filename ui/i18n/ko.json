@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia가 이 의상을 입고 있어서 여기서 바꿀 수 없어요. 먼저 게임에서 다른 옷으로 갈아입고 거기서 저장하세요.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason이 이 의상을 입고 있어서 여기서 바꿀 수 없어요. 먼저 게임에서 다른 옷으로 갈아입고 거기서 저장하세요.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "완성된 의상이에요. 다른 의상처럼 여기서 바꿀 수 있어요. 아이템을 벗기거나, 바꾸거나, 더 추가하세요. 코스튬 파츠는 이 의상 슬롯에서는 계속 허용되지만, 다른 슬롯에 만든 복사본에서는 허용되지 않아요.",
-"To change that outfit itself, save first, then pick it here.": "그 의상 자체를 바꾸려면 먼저 저장한 다음 여기서 고르세요."
+"To change that outfit itself, save first, then pick it here.": "그 의상 자체를 바꾸려면 먼저 저장한 다음 여기서 고르세요.",
+"Piece (no name yet)": "아이템(아직 이름 없음)",
+"Kept when you randomise or clear": "랜덤이나 비우기에도 남아요",
+"Hidden in the 3D view": "3D 보기에서 숨김",
+"Skip to": "바로 가기",
+"Go to the next or previous area": "다음 또는 이전 영역으로 이동",
+"Move inside a group of buttons": "버튼 그룹 안에서 이동",
+"Take the piece off": "아이템 벗기",
+"Quick mode": "빠른 모드",
+"No 3D view: faster, like the classic editor": "3D 보기 없음: 기존 편집기처럼 더 빨라요",
+"Back to the classic editor": "기존 편집기로 돌아가기",
+"Quick mode on: the 3D view is off.": "빠른 모드 켜짐: 3D 보기가 꺼졌어요.",
+"Quick mode off: the 3D view is back.": "빠른 모드 꺼짐: 3D 보기가 돌아왔어요.",
+"Loading": "불러오는 중",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "아이템에 마우스를 올리거나 길게 눌러 미리 보세요. 클릭, 탭, Enter로 입거나 벗고, F로 즐겨찾기, [ 와 ] 로 색을 바꿔요."
 }

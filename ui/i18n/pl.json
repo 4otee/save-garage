@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia ma na sobie ten strój, więc nie można go tu zmienić. Załóż w grze coś innego i najpierw tam zapisz.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason ma na sobie ten strój, więc nie można go tu zmienić. Załóż w grze coś innego i najpierw tam zapisz.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "To gotowy strój. Zmień go tu jak każdy inny strój: zdejmij elementy, zamień je albo dodaj więcej. Jego elementy kostiumu są nadal dozwolone w tym miejscu na strój, ale nie w jego kopii w innym miejscu.",
-"To change that outfit itself, save first, then pick it here.": "Żeby zmienić sam ten strój, najpierw zapisz, a potem wybierz go tutaj."
+"To change that outfit itself, save first, then pick it here.": "Żeby zmienić sam ten strój, najpierw zapisz, a potem wybierz go tutaj.",
+"Piece (no name yet)": "Rzecz (jeszcze bez nazwy)",
+"Kept when you randomise or clear": "Zostaje przy losowaniu i czyszczeniu",
+"Hidden in the 3D view": "Ukryta w widoku 3D",
+"Skip to": "Przejdź do",
+"Go to the next or previous area": "Przejdź do następnej lub poprzedniej części",
+"Move inside a group of buttons": "Poruszaj się w grupie przycisków",
+"Take the piece off": "Zdejmij rzecz",
+"Quick mode": "Tryb szybki",
+"No 3D view: faster, like the classic editor": "Bez widoku 3D: szybciej, jak w klasycznym edytorze",
+"Back to the classic editor": "Wróć do klasycznego edytora",
+"Quick mode on: the 3D view is off.": "Tryb szybki włączony: widok 3D jest wyłączony.",
+"Quick mode off: the 3D view is back.": "Tryb szybki wyłączony: widok 3D wrócił.",
+"Loading": "Wczytywanie",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Najedź na rzecz lub przytrzymaj ją, aby zobaczyć podgląd. Kliknięcie, dotknięcie lub Enter zakłada ją lub zdejmuje, F dodaje do ulubionych, [ i ] zmieniają kolor."
 }

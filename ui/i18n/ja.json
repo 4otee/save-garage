@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Luciaがこの衣装を着ているため、ここでは変更できません。先にゲーム内で別の服に着替えて、そこで保存してください。",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jasonがこの衣装を着ているため、ここでは変更できません。先にゲーム内で別の服に着替えて、そこで保存してください。",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "これは出来上がった衣装です。ほかの衣装と同じように、ここでパーツを外したり、入れ替えたり、追加したりできます。コスチュームパーツはこの衣装スロットでは使えますが、別のスロットにコピーしたものでは使えません。",
-"To change that outfit itself, save first, then pick it here.": "その衣装自体を変更するには、先に保存してから、ここで選んでください。"
+"To change that outfit itself, save first, then pick it here.": "その衣装自体を変更するには、先に保存してから、ここで選んでください。",
+"Piece (no name yet)": "アイテム（名前はまだありません）",
+"Kept when you randomise or clear": "ランダムやクリアでも残ります",
+"Hidden in the 3D view": "3D表示で非表示",
+"Skip to": "移動先",
+"Go to the next or previous area": "次または前のエリアへ移動",
+"Move inside a group of buttons": "ボタンのグループ内で移動",
+"Take the piece off": "アイテムを外す",
+"Quick mode": "クイックモード",
+"No 3D view: faster, like the classic editor": "3D表示なし：クラシックエディターのように速い",
+"Back to the classic editor": "クラシックエディターに戻る",
+"Quick mode on: the 3D view is off.": "クイックモードがオン：3D表示はオフです。",
+"Quick mode off: the 3D view is back.": "クイックモードがオフ：3D表示が戻りました。",
+"Loading": "読み込み中",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "アイテムにカーソルを合わせるか長押しでプレビュー。クリック、タップ、Enterで着る・外す、Fでお気に入り、[ と ] で色を変えます。"
 }

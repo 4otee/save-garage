@@ -35,7 +35,18 @@
 .wdx-hd.is-done { opacity: .7; }
 .wdx-hd.is-done .wdx-hd-dot { animation: none; background: var(--sg-ok); }
 @keyframes wdx-pulse { from { opacity: .35; } to { opacity: 1; } }
-.wdx-view > .wdx-pill[hidden], .wdx-hd[hidden], .wdx-msg[hidden], .wdx-perf[hidden] { display: none; }
+.wdx-view > .wdx-pill[hidden], .wdx-hd[hidden], .wdx-msg[hidden], .wdx-perf[hidden], .wdx-busy[hidden] { display: none; }
+/* 1.60.0: a small spinner while pieces load; the outfit stays drawn as it was until the new pieces are ready */
+.wdx-busy {
+  position: absolute; inset-block-start: var(--sg-space-3, .75rem); inset-inline-start: 4.25rem; margin: 0; display: grid; place-items: center;
+  inline-size: 1.9rem; block-size: 1.9rem; border-radius: 50%; pointer-events: none;
+  background: color-mix(in srgb, var(--sg-night-950) 60%, transparent); border: 1px solid var(--sg-line-1);
+}
+.wdx-busy-s {
+  inline-size: .95rem; block-size: .95rem; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--sg-text-1) 25%, transparent);
+  border-block-start-color: var(--wdx-tube, var(--sg-accent-solid)); animation: wdx-spin .8s linear infinite;
+}
+@keyframes wdx-spin { to { rotate: 360deg; } }
 
 .wdx-msg {
   position: absolute; inset-inline: var(--sg-space-4, 1rem); inset-block-start: 40%; margin-inline: auto; max-inline-size: 28rem;

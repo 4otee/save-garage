@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia porte cette tenue, elle ne peut donc pas être modifiée ici. Porte autre chose dans le jeu et sauvegarde d’abord là-bas.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason porte cette tenue, elle ne peut donc pas être modifiée ici. Porte autre chose dans le jeu et sauvegarde d’abord là-bas.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "C’est une tenue toute prête. Modifie-la ici comme n’importe quelle autre tenue : retire des pièces, échange-les ou ajoutes-en. Ses pièces de costume restent autorisées dans cet emplacement de tenue, mais pas dans une copie placée dans un autre emplacement.",
-"To change that outfit itself, save first, then pick it here.": "Pour modifier cette tenue elle-même, sauvegarde d’abord, puis choisis-la ici."
+"To change that outfit itself, save first, then pick it here.": "Pour modifier cette tenue elle-même, sauvegarde d’abord, puis choisis-la ici.",
+"Piece (no name yet)": "Pièce (pas encore de nom)",
+"Kept when you randomise or clear": "Gardée quand tu tires au hasard ou vides",
+"Hidden in the 3D view": "Masquée dans la vue 3D",
+"Skip to": "Aller à",
+"Go to the next or previous area": "Aller à la zone suivante ou précédente",
+"Move inside a group of buttons": "Se déplacer dans un groupe de boutons",
+"Take the piece off": "Retirer la pièce",
+"Quick mode": "Mode rapide",
+"No 3D view: faster, like the classic editor": "Sans vue 3D : plus rapide, comme l’éditeur classique",
+"Back to the classic editor": "Revenir à l’éditeur classique",
+"Quick mode on: the 3D view is off.": "Mode rapide activé : la vue 3D est coupée.",
+"Quick mode off: the 3D view is back.": "Mode rapide désactivé : la vue 3D est de retour.",
+"Loading": "Chargement",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Survole ou maintiens une pièce pour l’aperçu. Un clic, un toucher ou Entrée la met ou la retire, F la garde en favori, [ et ] changent sa couleur."
 }

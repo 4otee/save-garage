@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "A Lucia está usando este traje, então ele não pode ser alterado aqui. Vista outra coisa no jogo e salve lá primeiro.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "O Jason está usando este traje, então ele não pode ser alterado aqui. Vista outra coisa no jogo e salve lá primeiro.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Este é um traje pronto. Altere-o aqui como qualquer outro traje: tire peças, troque-as ou adicione mais. As peças de fantasia dele continuam permitidas neste espaço de traje, mas não em uma cópia dele em outro espaço.",
-"To change that outfit itself, save first, then pick it here.": "Para alterar esse traje em si, salve primeiro e depois escolha-o aqui."
+"To change that outfit itself, save first, then pick it here.": "Para alterar esse traje em si, salve primeiro e depois escolha-o aqui.",
+"Piece (no name yet)": "Peça (ainda sem nome)",
+"Kept when you randomise or clear": "Fica ao sortear ou limpar",
+"Hidden in the 3D view": "Oculta na visualização 3D",
+"Skip to": "Ir para",
+"Go to the next or previous area": "Ir para a área seguinte ou anterior",
+"Move inside a group of buttons": "Mover dentro de um grupo de botões",
+"Take the piece off": "Tirar a peça",
+"Quick mode": "Modo rápido",
+"No 3D view: faster, like the classic editor": "Sem visualização 3D: mais rápido, como o editor clássico",
+"Back to the classic editor": "Voltar ao editor clássico",
+"Quick mode on: the 3D view is off.": "Modo rápido ligado: a visualização 3D está desligada.",
+"Quick mode off: the 3D view is back.": "Modo rápido desligado: a visualização 3D voltou.",
+"Loading": "Carregando",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Passe o cursor ou segure uma peça para ver uma prévia. Um clique, um toque ou Enter veste ou tira, F guarda como favorita, [ e ] mudam a cor."
 }

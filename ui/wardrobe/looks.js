@@ -516,7 +516,8 @@ export function create(ctx = {}) {
     }
     if (names.size !== before && alive) { draw(); drawCompare(); }
   }
-  const pieceName = id => { const n = name(id); return n ? esc(n) : `0x${esc(id.toUpperCase())}`; };
+  // a piece nobody has named yet says so in the page's language (1.60.0: no raw codes; it sits in data-no-i18n)
+  const pieceName = id => { const n = name(id); return esc(n || t('Piece (no name yet)')); };
   const countText = n => (n === 1 ? '1 piece' : `${n} pieces`);
   const mb = b => `${(b / 1048576).toFixed(1)} MB`;
 
@@ -645,13 +646,13 @@ export function create(ctx = {}) {
       const ids = (sec === 'favs' ? favourites('item', w) : recent(w)).slice(0, sec === 'favs' ? FAVS_MAX : RECENT_MAX);
       if (ids.length) {
         needNames(ids);
-        items = `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Pieces' : 'Pieces you tried'}</h4><ul class="wdx-lk-items">${ids.map(itemHtml).join('')}</ul>`;
+        items = `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Pieces' : 'Pieces you tried'}</h4><ul class="wdx-lk-items" data-wdx-rove="lk-items-${sec}">${ids.map(itemHtml).join('')}</ul>`;
       }
       if (looks.length) top += `<h4 class="wdx-lk-sub">${sec === 'favs' ? 'Looks' : 'Looks you wore'}</h4>`;
     }
 
     const shown = looks.slice(0, view.shown);
-    const listHtml = shown.length ? `<ul class="wdx-lk-cards" data-wdx-lk-list="${sec}">${shown.map(l => cardHtml(l, sec)).join('')}</ul>` : '';
+    const listHtml = shown.length ? `<ul class="wdx-lk-cards" data-wdx-lk-list="${sec}" data-wdx-rove="lk-${sec}">${shown.map(l => cardHtml(l, sec)).join('')}</ul>` : '';
     const more = looks.length > shown.length ? `<button type="button" class="btn small quiet wdx-lk-more" data-wdx-lk-act="more">Show more (${looks.length - shown.length} left)</button>` : '';
     const none = !shown.length && !items ? `<p class="wdx-lk-empty">${view.q && total ? 'No look matches that.' : esc(empty[sec])}</p>` : '';
     return {html: top + listHtml + more + items + none + (sec === 'favs' ? backupHtml() : ''), count: total + (sec === 'favs' ? favourites('item', w).length : 0)};
@@ -659,7 +660,7 @@ export function create(ctx = {}) {
 
   function actionsHtml() {
     const draftEmpty = !(store?.outfit(who()).pieces.length);
-    return `<div class="wdx-lk-acts">
+    return `<div class="wdx-lk-acts" role="toolbar" aria-label="Looks" data-wdx-rove="lk-acts">
       <button type="button" class="btn small" data-wdx-lk-act="save-open" aria-expanded="${view.panel === 'save'}" ${draftEmpty ? 'disabled title="Put something on first."' : ''}>${ICON('plus')}<span>Save this look</span></button>
       <span class="wdx-lk-split">
         <button type="button" class="btn small" data-wdx-lk-act="roll">${ICON('sparkles')}<span>Randomise</span></button><button type="button" class="btn small wdx-lk-caret" data-wdx-lk-act="roll-open" aria-expanded="${view.panel === 'roll'}" aria-controls="wdx-lk-panel" title="Randomise options">${ICON('chevron-down')}<span class="vh">Randomise options</span></button>

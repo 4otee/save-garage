@@ -9607,5 +9607,19 @@
 "Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Lucia indossa questo outfit, quindi non si può cambiare qui. Indossa qualcos’altro nel gioco e salva lì prima.",
 "Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.": "Jason indossa questo outfit, quindi non si può cambiare qui. Indossa qualcos’altro nel gioco e salva lì prima.",
 "This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.": "Questo è un outfit già pronto. Cambialo qui come qualsiasi altro outfit: togli pezzi, scambiali o aggiungine altri. I suoi pezzi di costume restano consentiti in questo slot outfit, ma non in una sua copia in un altro slot.",
-"To change that outfit itself, save first, then pick it here.": "Per cambiare proprio quell’outfit, salva prima, poi sceglilo qui."
+"To change that outfit itself, save first, then pick it here.": "Per cambiare proprio quell’outfit, salva prima, poi sceglilo qui.",
+"Piece (no name yet)": "Capo (ancora senza nome)",
+"Kept when you randomise or clear": "Resta quando randomizzi o svuoti",
+"Hidden in the 3D view": "Nascosto nella vista 3D",
+"Skip to": "Vai a",
+"Go to the next or previous area": "Vai all’area successiva o precedente",
+"Move inside a group of buttons": "Spostarsi in un gruppo di pulsanti",
+"Take the piece off": "Togli il capo",
+"Quick mode": "Modalità rapida",
+"No 3D view: faster, like the classic editor": "Senza vista 3D: più veloce, come l’editor classico",
+"Back to the classic editor": "Torna all’editor classico",
+"Quick mode on: the 3D view is off.": "Modalità rapida attiva: la vista 3D è spenta.",
+"Quick mode off: the 3D view is back.": "Modalità rapida disattivata: la vista 3D è tornata.",
+"Loading": "Caricamento",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Passa sopra o tieni premuto un capo per l’anteprima. Un clic, un tocco o Invio lo indossa o lo toglie, F lo tiene tra i preferiti, [ e ] cambiano il colore."
 }

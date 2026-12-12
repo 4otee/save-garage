@@ -188,7 +188,7 @@ Names are `area:verb`. Payloads are plain objects; ids are 8-hex garment ids; `w
 | `char:change` | index | `{who}` | viewer, browse, builder, looks |
 | `layout:change` | index | `{layout}` ('desktop', 'compact', 'tablet', 'phone') | browse (columns), viewer (pixel ratio), looks (rail) |
 | `outfit:change` | store | `{who, outfit, label, canUndo, canRedo}` | viewer (dress), builder (strip, check), browse (worn marks), index (Undo/Redo) |
-| `item:try` | browse, looks | `{id, who}` | builder (applies `wear`) |
+| `item:try` | browse, looks | `{id, who, off?}` (`off`: Browse's tile of a piece already worn, 1.60.0) | builder (applies `wear`, or `remove` with `off`) |
 | `item:preview` / `item:preview-end` | browse | `{id, who}` / `{id}` | viewer |
 | `item:fav` | browse (also builder, looks: 1.58.0) | `{id, on, who?, from?}` | looks, browse, builder |
 | `item:select` | builder | `{id}` or `{id: null}` | viewer (highlight), browse (reveal) |
@@ -292,7 +292,7 @@ Real three.js lights only. Photo mode's own SSAO and accumulated anti-aliasing s
 viewer's studio environment's lamps (`studio: true`, Viewer.studioEnv) and Neutral tone mapping (`tone: 'neutral'`).
 
 ### browse.js (lane D)
-Exports `PREVIEW_DELAY` 120, `MAX_TILES` 60, `LONG_PRESS` 380 (ms of touch before a preview). Instance: `mount(el)`, `refresh()`, `setCategory(cat, sub)`,
+Exports `PREVIEW_DELAY` 350 (120 before 1.60.0), `MAX_TILES` 60, `LONG_PRESS` 380 (ms of touch before a preview). Instance: `mount(el)`, `refresh()`, `setCategory(cat, sub)`,
 `focusSearch()`, `reveal(id)`. Every category is on view with its count (wardrobeux-157): beside the pieces as a list
 when Browse is 440 px wide or more (container `wdx-br`), else as wrapping chips that scroll away above the pieces (the
 grid keeps the panel's height); kinds wrap as chips over the pieces. Emits item:try, item:preview, item:preview-end, item:fav. Reads `data.query`,
@@ -303,7 +303,8 @@ the garment, its colour and its status.
 
 ### builder.js (lane E)
 Exports `ACTIONS` and `STATUS` (safe, added, experimental, refused, unknown). Instance: `mount(el)` (the Wearing
-strip: one chip per piece with thumbnail, name, status, wear-style toggle, eye, pin, take off), `apply(action)` ->
+strip: one chip per piece with thumbnail, name, status and way of wearing, and a take-off cross; since 1.60.0 the
+wear-style toggle, eye, pin and heart are in the selected piece's details under the strip), `apply(action)` ->
 bool (one undo step), `undo(who?)`, `redo(who?)`, `diff(who?)` -> `{added: [id], removed: [id], changed: [{id, from,
 to}]}`, `target(who?)` -> the engine target, `status(id, who?)`, `check(who?)` -> Promise<CheckResult|null>,
 `stage(who?)` -> Promise<{ok, code}>. Listens to item:try, look:wear, write:request; emits item:select, check:result,
@@ -429,7 +430,8 @@ words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
   `data-wdx-redo`, `data-wdx-shell`, `data-wdx-css`, and every other `data-wdx-*` index.js draws (`data-wdx-panel-of`,
   `-grip`, `-tab`, `-share`, `-write`, `-write-*`, `-quality`, `-keys*`, `-full-on`, `-full-off`, `-rail-toggle`,
   `-drawer-toggle`, `-snack*`, `-status`, `-counts`, `-load*`, `-note`, `-sum`, `-slot*`, `-dlg-close`, `-chars*`,
-  `-split`). Other lanes
+  `-split`, `-skip`, `-quick`, `-classic`, and `data-wdx-rove`, which any lane may put on its own group of buttons:
+section 15, wdxnext-160). Other lanes
   name theirs after their module (`data-wdx-browse-*`, `data-wdx-view-*`...). Classes too: the shell's are
   `wdx-shell`, `-bar`, `-panel`, `-ph`, `-stage`, `-wearbox`, `-wearing`, `-foot`, `-sum`, `-status`, `-counts`, `-st*`,
   `-load*`, `-fnote`, `-acts`, `-tabs`, `-tab*`, `-snack*`, `-dlg*`, `-wdiff*`, `-field`, `-fine`, `-warn`, `-keys*`,
@@ -529,7 +531,7 @@ No other engine change is planned. A lane needing one asks lane H to amend this 
 - First lit frame under 1.0 s warm, 2.5 s cold; a try-on under 150 ms warm, 600 ms cold.
 - HD only when quality is 'hd', per piece after the web tier is on screen, 2 fetches at a time, aborted when the piece
   comes off; whole HD story looks only on an explicit action that shows the size.
-- Hover previews web tier only, after 120 ms, aborted on leave.
+- Hover previews web tier only, after 350 ms (1.60.0; was 120), aborted on leave.
 - Browse: under 60 tile elements in the DOM; thumbnails as sprite sheets or lazy WebP at 2x, `decoding="async"`.
 - Manifest: the per-character wardrobe manifest under 400 KB gzipped; never load the vehicles section for the wardrobe.
 - Context loss: the existing `sg-3d-lost` recovery (switch to Simple, redraw, never reload the page).
@@ -563,8 +565,8 @@ breaks a caller.
               "instance": ["get", "set", "subscribe", "outfit", "commit", "seed", "undo", "redo", "canUndo", "canRedo", "history", "reset", "persist", "restore", "ext", "dispose"]},
     "data": {"lane": "C", "exports": ["NAME", "LANE", "CATEGORIES", "FACETS", "SORTS", "create"],
              "instance": ["load", "ready", "query", "item", "group", "categories", "thumb", "storyLooks", "saveOutfits", "names", "info", "dispose"]},
-    "viewer": {"lane": "A", "exports": ["NAME", "LANE", "CAMERAS", "AUTO_FRAME", "create"],
-               "instance": ["mount", "setCharacter", "dress", "preview", "endPreview", "camera", "highlight", "setHidden", "setQuality", "setStage", "renderTo", "stats", "three", "showLook", "on", "wear", "dispose"]},
+    "viewer": {"lane": "A", "exports": ["NAME", "LANE", "CAMERAS", "AUTO_FRAME", "BUSY_DELAY", "PREFETCH_MAX", "dressPlan", "stillGone", "create"],
+               "instance": ["mount", "setCharacter", "dress", "preview", "endPreview", "camera", "highlight", "setHidden", "setQuality", "setStage", "renderTo", "stats", "three", "showLook", "on", "wear", "prefetch", "pause", "dispose"]},
     "lighting": {"lane": "B", "exports": ["NAME", "LANE", "MOODS", "BACKDROPS", "MAX_LIGHTS", "ASPECTS", "PHOTO_MAX", "create"],
                  "instance": ["mount", "apply", "backdrop", "addLight", "updateLight", "removeLight", "openPhoto", "closePhoto", "capture", "dispose"]},
     "builder": {"lane": "E", "exports": ["NAME", "LANE", "ACTIONS", "STATUS", "create"],
@@ -576,7 +578,7 @@ breaks a caller.
     "share": {"lane": "G", "exports": ["NAME", "LANE", "LINK_PREFIX", "create"],
               "instance": ["open", "close", "code", "file", "link", "readLink", "importText", "card", "dispose"]},
     "index": {"lane": "H", "exports": ["CONTRACT_VERSION", "PREFIX", "MODULES", "REGIONS", "BUDGETS", "LAYOUTS", "SHEETS", "SHORTCUTS",
-                                     "QUALITY_CHOICES", "DEBUG_KEY", "layoutFor", "statusCounts", "mount", "update", "unmount"]}
+                                     "AREAS", "QUALITY_CHOICES", "DEBUG_KEY", "layoutFor", "statusCounts", "mount", "update", "unmount"]}
   },
   "events": ["store:change", "host:update", "char:change", "layout:change", "outfit:change", "item:try", "item:preview", "item:preview-end",
              "item:fav", "item:select", "viewer:pick", "viewer:ready", "viewer:progress", "viewer:lost", "camera:change",
@@ -696,6 +698,28 @@ breaks a caller.
   only): host `takeEdit()`. index.js asks it at mount and after each `update()`, and loads the outfit it answers as
   the draft in its own outfit slot (builder `load`, one undo step), so Write to save picks that slot. No event, module
   export or text changes in the editor.
+
+- Contract 1, wdxnext-160 (the default-readiness pass and the players' feedback, additions only):
+  - Wearing strip (builder): one low row of chips (about 56 px: picture, name, status, way of wearing, pinned and hidden
+    marks, a pointer's take-off cross). Favourite, hide, keep and take off, and how it's worn, moved into the selected
+    piece's details under the strip (Esc closes them). "Problems and options" and the comparison's lists fold under
+    buttons in the strip's head. The strip is one Tab stop (roving tabindex; arrows, Home, End, Delete). A piece with no
+    name says "Piece (no name yet)" and a way of wearing with no name "Style n"; codes only in the details or a tooltip.
+  - Shell: the Wearing strip sticks just above the sticky footer (`--wdx-foot-h`, measured), and the stage row leaves
+    room for it in the first view (`--wdx-main-h` 100dvh minus 28.5rem). Skip links ("Skip to": Looks, 3D view, Browse,
+    Wearing) are the editor's first Tab stop; F6 and Shift+F6 move between the areas (`AREAS`). Any element with
+    `data-wdx-rove` (reserved; a module names its group) keeps one of its buttons in the Tab order and moves with the
+    arrows, Home and End (the camera presets and tools, lighting's rail, Browse's categories, kinds and views, Looks'
+    actions and lists). Quick mode (`ctx.prefs` 'quick', the bar's switch, `data-wdx-quick` on `.wdx-shell`): no 3D
+    view, Browse in the stage's place. "Back to the classic editor" in the bar calls `host.close()`.
+  - viewer: `prefetch(ids)` (the web files' bytes of the tiles on view, lowest priority, PREFETCH_MAX), `pause(on)`
+    (Quick mode: no view, no loads; `dress()` keeps the list), `stats()` gains `pieces`, `loading`, `paused`, `camera`.
+    A take-off left from an older `dress()` removes only what nobody wants now (`stillGone`; the 1.59 stale take-off),
+    each `dress()` counts its own progress, a previewed piece put on keeps its preview until the piece is drawn, and a
+    small spinner shows after `BUSY_DELAY` while pieces load (the outfit stays drawn as it was).
+  - browse: a tile of a worn piece takes it off (`item:try` with `off`; Delete too); a change of what is worn redraws
+    the tiles' marks without making their pictures again; the tiles on view are fetched ahead; PREVIEW_DELAY 350.
+  - Words: dev_scratch/i18n/delta_160_wdxnext.py.
 
 ## 16. Switch-over plan (later; not done in the preview)
 
