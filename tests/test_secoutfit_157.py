@@ -110,7 +110,8 @@ class Pieces(unittest.TestCase):
         for h in BOOTS:
             self.assertNotIn(h, items.TRY_ON)
             self.assertNotIn(h, P.BY_ID)
-            self.assertEqual(itemcode.lookup(h)['route'], 'none')
+            # 1.60.0 (npccodes): named as an NPC piece now ('npc'), which no way adds: still never offered
+            self.assertIn(itemcode.lookup(h)['route'], ('none', 'npc'))
 
     def test_families_names_notes(self):
         for p in P.SECURITY:

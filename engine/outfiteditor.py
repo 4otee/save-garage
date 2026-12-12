@@ -159,6 +159,12 @@ TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
   the orange Mascot suit 408405aa and its colour 7 tail 7fe398da, on an Xbox) is 'not_shown', a hard refusal like
   hides_outfit: never written, the slot's allowUnwritten or not. read() lists them per character ('noShow').
 
+NPC PIECES (1.60.0, npccodes, GitHub #312, display only)
+  Another character's outfit piece added by its code (npcpieces.py: no catalogue item, the look of an NPC holds it) is
+  checked like any other piece added by code: 'unverified_garment' unless the slot's allowUnwritten lets it through.
+  Nothing about it is relaxed. read() names it (component()'s 'npc'), and the page says it works when worn and won't
+  stay in a saved outfit slot (all-NPC outfits came out empty in saved slots on a PS5), and doesn't offer the switch for it.
+
 STORY OUTFITS (1.53.0, experimental, not tested on a PS5)
   The story outfits (outfitdata rows with 'story', built by tools/gen_gamewardrobe.py from the game's own looks) count
   as whole outfits and their labels as bundled labels, as the other bundled outfits do, so one written whole (Saved
@@ -195,6 +201,7 @@ import garmentdrops
 import garmentnames
 import items
 import money
+import npcpieces
 import outfitdata as D
 import outfits as O
 import tryonpieces
@@ -549,14 +556,17 @@ class _Evidence:
     def component(self, g, s):
         """A garment as the page shows it: 'name' the game text or internal name where one is known (the catalogue's,
         else outfitdata.NAMES, else equip.EXTRA_NAMES: a catalogue row without a name falls through to them), 'label'
-        and 'labelParts' its readable name (garmentnames: display only, never read by garment() or the checks)."""
+        and 'labelParts' its readable name (garmentnames: display only, never read by garment() or the checks). 'npc'
+        (1.60.0, npccodes, GitHub #312): another character's outfit piece, npcpieces.info (display only), else absent;
+        its name is the 'label' then when garmentnames has none."""
         e = items.ITEMS.get(g) or {}
         slot = equip._kit_slot(g, self.rowmap)
+        n = None if e else npcpieces.info(g)
         return {'id': _hex(g), 'state': _hex(s), 'name': e.get('t') or e.get('n') or D.NAMES.get(_hex(g)) or equip.EXTRA_NAMES.get(g),
-                'label': garmentnames.label(g), 'labelParts': garmentnames.parts(g),
+                'label': garmentnames.label(g) or (n and n['name']), 'labelParts': garmentnames.parts(g),
                 'slot': _hex(slot) if slot else None, 'slotName': equip.SLOT_NAME.get(slot) if slot else None,
                 'cat': e['cat'] if e else None, 'catalog': self.catalog(g), 'owned': (g in self.owned) if self.inv_ok else None,
-                'worn': (g in self.worn) if self.inv_ok else None, 'seen': g in self.states}
+                'worn': (g in self.worn) if self.inv_ok else None, 'seen': g in self.states, **({'npc': n} if n else {})}
 
     def shown(self):
         """{garment: [the StateNames it has somewhere in the evidence]}, hex."""
