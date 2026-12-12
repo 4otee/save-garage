@@ -3074,6 +3074,21 @@ Nothing is written; the page stages the change through the route's own edit and 
 
 - `GET /api/outfit-editor?file=` returns `outfiteditor.read`: per character the outfit worn (with `wornElsewhere`, the wardrobe rows worn outside its kits, and `takeOff`, those Take off can clear), the 11 outfit slots, the labels it may use, the StateNames (`states`: hash and word, where known), `shown` (each garment's StateNames in the evidence), `owned` (the garments in the character's wardrobe, `null` when it can't be read), `wholeOutfits` (the garment lists of the game's own outfits: a piece the character can't own is written only inside its whole outfit, `unowned_garment` otherwise), `untested` (catalogue garments no state is known for, `unknown_state` whatever the page picks) and `modelStates` (the state of a never-worn colour, from its model's other colours) and `problem`/`problemDetail`.
 - `GET /api/outfit-editor/export?file=&who=&slot=` returns one slot as `{"format": "save-garage-outfit", "version": 1, "character", "slot", "label", "labelName", "flag", "kits": [[garment, state]]}`.
+- Build presets (1.60.0, engine/buildpreset.py; experimental, bulk mod writes not tested on a PS5). A preset is one
+  parked car's paint finish and Mod shop parts under a name, kept in the data folder (`buildpresets.json`), never in a
+  save. `GET /api/garage/buildpresets` returns `{"presets": [{id, name, at, model, label, finish, parts: {slot: part}}]
+  (newest first), "kinds": ["colour", "tint", "wheels", "part"], "experimental": true, "tested": false, "note"}`.
+  `POST /api/garage/buildpresets {"action": "save", "file", "key": "<record id>", "name", "pending": {"set": {slot:
+  part or null}, "finish"}}` keeps a new preset from that car (the page's unsaved Mod shop picks of it laid over) and
+  answers the list with `saved` and `left` (parts left out: `other_model`, `locked`, `not_offered`); `{"action":
+  "delete" | "rename", "id", "name"}`. `POST /api/garage/buildpreset-preview {"file", "id", "keys": [record id, ...]
+  (1 to 40), "kinds"}` plans the preset on those cars and tries the edit on the save once (nothing written): `{"cars":
+  [{key, label, model, why, applied, already, skipped, set, finish, fit, fitFinish}], "counts", "edit", "kinds",
+  "experimental", "tested", "note"}`; each skipped item has `why` (`not_parked`, `no_record`, `shared`, `layout`,
+  `no_slots`, `paint_layout`, `paint_pns`, `no_slot`, `not_offered`, `locked`, `stale_item`, `record_shared`, or
+  `refused` with `detail`, the Garage edit's code). The page stages `fit` and `fitFinish` as each car's Mod shop picks
+  and paint finish (the Garage edit's `mods` and `finishes`). A refusal is `{refused, detail}` (`preset_read_only`,
+  `preset_empty`, `preset_gone`, `preset_not_kept`, `bad_preset`, `bad_request`, `stale_item`).
 - `POST /api/garage/share {"file", "key": "<record id>"}` or `{"file", "keys": [...]}` (1 to 40) makes vehicle share codes of
   parked cars of that save (engine/vehicleshare.py; [vehicle-share.md](vehicle-share.md)). It returns `{"cars": [{car, code,
   key, model, label, plate, appName, length, tablesLength, plainLength, base, dropped, spot}], "file": "<the text of a

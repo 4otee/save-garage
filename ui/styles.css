@@ -5664,6 +5664,11 @@ input.gtr-val[type="number"] { width: 92px; min-width: 0; max-width: 92px; flex:
 .ga-bulk-cars label { display: flex; gap: .4rem; align-items: center; font-size: var(--sg-text-label); }
 .ga-bulk-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .ga-bulk-skip { margin: 0; padding-left: 1.1rem; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+/* BUILD PRESETS (1.60.0): a kept preset with its Delete beside it; the preview's cars, one per line */
+.bp-list li { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.bp-list label small { display: block; }
+.bp-plan > li { list-style: none; }
+.bp-plan .ga-bulk-skip { margin-bottom: .3rem; }
 
 /* EXPCODES' FORK 1.57.0 (from expcodes' fork): the experimental note over Stickers, stacked liveries and the Glitch lab */
 .mm-xnote { margin: .4rem 0; display: block; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
