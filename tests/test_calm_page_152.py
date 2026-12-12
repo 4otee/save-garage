@@ -43,13 +43,13 @@ class CalmPage(unittest.TestCase):
         self.assertIn("advanced('dlAdvanced', S.reuse,", download)
         self.assertIn('localFold()', download)
         pair = between('function viewPair()', '// Windows Firewall and pairing')
-        self.assertIn("advanced('pairAdvanced', !keep,", pair)
+        self.assertIn("advanced('pairAdvanced', !keep || !!st.reachOut?.on,", pair)   # 1.60.0: open when Reach out to the PS5 is on (#333)
         # the picker's own upload is no longer a second primary button
         self.assertNotIn('btn small primary file-btn', JS)
 
     def test_send_options_fold_but_open_when_on(self):
         send = between('function viewSend()', 'const stallSlot')
-        self.assertIn("advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite,", send)
+        self.assertIn("advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite || !!st.reachOut?.on,", send)
         self.assertIn("'If sending fails')", send)
         for attr in ('data-ipv4-send', 'data-global-ipv6', 'data-overwrite-send'):
             self.assertLess(send.index("advanced('sendAdvanced'"), send.index(attr))
