@@ -98,6 +98,7 @@ version query (`new URL(import.meta.url).search`).
 | `stageSlot(who, slot, target, opts?)` | puts a target into that outfit slot of the draft (app.js oeSet: undo step, Saved outfits conflicts, auto check). The page's Save edits writes it. `opts`: `{allowUntested, acknowledgeUnverified}`, the character's two switches as the Outfit editor keeps them (set in the draft first; a key left out is left as it is) |
 | `lastCheck()` | the page's last `/api/outfit-editor/check` result for the open save, or null |
 | `outfitSlots(who)` | the save's outfit slots, after `outfitEditor()`: `[{slot, number, listed, name, empty, pieces, free, edited, staged}]` (number as the Outfit editor counts them; name the game's outfit name or ''; free: a new outfit may go there (app.js oeFree); edited: changed in the edits; staged: 'add', 'replace', 'clear' when Saved outfits stages something there, else null); [] without a save |
+| `takeEdit()` | the saved outfit the page's "Change it in the Outfit editor" asked for (app.js oeOpen, Saved outfits: a ready-made or story outfit in this save, or a row of Your outfit slots), handed over once: `{who, slot, label, flag, allowUnwritten, kits: [[id, state]]}` as the Outfit editor shows that slot, else null. index.js makes it the character's draft in that slot (builder `load`), at mount and on every `update()` (editpremade-160) |
 | `lost(quality)` | a 3D view's WebGL context was lost at that quality: the page's rule (ui/quality3d.js: Simple from now on, the note under the views); answers whether to make the view again (false when it was Simple already). The viewer calls this instead of `window.SGQuality3D` |
 | `charLooks()` | what Character looks (engine/charlooks.py, read with `GET /api/items`) offers: `{experimental, who: {lucia, jason: {now: 'own'\|'mixed'\|'preset'\|null, nowName, problem, picked: {preset, parts}\|{restore}\|null, presets: [{id, name, about, src, pieces, outfit, confirmed, tested, players, gen, kind, faceOnly, model}]}}}` (tested: proven on a console, charlooks.PROVEN (testedbadge-159); players: reported working by players, charlooks.PLAYER_CONFIRMED, "Confirmed by players" (npcswap-159); confirmed: a look written as working saves hold it, charlooks.py CW; gen: generated from the game's ped data, never tried in the game; kind: 'cast' or 'people', one face of a model of many people, face and hair only; faceOnly: a story character whose skin in the game's data is the player's own, face and hair only too (playaswrite-158); in Character looks' order: confirmed, story characters, other people, each A to Z), or null before the save is read (wardrobeux-157; gen, kind, model npcall-158). `now` and `nowName` are the save as last written (Save edits included, GET /api/charlooks/now; npcnow-160, GitHub #337) |
 | `useCharLook(who, id)` | stages that Character look for the character (`id` a preset id), or takes the pick back (`id` null), through Character looks' own handler (app.js onCharLooks: the Experimental gate, the kept copy of the own look, the toast); answers false for a bad `who` |
@@ -583,7 +584,7 @@ breaks a caller.
              "write:done", "share:open", "toast", "announce", "error"],
   "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "models3d", "loadModels3d",
            "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "lost",
-           "charLooks", "useCharLook", "goTo", "close"],
+           "charLooks", "useCharLook", "goTo", "close", "takeEdit"],
   "strings": ["Try the new Wardrobe (preview)",
               "An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.",
               "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.",
@@ -691,6 +692,10 @@ breaks a caller.
   pictures only; while a Looks form is open the shell gives the rail its full width. Dialogs (Write, shortcuts,
   Characters, Share, Compare) use the page's dialog radius, backdrop and title size; tints of risk and accent colours
   are mixed from the tokens so the colour-vision sets reach them.
+- Contract 1, editpremade-160 (Discord 1581164989178187916: edit a saved ready-made outfit such as SWAT; additions
+  only): host `takeEdit()`. index.js asks it at mount and after each `update()`, and loads the outfit it answers as
+  the draft in its own outfit slot (builder `load`, one undo step), so Write to save picks that slot. No event, module
+  export or text changes in the editor.
 
 ## 16. Switch-over plan (later; not done in the preview)
 

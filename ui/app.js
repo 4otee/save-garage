@@ -6159,7 +6159,7 @@
   // element is made once and moved into each drawing (as the 3D outfit view's is), and let go when the part isn't
   // shown. nw3Host is the one bridge it has to the page; everything else about it lives in ui/wardrobe/.
   const NW3_KEY = 'sg-wdx-preview';
-  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', reveal: false, again: false};
+  const NW3 = {on: null, root: null, run: null, inst: null, failed: '', reveal: false, again: false, edit: null};   // edit: oeOpen's request (1.60.0)
   function nw3On() {
     if (NW3.on == null) { try { NW3.on = localStorage.getItem(NW3_KEY) === '1'; } catch { NW3.on = false; } }
     return NW3.on;
@@ -6199,6 +6199,15 @@
         return c.slots.map((sl, i) => { const x = oeSlotLabel(c, sl, f, who);
           return {slot: sl.slot, number: i + 1, listed: sl.listed !== false, name: x.name && x.name !== 'Outfit' ? x.name : '', empty: !x.t, pieces: x.t ? x.t.kits.length : 0,
             free: oeFree(f, who, c, sl), edited: x.edited, staged: oeStaged(f, who, sl.slot)?.by || null}; }); },
+      // 1.60.0 (editpremade, oeOpen): the saved outfit Change it in the Outfit editor asked for, handed over once:
+      // {who, slot, label, flag, allowUnwritten, kits: [[id, state]]} as the Outfit editor shows that slot (the draft's
+      // target, else the save's record), or null. The editor makes it the draft, in that slot, so Write to save puts the
+      // changes back where the outfit is
+      takeEdit: () => { const e = NW3.edit, f = file(); NW3.edit = null;
+        const c = e && e.file === f ? oeChar(f, e.who) : null;
+        if (!c || c.problem || !c.slots.some(x => x.slot === e.slot && !x.unknown)) return null;
+        const t = oeNow(f, e.who, c, e.slot);
+        return t?.kits?.length ? {who: e.who, slot: e.slot, label: t.label, flag: t.flag || 0, allowUnwritten: !!t.allowUnwritten, kits: t.kits.map(k => [k[0], k[1]])} : null; },
       // 1.57.0 (wardrobeux): "Play as another character" in the new Wardrobe. What Character looks (charlooks.py, read
       // with GET /api/items) offers each character, what is on now and what is picked; null before the save is read
       charLooks: () => nw3CharLooks(file()),
@@ -10790,6 +10799,31 @@
     const name = o ? (o.name || `Outfit ${o.number}`) + (o.variant && OF_VARIANT[o.variant] ? ' ' + OF_VARIANT[o.variant] : '') : null;
     return {by: r.by, name, kits: o ? o.garments.length : null, flag: r.by === 'clear' ? 'Emptied in Saved outfits' : 'Pending from Saved outfits'};
   }
+  // 1.60.0 (editpremade, oeOpen below): the Outfit editor's lines: on a slot holding a ready-made or story outfit (Saved
+  // outfits' 'has'), and on a slot Saved outfits fills when you save (the outfit isn't in the slot yet, so it is
+  // changed after saving)
+  const OE_PREMADE = 'This is a ready-made outfit. Change it here like any other outfit: take pieces off, swap them or add more. Its costume pieces stay allowed in this outfit slot, but not in a copy of it in another slot.';
+  const OE_STAGED_EDIT = 'To change that outfit itself, save first, then pick it here.';
+  // 1.60.0 (editpremade; Discord 1581164989178187916, lucabiack: "I'd love to edit some outfits that I have saved that I
+  // got from the premade outfits such as Ratface or the SWAT outfit"): Change it in the Outfit editor, on a saved outfit
+  // of Saved outfits (a ready-made or story outfit in this save, or a row of Your outfit slots), opens that outfit slot
+  // in the Outfit editor, or in the new Wardrobe while its preview is on (NW3.edit, which nw3Host's takeEdit hands over
+  // once). A ready-made outfit in a slot is an ordinary record there (its pieces, name and flag: outfits.outfit_text),
+  // no game outfit id, and its costume pieces stay writable in that same slot (outfiteditor.py KEPT PIECES), so it is
+  // changed where it is. Not as a copy in another slot: there, taking one piece off leaves its other costume pieces
+  // outside the whole game outfit, which the engine refuses (unowned_garment, tests/test_editpremade_160.py).
+  // A slot the character wears (outfiteditor slot_worn) or Save Garage doesn't know (slot_unknown) gets no such button.
+  async function oeOpen(file, who, slot) {
+    if (!['lucia', 'jason'].includes(who) || !/^[0-9a-f]{8}$/.test(slot || '')) return;
+    if (!oeChar(file, who)) await oeLoad(file);
+    S.wd.who = who; S.wd.sub = 'editor'; S.wd.limit = WD_PAGE;
+    (OE.sel[file] ||= {})[who] = slot; OE.q = ''; W3.hidden.clear();
+    if (nw3On()) NW3.edit = {file, who, slot};
+    wdRender(true);
+    const at = nw3On() ? null : $(`[data-act="oe-pick"][data-slot="${CSS.escape(slot)}"]`);
+    at?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'});
+    at?.focus({preventScroll: true});
+  }
   // the pieces missing from the smallest game outfit a costume piece comes with (outfiteditor.py UNOWNED), or null
   function oeRest(c, id, have) {
     const h = new Set(have), ws = (c.wholeOutfits || []).filter(w => w.includes(id)).sort((a, b) => a.length - b.length);
@@ -10972,9 +11006,10 @@
       const kitHit = !maskHit && oeKitTrunk(s.file, kits);     // 1.57.0: a try-on kit's own car trunk tip (KIT_TIP)
       const top = `${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${oeHasNotShown(s.file, who, kits) ? notShownNote() : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
         ${c.slots[i].unknown ? `<p class="w3e-note">${ic('info')}<span>${esc('Save Garage doesn’t know this outfit’s record (pieces with no outfit name, probably written by another tool), so it can’t be changed here. Empty this outfit under Advanced options clears it (experimental).')}</span></p>` : ''}
+        ${heldOutfit && !staged && !c.slots[i].unknown ? `<p class="w3e-note oe-premade">${ic('info')}<span>${esc(OE_PREMADE)}</span></p>` : ''}
         ${staged ? `<div class="w3e-note is-info">${ic('info')}<div><p>${esc(staged.by === 'clear' ? 'Saved outfits will empty this outfit when you save.'
           : `Saved outfits will put ${staged.name} here when you save${staged.by === 'replace' ? ', in place of what is here' : ''}.`)}
-          ${esc(staged.by === 'add' ? 'Change this outfit here and that one goes into the next free outfit instead.' : staged.by === 'clear' ? 'Its slot is free: dress the character here to make a new outfit in it.' : 'Undo it under Saved outfits before changing this outfit here.')}</p>
+          ${esc(staged.by === 'add' ? 'Change this outfit here and that one goes into the next free outfit instead.' : staged.by === 'clear' ? 'Its slot is free: dress the character here to make a new outfit in it.' : 'Undo it under Saved outfits before changing this outfit here.')}${staged.by === 'clear' ? '' : ` ${esc(OE_STAGED_EDIT)}`}</p>
           <button type="button" class="btn small quiet" data-act="wd-sub" data-sub="outfits">Open Saved outfits</button></div></div>` : ''}`;
       // saving: the automatic check's findings, Undo and the one primary button
       const block = oeBlocking(s.file, who), ch = OE.check[s.file], allowedFound = Object.values(ch?.problems?.[who] || {}).flat(), allowedNote = allowedFound.includes('unwritten_garment'), guessNote = allowedFound.includes('untested_state');
@@ -11509,6 +11544,16 @@
   const ofHas = (c, o) => o.state === 'has' && !(o.at && c._file && ((ofClears(c._file, c.key).includes(o.at) && !ofWornSlot(c._file, c.key, o.at))
     || o.at in (draftOf(c._file).outfitEditor?.[c.key]?.slots || {})));
   const ofOpen = (file, who) => { const c = ofChar(file, who); return c && !c.problem ? c.outfits.filter(o => !o.story && ofCan(c, o)) : []; };
+  // 1.60.0 (editpremade, oeOpen): Change it in the Outfit editor for an outfit this save holds in that slot; the outfit
+  // the character wears says why it can't be (outfiteditor slot_worn), a slot Save Garage doesn't know gets nothing
+  const OF_EDIT_WORN = {lucia: 'Lucia is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.',
+    jason: 'Jason is wearing this outfit, so it can’t be changed here. Wear something else in the game and save there first.'};
+  function ofEditBtn(c, slot) {
+    const sl = slot ? (c.outfitSlots || []).find(x => x.slot === slot) : null;
+    if (!sl || sl.unknown) return '';
+    if (sl.worn) return `<span class="note of-edit-worn">${esc(OF_EDIT_WORN[c.key] || OF_EDIT_WORN.lucia)}</span>`;
+    return `<button type="button" class="btn small quiet of-edit" data-act="of-edit" data-who="${c.key}" data-slot="${esc(slot)}">${ic('sliders')}<span>Change it in the Outfit editor</span></button>`;
+  }
   // the occupied outfit slots (the character's own outfits, or ones copied before), for the clear/replace controls
   const ofOccupied = (file, who) => { const c = ofChar(file, who); return c && !c.problem ? (c.outfitSlots || []).filter(sl => !sl.empty) : []; };
   // the picked outfits that replace a slot (their place is a slot being cleared), and the ones that go into an empty slot
@@ -11656,6 +11701,7 @@
     // 1.53.0 redesign: Preview, and the rest (a photo of your own, Share) under More
     const acts = `<div class="of-card-acts">
       <button type="button" class="btn small quiet of-pv-btn${isOpen ? ' is-open' : ''}" data-act="of-preview" data-id="${esc(o.id)}" aria-expanded="${isOpen}">${ic('eye')}<span>${isOpen ? 'Hide preview' : 'Preview'}</span></button>
+      ${ofHas(c, o) && o.at ? ofEditBtn(c, o.at) : ''}
       <details class="wd3-menu"><summary class="btn small quiet">${ic('chevron-down')}<span>More</span></summary><div class="wd3-menu-body">
       <label class="btn small quiet of-photo-pick">${ic('image')}<span>${art ? 'Change photo' : 'Set photo'}</span><input type="file" accept="image/webp,image/png,image/jpeg,.webp,.png,.jpg,.jpeg" data-of-photo="${esc(o.id)}" class="vh"></label>
       ${art?.removable ? `<button type="button" class="btn small quiet of-photo-rm" data-act="of-art-remove" data-key="${esc(art.key)}" title="Remove photo" aria-label="Remove photo">${ic('trash')}</button>` : ''}
@@ -11762,9 +11808,9 @@
     const ctl = r.by === 'add' ? `<button type="button" class="btn small quiet" data-act="of-unpick" data-who="${who}" data-id="${esc(r.outfit)}">Don’t add it</button>`
       : r.worn ? `<span class="note">${esc(who === 'jason' ? 'Jason is wearing this outfit, so the game keeps it. To remove it, wear something else in the game and save there first.'
         : 'Lucia is wearing this outfit, so the game keeps it. To remove it, wear something else in the game and save there first.')}</span>`
-      : r.edited ? `<button type="button" class="btn small quiet" data-act="wd-sub" data-sub="editor">Change it in the Outfit editor</button>`
+      : r.edited ? `<button type="button" class="btn small quiet" data-act="of-edit" data-who="${who}" data-slot="${esc(r.slot)}">Change it in the Outfit editor</button>`
       : r.empty && opts.length < 2 ? ''
-      : `<label class="of-slot-ctl"><span class="vh">${esc(`What to do with ${ofSlotNum(r)}`)}</span><select data-of-slot="${key}">${opts.join('')}</select></label>`;
+      : `${!r.by && !r.empty ? ofEditBtn(c, r.slot) : ''}<label class="of-slot-ctl"><span class="vh">${esc(`What to do with ${ofSlotNum(r)}`)}</span><select data-of-slot="${key}">${opts.join('')}</select></label>`;
     const mos = wd3Mosaic(who, h.kits.map(g => g.id));      // 1.53.0 redesign: the slot's pieces as pictures, its number and name on one line
     return `<li class="of-slot${choice === 'keep' && !r.by ? '' : ' on'}${mos ? ' wd3-has-pics' : ''}">${mos ? `<span class="wd3-srow-pics">${mos}</span>` : ''}<span class="of-slot-held"><span class="wd3-slot-t"><b class="of-slot-n">${esc(ofSlotNum(r))}</b>${name ? `: ${name}` : ''}</span>
         ${status ? `<span class="ga-flag new">${esc(status)}</span>` : ''}
@@ -11928,7 +11974,7 @@
     const names = order.map(g => ofGarmentName(g)).filter(Boolean), main = [...new Set(names)].slice(0, 5), more = o.garments.length - main.length;
     const notes = ofNotes(o).filter(n => n !== 'Built from the game’s own outfit, without the hair');
     const tag = opts.tag ?? (o.tested ? '<span class="wd-tag ga-tag--tested">Tested on PS5</span>' : expMark());   // 1.53.0: the one Experimental style
-    const ctl = has ? '<span class="of-srow-state">In this save</span>'
+    const ctl = has ? `<span class="of-srow-state">In this save</span>${o.at ? ofEditBtn(c, o.at) : ''}`
       : picked ? `<span class="of-srow-state is-on">Added</span><button type="button" class="btn small quiet" data-act="of-unpick" data-who="${who}" data-id="${esc(o.id)}">Don’t add it</button>`
       : !can ? '<span class="of-srow-state">Its wardrobe items can’t be added to this inventory.</span>'
       : `<button type="button" class="btn small" data-act="of-sadd" data-who="${who}" data-id="${esc(o.id)}" ${room ? '' : 'aria-disabled="true"'} title="${esc(T(room ? 'Goes into a free outfit slot when you save.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('plus')}<span>Add to a free slot</span></button>`;
@@ -12124,6 +12170,7 @@
     }
     const s = slotOf(S.slot);
     if (!s || !ofData(s.file)) return;
+    if (a === 'of-edit') { await oeOpen(s.file, b.dataset.who, b.dataset.slot); return; }   // 1.60.0: a saved outfit, ready-made too, in its own slot
     // Story outfits: Add to a free slot stages that one outfit, as a pick (1.53.0)
     if (a === 'of-sadd') {
       const who = b.dataset.who, id = b.dataset.id;
