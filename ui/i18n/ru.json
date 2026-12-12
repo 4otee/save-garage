@@ -9757,5 +9757,11 @@
 "Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "Что-то в твоей сети отправило запросы Save Garage к GarlicSaves в другое место, поэтому они до него не дошли. Save Garage не пошёл туда, так что туда ничего не отправлено. Твои сохранения в безопасности на этом компьютере.",
 "On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "В Wi-Fi со страницей входа, например в отеле, школе или кафе, сначала открой браузер и войди.",
 "Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "Приостанови веб-защиту или проверку HTTPS в антивирусе, а также любой DNS-фильтр или родительский контроль.",
-"Or connect this computer to your phone’s hotspot, then try again.": "Или подключи этот компьютер к точке доступа на телефоне и попробуй снова."
+"Or connect this computer to your phone’s hotspot, then try again.": "Или подключи этот компьютер к точке доступа на телефоне и попробуй снова.",
+"HD models": "HD-модели",
+"Save Garage HD model": "HD-модель Save Garage",
+"Save Garage model, HD parts": "Модель Save Garage, HD-детали",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "Не удалось загрузить HD-файлы этой машины, поэтому показана обычная модель.",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Собственные высокодетальные файлы машин Save Garage с savegarage.dev для машины на экране. Выключено: более лёгкие файлы. Импортированные 3D-модели по-прежнему в приоритете.",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD-модели: собственные высокодетальные файлы машин Save Garage, сделанные из файлов игры и загружаемые с savegarage.dev для машины на экране. Заранее ничего скачивать не нужно. На телефонах и медленных подключениях выключено, если вы не включите. Машины, добавленные через «Импорт 3D-моделей», по-прежнему используют те файлы."
 }

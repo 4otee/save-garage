@@ -9757,5 +9757,11 @@
 "Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "네트워크의 무언가가 Save Garage의 GarlicSaves 요청을 다른 곳으로 보내서 요청이 GarlicSaves에 닿지 못했어요. Save Garage는 따라가지 않았으니 그곳으로는 아무것도 보내지 않았어요. 세이브는 이 컴퓨터에 안전하게 있어요.",
 "On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "호텔, 학교, 카페처럼 로그인 페이지가 있는 Wi-Fi라면 먼저 웹 브라우저를 열고 로그인하세요.",
 "Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "백신 프로그램의 웹 보호나 HTTPS 검사, DNS 필터나 자녀 보호 필터를 잠시 멈추세요.",
-"Or connect this computer to your phone’s hotspot, then try again.": "또는 이 컴퓨터를 휴대폰 핫스팟에 연결한 뒤 다시 시도하세요."
+"Or connect this computer to your phone’s hotspot, then try again.": "또는 이 컴퓨터를 휴대폰 핫스팟에 연결한 뒤 다시 시도하세요.",
+"HD models": "HD 모델",
+"Save Garage HD model": "Save Garage HD 모델",
+"Save Garage model, HD parts": "Save Garage 모델, HD 파츠",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "이 차의 HD 파일을 불러오지 못해 일반 모델을 표시합니다.",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Save Garage 자체의 고정밀 차량 파일을 savegarage.dev에서 화면에 있는 차만 불러옵니다. 끄면: 더 가벼운 파일. 가져온 3D 모델이 계속 우선합니다.",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 모델: Save Garage 자체의 고정밀 차량 파일로, 게임 파일로 만들었고 화면에 있는 차만 savegarage.dev에서 불러옵니다. 미리 내려받을 것은 없습니다. 휴대폰과 느린 연결에서는 직접 켜지 않으면 꺼져 있습니다. “3D 모델 가져오기”로 들여온 차는 계속 그 파일을 씁니다."
 }

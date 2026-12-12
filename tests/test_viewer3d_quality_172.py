@@ -342,7 +342,7 @@ class ThePage(unittest.TestCase):
         auto = cut(APP, '  const gpAuto = ', '\n  // what the editor shows')
         self.assertIn("m3dQuality() !== 'hd'", auto)
         # every 3D load is guarded (edits kept, load marked) and each view handles a lost context
-        for fn, guard, lost in (('async function geLoad(', "m3dGuard('mod-shop'", "addEventListener('sg-3d-lost', e => geLost("),
+        for fn, guard, lost in (('async function geLoad(', "m3dGuard(tier === 'hd' && !src.hq ? 'studio-hd' : 'mod-shop'", "addEventListener('sg-3d-lost', e => geLost("),
                                 ('async function gpLoad(', "m3dGuard('police'", "addEventListener('sg-3d-lost', e => gpLost(")):
             body = cut(APP, fn, '\n  }\n')
             self.assertIn(guard, body)

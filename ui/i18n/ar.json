@@ -9757,5 +9757,11 @@
 "Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "شيء ما على شبكتك أرسل طلبات Save Garage إلى GarlicSaves إلى مكان آخر، فلم تصل إليه. لم يتبعها Save Garage، لذا لم يُرسَل إليه شيء. حفظاتك آمنة على هذا الحاسوب.",
 "On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "على شبكة Wi-Fi لها صفحة تسجيل دخول، كما في فندق أو مدرسة أو مقهى، افتح متصفح ويب أولًا وسجّل الدخول.",
 "Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "أوقف مؤقتًا حماية الويب أو فحص HTTPS في برنامج مكافحة الفيروسات، وأي مرشّح DNS أو رقابة أبوية.",
-"Or connect this computer to your phone’s hotspot, then try again.": "أو وصّل هذا الحاسوب بنقطة اتصال هاتفك، ثم حاول مرة أخرى."
+"Or connect this computer to your phone’s hotspot, then try again.": "أو وصّل هذا الحاسوب بنقطة اتصال هاتفك، ثم حاول مرة أخرى.",
+"HD models": "نماذج HD",
+"Save Garage HD model": "نموذج HD من Save Garage",
+"Save Garage model, HD parts": "نموذج Save Garage، قطع HD",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "تعذّر تحميل ملفات HD لهذه السيارة، لذا يظهر النموذج العادي.",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "ملفات السيارات عالية التفاصيل الخاصة بـ Save Garage، من savegarage.dev، للسيارة المعروضة. عند الإيقاف: الملفات الأخف. النماذج المستوردة تبقى لها الأولوية.",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "نماذج HD: ملفات السيارات عالية التفاصيل الخاصة بـ Save Garage، مصنوعة من ملفات اللعبة وتُحمَّل من savegarage.dev للسيارة المعروضة. لا شيء تنزّله مسبقًا. تكون متوقفة على الهواتف والاتصالات البطيئة ما لم تشغّلها. السيارات التي أُدخلت عبر «استيراد النماذج ثلاثية الأبعاد» تبقى تستخدم تلك الملفات."
 }

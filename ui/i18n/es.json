@@ -9757,5 +9757,11 @@
 "Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "Algo en tu red envió las solicitudes de Save Garage a GarlicSaves a otro sitio, así que nunca llegaron. Save Garage no las siguió, así que no se envió nada allí. Tus partidas guardadas están a salvo en este equipo.",
 "On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "En una wifi con página de inicio de sesión, como en un hotel, una escuela o una cafetería, abre primero un navegador web e inicia sesión.",
 "Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "Pausa la protección web o el análisis HTTPS de tu antivirus, y cualquier filtro DNS o control parental.",
-"Or connect this computer to your phone’s hotspot, then try again.": "O conecta este equipo a la zona wifi de tu teléfono y vuelve a intentarlo."
+"Or connect this computer to your phone’s hotspot, then try again.": "O conecta este equipo a la zona wifi de tu teléfono y vuelve a intentarlo.",
+"HD models": "Modelos HD",
+"Save Garage HD model": "Modelo HD de Save Garage",
+"Save Garage model, HD parts": "Modelo de Save Garage, piezas HD",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "No se pudieron cargar los archivos HD de este coche, así que se muestra el modelo normal.",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Los archivos de coches de alto detalle propios de Save Garage, desde savegarage.dev, para el coche en pantalla. Desactivado: los archivos más ligeros. Los modelos 3D importados siguen teniendo prioridad.",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "Modelos HD: los archivos de coches de alto detalle propios de Save Garage, hechos a partir de los archivos del juego y cargados desde savegarage.dev para el coche en pantalla. No hay que descargar nada antes. Desactivado en móviles y conexiones lentas salvo que lo actives. Los coches traídos con Importar modelos 3D siguen usando esos archivos."
 }

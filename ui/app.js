@@ -5989,7 +5989,8 @@
   // and Normal otherwise: never High unless picked, and High never loads by itself (the Load button). A page that ended
   // while a 3D view loaded (Q3.recover, at the start) or a view whose WebGL context was lost (m3dLost) goes to Simple.
   const Q3 = window.SGQuality3D || null;
-  try { Q3?.recover(); } catch { /* storage off */ }
+  // a page that ended while the studio's HD models loaded (1.60.0): HD models off from then on, as High goes to Simple
+  try { if (Q3?.recover()?.kind === 'studio-hd') localStorage.setItem('sg.studio.hd', '0'); } catch { /* storage off */ }
   // EXPCODES' FORK: in Car Editor Studio, a car drawn from the imported high-quality files starts on High until the player
   // picks a 3D quality (m3dHqHigh, set where the studio's 3D is mounted). A pick wins, and so does Save Garage's own
   // switch to Simple after a load that didn't finish (it counts as a pick); never on a phone or a PC with little memory
@@ -6045,6 +6046,24 @@
     if (m?.setBackdropDefault?.(v === 'mymods' ? 'hall' : 'room')) [GE.viewer, GP.viewer].forEach(x => x?.bdReload?.());
     geRefresh();
   }
+  // HD MODELS (1.60.0, hdcars-160): the Car Editor Studio draws Save Garage's high-detail car files (savegarage.dev
+  // assets3d/hd: LOD 0, the game's own texture sizes, the body included, so an edited car stays in high detail), loaded
+  // for the car on screen only. One switch, kept in this browser: on by default on a desktop, off on a phone or small
+  // screen, with Data Saver or a slow connection, with 4 GB of memory or less, after a 3D load that didn't finish or ran
+  // out of memory, or when the player picked Simple; on when the player picked High. A car whose HD files can't be had
+  // (not on savegarage.dev yet, or refused) shows the normal model (GE.hdMiss). Imported 3D models still win: a car with
+  // files from Import 3D models is drawn from them (mmHqSpec), whatever this switch says.
+  const ST_HD_KEY = 'sg.studio.hd';
+  function stHdOn() {
+    let v = null;
+    try { v = localStorage.getItem(ST_HD_KEY); } catch { /* storage off */ }
+    if (v === '1' || v === '0') return v === '1';
+    if (!Q3) return false;
+    if (Q3.picked() === 'hd') return true;
+    return !Q3.lowEnd() && !Q3.why() && Q3.current() !== 'simple';
+  }
+  function stHdSet(on) { try { localStorage.setItem(ST_HD_KEY, on ? '1' : '0'); } catch { /* private mode: this page only */ } }
+  const stHdSwitch = () => `<label class="st-switch" title="${esc(T('Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.'))}"><input type="checkbox" data-st-hd ${stHdOn() ? 'checked' : ''}><span>${esc(T('HD models'))}</span></label>`;
   const M3D_WHY = {crash: 'The 3D view didn’t finish loading last time, so Save Garage switched it to Simple. You can pick another 3D quality here.',
     lost: 'The 3D view ran out of memory, so Save Garage switched it to Simple. You can pick another 3D quality here.'};
   // the note beside a view while Simple is Save Garage's choice rather than the player's (gone with the next pick)
@@ -16335,7 +16354,8 @@
   // can take come from the engine (the game's own mod slots of the model, one part per slot; read()["mods"] for the
   // save's cars, /api/garage/mods for a model being added); what they look like comes from the assets (garage3d.js).
   // Paint is shown only: it isn't written. Writing mods and liveries is EXPERIMENTAL and not tested on a PS5.
-  const GE = {viewer: null, el: null, key: '', fail: '', busy: false, ctl: null, msg: '', err: false, cat: {}, catWait: {}, names: {}, groups: {}};
+  const GE = {viewer: null, el: null, key: '', fail: '', busy: false, ctl: null, msg: '', err: false, cat: {}, catWait: {}, names: {}, groups: {},
+    tier: 'web', hdBody: false, hdMiss: new Set()};   // 1.60.0: the files drawn, an HD body among them, cars whose HD files failed
   const GE_SLOT = {bumper_f: 'Front bumper', bumper_r: 'Rear bumper', spoiler: 'Spoiler', bonnet: 'Hood', exhaust: 'Exhaust',
     skirts: 'Side skirts', splitter: 'Splitter', grille: 'Grille', roof: 'Roof', roof_attachments: 'Roof rack', aerials: 'Aerials',
     intakes: 'Intakes', body_kit: 'Body kit', bonnet_catches: 'Hood catches', chassis: 'Chassis', rims: 'Wheels', livery: 'Livery',
@@ -17009,6 +17029,7 @@
             <label class="toggle exp-switch"><input type="checkbox" role="switch" data-ga-exp><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental</strong></label></div>` : ''}
           ${why ? ga3Problem(esc(T(why)), fix ? esc(T(fix)) : '') : ''}
           <div class="st-card"><div class="st-card-k">${esc(T('Car'))}</div><div class="st-card-v" data-no-i18n>${esc(car.label)}</div><div class="st-card-s">${esc(car.where)}</div></div>
+          <div class="st-card"><div class="st-card-k">${esc(T('3D model'))}</div><div class="st-card-v">${esc(T(GE?.tier === 'hd' && GE.hdBody ? 'Save Garage HD model' : GE?.tier === 'hd' ? 'Save Garage model, HD parts' : 'Save Garage model'))}</div>${typeof stHdSwitch === 'function' ? stHdSwitch() + stHdNote() : ''}</div>
           <div class="st-card"><div class="st-card-k">${esc(T('Changes on this car'))}</div><div class="st-card-v">${nf.format(n)}</div>
             ${n && car.kind !== 'model' ? `<button type="button" class="st-chip" data-act="ge-reset">${ic('restore')}${esc(T('Undo changes to this car'))}</button>` : ''}
             ${stFreshN(s, car) ? `<button type="button" class="st-chip" data-act="st-fresh" ${live ? '' : 'disabled'} title="${esc(T('Every part back to the car’s factory one, on this car only, through the Mod shop. Written when you save edits.'))}">${ic('restore')}${esc(T('Back to factory'))}</button>` : ''}</div>
@@ -20827,6 +20848,12 @@
     geRefresh();
     main.querySelector('[data-st-gq]')?.focus({preventScroll: true});
   });
+  document.addEventListener('change', e => {   // 1.60.0: HD models on or off: the car on screen again with those files
+    if (!e.target.matches?.('[data-st-hd]')) return;
+    stHdSet(e.target.checked);
+    if (e.target.checked) GE.hdMiss.clear();
+    GE.key = ''; GE.fail = ''; geRefresh();
+  });
   document.addEventListener('change', e => {
     if (!e.target.matches?.('[data-st-hq]')) return;
     try { localStorage.setItem('mm-hq', e.target.checked ? '1' : '0'); } catch { /* private mode */ }
@@ -20863,7 +20890,13 @@
   // EXPCODES' FORK: 3D VIEWER SETTINGS, the first section of both studio views: 3D quality, Background and Studio look
   const stViewTab = () => `<button type="button" class="st-rail-b${ST.cat === 'view' ? ' is-on' : ''}" data-act="st-cat" data-cat="view" aria-pressed="${ST.cat === 'view'}">
         <span class="st-rail-ic">${ic('sliders')}</span><span class="st-rail-t">${esc(T('3D viewer'))}</span></button>`;
-  const stViewPanel = () => `<div class="st-list"><h4 class="st-gh">${esc(T('3D viewer settings'))}</h4><div class="st-card st-card-3d st-view-card">${m3dQualitySel()}${m3dBackdropSel()}${stLookSel()}</div></div>`;
+  const stViewPanel = () => `<div class="st-list"><h4 class="st-gh">${esc(T('3D viewer settings'))}</h4><div class="st-card st-card-3d st-view-card">${m3dQualitySel()}${m3dBackdropSel()}${stLookSel()}${stHdSwitch()}
+    <p class="st-note">${esc(T('HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.'))}</p>${stHdNote()}</div></div>`;
+  // 1.60.0: why the car on screen isn't in HD although HD models is on
+  function stHdNote() {
+    const car = typeof geCar === 'function' ? geCar() : null;
+    return car && stHdOn() && GE.hdMiss.has(car.model) ? `<p class="st-note">${esc(T('This car’s HD files couldn’t be loaded, so it shows the normal model.'))}</p>` : '';
+  }
   function stHqBar(s, car, at, total = 0) {
     if (at === 'brand') return `<button type="button" class="st-impb" data-act="st-hq-open" title="${esc(T('Bring in the high-quality 3D car files from this computer: a folder or a zip such as mm-hq.zip'))}">${ic('upload')}${esc(T('Import 3D models'))}</button>
         ${ST.hqHas ? `<label class="st-switch"><input type="checkbox" data-st-hq ${mmHqOn() ? 'checked' : ''}><span>${esc(T('Use high-quality models'))}</span></label>` : ''}`;
@@ -22011,11 +22044,14 @@
     const slots = geSlots(s.file, car.model) || [];
     const view = geView(s.file, car, slots), foreign = geForeign(s.file, car), mm = S.ga.sub === 'merge';   // EXPCODES' FORK: Merge Cars draws its own merges
     // 1.57.0 (studiomerge): the Car Editor Studio draws the Mod shop's Parts from other cars as well as its merges
-    const q = m3dQuality(), key = `${car.id}|${src.cfg}:${JSON.stringify(view)}:${mm ? 'mm:' + JSON.stringify(pmList(s.file, car)) + (ST.on ? ':' + JSON.stringify(foreign) : '') : JSON.stringify(foreign)}|${q}`;
+    // the files: in the studio the HD models switch picks them (1.60.0), elsewhere the 3D quality; a car whose HD files
+    // failed this session gets the normal ones
+    const q = m3dQuality(), tier = (stOn ? stHdOn() : q === 'hd') && !GE.hdMiss.has(car.model) ? 'hd' : 'web';
+    const key = `${car.id}|${src.cfg}:${JSON.stringify(view)}:${mm ? 'mm:' + JSON.stringify(pmList(s.file, car)) + (ST.on ? ':' + JSON.stringify(foreign) : '') : JSON.stringify(foreign)}|${q}|${tier}`;
     if (key === GE.key || key === GE.fail || GE.busy) return;   // a failed load waits for Load or another car: no retry loop
-    geLoad(car, src, view, key, q, foreign);
+    geLoad(car, src, view, key, q, foreign, tier);
   }
-  async function geLoad(car, src, view, key, q, foreign = {}) {
+  async function geLoad(car, src, view, key, q, foreign = {}, tier = q === 'hd' ? 'hd' : 'web') {
     GE.ctl?.abort();
     const ctl = GE.ctl = new AbortController(), same = GE.key.split('|')[0] === car.id;
     GE.busy = true; GE.err = false; GE.msg = 'Loading the 3D model…';
@@ -22034,11 +22070,15 @@
       } else GE.viewer.setQuality(q);
       GE.q = q;
       // the unsaved edits kept and the load marked before the model comes (#172: the app reloaded during High)
-      done = await m3dGuard('mod-shop', GE.viewer.quality);
+      // HD files on a Simple view are marked as a High load would be (a page that ends during it turns HD models off)
+      done = await m3dGuard(tier === 'hd' && !src.hq ? 'studio-hd' : 'mod-shop', tier === 'hd' && !src.hq && GE.viewer.quality === 'simple' ? 'hd' : GE.viewer.quality);
       if (ctl.signal.aborted) return;
       const progress = (got, total) => { GE.msg = total ? `Loading the 3D model: ${M3D_MB(got)} of ${M3D_MB(total)} MB` : `Loading the 3D model: ${M3D_MB(got)} MB`; const m = main.querySelector('.ge-msg'); if (m) m.textContent = GE.msg; };
       if (src.hq) await GE.viewer.loadHQ({...src.hq}, {signal: ctl.signal, onProgress: progress, keepView: same, wide: !!main.querySelector('.st')});   // EXPCODES' FORK: HIGH-QUALITY CARS
-      else if (src.gv) await GE.viewer.loadAssembly(key.includes(':mm:') ? pmAsm(slotOf(S.slot)?.file, car, src, q === 'hd' ? 'hd' : 'web', view, ST.on ? foreign : null) : geAsm(src, view, foreign, q === 'hd' ? 'hd' : 'web'), {signal: ctl.signal, onProgress: progress, keepView: same});
+      else if (src.gv) { GE.tier = tier; GE.hdBody = false;
+        const asm = key.includes(':mm:') ? pmAsm(slotOf(S.slot)?.file, car, src, tier, view, ST.on ? foreign : null) : geAsm(src, view, foreign, tier);
+        await GE.viewer.loadAssembly(asm, {signal: ctl.signal, onProgress: progress, keepView: same});
+        GE.hdBody = !!(asm && tier === 'hd' && (asm.hdBody || !asm.changed && src.gv.configs[src.cfg]?.hd)); }
       else await GE.viewer.loadVehicle(src.one, {signal: ctl.signal});
       if (ctl.signal.aborted) return;
       const paint = S.ga.ge.paint[car.id];
@@ -22050,8 +22090,12 @@
       drawn = true; m3dDrawn(done);
     } catch (e) {
       if (ctl.signal.aborted || e?.name === 'AbortError') return;
-      GE.err = true; GE.msg = M3D_ERR[e?.code] || M3D_ERR.offline; GE.key = ''; GE.fail = key;
-      if (e?.code === 'webgl' || e?.code === 'module') geDrop();
+      // HD files that didn't come (not on savegarage.dev yet, refused, or failed the checks): the normal model, at once
+      if (tier === 'hd' && src.gv && !src.hq && e?.code !== 'webgl' && e?.code !== 'module' && e?.code !== 'lost') { GE.hdMiss.add(car.model); GE.key = ''; GE.fail = ''; GE.msg = ''; }
+      else {
+        GE.err = true; GE.msg = M3D_ERR[e?.code] || M3D_ERR.offline; GE.key = ''; GE.fail = key;
+        if (e?.code === 'webgl' || e?.code === 'module') geDrop();
+      }
     } finally {
       if (!drawn) done();
       if (GE.ctl === ctl) { GE.busy = false; GE.ctl = null; }
@@ -22061,6 +22105,7 @@
   const geDrop = () => { GE.viewer?.dispose(); GE.viewer = null; GE.el?.remove(); GE.el = null; GE.q = ''; };
   // the WebGL context lost: Simple from now on, the car again on it (on Simple already: it says so and waits for Load)
   function geLost(q) {
+    if (GE.tier === 'hd' && main.querySelector('.st')) stHdSet(false);   // 1.60.0: out of graphics memory with HD files: HD models off
     const L = m3dLost(q || GE.viewer?.quality);
     GE.ctl?.abort(); GE.ctl = null; GE.busy = false;
     geDrop(); GE.key = ''; GE.fail = '';

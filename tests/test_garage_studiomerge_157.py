@@ -254,7 +254,8 @@ class StudioMergeWiring(unittest.TestCase):
         self.assertIn("['ge-force', 'ge-ps-fit', 'ge-ps-off', 'ge-ps-stock'].includes(a)", self._fn_body('geAct'))
         self.assertIn("force: JSON.stringify(g.modsForce || {})", self._fn_body('stSnap'))
         # the studio draws the Mod shop's parts from other cars in 3D too
-        self.assertIn("pmAsm(slotOf(S.slot)?.file, car, src, q === 'hd' ? 'hd' : 'web', view, ST.on ? foreign : null)", self.app)
+        # (1.60.0: at the tier the studio's HD models switch picks, test_hdcars_160)
+        self.assertIn("pmAsm(slotOf(S.slot)?.file, car, src, tier, view, ST.on ? foreign : null)", self.app)
 
     def test_every_rendered_action_is_handled(self):
         handled = set(re.findall(r"'(st-[a-z0-9-]+)'", self._fn_body('stAct'))) | set(re.findall(r"'(ge-[a-z0-9-]+)'", self._fn_body('geAct')))

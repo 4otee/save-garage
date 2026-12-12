@@ -9760,5 +9760,11 @@
 "Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "你网络上的某个东西把 Save Garage 发给 GarlicSaves 的请求送到了别处，所以它们没有到达 GarlicSaves。Save Garage 没有跟过去，所以没有向那里发送任何东西。你的存档在这台电脑上是安全的。",
 "On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "在有登录页面的 Wi-Fi 上，比如酒店、学校或咖啡馆，先打开网页浏览器并登录。",
 "Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "暂停杀毒软件的网页防护或 HTTPS 扫描，以及任何 DNS 过滤或家长控制过滤。",
-"Or connect this computer to your phone’s hotspot, then try again.": "或者把这台电脑连到手机热点，然后再试一次。"
+"Or connect this computer to your phone’s hotspot, then try again.": "或者把这台电脑连到手机热点，然后再试一次。",
+"HD models": "HD 模型",
+"Save Garage HD model": "Save Garage HD 模型",
+"Save Garage model, HD parts": "Save Garage 模型，HD 部件",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "无法加载这辆车的 HD 文件，所以显示普通模型。",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Save Garage 自己的高细节车辆文件，从 savegarage.dev 只为屏幕上的车加载。关闭：更轻的文件。导入的 3D 模型仍然优先。",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 模型：Save Garage 自己的高细节车辆文件，由游戏文件制作，只为屏幕上的车从 savegarage.dev 加载。无需事先下载。在手机和慢速连接上默认关闭，除非你打开。通过“导入 3D 模型”带入的车仍使用那些文件。"
 }
