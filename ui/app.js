@@ -26821,8 +26821,10 @@
     ['support', 'Supporting Save Garage', 'heart', 0, [
       ['tips', 'How can I support Save Garage?',
         para('Save Garage is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.',
-          'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.')
-        + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Save Garage</button></div>`
+          'To leave a tip, click Support at the top of the page or the button below. Each choice opens savegarage.dev in your browser.',
+          'You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.')
+        + `<div class="row"><button class="btn small" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support Save Garage</button>`
+        + `<a class="btn small" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip">${ic('gem')}Get VIP</a></div>`
         + para('Tipping is up to you, and every feature stays free. Reporting a problem or telling a friend about Save Garage helps too.')]]]];
 
   // Usage view (owner tool, not linked anywhere): open #usage in the address bar. Shows how the decryption service is
@@ -27315,12 +27317,20 @@
         <p class="tip-custom-err" role="alert" hidden>Enter an amount between £${TIP_MIN} and £${TIP_MAX}.</p>
       </div>
       <p class="note">Each choice opens savegarage.dev in your browser.</p></div>`;
+  // VIP (1.60.0): the VIP role on the Save Garage Discord, sold on savegarage.dev/vip, under the tips as another way to
+  // support. A link like the tips (it opens in the player's browser, and counts as following one); it unlocks nothing
+  // here and speeds nothing up, and the block says so. The wording is the site's VIP page's.
+  const VIP_URL = 'https://savegarage.dev/vip';
+  const vipChoice = id => `<div class="vip-pick" role="group" aria-labelledby="${id}"><p class="tip-label" id="${id}">Or get VIP</p>
+      <p class="vip-text">VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.</p>
+      <p class="vip-text">It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.</p>
+      <div class="row"><a class="btn small vip-get" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a></div></div>`;
   const SUPPORT_LEAD = 'Save Garage is made and run by HGM, with the contributors who open pull requests. It is a lot of work for a very small team, and donations are what keep it going and free.';
   // the Done screen's card, under the success message: quiet (no primary button, nothing lit), and it blocks nothing
   const supportCard = () => `<section class="panel support-card" aria-labelledby="support-card-h">
       <div class="support-head">${heartMark}<div class="support-text"><h2 class="h3" id="support-card-h">Support Save Garage</h2>
         <p class="detail">Save Garage is made and run by HGM, with the contributors who open pull requests. If it helped you, a tip keeps it going.</p></div></div>
-      ${tipChoices('tip-label-card')}</section>`;
+      ${tipChoices('tip-label-card')}${vipChoice('vip-label-card')}</section>`;
   // an occasional, dismissible line on the Edit home: shown to a returning player at most once per version, never on a
   // first run, never while a job runs, and not in a version whose send-back question has already come up. Opening
   // Support, or Dismiss, settles it for this version. It blocks nothing and interrupts no edit or transfer.
@@ -27339,7 +27349,7 @@
         <p class="support-done">${ic('check-circle')}<span>Your save is back on the PS5</span></p>${head}
         <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support Save Garage</button>
           <button class="btn" type="button" data-act="support-later" data-first>Not now</button></div></div>`;
-    return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}
+    return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}${vipChoice('vip-label-dialog')}
         <div class="dialog-actions"><button class="btn" type="button" data-act="support-close">Close</button></div></div>`;
   }
   // the dialog is in the page only while it is open (a <dialog> at the end of <body>), so nothing of it is left closed
@@ -28893,7 +28903,7 @@
         .catch(e => problemToast(e, {title: PB_SETTING})).finally(() => { S.updAuto = null; renderUpdate(); updRender(); });
       return;
     }
-    if (a === 'tip') {                          // a link to savegarage.dev: it opens in the browser as it is
+    if (a === 'tip' || a === 'vip') {           // a link to savegarage.dev (a tip, or VIP): it opens in the browser as it is
       supportSeen();
       if (b.closest('dialog')) setTimeout(supportClose);
       return;
