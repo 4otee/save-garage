@@ -9941,5 +9941,11 @@
 "Makes the thighs thinner (−{0}) or thicker ({1}).": "讓大腿更細（−{0}）或更粗（{1}）。",
 "Makes the upper arms thinner (−{0}) or thicker ({1}).": "讓上臂更細（−{0}）或更粗（{1}）。",
 "A body control the game doesn’t name; try small steps and check in game.": "遊戲沒有命名的身體控制項；請小步調整，並在遊戲中查看效果。",
-"{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.": "{0} 讓該部位保持身體原本的樣子；負值讓它更小或更瘦，正值讓它更大或更豐滿；肌肉從 {1} 到 {2}。"
+"{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.": "{0} 讓該部位保持身體原本的樣子；負值讓它更小或更瘦，正值讓它更大或更豐滿；肌肉從 {1} 到 {2}。",
+"Or get VIP": "或者取得 VIP",
+"VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.": "Save Garage Discord 上的 VIP：附專屬圖示的 VIP 身分組、在聊天中發 GIF，以及專屬 VIP 聊天頻道。£15，一次付清。",
+"It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "這是支援 Save Garage 的一種方式：它不會加快解密，也不會改變任何佇列。",
+"Get VIP": "取得 VIP",
+"You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "你也可以用下面的「取得 VIP」在 Save Garage Discord 上取得 VIP，£15，一次付清。這是支援 Save Garage 的一種方式：它不會加快解密，也不會改變任何佇列。",
+"Get VIP on the Save Garage Discord": "在 Save Garage Discord 上取得 VIP"
 }

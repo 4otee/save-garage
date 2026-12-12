@@ -9941,5 +9941,11 @@
 "Makes the thighs thinner (−{0}) or thicker ({1}).": "يجعل الفخذين أنحف (−{0}) أو أسمك ({1}).",
 "Makes the upper arms thinner (−{0}) or thicker ({1}).": "يجعل أعلى الذراعين أنحف (−{0}) أو أسمك ({1}).",
 "A body control the game doesn’t name; try small steps and check in game.": "عنصر تحكم في الجسم لا تسمّيه اللعبة؛ جرّب خطوات صغيرة وتحقق في اللعبة.",
-"{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.": "{0} يترك ذلك الجزء كما هو الجسم الآن؛ السالب يجعله أصغر أو أنحف، والموجب أكبر أو أكثر امتلاءً؛ العضلات من {1} إلى {2}."
+"{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.": "{0} يترك ذلك الجزء كما هو الجسم الآن؛ السالب يجعله أصغر أو أنحف، والموجب أكبر أو أكثر امتلاءً؛ العضلات من {1} إلى {2}.",
+"Or get VIP": "أو احصل على VIP",
+"VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.": "VIP على Discord الخاص بـ Save Garage: دور VIP بأيقونته الخاصة، وصور GIF في الدردشة، ودردشة VIP حصرية. £15، تُدفع مرة واحدة.",
+"It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "إنه طريقة لدعم Save Garage: لا يسرّع فك التشفير ولا يغيّر أي طابور.",
+"Get VIP": "احصل على VIP",
+"You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "يمكنك أيضًا الحصول على VIP على Discord الخاص بـ Save Garage، مقابل £15 تُدفع مرة واحدة، عبر «احصل على VIP» أدناه. إنه طريقة لدعم Save Garage: لا يسرّع فك التشفير ولا يغيّر أي طابور.",
+"Get VIP on the Save Garage Discord": "احصل على VIP على Discord الخاص بـ Save Garage"
 }

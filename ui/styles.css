@@ -3491,6 +3491,9 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
    outside it close it), the tip choices, the quiet card on the Done screen and the footer link. Nothing here glows: the
    heart is flamingo text colour, the choices are secondary pills, and the only sunset fill is the question's one primary. */
 #support-pill .icon, .support-link .icon { color: var(--sg-text-accent); }
+/* VIP (1.60.0), beside the heart: a link to savegarage.dev/vip styled as a pill (and in the footer, as the Support link) */
+a.mast-pill { text-decoration: none; }
+#vip-pill .icon { color: var(--sg-sun-gold); }   /* the VIP role is gold */
 .foot .legal .support-link { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: .6rem; color: inherit; font-size: inherit; text-underline-offset: 2px; }
 .foot .legal .support-link .icon { width: .95rem; height: .95rem; }
 .dialog {
@@ -3529,6 +3532,10 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 .tip-custom-in { width: 7rem; }
 .tip-custom-in[aria-invalid="true"] { border-color: var(--sg-sign-red-text); }
 .tip-custom-err { color: var(--sg-sign-red-text); font-size: var(--sg-text-small); }
+/* VIP, under the tips: another way to support, set apart by a hairline, quiet like the tips (nothing lit) */
+.vip-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
+.vip-pick > * { margin: 0; min-width: 0; }
+.vip-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
 /* the occasional, dismissible line on the Edit home: quiet, nothing lit, and it blocks nothing */
 .support-nudge { display: flex; align-items: center; gap: var(--sg-space-3); flex-wrap: wrap; margin-block-end: var(--sg-space-4); padding: var(--sg-space-3) var(--sg-space-4); border: 1px solid var(--sg-line); border-radius: var(--sg-radius-lg); background: var(--sg-surface-2); }
 .support-nudge .porthole.heart { flex: none; width: 2.25rem; height: 2.25rem; }
@@ -3540,6 +3547,11 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   #support-pill { width: 2rem; padding: 0; justify-content: center; }   /* the heart alone; its name stays for screen readers */
   #support-pill::after { inset: -6px; }
   #support-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  /* VIP: the gem alone (its name stays for screen readers), in the row with the status and the version, not the corner;
+     relative and above, as the Colours pill, so #find-pill's static hit area doesn't take its taps */
+  #vip-pill { position: relative; z-index: 1; inset: auto; width: 2rem; padding: 0; justify-content: center; }
+  #vip-pill::after { inset: -6px; }
+  #vip-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .dialog-box { padding: var(--sg-space-4); }
   .dialog-actions > .btn { flex: 1 1 100%; }
   .support-head { gap: var(--sg-space-3); }

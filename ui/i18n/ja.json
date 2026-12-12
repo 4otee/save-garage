@@ -9941,5 +9941,11 @@
 "Makes the thighs thinner (−{0}) or thicker ({1}).": "太ももを細く（−{0}）または太く（{1}）します。",
 "Makes the upper arms thinner (−{0}) or thicker ({1}).": "上腕を細く（−{0}）または太く（{1}）します。",
 "A body control the game doesn’t name; try small steps and check in game.": "ゲームが名前を付けていない体のコントロールです。少しずつ動かして、ゲーム内で確かめてください。",
-"{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.": "{0}はその部位を今の体のままにします。マイナスは小さく細く、プラスは大きくふっくらさせます。筋肉は{1}から{2}までです。"
+"{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.": "{0}はその部位を今の体のままにします。マイナスは小さく細く、プラスは大きくふっくらさせます。筋肉は{1}から{2}までです。",
+"Or get VIP": "またはVIPになる",
+"VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.": "Save Garage DiscordのVIP：専用アイコン付きのVIPロール、チャットでのGIF、限定のVIPチャット。£15、1回払いのみ。",
+"It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garageを支援する方法の一つです。復号が速くなったり、キューの順番が変わったりすることはありません。",
+"Get VIP": "VIPになる",
+"You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garage DiscordのVIPにもなれます（£15、1回払いのみ）。下の「VIPになる」からどうぞ。Save Garageを支援する方法の一つです。復号が速くなったり、キューの順番が変わったりすることはありません。",
+"Get VIP on the Save Garage Discord": "Save Garage DiscordでVIPになる"
 }
