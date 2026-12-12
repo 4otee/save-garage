@@ -547,6 +547,12 @@ class JobTimedOut(GarlicError):
     """GarlicSaves accepted a save job but did not finish within the polling budget."""
 
 
+# secapp-160: the most a save job's result archive may hold (as localworker.py's own results): entries, and bytes unpacked
+# in all. A save folder is a few hundred megabytes at most.
+RESULT_MAX_ENTRIES = 4096
+RESULT_MAX_UNPACKED = 1 << 30
+
+
 class BadResult(GarlicError):
     """A save job finished, but what came back isn't what the job makes (not a ZIP, not one save image, an empty
     archive), or the caller's own check of it (FailoverGarlic's check) turned it down. About the service that made it,
@@ -2326,6 +2332,9 @@ class Garlic:
                 infos = zf.infolist()
                 if not infos:
                     raise BadResult('decrypt result is empty')
+                # secapp-160: a result that would unpack to more than any save folder (a zip bomb) fills no disk
+                if len(infos) > RESULT_MAX_ENTRIES or sum(i.file_size for i in infos) > RESULT_MAX_UNPACKED:
+                    raise BadResult('decrypt result is too big')
                 for i in infos:                             # guard against path traversal
                     n = i.filename.replace('\\', '/')
                     if n.startswith('/') or '..' in n.split('/') or ':' in n:
@@ -2349,6 +2358,8 @@ class Garlic:
                 files = [i for i in zf.infolist() if not i.is_dir()]
                 if len(files) != 1:
                     raise BadResult('unexpected %s result' % op)
+                if files[0].file_size > RESULT_MAX_UNPACKED:       # secapp-160: held in memory, so no zip bomb
+                    raise BadResult('%s result is too big' % op)
                 data = zf.read(files[0])
         except zipfile.BadZipFile:
             raise BadResult('%s result is not a ZIP' % op) from None

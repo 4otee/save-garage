@@ -18,6 +18,10 @@ import pagecheck
 import assetgrant
 
 MAX_RECOVERY = 32 * 1024 * 1024
+# secapp-160: the largest request body taken at all (the biggest upload is encsave.MAX_UPLOAD, 192 MiB), and the largest
+# JSON one, so a request can't have the engine hold any number of bytes or wait for a body that has no length
+MAX_BODY = 256 * 1024 * 1024
+MAX_JSON_BODY = 64 * 1024 * 1024
 
 FROZEN = getattr(sys, 'frozen', False)
 # Desktop mode (packaged builds, or the portable launchers set SAVEGARAGE_DESKTOP=1): per-user data folder,
@@ -813,6 +817,24 @@ def save_config(remove=(), **changes):
         CFG.update(changes)
         for k in remove:
             CFG.pop(k, None)
+
+
+def private_data_folder(folder=None):
+    """secapp-160: on macOS and Linux the data folder (its saves, backups, PS5 pairings, sign-in) is made readable by its
+    owner only (mode 700) when it was made with the umask's 755, as before 1.60.0: other users of the computer could
+    read every download and pairing in it. Only a folder this user owns is changed, and nothing else in it; Windows
+    keeps LOCALAPPDATA to the user already. Returns whether the folder was changed."""
+    folder = Path(folder or DATA)
+    if os.name == 'nt':
+        return False
+    try:
+        st = folder.stat()
+        if folder.is_symlink() or st.st_uid != os.geteuid() or not st.st_mode & 0o077:
+            return False
+        os.chmod(str(folder), 0o700)
+        return True
+    except (OSError, AttributeError):
+        return False
 
 
 def load_signin():
@@ -2895,14 +2917,43 @@ def discover():
         except (OSError, subprocess.SubprocessError):
             pass
     # drop transfer processes on this computer that pose as a console (hostId 02000000xxxx)
-    return [{'host': c['host'], 'name': c['name'], 'hostId': c['hostId'], 'firmware': c['firmware']} for c in cons
-            if c.get('hostId') and not c['hostId'].startswith('0200000000') and not c['host'].startswith('127.')]
+    cons = [c for c in map(console_answer, cons) if c]
+    return [c for c in cons if not c['hostId'].startswith('0200000000') and not c['host'].startswith('127.')]
+
+
+# What a console's discovery answer may hold (secapp-160). Anything on the network can answer the search on UDP 1006, and
+# hostId and firmware become folder and file names (DATA/consoles/<hostId>/pairing-<firmware>.bin), so an answer whose
+# host-id isn't 12 hex digits (a PS5's MAC address) or whose system-version isn't 8 hex digits is no console: it could
+# have named a folder outside the data folder ("../.." or an absolute path).
+CONSOLE_ID_RE = re.compile(r'[0-9A-Fa-f]{12}')
+CONSOLE_FW_RE = re.compile(r'[0-9A-Fa-f]{8}|unknown')   # 'unknown': dt_discovery's value when a console sends no system-version
+CONSOLE_NAME_BAD = re.compile('[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]')
+
+
+def console_answer(c):
+    """A discovery answer (poc.dt_discovery.parse_response) as {host, name, hostId, firmware}, or None when it is no
+    console's: host an IP address, hostId 12 hex digits, firmware 8, the name without control or text-direction
+    characters and at most 64 of them."""
+    if not isinstance(c, dict):
+        return None
+    host, hid, fw, name = (c.get(k) for k in ('host', 'hostId', 'firmware', 'name'))
+    if not all(isinstance(v, str) for v in (host, hid, fw)):
+        return None
+    hid, fw = hid.strip(), fw.strip()
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return None
+    if not CONSOLE_ID_RE.fullmatch(hid) or not CONSOLE_FW_RE.fullmatch(fw):
+        return None
+    name = CONSOLE_NAME_BAD.sub('', name if isinstance(name, str) else '').strip()[:64] or 'PS5'
+    return {'host': host, 'name': name, 'hostId': hid, 'firmware': fw}
 
 
 def probe_host(host):
     out = run_tool(['poc.dt_discovery', '--broadcast', host, '--timeout', '3'], timeout=30)
     cons = json.loads(out.strip().splitlines()[-1])['consoles']
-    return cons[0] if cons else None
+    return console_answer(cons[0]) if cons else None
 
 
 def _select_console(c):
@@ -2911,6 +2962,9 @@ def _select_console(c):
     sent back), so a save sent back since, or one the player may have played on since, is never opened without asking:
     sending it would put every save of that old download back on the PS5. An older download is opened from the list,
     where the page warns first."""
+    c = console_answer(c)
+    if c is None:                           # never a folder name from an answer that isn't a console's (console_answer)
+        raise Fail('console_not_found')
     with LOCK:
         STATE['console'] = {'host': c['host'], 'name': c['name'], 'hostId': c['hostId'], 'firmware': c['firmware']}
         STATE.update(session=None, slots=[], skipped=[], users=[], readyToUpload=False, user=None, entryId=None, reuseSummary=None,
@@ -8817,6 +8871,15 @@ def content_disposition(name):
     return 'attachment; filename="%s"; filename*=UTF-8\'\'%s' % (plain, quote(name))
 
 
+def same_origin(origin, port=None):
+    """Whether a request's Origin is this server's own page: http://<an OK_HOSTS name>:<port, this server's> (the port may
+    be left out only for 80). secapp-160: until 1.60.0 any port was taken, so a page of another program's local web server could
+    make requests here as if it were Save Garage's page."""
+    port = PORT if port is None else port
+    m = re.fullmatch(r'http://(%s)(?::(\d{1,5}))?' % '|'.join(re.escape(h) for h in OK_HOSTS), origin or '')
+    return bool(m) and int(m.group(2) or 80) == port
+
+
 class H(BaseHTTPRequestHandler):
     server_version = "SaveGarage"
 
@@ -8830,6 +8893,11 @@ class H(BaseHTTPRequestHandler):
             self.send_header(k, v)
         if 'Cache-Control' not in (headers or {}):
             self.send_header('Cache-Control', 'no-store')
+        # secapp-160: no answer is ever read as another type, and another website can't embed one (an <img>, a <script>
+        # or a <link> pointing here): only this page, from this server, uses what it serves
+        if 'X-Content-Type-Options' not in (headers or {}):
+            self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         self.end_headers(); self.wfile.write(body)
 
     def _octets(self, n, limit=xboxsave.MAX_FILE, empty=False):
@@ -8985,9 +9053,16 @@ class H(BaseHTTPRequestHandler):
         if host not in OK_HOSTS:
             return False
         o = self.headers.get('Origin')
-        if o and re.fullmatch(r'https?://(%s)(:\d+)?' % '|'.join(re.escape(h) for h in OK_HOSTS), o) is None:
+        if o and not same_origin(o, self._port()):
             return False
         return not (token and TOKEN) or self._has_token()      # no desktop token set: nothing more to check
+
+    def _port(self):
+        """The port this server listens on (PORT, or the one a test server was given)."""
+        try:
+            return int(self.server.server_address[1])
+        except (AttributeError, IndexError, TypeError, ValueError):
+            return PORT
 
     def _has_token(self):
         """With SAVEGARAGE_TOKEN set: whether the request carries it, as the X-SaveGarage-Token header or the cookie."""
@@ -9441,6 +9516,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, {'error': 'forbidden'})
         try:
             n = int(self.headers.get('Content-Length') or 0)
+            if not 0 <= n <= MAX_BODY:          # secapp-160: a negative length read until the connection closed
+                raise Fail('bad_request', 'Content-Length %d' % n)
             if urlsplit(self.path).path.startswith('/api/xbox-cloud/'):
                 if urlsplit(self.path).path == '/api/xbox-cloud/prepared':
                     raw = self._octets(n, limit=xboxsave.MAX_FILE)
@@ -9510,6 +9587,8 @@ class H(BaseHTTPRequestHandler):
                         break
                     left -= len(got)
                 raise Fail('draft_too_big')
+            if n > MAX_JSON_BODY:
+                raise Fail('bad_request', 'Content-Length %d' % n)
             body = json.loads(self.rfile.read(n) or b'{}') if n else {}
             path = self.path.split('?')[0]
             if path in ('/api/mymods/hq/ls', '/api/mymods/hq/import'):   # EXPCODES' FORK: Import 3D models (mmhq.py): one step of its folder picker; bring a folder into ui/mm-hq
@@ -10110,6 +10189,7 @@ def main():
             open_browser(url)
         return
     DATA.mkdir(parents=True, exist_ok=True)
+    private_data_folder()                       # saves, backups and pairings: this user's only (secapp-160)
     load_signin()                               # and a config.json holding a sign-in that others could read is made private
     settle_all_swaps()                          # saves whose edits were being saved when Save Garage was closed (1.57.0)
     keep_limits()                               # GarlicSaves' rate limit and pauses from before a restart (1.56.0)
