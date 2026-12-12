@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "Bronzo, argento, Nessuna e una medaglia più bassa di quella di un percorso sono sperimentali.",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Una medaglia più bassa abbassa anche i contatori delle medaglie, ma la mappa può ancora mostrare la medaglia registrata dal gioco.",
 "Turn on Experimental at the top of this tab to pick them.": "Attiva Sperimentale in cima a questa scheda per sceglierle.",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "L’oro messo qui non dà la ricompensa del poligono; il gioco la dà quando vinci l’ultimo percorso nel gioco.",
 "After this edit: {0} of {1}.": "Dopo questa modifica: {0} su {1}.",
 "Courses at gold": "Percorsi con l’oro",
 "Set": "Imposta",
@@ -9881,5 +9880,7 @@
 "{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: la riga dell’acconciatura del barbiere ({1}) è stata lasciata fuori, perché i capelli nella copia salvata del look di {2} sono capelli che il barbiere non vende, e il gioco non tiene nessuna riga accanto (i giocatori hanno visto tornare una coda di cavallo e dei piercing con una riga lì).",
 "Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Sperimentale, provato su una PS5 da un giocatore: fino a {0} borse; solo {1} borse sciolte restano a terra alla volta.",
 "Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Scegli sopra {0}, {1}, {2}, {3} o {4} slot per aggiungere un bagagliaio a questo veicolo.",
-"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Bagagliaio lasciato com’era, un bagagliaio da {0} slot richiede Sperimentale:"
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Bagagliaio lasciato com’era, un bagagliaio da {0} slot richiede Sperimentale:",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "Quando ogni percorso è d’oro, l’Hillinger M306 TMR arriva la prossima volta che una sfida al poligono finisce nel gioco, anche se la fallisci.",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "Scegli l’intera riga dei poligoni di tiro, non i singoli percorsi: finché ogni percorso non è d’oro, i singoli percorsi cambiano solo le medaglie che legge il menu dei progressi, non quelle della mappa."
 }

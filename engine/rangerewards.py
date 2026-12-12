@@ -19,8 +19,8 @@ WHAT THE REWARDS ARE (the game's award catalogue, catalog_awards_sp: root 94f14f
   and Nightmare KZ-59 (Rodgers Ranch) with their gun and ammo, the Stainless Steel, Gold Plating and Bronze Plating
   finishes (four ids each), five gun wraps, the Griffin Range Adept tattoo (both characters) and a second tattoo pair
   with no name in the game's text. The two "give" awards of the exclusive guns (e15eae81, 14994e3a) are the purchase,
-  not the reward, and the Hillinger M306 TMR award 7ca7119e that also sits in these saves is a story award (the game's
-  scripts stuntpromoterlaunchpartyintro and introplaneshepherdintro name it): neither is written.
+  not the reward, and the Hillinger M306 TMR award 7ca7119e that also sits in these saves is a range reward the game
+  hands out itself (THE HILLINGER M306 TMR below): neither is written.
 
 HOW A GAME-WRITTEN SAVE RECORDS ONE (70 distinct decrypted saves on the development machine, read only)
   * The award id in AwardIds ($0x767f4a33 / $0x1234eb01, count 1 in $0x1085b437) of the character who was playing when
@@ -62,15 +62,16 @@ THE HILLINGER M306 TMR (1.60.0 research, Discord 1581154859669786636, xorj2: "go
   * In the 37 distinct decrypted saves here it is in exactly the game-written all-gold ones (VIC and its two copies,
     saves/SARC0001), each time beside all twelve rewards, under Jason; 14212680 is listed (at 15) in those alone. None
     of the seven saves at 42 gold without the twelve rewards (golds Save Garage wrote) has it, nor any save below gold.
-  * Against it: those are the only two independent saves at that point, both late in the story, so the story could
-    give it as well (the 1.57.0 reading: the scripts stuntpromoterlaunchpartyintro and introplaneshepherdintro). AwardIds
-    is kept in hash order, not the order the awards came, so it doesn't tell. The game's text has "Get gold in all
-    ranges" (0x9d096ffc) next to the Griffin and Rodgers Ranch ones, but no catalogue links a text to an award, and the
-    range script (story000 shootingrange) is not readable here.
-  So which event the game gives it for isn't in the data the repo has, and it isn't guessed. What would settle it: a
-  game-written save just before and just after winning the last course at gold (7ca7119e in AwardIds and 14212680 at
-  15 after, not before), or a late-story save with the ranges not all gold (if it holds 7ca7119e, it's the story's).
-  The page says on the shooting ranges that gold written here doesn't hand out the range reward.
+  * Settled on an Xbox (GitHub #378, howard929, 12 Dec 2026): it is a range reward, not a story one (the 1.57.0
+    reading, from the scripts stuntpromoterlaunchpartyintro and introplaneshepherdintro, was wrong). On a clean save he
+    set the courses gold one by one with one left at bronze: the progress menu read gold, the map and the in-challenge
+    medals didn't (a course-by-course pick writes the stats only, not the ContentPools records). Winning that last
+    course by hand gave nothing. Apply again on the whole shooting ranges line wrote the records (map and challenge
+    medals gold), still no TMR. Then he started a challenge at a course Save Garage made gold and failed it: on exit the
+    TMR and the gold-unlock shop variant unlocked. He never used this edit. So, like the other range rewards (#117), the
+    game gives it when a range challenge ends, failed or not, once every course reads gold with its records; it is
+    not tied to winning the last course. Still not written here: the game hands it out itself on the next challenge
+    end, and the page says so on the shooting ranges.
 
 REFUSED (FeatureError): bad_request, experimental_off, range_not_gold (rewards missing and a course below gold),
   range_character (the save doesn't say who it was made as), range_rewards_layout (an inventory without AwardIds, or

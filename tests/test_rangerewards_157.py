@@ -107,7 +107,7 @@ class Table(unittest.TestCase):
         self.assertTrue(all(RR.block_of(u) is not None for u in ALL_UNLOCKS))   # none falls in the blocks' gap
         kinds = [k for _, _, k, _ in RR.REWARDS]
         self.assertEqual((kinds.count('gun'), kinds.count('finish'), kinds.count('wrap'), kinds.count('tattoo')), (2, 3, 5, 2))
-        # the exclusive guns' purchase awards and the Hillinger M306 TMR's story award are not range rewards
+        # the exclusive guns' purchase awards and the Hillinger M306 TMR (the game's own, #378) are not written
         for a in (0xe15eae81, 0x14994e3a, 0x7ca7119e):
             self.assertNotIn(a, RR.AWARDS)
 

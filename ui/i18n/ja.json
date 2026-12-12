@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "ブロンズ、シルバー、なし、コースの今のメダルより低いメダルは実験的です。",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "低いメダルにするとメダルのカウンターも下がりますが、マップにはゲームが記録したメダルが表示されたままになることがあります。",
 "Turn on Experimental at the top of this tab to pick them.": "選ぶには、このタブの上にある「実験的」をオンにしてください。",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "ここでゴールドにしても射撃場の報酬はもらえません。報酬はゲーム内で最後のコースをクリアしたときにゲームが渡します。",
 "After this edit: {0} of {1}.": "この編集の後：{0}/{1}。",
 "Courses at gold": "ゴールドのコース",
 "Set": "設定",
@@ -9881,5 +9880,7 @@
 "{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: 理髪店の髪型の行（{1}）は戻しませんでした。{2}の外観の保存済みコピーの髪は理髪店で売っていない髪で、ゲームはその横に行を保持しないためです（行があるとポニーテールとピアスが戻ったとプレイヤーから報告されています）。",
 "Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "実験的。プレイヤーがPS5でテスト済み：バッグは最大{0}個。地面に置いたバッグは一度に{1}個までしか残りません。",
 "Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "上で{0}、{1}、{2}、{3}、{4}スロットのいずれかを選ぶと、この乗り物にトランクを追加します。",
-"Trunk left as it is, a {0}-slot trunk needs Experimental:": "トランクはそのままにしました。{0}スロットのトランクには「実験的」が必要です："
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "トランクはそのままにしました。{0}スロットのトランクには「実験的」が必要です：",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "すべてのコースがゴールドになると、次にゲーム内で射撃場のチャレンジが終わったとき（失敗しても）、Hillinger M306 TMRが手に入ります。",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "個別のコースではなく、射撃場の行全体を選んでください。すべてのコースがゴールドになるまでは、個別のコースで変わるのは進行状況メニューが読むメダルだけで、マップのメダルは変わりません。"
 }

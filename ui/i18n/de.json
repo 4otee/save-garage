@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "Bronze, Silber, Keine und eine niedrigere Medaille, als ein Parcours hat, sind experimentell.",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Eine niedrigere Medaille senkt auch die Medaillenzähler, aber die Karte kann weiter die Medaille zeigen, die das Spiel gespeichert hat.",
 "Turn on Experimental at the top of this tab to pick them.": "Schalte Experimentell oben in diesem Tab ein, um sie zu wählen.",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Gold von hier bringt die Belohnung der Schießanlage nicht; das Spiel gibt sie, wenn du den letzten Parcours im Spiel gewinnst.",
 "After this edit: {0} of {1}.": "Nach dieser Änderung: {0} von {1}.",
 "Courses at gold": "Parcours mit Gold",
 "Set": "Setzen",
@@ -9881,5 +9880,7 @@
 "{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: Die Frisur-Zeile vom Friseur ({1}) wurde ausgelassen, weil die Haare in der gesicherten Kopie von {2}s Look welche sind, die der Friseur nicht verkauft, und das Spiel keine Zeile daneben behält (Spieler sahen mit einer solchen Zeile einen Pferdeschwanz und Piercings zurückkommen).",
 "Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Experimentell, von einem Spieler auf einer PS5 getestet: bis zu {0} Taschen; nur {1} lose Taschen bleiben gleichzeitig auf dem Boden liegen.",
 "Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Wähle oben {0}, {1}, {2}, {3} oder {4} Plätze, um diesem Fahrzeug einen Kofferraum zu geben.",
-"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Kofferraum unverändert gelassen, ein Kofferraum mit {0} Plätzen braucht Experimentell:"
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Kofferraum unverändert gelassen, ein Kofferraum mit {0} Plätzen braucht Experimentell:",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "Sobald jeder Parcours Gold hat, bekommst du das Hillinger M306 TMR, wenn im Spiel das nächste Mal eine Schießstand-Herausforderung endet, auch wenn du sie nicht schaffst.",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "Wähle die ganze Zeile Schießstände, nicht einzelne Parcours: Solange nicht jeder Parcours Gold hat, ändern einzelne Parcours nur die Medaillen, die das Fortschrittsmenü liest, nicht die der Karte."
 }

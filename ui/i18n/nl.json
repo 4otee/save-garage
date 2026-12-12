@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "Brons, zilver, Geen en een lagere medaille dan een baan heeft zijn experimenteel.",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Een lagere medaille verlaagt ook de medailletellers, maar de kaart kan nog de medaille tonen die de game heeft opgeslagen.",
 "Turn on Experimental at the top of this tab to pick them.": "Zet Experimenteel aan bovenaan dit tabblad om ze te kiezen.",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Goud van hier geeft de beloning van de schietbaan niet; de game geeft die als je de laatste baan in de game wint.",
 "After this edit: {0} of {1}.": "Na deze wijziging: {0} van {1}.",
 "Courses at gold": "Banen met goud",
 "Set": "Instellen",
@@ -9881,5 +9880,7 @@
 "{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: de kapselrij van de kapper ({1}) is weggelaten, omdat het haar in de bewaarde kopie van de look van {2} haar is dat de kapper niet verkoopt, en het spel er geen rij naast houdt (spelers zagen een paardenstaart en piercings terugkomen met een rij daar).",
 "Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Experimenteel, door een speler getest op een PS5: tot {0} tassen; er blijven maar {1} losse tassen tegelijk op de grond liggen.",
 "Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Kies hierboven {0}, {1}, {2}, {3} of {4} plekken om dit voertuig een kofferbak te geven.",
-"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Kofferbak gelaten zoals hij was, een kofferbak met {0} plekken heeft Experimenteel nodig:"
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Kofferbak gelaten zoals hij was, een kofferbak met {0} plekken heeft Experimenteel nodig:",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "Zodra elk parcours goud heeft, krijg je de Hillinger M306 TMR de volgende keer dat een uitdaging op een schietbaan in het spel eindigt, ook als je die niet haalt.",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "Kies de hele regel van de schietbanen, geen losse parcours: zolang niet elk parcours goud heeft, veranderen losse parcours alleen de medailles die het voortgangsmenu leest, niet die van de kaart."
 }
