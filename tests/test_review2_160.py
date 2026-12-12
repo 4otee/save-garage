@@ -8,6 +8,9 @@
 2. Send it back unchanged (nostory-160) showed on Send back's "Nothing to send yet" whenever no edits were waiting, also
    after a send-back in this run (readyToUpload false, every edited save still modified): one click ran job_restore,
    which deletes every save's saved edits, without the Undo all edits question. Now only with no edits saved.
+3. Share with the page's Garage edit (truckcode-160) caught only FeatureError from garage.apply: a KeyError, ValueError,
+   TypeError, IndexError or SaveError, which Save turns into bad_request, failed the whole Share request (an
+   internal error) where Share worked before. Now the cars are shared as saved, with editsLeftOut.
 
 Every process these tests end is one they started themselves, by its PID. Nothing goes to a network."""
 import json
@@ -22,6 +25,7 @@ import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -161,6 +165,22 @@ class SendUnchanged(unittest.TestCase):
         self.assertEqual(got, [True, False, False])
         click = body("if (a === 'send-unchanged')", 'return;\n    }')
         self.assertIn('(S.state.slots || []).some(x => x.modified)', click)
+
+
+class ShareWithABrokenEdit(unittest.TestCase):
+    def test_the_cars_as_saved(self):
+        import money
+        import vehicleshare as vs
+        import test_vehicle_share as tv
+        b, key = tv.car_save(), '00001001'
+        saved = vs.export(b, key)['car']
+        for err, code in ((KeyError('x'), 'bad_request'), (TypeError('x'), 'bad_request'), (IndexError(), 'bad_request'),
+                          (money.SaveError('verify_failed'), 'verify_failed')):
+            with patch.object(vs.g, 'apply', side_effect=err):
+                r = vs.share(b, [key], {'mods': [{'key': key, 'set': {}}]})
+            self.assertEqual(r['edits'], code)
+            self.assertEqual(r['cars'][0]['car'], saved)
+            self.assertEqual(r['cars'][0]['editsLeftOut'], code)
 
 
 if __name__ == '__main__':
