@@ -157,56 +157,6 @@ CRYPT_URL = os.environ.get('SAVEGARAGE_RELAY_CRYPT_URL') or 'https://savegarage.
 # only once a hedge is due, so a backup try goes out only while the service's one console is free.
 STATUS_URL = os.environ.get('SAVEGARAGE_RELAY_STATUS_URL')
 STATES = ('idle', 'queued', 'busy', 'down', 'off')
-# 1.60.0 (donorlane-160): the status may also say {"donor": {"active": bool, "slots": N, "running": n, "until": "<iso>"
-# or null}}: the relay then runs its jobs on a lane with N slots first, before its one console, so it can take several
-# save jobs at once. The relay says "crypt": "idle" while that lane has a slot free; RelayCrypto.status reads a free slot
-# (donor_free) as idle as well, whatever "crypt" says of the one console ("queued", "busy" or "down"; never over "off"),
-# so FailoverGarlic's usual hedges and waits treat such a relay as the idle backup it is. Nothing else changes: the
-# requests and answers of /relay/keys and /relay/crypt are as before, and a relay without "donor" (an older one) is read
-# exactly as before.
-
-
-def _iso_seconds(text):
-    """An ISO 8601 time ('Z' or an offset; none: UTC) as Unix seconds, or None when it can't be read."""
-    from datetime import datetime, timezone
-    t = text.strip()
-    if t[-1:] in ('Z', 'z'):
-        t = t[:-1] + '+00:00'
-    try:
-        d = datetime.fromisoformat(t)
-    except ValueError:
-        return None
-    if d.tzinfo is None:
-        d = d.replace(tzinfo=timezone.utc)
-    return d.timestamp()
-
-
-def parse_donor(v, now=None):
-    """The status's "donor" object as {'active', 'slots', 'running', 'until'}, or None when there is none (an older relay)
-    or it isn't one (no boolean "active"). slots and running: whole numbers, else None; until: its text, or None. A lane
-    whose "until" has passed reads as not active (an "until" that can't be read is left alone). Never raises."""
-    if not isinstance(v, dict) or not isinstance(v.get('active'), bool):
-        return None
-
-    def count(k):
-        x = v.get(k)
-        return x if isinstance(x, int) and not isinstance(x, bool) and x >= 0 else None
-    until = v.get('until') if isinstance(v.get('until'), str) and v.get('until').strip() else None
-    active = v['active']
-    if active and until is not None:
-        end = _iso_seconds(until)
-        if end is not None and end <= (time.time() if now is None else now):
-            active = False
-    return {'active': active, 'slots': count('slots'), 'running': count('running'), 'until': until}
-
-
-def donor_free(d):
-    """Whether the donor lane d (parse_donor's) has a slot free now: active, with fewer jobs running than its slots. A
-    lane that doesn't give both numbers says nothing here (the status's "crypt" is used as it is)."""
-    if not isinstance(d, dict) or d.get('active') is not True:
-        return False
-    slots, running = d.get('slots'), d.get('running')
-    return slots is not None and running is not None and running < slots
 NAME_RE = __import__('re').compile(r'[A-Za-z0-9_][A-Za-z0-9_-]{0,63}\Z')    # an image's name, as the relay takes it
 ACCOUNT_RE = __import__('re').compile(r'[0-9A-Fa-f]{16}\Z')
 CODE_RE = __import__('re').compile(rb'[a-z_]{1,32}\Z')                     # the relay's one-word reason, if it gave one
@@ -359,12 +309,9 @@ class RelayCrypto:
         if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0 or code != 200:
             return 'unknown'
         try:
-            ans = __import__('json').loads(out[:4096])
-            v = ans.get('crypt')
+            v = __import__('json').loads(out[:4096]).get('crypt')
         except (ValueError, AttributeError):
             return 'unknown'
-        if v in ('queued', 'busy', 'down') and donor_free(parse_donor(ans.get('donor'))):
-            return 'idle'                       # 1.60.0: a donor-lane slot is free (see parse_donor)
         return v if v in STATES else 'unknown'
 
     # ---- the three jobs
