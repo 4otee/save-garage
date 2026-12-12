@@ -314,6 +314,7 @@ const consCount = c => Object.values(c || {}).reduce((n, v) => n + (Array.isArra
 const rcCount = () => 0, rcEdit = () => ({}), ggCount = () => 0, ggEdit = () => ({}), ggKey = () => '', ggRmKey = () => '';
 const ttCount = () => 0, ttKey = () => '', bbCount = () => 0, bbEdit = () => ({}), nlCount = () => 0, nlEdit = () => ({});
 const clCount = () => 0, clEdit = () => ({}), mcCount = () => 0, mcEdit = () => ({}), mcKey = () => '';
+const ndCount = () => 0, ndEdit = () => ({});   // clothes worn over an NPC look (1.60.0, npcdress.py), not staged here
 const scCount = c => (Array.isArray(c?.bankRows) ? c.bankRows.length : 0);
 const S = {drafts: {}, comp: {}};
 eval(app.slice(start, end) + `
