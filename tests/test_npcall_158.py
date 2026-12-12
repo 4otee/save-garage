@@ -272,7 +272,8 @@ class Api(unittest.TestCase):
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
         x = next(p for p in g['lucia'] if p['id'] == 'ali')     # (Nicole until 1.59.1, now a community save's look)
-        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left'})
+        self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left',
+                                  'npcOnly'})                    # 1.60.0 (npcslot): pieces only NPCs can wear, a count
         ali = L.PRESETS[('lucia', 'ali')]
         kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in ali['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
@@ -329,6 +330,9 @@ const ids = h => [...h.matchAll(/data-act="cl-use" data-who="(?:lucia|jason)" da
   out.lastId = last.id;
   // the outfit of a generated look, as the Outfit editor takes it
   const nic = R.presets.lucia.find(p => p.id === 'nicole');
+  await A.onCharLooks('cl-outfit', {dataset: {who: 'lucia', id: 'nicole'}});
+  out.npcRefused = ctx.oe === undefined ? ctx.last : null;   // 1.60.0 (npcslot, GitHub #312): her pieces are NPC-only
+  nic.npcOnly = [];                                          // as if the player could wear them: added as before
   await A.onCharLooks('cl-outfit', {dataset: {who: 'lucia', id: 'nicole'}});
   out.outfit = ctx.oe;
   out.nicoleOutfit = nic.outfit;
@@ -392,6 +396,8 @@ class Picker(unittest.TestCase):
         self.assertEqual(json.loads(r['picked']), {'lucia': {'preset': r['lastId'], 'parts': ['face', 'hair', 'body']}})
         self.assertTrue(r['pickedShown'])
         nicole = L.PRESETS[('lucia', 'nicole')]
+        # 1.60.0 (npcslot, GitHub #312): her outfit is all pieces only NPCs can wear, so the free slot isn't offered
+        self.assertEqual(r['npcRefused'], 'This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.')
         self.assertEqual(r['outfit']['kits'], [list(k) for k in nicole['outfit'] if k[1] in L.OUTFIT_STATES])
         self.assertEqual((r['outfit']['label'], r['outfit']['flag'], r['outfit']['allowUnwritten']), ('cbe62f7c', 0, True))
         self.assertEqual(json.loads(r['own']), {'lucia': {'preset': 'own', 'parts': ['face', 'hair', 'body']}})

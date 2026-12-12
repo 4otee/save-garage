@@ -9553,5 +9553,6 @@
 "Close Save Garage completely and start it again.": "Ferme complètement Save Garage, puis relance-le.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Si ça recommence, télécharge le dernier installateur ou zip et installe-le par-dessus cette copie. Tes sauvegardes et tes réglages sont conservés.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Vérifie que ton antivirus n’a pas mis en quarantaine ou bloqué des fichiers du dossier de Save Garage. Si c’est le cas, restaure-les ou autorise Save Garage, puis réinstalle-le.",
-"Hide this message": "Masquer ce message"
+"Hide this message": "Masquer ce message",
+"This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "Cette tenue utilise des pièces que seuls les PNJ peuvent porter, donc le jeu laisse vide un emplacement de tenue enregistrée. Utilise plutôt le look du PNJ."
 }
