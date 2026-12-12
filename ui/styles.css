@@ -3654,6 +3654,13 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   padding: var(--sg-space-2) var(--sg-space-3); border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-1); background: var(--sg-surface-1); }
 .ga-exp-top.is-on { border-color: rgb(255 196 61 / .55); background: rgb(255 196 61 / .07); }
 .ga-exp-top .note { margin: 0; flex: 1 1 18rem; }
+/* 1.60.0: the switch's state in words (On with a tick, Off), so it doesn't rest on the track's colour alone */
+.exp-state { display: inline-flex; align-items: center; gap: .25rem; padding: .05rem .55rem; border-radius: var(--sg-radius-pill);
+  border: 1px solid var(--sg-line-2); color: var(--sg-text-2); font: 650 var(--sg-text-label)/1.4 var(--sg-font-text); }
+.exp-state.is-on { border-color: transparent; background: var(--sg-sign-yellow); color: var(--sg-night-900); }
+.exp-state .icon { width: .9rem; height: .9rem; }
+.ga-exp-top.is-on { box-shadow: inset 3px 0 0 var(--sg-sign-yellow); }
+@media (forced-colors: active) { .exp-state.is-on { border-color: Highlight; background: Highlight; color: HighlightText; } }
 .ga-exp-here { align-items: center; gap: var(--sg-space-2); }
 .ga-exp-lbl { font-weight: 600; }
 
@@ -5549,7 +5556,9 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .mm-tab:hover { opacity: 1; background: rgb(255 255 255 / .04); }
 .mm-tab.is-on { opacity: 1; font-weight: 650; border-bottom-color: currentColor; background: rgb(255 255 255 / .06); }
 .mm-tab b { font-size: .7rem; padding: 0 .35rem; background: rgb(255 255 255 / .16); }
-.mm-pane { flex: 1 1 auto; min-height: 14rem; overflow: auto; overscroll-behavior: contain; display: grid; gap: .7rem; align-content: start; padding: .2rem .3rem .6rem 0; }
+.mm-pane { flex: 1 1 auto; min-height: 14rem; overflow: auto; overscroll-behavior: auto; display: grid; gap: .7rem; align-content: start; padding: .2rem .3rem .6rem 0; }
+/* 1.60.0: at the pane's end the wheel goes on to the page (overscroll-behavior: contain kept the page from scrolling
+   anywhere over the workbench, _sandyyshores_) */
 .mm-pane .pm-cars { max-height: none; overflow: visible; }
 .mm-pane .ge-sec { margin: 0; }
 .mm-empty { display: flex; align-items: center; gap: .4rem; }

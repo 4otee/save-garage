@@ -9784,5 +9784,10 @@
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "下次在資料傳輸中只勾選「使用者資料」，不要勾選「主機設定」。",
 "No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "之後遊戲沒有聲音？在 PS5 上開啟 設定 → 音效 → 音訊輸出，把「輸出到耳機」設為「所有音訊」。",
 "Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "有優先資格金鑰？不需要在 Save Garage 裡輸入。優先資格在你的 GarlicSaves 帳號上，用該帳號登入即可。",
-"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "完成度項目不會推進劇情，也不會跳過任務。你的劇情進度維持不變。"
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "完成度項目不會推進劇情，也不會跳過任務。你的劇情進度維持不變。",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "你為這輛車選的車位已經不再空著：現在被另一輛車或另一項變更佔用。所以它被移到第一個空車位，顯示在上方。如有需要，可以另選一個車位。",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "請在「車庫」標籤頁頂部開啟「實驗性」，才能變更這輛車的零件。",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "版本車輛會以遊戲交付時的樣子送達，所以無法在這裡變更它的零件。",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "特色車輛自帶專屬零件，所以無法在這裡變更。",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "新車進入你的存檔後，才能升級並在 Car Editor Studio 中變更。請先儲存修改：Save Garage 會把這些變更寫入車輛記錄，而新車要到儲存時才會有記錄。"
 }

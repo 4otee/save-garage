@@ -9784,5 +9784,10 @@
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "في المرة القادمة، حدّد بيانات المستخدم فقط في نقل البيانات، واترك إعدادات الجهاز دون تحديد.",
 "No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "لا يوجد صوت في اللعبة بعد ذلك؟ على جهاز PS5، افتح الإعدادات، ثم الصوت، ثم إخراج الصوت، واضبط الإخراج إلى سماعات الرأس على كل الصوت.",
 "Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "لديك مفتاح للأولوية؟ لا تُدخله في Save Garage. الأولوية مرتبطة بحساب GarlicSaves الخاص بك، لذا يكفي أن تسجّل الدخول بهذا الحساب.",
-"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "عناصر الإكمال لا تُقدّم القصة ولا تتخطى المهام. يبقى تقدم القصة حيث هو."
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "عناصر الإكمال لا تُقدّم القصة ولا تتخطى المهام. يبقى تقدم القصة حيث هو.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "المكان الذي اخترته لهذه السيارة لم يعد فارغًا: تشغله الآن سيارة أخرى أو تغيير آخر. لذلك نُقلت إلى أول مكان فارغ، الظاهر أعلاه. اختر مكانًا آخر إن أردت.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "شغّل الوضع التجريبي أعلى تبويب المرآب لتغيير قطع هذه السيارة.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "سيارة الإصدار تأتي كما تسلّمها اللعبة، لذلك لا يمكن تغيير قطعها هنا.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "المركبة المميزة تأتي بقطعها الخاصة، لذلك لا يمكن تغييرها هنا.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "يمكن ترقية السيارة الجديدة وتغييرها في Car Editor Studio بعد أن تصبح في حفظك. احفظ التعديلات أولًا: يكتب Save Garage هذه التغييرات في سجل السيارة، والسيارة الجديدة لا تحصل على سجلها إلا عند الحفظ."
 }
