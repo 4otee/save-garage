@@ -12,6 +12,7 @@ Windows only. windows/launch_xbox_app_broker.ps1 starts windows/native_storage_b
 import io
 import json
 import os
+from os.path import expanduser
 from pathlib import Path
 import re
 import shutil
@@ -379,7 +380,113 @@ PROCESS_WORDS = {'ended': 'the broker\'s process ended without finishing (closed
 
 
 # broker failures that, on Windows on ARM, may well be the processor: the sign-in library didn't load or never answered
-ARM_SUSPECT = ('xbox_app_missing', 'xbox_gaming_services', 'xbox_broker_failed', 'xbox_broker_timeout')
+ARM_SUSPECT = ('xbox_app_missing', 'xbox_helper_failed', 'xbox_gaming_services', 'xbox_broker_failed', 'xbox_broker_timeout')
+
+
+# 1.60.0 (GitHub #376, 1.59.5): a launcher that failed was always xbox_app_missing ("The Xbox app is missing"), even with the
+# Xbox app installed and signed in, and what the launcher said was thrown away. Now the Xbox app is looked up first, for
+# this Windows user, the way Windows itself keeps it (GetPackagesByPackageFamily): only an Xbox app that isn't there is
+# xbox_app_missing. Any other failure is xbox_helper_failed (security software or a policy that stopped the helper is the
+# usual cause), and the launcher's own words go in the details, without the user's name or folders.
+XBOX_APP_FAMILY = 'Microsoft.GamingApp_8wekyb3d8bbwe'
+ERROR_INSUFFICIENT_BUFFER = 122
+HELPER_TEXT = 200
+
+
+def xbox_app_installed():
+    """True when the Xbox app (Microsoft.GamingApp) is installed for this Windows user, False when it isn't, None when it
+    can't tell (not Windows, or Windows wouldn't say). Asked with no buffer: Windows answers ERROR_INSUFFICIENT_BUFFER and
+    the count when there is a package, and success with a count of 0 when there is none."""
+    if os.name != 'nt':
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL('kernel32', use_last_error=True)
+        k.GetPackagesByPackageFamily.argtypes = [wintypes.LPCWSTR, ctypes.POINTER(ctypes.c_uint32), ctypes.c_void_p,
+                                                 ctypes.POINTER(ctypes.c_uint32), ctypes.c_void_p]
+        k.GetPackagesByPackageFamily.restype = ctypes.c_long
+        count, length = ctypes.c_uint32(0), ctypes.c_uint32(0)
+        rc = k.GetPackagesByPackageFamily(XBOX_APP_FAMILY, ctypes.byref(count), None, ctypes.byref(length), None)
+        if rc in (0, ERROR_INSUFFICIENT_BUFFER):
+            return count.value > 0
+        return None
+    except Exception:           # no ctypes.WinDLL, a Windows without the call, a refused call: it can't tell
+        return None
+
+
+def scrub_helper(text, limit=HELPER_TEXT):
+    """What the launcher (or Windows) said, for Show details: one line, PowerShell's position lines left out, no user name
+    or home folder, no long opaque string (a token would be one), at most `limit` characters."""
+    s = str(text or '')
+    if s.lstrip().startswith('#< CLIXML'):       # PowerShell's serialized error stream: its error strings only
+        s = '\n'.join(re.findall(r'<S S="Error">(.*?)</S>', s, re.S)).replace('_x000D__x000A_', '\n')
+        s = s.replace('&lt;', '<').replace('&gt;', '>').replace('&quot;', '"').replace('&amp;', '&')
+    lines = []
+    for line in s.splitlines():
+        line = line.strip()
+        if not line or re.fullmatch(r'\+?\s*~+', line) or re.match(r'At .*:\d+ char:\d+$', line):
+            continue
+        if line.startswith('+'):                # the command PowerShell echoes under its error, and its category
+            m = re.match(r'\+\s*FullyQualifiedErrorId\s*:\s*([^,]+)', line)
+            if m:                               # the error's own id, without the command's class name after it
+                lines.append('error id ' + m.group(1).strip())
+            continue
+        lines.append(line)
+    s = ' / '.join(lines)
+    for home in {expanduser('~'), os.environ.get('USERPROFILE') or ''}:
+        if len(home) > 3:
+            s = re.sub(re.escape(home), '~', s, flags=re.I)
+    s = re.sub(r'(?i)([A-Z]:[\\/]+(?:Users|Documents and Settings)[\\/]+)(?:[^\\/\r\n"\']+(?=[\\/])|[^\\/\s"\']+)',
+               r'\1<user>', s)        # a user name may hold a space: up to the next separator when one follows
+    user = os.environ.get('USERNAME') or ''
+    if len(user) > 2:
+        s = re.sub(r'(?i)(?<![A-Za-z0-9])' + re.escape(user) + r'(?![A-Za-z0-9])', '<user>', s)
+    s = re.sub(r'https?://\S+|[A-Za-z0-9_+/=-]{48,}', '[redacted]', s)
+    s = re.sub(r'\s+', ' ', s).strip()
+    return s if len(s) <= limit else s[:limit - 3] + '...'
+
+
+def decode_output(raw):
+    """A launcher's captured output as text: Windows PowerShell writes it in the console's code page."""
+    if not raw:
+        return ''
+    if isinstance(raw, str):
+        return raw
+    for codec in ('utf-8', 'oem', 'mbcs'):
+        try:
+            return raw.decode(codec)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return raw.decode('latin-1')
+
+
+def launcher_said(launched, ready):
+    """The launcher's own words for a start that failed, scrubbed: its error record (the launcher writes what it caught
+    into the state file, whichever way it was started), else what it wrote to its error output, else ''."""
+    try:
+        record = read_json(ready)
+    except (OSError, ValueError):
+        record = None
+    if isinstance(record, dict) and record.get('launcherError'):
+        extra = [str(record[k]) for k in ('errorId', 'hresult') if record.get(k)]
+        return scrub_helper(str(record['launcherError']) + (' (' + ', '.join(extra) + ')' if extra else ''))
+    for name in ('stderr', 'stdout'):
+        text = scrub_helper(decode_output(getattr(launched, name, None)))
+        if text:
+            return text
+    return ''
+
+
+def helper_error(what, said, blocked=False):
+    """xbox_app_missing when the Xbox app isn't installed for this Windows user, else xbox_helper_failed: what failed,
+    whether the Xbox app is installed, and the launcher's (or Windows') own words."""
+    installed = xbox_app_installed()
+    word = {True: 'yes', False: 'no'}.get(installed, 'unknown')
+    code = 'xbox_app_missing' if installed is False else 'xbox_helper_failed'
+    err = CodedError(code, '%s; Xbox app installed: %s%s' % (what, word, ': ' + said if said else ''))
+    err.blocked = blocked and code == 'xbox_helper_failed'
+    return err
 
 
 def link_kind(exc):
@@ -434,18 +541,23 @@ class NativeBroker:
                 raise CodedError('xbox_broker_timeout', 'The Xbox app broker launcher did not finish in 30 s') from None
             except LauncherStarted as e:
                 raise CodedError('xbox_broker_failed', 'The ARM64 Xbox app broker launcher started, then ' + str(e)) from None
+            except OSError as e:
+                # Windows wouldn't start PowerShell for the launcher at all (an antivirus or a policy, most often "Access
+                # is denied"): never an internal error, whose PermissionError the page once read as a Linux one (#376)
+                raise helper_error('Windows did not start the Xbox app helper (%s)' % link_kind(e),
+                                   scrub_helper(e.strerror or ''), blocked=True) from None
             if launched.returncode:
-                # Invoke-CommandInDesktopPackage fails when the Xbox app (Microsoft.GamingApp) isn't installed for
-                # this Windows user, or is too old to host the broker.
-                raise CodedError('xbox_app_missing', 'Could not start the native Xbox package-context broker (exit '
-                                 + str(launched.returncode) + ')')
+                # Invoke-CommandInDesktopPackage failed: the Xbox app (Microsoft.GamingApp) isn't installed for this
+                # Windows user (xbox_app_missing), or the helper was stopped from starting inside it (xbox_helper_failed)
+                raise helper_error('The Xbox app helper did not start (exit %d)' % launched.returncode,
+                                   launcher_said(launched, ready))
             self._connect(ready)
         except CodedError as e:
             self.close()
             machine = native_machine()
             if self.launch_notes:
                 e.detail = (e.detail + ' / ' + '; '.join(self.launch_notes))[:1500]
-            if machine == 'ARM64' and e.code in ARM_SUSPECT:
+            if machine == 'ARM64' and e.code in ARM_SUSPECT and not getattr(e, 'blocked', False):
                 raise CodedError('xbox_windows_arm', e.detail + ' (' + e.code + ', Windows on ARM)') from None
             raise
         except BaseException:

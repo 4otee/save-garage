@@ -161,6 +161,9 @@
     ? `<div class="callout send-safe-after" role="status" data-send-failed-safe><strong>Your save is safe on this computer.</strong>
         <p>The send-back didn’t finish, but nothing is lost: your original save, its backup and your edits are still on this computer. If you already deleted the save on your PS5, send it again and the PS5 gets your edited save.</p>
         <div class="row"><button class="btn primary" type="button" data-act="upload" ${running() || (keyBlock(st) && !keyGateable(st)) ? 'disabled' : ''}>${ic('send', 1)}Send it again</button>${onThisComputer() ? folderButton('open') : ''}</div></div>` : '';
+  // 1.60.0 (GitHub #375): the game's save list shows a percentage in a save's title, such as (71%), which Save Garage
+  // never rewrites, so players read an old one as an edit that failed. Also in the Xbox send's Done line (xbox-download.js)
+  const PCT_NOTE = 'The percentage in a save’s title in the game’s save list, such as (71%), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.';
   function loadGuide(st) {
     const edited = (st.slots || []).filter(x => x.modified);
     if (!edited.length) return '';
@@ -176,7 +179,7 @@
           : '<li><strong>Load it with Continue before you load anything else.</strong></li>'}
         <li><strong>${edited.length > 1 ? 'Load one of the saves you edited' : 'Load the save you edited'}</strong><ul class="review" style="max-height:none">${rows}</ul>
           ${manual.length ? '<span class="path">Go by the save’s name, such as Manual save 2. Load Game may still show the old date: the PS5 can keep a replaced save’s old date in that list.</span>' : ''}</li>
-        <li><strong>Check your changes before you play on.</strong></li></ol>
+        <li><strong>Check your changes before you play on.</strong><span class="path">${PCT_NOTE}</span></li></ol>
       ${auto.length ? '<div class="callout danger"><strong>You edited the Autosave.</strong> <span>Load it with Continue before you load anything else. If you load another save first, the game autosaves over it and your edits are gone.</span></div>' : ''}
       <div class="callout"><strong>Turn off PS Plus auto-sync for GTA VI.</strong> <span>If it’s on, it can replace this save with the older copy in cloud storage, and your edits are gone.</span></div></div>`;
   }
@@ -1025,7 +1028,13 @@
     xbox_app_not_found: {title: 'Windows couldn’t find the Xbox app', why: 'Save Garage asked Windows to open the Xbox app, and Windows couldn’t find it for your Windows account. It isn’t installed, or its install is broken. Save Garage needs the Xbox app to reach your Xbox cloud saves.',
       steps: ['Install or update the Xbox app from the Microsoft Store.', 'Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.',
         'Open the Xbox app from the Start menu and sign in with the account that plays GTA VI.', 'Try again.'], fix: {xboxAct: 'app', label: 'Open Xbox app'}},
-    xbox_app_missing: {title: 'The Xbox app is missing', why: 'Save Garage couldn’t start inside the Xbox app.', steps: ['Install or update the Xbox app from the Microsoft Store.', 'Open it once.', 'Try again.']},
+    xbox_app_missing: {title: 'The Xbox app is missing', why: 'The Xbox app isn’t installed for your Windows account. Save Garage needs it to reach your Xbox cloud saves.', steps: ['Install or update the Xbox app from the Microsoft Store.', 'Open it once.', 'Try again.']},
+    // 1.60.0 (GitHub #376): xbox_app_missing (above) is only an Xbox app that Windows says is not installed for this
+    // Windows user (native_bridge helper_error); a helper that could not start inside an installed one is this, with what
+    // Windows said under Show details. Its admin step goes when the details say Save Garage already runs that way (problemOf)
+    xbox_helper_failed: {title: 'Save Garage’s helper couldn’t start in the Xbox app', why: 'The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. The helper is how Save Garage reaches your Xbox cloud saves. Security software or a Windows policy most likely blocked it, such as an antivirus, Controlled Folder Access or a limit on PowerShell scripts.',
+      steps: [SP_AV, ['If Controlled Folder Access is on, allow Save Garage there.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
+        PB_XBOX_ADMIN, 'On a work or school PC, ask its administrator to allow Save Garage.', 'Try again.'], fix: {retry: true}},
     xbox_gaming_services: {title: 'The Xbox app needs an update', why: 'Parts of the Xbox app’s sign-in are missing or out of date.', steps: ['Update the Xbox app and Gaming Services in the Microsoft Store.', 'Restart the PC.', 'Try again.']},
     // Windows on ARM (1.55.0, #187): the sign-in starts as an ARM64 program; when Windows refused that, it needs updating
     xbox_windows_arm: {title: 'The Xbox app’s sign-in didn’t start on this ARM PC', steps: ['Install the latest Windows updates in Settings, then Windows Update.',
@@ -1226,8 +1235,11 @@
   }
   function problemOf(err, ctx = {}) {
     const e = typeof err === 'string' ? {code: err} : err || {};
-    // a PermissionError is the Linux port card, unless the engine named it (data_folder_denied: a file in the data folder)
-    const raw = e.code || 'internal', perm = !PERM_NAMED.includes(raw) && (ctx.perm ?? /PermissionError/.test(e.detail || ''));
+    // a PermissionError is the Linux port card, unless the engine named it (data_folder_denied: a file in the data folder),
+    // and never in the Xbox flow (GitHub #376: Windows refused to start the Xbox app's helper, and the Xbox sign-in page
+    // showed the Linux steps for the PS5 connection)
+    const raw = e.code || 'internal', xbox = ctx.kind === 'xbox' || /^xbox_/.test(raw);
+    const perm = !xbox && !PERM_NAMED.includes(raw) && (ctx.perm ?? /PermissionError/.test(e.detail || ''));
     const code = perm ? 'permission' : pbCode(raw, e.detail);
     let base = PB[code], fam = null;
     if (!base && code === 'permission') base = {title: 'This computer blocked the PS5 connection', why: 'Linux lets programs use the connection Save Garage needs only when you allow it.',
@@ -1295,6 +1307,7 @@
     // last step is Run as administrator, unless the details say Save Garage already runs that way (native_bridge.admin_line)
     if (raw === 'xbox_broker_closed' && ctx.os === 'win' && /a new link to the Xbox app for each try/.test(xbHistory)
         && !/Save Garage as administrator: yes/.test(xbHistory)) p.steps.push(PB_XBOX_ADMIN);
+    if (raw === 'xbox_helper_failed' && /Save Garage as administrator: yes/.test(xbHistory)) p.steps = p.steps.filter(s => s !== PB_XBOX_ADMIN);
     // ... and how long the send waited for it first (uploads.take_lock, 1.57.0)
     const lockWaited = raw === 'xbox_cloud_locked' && /still locked after waiting (\d+) min/.exec(e.detail || '');
     if (lockWaited) p.why += ` Save Garage waited ${lockWaited[1]} minutes for it, and it stayed locked.`;

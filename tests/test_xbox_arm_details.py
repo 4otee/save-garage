@@ -24,6 +24,7 @@ def launch_fails(machine, returncode=1):
         (scripts / 'launch_xbox_app_broker.ps1').write_text('')
         with patch.object(native_bridge, 'os', SimpleNamespace(name='nt', environ={})), \
              patch.object(native_bridge, 'native_machine', lambda: machine), \
+             patch.object(native_bridge, 'xbox_app_installed', lambda: False), \
              patch.object(native_bridge, 'broker_command', lambda *a: ['x']), \
              patch.object(native_bridge.subprocess, 'run', lambda *a, **k: SimpleNamespace(returncode=returncode)):
             try:

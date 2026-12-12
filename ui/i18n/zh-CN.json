@@ -9826,5 +9826,12 @@
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone.": "这个自动存档在你修改之前就已超出上限（{0} 字节），所以从中删掉东西，要删得足够多才有用。",
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone. The sure way: in the game, make a manual save (pause menu, Game, Save) in any slot, empty or not, download again, and make these edits on that manual save.": "这个自动存档在你修改之前就已超出上限（{0} 字节），所以从中删掉东西，要删得足够多才有用。稳妥的办法：在游戏中手动存档（暂停菜单、游戏、保存），任意栏位都行，空的或不空的都可以，然后重新下载，在那个手动存档上做这些修改。",
 "Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.": "两件衣物位于身体的同一位置，会让游戏隐藏这套服装。只保留其中一件。",
-"Your experimental options didn’t reach your edits. Reload the page and try again.": "你的实验性选项没有进入你的修改。请重新加载页面后再试。"
+"Your experimental options didn’t reach your edits. Reload the page and try again.": "你的实验性选项没有进入你的修改。请重新加载页面后再试。",
+"The Xbox app isn’t installed for your Windows account. Save Garage needs it to reach your Xbox cloud saves.": "你的 Windows 账户没有安装 Xbox 应用。Save Garage 需要它来访问你的 Xbox 云存档。",
+"Save Garage’s helper couldn’t start in the Xbox app": "Save Garage 的辅助程序无法在 Xbox 应用中启动",
+"The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. The helper is how Save Garage reaches your Xbox cloud saves. Security software or a Windows policy most likely blocked it, such as an antivirus, Controlled Folder Access or a limit on PowerShell scripts.": "Xbox 应用已安装，但 Save Garage 的辅助程序无法在其中启动。Save Garage 通过这个辅助程序访问你的 Xbox 云存档。很可能是安全软件或 Windows 策略阻止了它，例如杀毒软件、受控文件夹访问或对 PowerShell 脚本的限制。",
+"On a work or school PC, ask its administrator to allow Save Garage.": "如果是工作或学校的电脑，请让电脑管理员允许 Save Garage。",
+"The Xbox app isn’t installed for your Windows account. Install it from the Microsoft Store, open it once and sign in, then try again.": "你的 Windows 账户没有安装 Xbox 应用。请从 Microsoft Store 安装，打开一次并登录，然后重试。",
+"The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. Security software or a Windows policy most likely blocked it. Allow Save Garage in your antivirus or security app, or start Save Garage once with Run as administrator, then try again.": "Xbox 应用已安装，但 Save Garage 的辅助程序无法在其中启动。很可能是安全软件或 Windows 策略阻止了它。请在杀毒软件或安全应用中允许 Save Garage，或以管理员身份运行 Save Garage 一次，然后重试。",
+"The percentage in a save’s title in the game’s save list, such as ({0}), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.": "游戏存档列表中存档标题里的百分比，例如 ({0})，来自游戏本身。只有游戏再次保存时它才会变化，所以读取存档后请在暂停菜单中查看进度。"
 }
