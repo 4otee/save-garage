@@ -86,7 +86,8 @@ The whole app state, polled about once a second by the UI.
              "alone": true, "last": {"ok": true, "jobs": true, "keys": true, "jobsWhy": null, "keysWhy": null, "ago": 12} | null},
   "pool": {"available": true, "keys": false, "crypt": false},
   "queueWait": {"on": true, "minutes": 30, "default": 30},
-  "saveLine": {"on": false, "available": true, "forced": false, "needsQueueWait": false}
+  "saveLine": {"on": false, "available": true, "forced": false, "needsQueueWait": false},
+  "reachOut": {"available": false, "on": false, "after": 0}
 }
 ```
 
@@ -1113,6 +1114,7 @@ World tab sets the levels in it).
 | `/api/pair` | none | Starts pairing (once per console and firmware) |
 | `/api/pair/settings` | `{"remember": true \| false}` | Saves `rememberPairing` in `config.json` (default `true`; `false` stores pairings in a private temp folder deleted on exit) and returns the updated state |
 | `/api/line/settings` | `{"on": true \| false}` | The Save Garage line (see "The Save Garage line"): on is kept as `"saveLine": true` in `config.json`, off (the default) by leaving it out; returns `saveLine`. `SAVEGARAGE_QUEUE=1`/`0` overrides it (`forced`) |
+| `/api/reachout/settings` | `{"on": true \| false}` | Windows only (GitHub #333, Experimental): "Let Save Garage reach out to the PS5". On, kept as `"reachOut": true` in `config.json`, the pairing and the send-back announce themselves to the PS5 when no search from it has arrived `after` (10) seconds after they start; off (the default) by leaving it out. Returns `reachOut`; turning it on elsewhere is `bad_request` |
 | `/api/line/skip` | `{}` | Leave the Save Garage line now ("Don't wait"): a send-back or download goes ahead at once, a save job goes to the fallback the player allows (`saveline.LineSkipped`). Offered only when `job.line.canSkip` |
 | `/api/queue/settings` | `{"minutes": 0 \| 1-1440 \| null}` | Waiting in GarlicSaves' queue (GitHub #253, see "Waiting in GarlicSaves' queue"): the most minutes to wait (`30`, the default, is kept by leaving `"queueWait"` out of `config.json`), `0` for off (the waits before 1.57.0), `null` for no limit; returns `queueWait` |
 | `/api/backup/settings` | `{"on": true \| false}` | Lets Save Garage's backup service step in when GarlicSaves can't do a decrypt, encrypt or re-sign, or is slow to (`true`, the default; see `backupService` above), or keeps it out (`false`, saved as `"backupService": false` in `config.json`); returns `backupService` |

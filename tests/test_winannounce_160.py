@@ -3,8 +3,11 @@ never reached the Windows app, with sharing on, a Private network, the firewall 
 off, while a send from WSL on the same PC worked.
 
 A Mac's send-back has always answered the console unasked (dt_source.advertise, DT_CONSOLE_IP), because on Wi-Fi the
-search often doesn't arrive; on Windows that was off. Now, on Windows only (app.DT_ANNOUNCE_AFTER):
+search often doesn't arrive; on Windows that was off. Now, on Windows only (app.DT_ANNOUNCE_AFTER), with "Let Save Garage reach out to the PS5"
+(Experimental, off by default in 1.60.0, config.json reachOut; the Pair step, If sending fails, and the pairing's and
+the send-back's problem card, which offer it in one click when no search or no PS5 came):
 
+- off, nothing changes: no option for the tools, nothing announced;
 - the pairing and the send-back listen for the search as before, and when none has come from the selected console
   DT_ANNOUNCE_AFTER seconds after they start, they announce themselves to it (dt_pair options announceAfter, dt_source
   DT_ANNOUNCE_AFTER), from the route toward it;
@@ -20,6 +23,7 @@ A simulated PS5 on 127.0.0.1 (tests/test_mobile_engine.py's): nothing goes to th
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -79,40 +83,53 @@ class Settings(unittest.TestCase):
 
 
 class Jobs(tm.Jobs):
-    """job_pair and job_upload hand the tools the wait on Windows, and the console in STATE (console_answer's)."""
+    """job_pair and job_upload hand the tools the wait on Windows only with "Let Save Garage reach out to the PS5" on
+    (config.json reachOut, off by default for 1.60.0), and the console in STATE (console_answer's)."""
+    WIN = dict(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=False, DT_ANNOUNCE_AFTER=10)
+    ON, OFF = {'reachOut': True}, {}
 
-    def test_job_pair_on_windows_announces_after_a_wait(self):
-        got = self.pair_options(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=False,
-                                DT_ANNOUNCE_AFTER=10, MAC=False)
+    def test_job_pair_on_windows_is_off_by_default(self):
+        for cfg in (self.OFF, {'reachOut': False}, {'reachOut': 'yes'}):
+            got = self.pair_options(MAC=False, CFG=dict(cfg), **self.WIN)
+            self.assertFalse({'announce', 'announceAfter'} & set(got), cfg)
+
+    def test_job_pair_on_windows_switched_on_announces_after_a_wait(self):
+        got = self.pair_options(MAC=False, CFG=dict(self.ON), **self.WIN)
         self.assertEqual(got['announceAfter'], 10)
         self.assertNotIn('announce', got)
         self.assertEqual(got['ps5Ip'], tm.CONSOLE['host'])
 
     def test_job_pair_announcing_from_the_start_is_unchanged(self):
-        got = self.pair_options(DT_PORTS={'command': 41004, 'data': 41005, 'discovery': 41006}, DT_ANNOUNCE=True,
-                                DT_ANNOUNCE_AFTER=0, MAC=False)
-        self.assertTrue(got['announce'])
-        self.assertNotIn('announceAfter', got)
+        for cfg in (self.OFF, self.ON):
+            got = self.pair_options(DT_PORTS={'command': 41004, 'data': 41005, 'discovery': 41006}, DT_ANNOUNCE=True,
+                                    DT_ANNOUNCE_AFTER=0, MAC=False, CFG=dict(cfg))
+            self.assertTrue(got['announce'])
+            self.assertNotIn('announceAfter', got)
 
     def test_job_pair_elsewhere_is_unchanged(self):
         for mac in (False, True):
-            got = self.pair_options(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=mac,
-                                    DT_ANNOUNCE_AFTER=0, MAC=mac)
-            self.assertFalse({'announce', 'announceAfter'} & set(got))
+            for cfg in (self.OFF, self.ON):         # a reachOut copied from a Windows config does nothing here
+                got = self.pair_options(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=mac,
+                                        DT_ANNOUNCE_AFTER=0, MAC=mac, CFG=dict(cfg))
+                self.assertFalse({'announce', 'announceAfter'} & set(got))
 
-    def test_job_upload_on_windows(self):
-        env = self.upload_env(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=False,
-                              DT_ANNOUNCE_AFTER=10, DT_ADVERTISE='')
+    def test_job_upload_on_windows_is_off_by_default(self):
+        env = self.upload_env(DT_ADVERTISE='', CFG=dict(self.OFF), **self.WIN)
+        self.assertFalse({'DT_CONSOLE_IP', 'DT_ANNOUNCE_AFTER'} & set(env))
+
+    def test_job_upload_on_windows_switched_on(self):
+        env = self.upload_env(DT_ADVERTISE='', CFG=dict(self.ON), **self.WIN)
         self.assertEqual((env['DT_CONSOLE_IP'], env['DT_ANNOUNCE_AFTER']), (tm.CONSOLE['host'], '10'))
 
     def test_job_upload_elsewhere_is_unchanged(self):
-        env = self.upload_env(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=True,
-                              DT_ANNOUNCE_AFTER=0, DT_ADVERTISE='')
-        self.assertEqual(env['DT_CONSOLE_IP'], tm.CONSOLE['host'])          # a Mac: at once, as always
-        self.assertNotIn('DT_ANNOUNCE_AFTER', env)
-        env = self.upload_env(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=False,
-                              DT_ANNOUNCE_AFTER=0, DT_ADVERTISE='')
-        self.assertFalse({'DT_CONSOLE_IP', 'DT_ANNOUNCE_AFTER'} & set(env))  # Linux
+        for cfg in (self.OFF, self.ON):
+            env = self.upload_env(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=True,
+                                  DT_ANNOUNCE_AFTER=0, DT_ADVERTISE='', CFG=dict(cfg))
+            self.assertEqual(env['DT_CONSOLE_IP'], tm.CONSOLE['host'])          # a Mac: at once, as always
+            self.assertNotIn('DT_ANNOUNCE_AFTER', env)
+            env = self.upload_env(DT_PORTS={'command': 1004, 'data': 1005, 'discovery': 1006}, DT_ANNOUNCE=False,
+                                  DT_ANNOUNCE_AFTER=0, DT_ADVERTISE='', CFG=dict(cfg))
+            self.assertFalse({'DT_CONSOLE_IP', 'DT_ANNOUNCE_AFTER'} & set(env))  # Linux
 
     def test_only_a_console_answer_becomes_the_console(self):
         """The address announced to is STATE's console, which only _select_console sets, from console_answer."""
@@ -129,6 +146,120 @@ class Jobs(tm.Jobs):
 # the test_mobile_engine tests Jobs inherits run there already
 for _name in [n for n in vars(tm.Jobs) if n.startswith('test_')]:
     setattr(Jobs, _name, None)
+
+
+class Setting(unittest.TestCase):
+    """POST /api/reachout/settings and state.reachOut: on is kept as reachOut: true in config.json, off leaves it out,
+    and only a Windows engine takes it."""
+
+    def run_with(self, after, *bodies):
+        import app
+        with tempfile.TemporaryDirectory() as d, ExitStack() as stack:
+            stack.enter_context(patch.object(app, 'DATA', Path(d)))
+            stack.enter_context(patch.object(app, 'CFG', {}))
+            stack.enter_context(patch.object(app, 'DT_ANNOUNCE_AFTER', after))
+            out = [app.reach_out_state()]
+            for body in bodies:
+                try:
+                    out.append(app.set_reach_out(body))
+                except (ValueError, app.Fail) as e:
+                    out.append(type(e).__name__)
+                cfg = Path(d) / 'config.json'
+                out.append(json.loads(cfg.read_text('utf-8')) if cfg.exists() else None)
+            out.append(app.reach_out_after())
+        return out
+
+    def test_windows(self):
+        self.assertEqual(self.run_with(10, {'on': True}, {'on': False}, {'on': 'yes'}), [
+            {'available': True, 'on': False, 'after': 10},
+            {'available': True, 'on': True, 'after': 10}, {'reachOut': True},
+            {'available': True, 'on': False, 'after': 10}, {},
+            'ValueError', {}, 0])
+
+    def test_elsewhere(self):
+        self.assertEqual(self.run_with(0, {'on': True}, {'on': False}), [
+            {'available': False, 'on': False, 'after': 0}, 'Fail', None,
+            {'available': False, 'on': False, 'after': 0}, None, 0])
+
+    def test_in_the_state_and_the_api(self):
+        self.assertIn("s['reachOut'] = reach_out_state()", APP)
+        self.assertIn("if path == '/api/reachout/settings':", APP)
+        self.assertIn('"reachOut": {"available"', (ROOT / 'docs' / 'API.md').read_text('utf-8'))
+
+
+JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
+UI_KEYS = (
+    'PS5 can’t find this computer? Let Save Garage reach out to the PS5',
+    'For a PS5 that never lists Save Garage in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, Save Garage tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.',
+    'Let Save Garage reach out to the PS5 (Experimental).',
+    'The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.',
+    'No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.',
+    'Reach out to the PS5 and pair again',
+    'Reach out to the PS5 and send again',
+)
+NO_SEARCH = "pairing timed out before the PS5 request arrived; no search from the PS5 reached this computer"
+SEARCHED = "pairing timed out before the PS5 request arrived; the PS5's search reached this computer"
+OFF, ON, NONE = {'available': True, 'on': False, 'after': 10}, {'available': True, 'on': True, 'after': 10}, \
+    {'available': False, 'on': False, 'after': 0}
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+class Cards(unittest.TestCase):
+    """The pairing's and the send-back's problem card offer it, one click, on Windows while it is off."""
+
+    def cards(self, cases):
+        import test_problem_cards as pc
+        return pc.node('console.log(JSON.stringify(%s.map(([e, ctx]) => problemOf(e, ctx))));' % json.dumps(cases))
+
+    def test_pairing_card_offers_it_when_no_search_came(self):
+        e = {'code': 'pair_failed', 'detail': NO_SEARCH}
+        win_off, win_on, win_none, mac, linux, searched = self.cards([
+            [e, {'os': 'win', 'kind': 'pair', 'reachOut': OFF}], [e, {'os': 'win', 'kind': 'pair', 'reachOut': ON}],
+            [e, {'os': 'win', 'kind': 'pair', 'reachOut': None}], [e, {'os': 'mac', 'kind': 'pair', 'reachOut': NONE}],
+            [e, {'os': 'linux', 'kind': 'pair', 'reachOut': NONE}],
+            [{'code': 'pair_failed', 'detail': SEARCHED}, {'os': 'win', 'kind': 'pair', 'reachOut': OFF}]])
+        self.assertEqual(win_off['fix'], {'act': 'reach-out-pair', 'label': 'Reach out to the PS5 and pair again'})
+        self.assertEqual(win_off['steps'][0], [UI_KEYS[2], UI_KEYS[3]])
+        self.assertEqual(win_off['fix2']['act'], 'fw-allow')                 # the firewall button stays
+        for p in (win_on, win_none, mac, linux, searched):
+            self.assertNotIn('reach-out', json.dumps(p))
+            self.assertEqual(p['fix'], {'act': 'pair', 'label': 'Start pairing again'})
+
+    def test_send_back_card_offers_it_when_no_ps5_connected(self):
+        none = {'code': 'upload_no_ps5', 'detail': 'nothing from the PS5 for 20 min; no PS5 connected'}
+        search = {'code': 'upload_no_ps5', 'detail': 'nothing from the PS5 for 20 min; the PS5 searched for Save Garage but never connected'}
+        off, on, mac, searched = self.cards([[none, {'os': 'win', 'kind': 'upload', 'reachOut': OFF}],
+                                             [none, {'os': 'win', 'kind': 'upload', 'reachOut': ON}],
+                                             [none, {'os': 'mac', 'kind': 'upload', 'reachOut': NONE}],
+                                             [search, {'os': 'win', 'kind': 'upload', 'reachOut': OFF}]])
+        self.assertEqual(off['fix'], {'act': 'reach-out-send', 'label': 'Reach out to the PS5 and send again'})
+        self.assertEqual(off['fix2'], {'act': 'upload-ipv4', 'label': 'Send again over IPv4'})
+        self.assertEqual(off['steps'][0], [UI_KEYS[2], UI_KEYS[4]])
+        for p in (on, mac, searched):
+            self.assertNotIn('reach-out', json.dumps(p))
+            self.assertEqual(p['fix'], {'act': 'upload-ipv4', 'label': 'Send again over IPv4'})
+
+    def test_the_page_wires_it(self):
+        self.assertIn("api('/api/reachout/settings', {on})", JS)                 # the switch
+        self.assertIn("api('/api/reachout/settings', {on: true})", JS)           # the cards' one click
+        self.assertIn("if (a === 'reach-out-pair') { act('/api/pair'); return; }", JS)
+        self.assertIn("const reachSwitch = (st, id) => !st.reachOut?.available ? '' :", JS)   # Windows only
+        self.assertIn("${reachSwitch(st, 'reach-pair-help')}", JS)
+        self.assertIn("${reachSwitch(st, 'reach-send-help')}", JS)
+        self.assertIn("reachOut: S.state?.reachOut || null", JS)
+        self.assertIn('data-act="reach-out-send"', JS)                          # the live wait help, too
+
+    def test_every_text_in_every_language(self):
+        self.assertEqual(len(LANGS), 14)
+        for code, d in LANGS.items():
+            for k in UI_KEYS:
+                self.assertTrue(d.get(k), (code, k))
+                self.assertNotEqual(d[k], k, (code, k))
+                self.assertNotIn(chr(0x2014), d[k])
+        for k in UI_KEYS:
+            self.assertNotIn(chr(0x2014), k)
+            self.assertIn(k if k not in UI_KEYS[2:5] else k.split('.')[0], JS.replace('\\', ''))
 
 
 class Pairing(unittest.TestCase):
