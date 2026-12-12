@@ -9553,5 +9553,7 @@
 "Close Save Garage completely and start it again.": "Cierra Save Garage por completo y vuelve a abrirlo.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Si sigue pasando, descarga el instalador o el zip más reciente e instálalo encima de esta copia. Tus partidas guardadas y tus ajustes se conservan.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Comprueba que tu antivirus no haya puesto en cuarentena ni bloqueado archivos de la carpeta de Save Garage. Si lo hizo, restáuralos o permite Save Garage y vuelve a instalarlo.",
-"Hide this message": "Ocultar este mensaje"
+"Hide this message": "Ocultar este mensaje",
+"GarlicSaves and the backup service are both busy": "GarlicSaves y el servicio de respaldo están ocupados",
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves no pudo hacer este trabajo, y el servicio de respaldo de Save Garage estaba ocupado con otras partidas cada vez que Save Garage lo intentó, así que no se hizo nada. El problema está de su lado: tu PS5, tu red y Save Garage están bien. Tus partidas están a salvo en este equipo."
 }

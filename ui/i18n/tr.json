@@ -9553,5 +9553,7 @@
 "Close Save Garage completely and start it again.": "Save Garage’ı tamamen kapatıp yeniden başlatın.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Tekrar olursa en son yükleyiciyi veya zip’i indirip bu kopyanın üzerine kurun. Kayıtlarınız ve ayarlarınız korunur.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Antivirüsünüzün Save Garage klasöründeki dosyaları karantinaya alıp almadığını veya engelleyip engellemediğini kontrol edin. Öyleyse dosyaları geri yükleyin ya da Save Garage’a izin verin, sonra yeniden kurun.",
-"Hide this message": "Bu mesajı gizle"
+"Hide this message": "Bu mesajı gizle",
+"GarlicSaves and the backup service are both busy": "GarlicSaves ve yedek hizmeti ikisi de meşgul",
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves bu işi yapamadı ve Save Garage’ın yedek hizmeti, Save Garage her denediğinde başka kayıtlarla meşguldü, bu yüzden hiçbir şey yapılmadı. Sorun onların tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende."
 }

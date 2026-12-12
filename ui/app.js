@@ -744,6 +744,11 @@
       steps: [['Set the date and time to automatic.', 'Windows: Settings, Time and language. Mac: System Settings, General, Date and time.'], 'Try again.'], fix: {retry: true}},
     backup_refused: {title: 'The backup service didn’t take this copy', why: 'Save Garage’s backup service only takes requests from the latest official releases, and this copy isn’t one.',
       steps: ['Update Save Garage to the latest release.', 'Or turn the backup service off (Sign in step, Advanced options), then try again.']},
+    // 1.60.0 (GitHub #359): GarlicSaves couldn't do the job and the backup service was busy each time it was tried
+    // (relayworker.RelayCrypto._error, "Save Garage's backup service is busy (HTTP 503)"), found by pbCode in the details
+    backup_busy: {tone: 'warn', title: 'GarlicSaves and the backup service are both busy',
+      why: 'GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+      steps: PB_WAIT_TRY, fix: {retry: true}},
     not_signed_in: {tone: 'warn', title: 'Sign in to GarlicSaves first', why: ERR.not_signed_in, steps: ['Sign in to GarlicSaves.', 'Come back here and try again.'],
       fix: {act: 'signin', label: 'Sign in to GarlicSaves', back: true}},
     signin_expired: {tone: 'warn', title: 'The sign-in code ran out of time', why: 'The code expired before it was approved on GarlicSaves.',
@@ -1022,6 +1027,8 @@
     // Save Garage's backup service, whatever step it was asked for (relayworker.RelayCrypto._error)
     if (/backup service: .*\(HTTP 401\b/.test(d)) return 'backup_clock';
     if (/backup service: .*\(HTTP 403\b/.test(d)) return 'backup_refused';
+    // GarlicSaves couldn't, and the backup service was busy too (1.60.0, GitHub #359): not "GarlicSaves is down" alone
+    if (code === 'garlic_unavailable' && /backup service is busy\b/.test(d)) return 'backup_busy';
     return code;
   }
   // the data folder (state.dataFolder: sent to this computer only, as the downloads' folder is), for the disk_full and

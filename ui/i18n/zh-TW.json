@@ -9553,5 +9553,7 @@
 "Close Save Garage completely and start it again.": "完全關閉 Save Garage，然後重新啟動。",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "如果還是發生，請下載最新的安裝程式或 zip，並覆蓋安裝到這個副本上。你的存檔和設定會保留。",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "檢查防毒軟體是否隔離或封鎖了 Save Garage 資料夾中的檔案。如果是，請還原這些檔案或允許 Save Garage，然後重新安裝。",
-"Hide this message": "隱藏此訊息"
+"Hide this message": "隱藏此訊息",
+"GarlicSaves and the backup service are both busy": "GarlicSaves 和備用服務都很忙",
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 無法完成這項工作，而 Save Garage 每次嘗試時，Save Garage 的備用服務都在處理其他存檔，所以什麼都沒有做。問題出在它們那邊：你的 PS5、網路和 Save Garage 都沒有問題。你的存檔安全地保存在這台電腦上。"
 }
