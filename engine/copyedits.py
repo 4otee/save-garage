@@ -317,7 +317,7 @@ def _garage(dst, choice, skipped):
         if 'standout' in a:
             skipped.append({'part': 'garage', 'label': 'Standout vehicles', 'why': 'standout_needs_spot'})
             continue
-        a = {k: v for k, v in a.items() if k != 'spot'}
+        a = {k: v for k, v in a.items() if k not in ('spot', 'spotAuto')}   # spotAuto: the page's First free spot there
         m = hexid(a['model'])
         if not a.get('slotModel') and not a.get('police') and m in (have_editions if a.get('edition') else have_models):
             continue                                            # that save has it: garage.py would skip it (as items do)

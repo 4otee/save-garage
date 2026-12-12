@@ -285,6 +285,11 @@ CHOOSING A SPOT
   spot of the properties the save owns (or gets in the same edit) is used: garages before story safehouses before
   edition garages, a garage_02 from spot 1 (where the game parks), the rest from spot 0. A safehouse's ambient
   parking (story cars parked by the game) and impound lots are never chosen without "experimental".
+  1.60.0 (Discord, _sandyyshores_, 1.59.5: the page showed one spot for "First free spot", saving took another one,
+  which a replacement's freed spot needed, and the whole save was refused with spot_taken): every spot an add, a
+  replacement or a shared car names is held for it before a car without a spot is placed, whatever their order in the
+  list. "spotAuto": true with "spot" is a car the page placed itself (its First free spot): it goes to that spot while
+  it is free, else to the first free garage spot (never parking), and the save is refused only when no spot is left.
 
 CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
   garage_layout: the inventory isn't shaped as the game writes it (InventoryId, list columns and their order, equal
@@ -4229,7 +4234,7 @@ def _choice(choice):
             raise fl.FeatureError('bad_request')
         if set(a) & UPGRADE_KEYS_ADD:
             raise fl.FeatureError('not_supported_yet')
-        if 'model' not in a or set(a) - {'model', 'spot', 'record', 'edition', 'trunk', 'plate', 'police', 'variant', 'standout', 'mods', 'siren', 'owner', 'slotModel', 'policeSpec', 'armed', 'trunkEdit', 'mmswap'}:
+        if 'model' not in a or set(a) - {'model', 'spot', 'record', 'edition', 'trunk', 'plate', 'police', 'variant', 'standout', 'mods', 'siren', 'owner', 'slotModel', 'policeSpec', 'armed', 'trunkEdit', 'mmswap', 'spotAuto'}:
             raise fl.FeatureError('bad_request')
         mh = _hexid(a['model'], 'bad_request')
         if mh not in MODELS:
@@ -4242,6 +4247,9 @@ def _choice(choice):
         trunk = a.get('trunk')
         plate = plate_bytes(a['plate']) if a.get('plate') is not None else None
         if not isinstance(edition, bool) or record not in ('auto', 'donor', 'none') or not (spot is None or isinstance(spot, str)):
+            raise fl.FeatureError('bad_request')
+        spot_auto = a.get('spotAuto', False)           # FIRST FREE SPOT: the spot the page showed, else another free one
+        if not isinstance(spot_auto, bool) or (spot_auto and (spot is None or edition or 'standout' in a)):
             raise fl.FeatureError('bad_request')
         if trunk is not None and (isinstance(trunk, bool) or not isinstance(trunk, int)):
             raise fl.FeatureError('bad_request')
@@ -4307,7 +4315,7 @@ def _choice(choice):
             if not police or edition or record == 'none' or 'standout' in a:
                 raise fl.FeatureError('bad_request')
         pick = {'model': mh, 'edition': edition, 'record': record, 'spot': spot, 'plate': plate, 'police': police,
-                'variant': variant, 'mods': amods, 'siren': asiren, 'owner': aowner, 'mmswap': amm}
+                'variant': variant, 'mods': amods, 'siren': asiren, 'owner': aowner, 'mmswap': amm, 'spot_auto': spot_auto}
         if a.get('trunkEdit') is not None:
             # TRUNKS OF ADDED CARS: the Trunks tab's edit of the car this add puts in, written once the car is there (an
             # edition car's trunk is the game's equipped row, never edited); the experimental rule is the trunks' below
@@ -4974,6 +4982,14 @@ def _plan(req, v, ctx):
         if a.get('variant') is not None:
             return pv is not None and pv['key'] == a['variant']
         return pv is None and _is_police_look(r, look_recs, look_ids) == bool(a.get('police'))
+    # FIRST FREE SPOT (1.60.0; Discord, _sandyyshores_, 1.59.5: "the page shows one spot, but saving picks a different
+    # one, which clashes with another car and the whole save is refused"): every spot an add names for itself (a
+    # replacement's freed spot and a shared car's spot are added to the list after the page's adds) is held for it before
+    # a car without a spot of its own is placed, so the first free spot is never one that a car later in the list names.
+    # A car the page placed itself ("spotAuto") names the spot the page showed; it goes there while that spot is free,
+    # else to the first free spot, never refusing the save over a spot another free one can stand in for
+    reserved = {a['spot'] for a in req['add'] if not a['edition'] and not a.get('spot_auto')
+                and isinstance(a.get('spot'), tuple) and a['spot'][2] is not None}
     for a in req['add']:
         if a['edition']:
             continue
@@ -4986,16 +5002,28 @@ def _plan(req, v, ctx):
             if not vehicleshare.has_edition(v, MODELS[a['model']]['edition']):
                 raise fl.FeatureError('share_edition_missing')
         spot = a['spot']
-        if spot is None:
-            if not sh and not a.get('slot_model') and any(same_car(r, a) for r in v['vehicles']):
+        pick, auto = None, bool(a.get('spot_auto')) and spot is not None
+        if auto:
+            pid, ambient, k = spot
+            g = next((x for x in garages if x['pid'] == pid and x['ambient'] == ambient), None)
+            fits = g is not None and k is not None and k < g['capacity'] and (not ambient or req['experimental'])
+            if fits and (pid, ambient, k) in taken and g['row'] is not None and not sh and not a.get('slot_model') and \
+                    any(r['parent_guid'] == g['row']['guid'] and r['slot'] == SPOT[k] and same_car(r, a) for r in v['vehicles']):
+                continue                                # the spot holds this car already: applying again changes nothing
+            if fits and (pid, ambient, k) not in taken and (pid, ambient, k) not in reserved:
+                pick = (g, k)
+            spot = None                                 # else the first free spot, as below
+        if pick is not None:
+            pass
+        elif spot is None:
+            if not auto and not sh and not a.get('slot_model') and any(same_car(r, a) for r in v['vehicles']):
                 continue                                # owned already: applying the edit again changes nothing
-            pick = None
             prio = {'garage': 0, 'unavailable': 0, 'safehouse': 1, 'story': 1, 'edition': 2}
             for g in sorted(garages, key=lambda g: (g['ambient'], prio.get(g['kind'], 3))):
-                if g['ambient'] and not req['experimental']:
-                    continue
+                if g['ambient'] and (auto or not req['experimental']):
+                    continue                            # a car the page placed never goes to parking by itself (#343)
                 for k in SPOT_ORDER[(g['capacity'], g['ambient'])]:
-                    if (g['pid'], g['ambient'], k) not in taken:
+                    if (g['pid'], g['ambient'], k) not in taken and (g['pid'], g['ambient'], k) not in reserved:
                         pick = (g, k)
                         break
                 if pick:
@@ -5003,7 +5031,7 @@ def _plan(req, v, ctx):
             if pick is None:
                 # free spots left only in a story safehouse's parking, which takes a car only with experimental: say so
                 # rather than "no free spot" (woodstret, 1.51.0: the page showed those spots as Free)
-                if any((g['pid'], True, k) not in taken for g in garages if g['ambient']
+                if not (auto and req['experimental']) and any((g['pid'], True, k) not in taken and (g['pid'], True, k) not in reserved for g in garages if g['ambient']
                        for k in SPOT_ORDER[(g['capacity'], True)]):
                     raise fl.FeatureError('parking_only')
                 raise fl.FeatureError('no_free_spot')
@@ -5027,7 +5055,7 @@ def _plan(req, v, ctx):
                 if not sh and not a.get('slot_model') and g['row'] is not None and any(r['parent_guid'] == g['row']['guid'] and same_car(r, a)
                                                 for r in v['vehicles']):
                     continue                            # that garage holds the model already: applying again changes nothing
-                k = next((x for x in SPOT_ORDER[(g['capacity'], ambient)] if (pid, ambient, x) not in taken), None)
+                k = next((x for x in SPOT_ORDER[(g['capacity'], ambient)] if (pid, ambient, x) not in taken and (pid, ambient, x) not in reserved), None)
                 if k is None:
                     raise fl.FeatureError('spot_taken')
             if k >= g['capacity']:
