@@ -128,7 +128,7 @@ class Retry(unittest.TestCase):
         self.assertEqual(len(fake.calls), 2)
 
     def test_no_retry_where_the_person_has_to_act_or_it_already_waited(self):
-        for code in ('xbox_signed_out', 'xbox_account_changed', 'xbox_app_missing', 'xbox_gaming_services',
+        for code in ('xbox_signed_out', 'xbox_account_changed', 'xbox_app_missing', 'xbox_helper_failed', 'xbox_gaming_services',
                      'xbox_broker_timeout', 'xbox_service_busy', 'xbox_windows_arm'):
             fake = FakeBroker(code)
             got, logged, sleep = self.run_start(fake)

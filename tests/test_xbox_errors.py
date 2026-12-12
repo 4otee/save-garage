@@ -23,7 +23,7 @@ from xbox_cloud.transport import ServiceError
 CODES = ['xbox_app_missing', 'xbox_gaming_services', 'xbox_signed_out', 'xbox_account_changed', 'xbox_broker_timeout',
          'xbox_broker_failed', 'xbox_broker_closed', 'xbox_signin_expired', 'xbox_cloud_denied', 'xbox_cloud_not_found',
          'xbox_cloud_changed', 'xbox_service_busy', 'xbox_network', 'xbox_windows_arm', 'xbox_profile_check_failed',
-         'xbox_cloud_locked', 'xbox_cloud_timeout', 'xbox_connection_dropped']
+         'xbox_cloud_locked', 'xbox_cloud_timeout', 'xbox_connection_dropped', 'xbox_helper_failed']
 # the controller's own (1.57.0, xboxmeta-157): an account with no GTA VI, a confirm with no account checked
 CONTROLLER_CODES = ['xbox_game_not_played', 'xbox_game_missing']
 
@@ -100,10 +100,11 @@ class Classify(unittest.TestCase):
             (scripts / 'launch_xbox_app_broker.ps1').write_text('')
             with patch.object(native_bridge, 'os', SimpleNamespace(name='nt', environ={})), \
                  patch.object(native_bridge, 'broker_command', lambda *a: ['x']), \
+                 patch.object(native_bridge, 'xbox_app_installed', lambda: False), \
                  patch.object(native_bridge.subprocess, 'run', lambda *a, **k: SimpleNamespace(returncode=1)):
                 with self.assertRaises(errors.CodedError) as e:
                     native_bridge.NativeBroker(data_dir=Path(d) / 'data', scripts_dir=scripts)
-            self.assertEqual(e.exception.code, 'xbox_app_missing')
+            self.assertEqual(e.exception.code, 'xbox_app_missing')     # only when Windows says it isn't installed (#376)
             self.assertEqual(list((Path(d) / 'data' / 'broker').iterdir()), [])    # session folder still removed
 
     def test_controller_fails_with_the_specific_code(self):

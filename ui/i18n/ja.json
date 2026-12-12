@@ -9830,5 +9830,12 @@
 "The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.": "PS5からの検索がこのコンピューターに届きませんでした。これをオンにすると、代わりにSave GarageがPS5に自分を知らせます。下のボタンでオンにして、もう一度ペアリングを開始します。",
 "No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.": "このコンピューターに接続したPS5はありません。これをオンにすると、代わりにSave GarageがPS5に自分を知らせます。下のボタンでオンにして、もう一度送信します。",
 "Reach out to the PS5 and pair again": "PS5に呼びかけてもう一度ペアリング",
-"Reach out to the PS5 and send again": "PS5に呼びかけてもう一度送信"
+"Reach out to the PS5 and send again": "PS5に呼びかけてもう一度送信",
+"The Xbox app isn’t installed for your Windows account. Save Garage needs it to reach your Xbox cloud saves.": "この Windows アカウントには Xbox アプリがインストールされていません。Save Garage が Xbox のクラウドセーブにアクセスするには Xbox アプリが必要です。",
+"Save Garage’s helper couldn’t start in the Xbox app": "Save Garage のヘルパーを Xbox アプリ内で起動できませんでした",
+"The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. The helper is how Save Garage reaches your Xbox cloud saves. Security software or a Windows policy most likely blocked it, such as an antivirus, Controlled Folder Access or a limit on PowerShell scripts.": "Xbox アプリはインストールされていますが、Save Garage のヘルパーをその中で起動できませんでした。Save Garage はこのヘルパーを通じて Xbox のクラウドセーブにアクセスします。ウイルス対策ソフト、コントロールされたフォルダー アクセス、PowerShell スクリプトの制限など、セキュリティソフトや Windows のポリシーによってブロックされた可能性が高いです。",
+"On a work or school PC, ask its administrator to allow Save Garage.": "職場や学校の PC では、その PC の管理者に Save Garage を許可してもらってください。",
+"The Xbox app isn’t installed for your Windows account. Install it from the Microsoft Store, open it once and sign in, then try again.": "この Windows アカウントには Xbox アプリがインストールされていません。Microsoft Store からインストールし、一度開いてサインインしてから、もう一度お試しください。",
+"The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. Security software or a Windows policy most likely blocked it. Allow Save Garage in your antivirus or security app, or start Save Garage once with Run as administrator, then try again.": "Xbox アプリはインストールされていますが、Save Garage のヘルパーをその中で起動できませんでした。セキュリティソフトや Windows のポリシーによってブロックされた可能性が高いです。ウイルス対策ソフトやセキュリティアプリで Save Garage を許可するか、Save Garage を一度「管理者として実行」で起動してから、もう一度お試しください。",
+"The percentage in a save’s title in the game’s save list, such as ({0}), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.": "ゲームのセーブ一覧でセーブのタイトルに表示される ({0}) のようなパーセンテージは、ゲームが付けたものです。ゲームがもう一度セーブするまで変わらないので、ロードした後にポーズメニューで進行状況を確認してください。"
 }

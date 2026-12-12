@@ -9830,5 +9830,12 @@
 "The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.": "PS5의 검색이 이 컴퓨터에 닿지 않았어요. 이걸 켜면 대신 Save Garage가 PS5에 자신을 알려요. 아래 버튼을 누르면 켜고 페어링을 다시 시작해요.",
 "No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.": "이 컴퓨터에 연결한 PS5가 없어요. 이걸 켜면 대신 Save Garage가 PS5에 자신을 알려요. 아래 버튼을 누르면 켜고 다시 보내요.",
 "Reach out to the PS5 and pair again": "PS5에 알리고 다시 페어링",
-"Reach out to the PS5 and send again": "PS5에 알리고 다시 보내기"
+"Reach out to the PS5 and send again": "PS5에 알리고 다시 보내기",
+"The Xbox app isn’t installed for your Windows account. Save Garage needs it to reach your Xbox cloud saves.": "이 Windows 계정에 Xbox 앱이 설치되어 있지 않습니다. Save Garage가 Xbox 클라우드 세이브에 접근하려면 Xbox 앱이 필요합니다.",
+"Save Garage’s helper couldn’t start in the Xbox app": "Save Garage 도우미를 Xbox 앱 안에서 시작할 수 없었습니다",
+"The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. The helper is how Save Garage reaches your Xbox cloud saves. Security software or a Windows policy most likely blocked it, such as an antivirus, Controlled Folder Access or a limit on PowerShell scripts.": "Xbox 앱은 설치되어 있지만 Save Garage 도우미를 그 안에서 시작할 수 없었습니다. Save Garage는 이 도우미를 통해 Xbox 클라우드 세이브에 접근합니다. 백신 프로그램, 제어된 폴더 액세스, PowerShell 스크립트 제한 같은 보안 소프트웨어나 Windows 정책이 차단했을 가능성이 높습니다.",
+"On a work or school PC, ask its administrator to allow Save Garage.": "회사나 학교 PC라면 그 PC의 관리자에게 Save Garage를 허용해 달라고 요청하세요.",
+"The Xbox app isn’t installed for your Windows account. Install it from the Microsoft Store, open it once and sign in, then try again.": "이 Windows 계정에 Xbox 앱이 설치되어 있지 않습니다. Microsoft Store에서 설치하고 한 번 열어 로그인한 다음 다시 시도하세요.",
+"The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. Security software or a Windows policy most likely blocked it. Allow Save Garage in your antivirus or security app, or start Save Garage once with Run as administrator, then try again.": "Xbox 앱은 설치되어 있지만 Save Garage 도우미를 그 안에서 시작할 수 없었습니다. 보안 소프트웨어나 Windows 정책이 차단했을 가능성이 높습니다. 백신 프로그램이나 보안 앱에서 Save Garage를 허용하거나, Save Garage를 한 번 관리자 권한으로 실행한 다음 다시 시도하세요.",
+"The percentage in a save’s title in the game’s save list, such as ({0}), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.": "게임의 세이브 목록에서 세이브 제목에 표시되는 ({0}) 같은 퍼센트는 게임이 붙인 것입니다. 게임이 다시 저장할 때만 바뀌므로, 불러온 뒤 일시 정지 메뉴에서 진행 상황을 확인하세요."
 }

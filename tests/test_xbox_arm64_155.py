@@ -225,6 +225,7 @@ def broker(machine, *, arm=None, plain_code=1, connect=None):
         with patch.object(nb, 'os', SimpleNamespace(name='nt', environ={})), \
              patch.object(nb, 'native_machine_info', lambda: (machine, 'registry')), \
              patch.object(nb, 'native_machine', lambda: machine), \
+             patch.object(nb, 'xbox_app_installed', lambda: False), \
              patch.object(nb, 'broker_command', lambda *a: COMMAND), \
              patch.object(nb, 'run_as_arm64', fake_arm), \
              patch.object(nb.subprocess, 'run', fake_plain), \
