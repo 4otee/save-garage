@@ -13001,7 +13001,9 @@
     const remove = Object.values(g.remove || {}).map(r => r.ident);
     const replace = Object.values(g.replace || {}).map(r => ({key: r.ident, model: r.model,
       ...(r.standout ? {standout: r.standout} : {}),          // a game configuration look / Standout Vehicle in the freed spot
-      ...(!r.standout && r.police ? {police: true} : {}), ...(!r.standout && r.police && r.variant ? {variant: r.variant} : {})}));
+      ...(!r.standout && r.police ? {police: true} : {}), ...(!r.standout && r.police && r.variant ? {variant: r.variant} : {}),
+      // a police spec card in the freed spot (garage.py POLICE SPEC): its record on the police spec, as the add sends it
+      ...(!r.standout && !r.police && r.policeSpec ? {policeSpec: true, record: 'donor'} : {})}));
     const untag = Object.keys(g.untag || {}), untrack = Object.keys(g.untrack || {});
     // force (garage.py MODS FORCE, experimental and offline only): write parts the model's data does not list for this car
     const mods = Object.entries(g.mods || {}).filter(([, x]) => x && Object.keys(x).length).map(([key, set]) => ({key, set: {...set}, ...(g.modsForce?.[key] ? {force: true} : {})}));
@@ -13030,7 +13032,7 @@
   const gaPlateNorm = t => { if (!t) return ''; const p = gaParsePlate(t); return p.error ? String(t) : gaPlateText(p.l, p.r); };
   const gaSig = e => e ? JSON.stringify([(e.add || []).map(a => [a.model, a.spot || '', a.record || '', !!a.edition, gaPlateNorm(a.plate), !!a.police, a.variant || '', a.standout || '']).sort(), [...(e.properties?.give || [])].sort(), !!e.experimental,
     (e.plates || []).map(p => [p.key, gaPlateNorm(p.to)]).sort(), (e.upgrades || []).map(u => [u.key, [...(u.add || [])].sort()]).sort(),
-    [...(e.remove || [])].sort(), (e.replace || []).map(r => [r.key, r.model, !!r.police, r.variant || '', r.standout || '']).sort(), [...(Array.isArray(e.untag) ? e.untag : [])].sort(), !!e.tracker, [...(e.untrack || [])].sort(), String(e.renumber || ''),
+    [...(e.remove || [])].sort(), (e.replace || []).map(r => [r.key, r.model, !!r.police, r.variant || '', r.standout || '', !!r.policeSpec]).sort(), [...(Array.isArray(e.untag) ? e.untag : [])].sort(), !!e.tracker, [...(e.untrack || [])].sort(), String(e.renumber || ''),
     (e.mods || []).map(m => [m.key, Object.entries(m.set || {}).sort(), !!m.force]).sort(), (e.partSwaps || []).map(m => [m.key, Object.entries(m.set || {}).sort()]).sort(), (e.mmSwaps || []).map(m => [m.key, m.put, m.drop]).sort(), (e.finishes || []).map(x => [x.key, x.finish]).sort(), (e.sirens || []).map(x => [x.key, x.bar ?? '', x.livery ?? '', x.lights ?? '', !!x.sound]).sort(),
     (e.owners || []).map(x => [x.key, x.owner ?? '']).sort(), (e.moves || []).map(x => [x.key, x.to]),
     (e.shared || []).map(x => [JSON.stringify(x.car || {}), x.spot || '', x.replace || '', x.plate || '', (x.name || []).join(',')]).sort(),
@@ -13132,7 +13134,7 @@
     if (Object.keys(g.untrack || {}).some(k => (G.vehicles || []).find(v => v.key === k)?.trackerExp)) return true;
     if (Object.values(g.replace || {}).some(r => gaBare(X.byId.get(r.model)))) return true;
     // a replacement takes the add's checks (garage.py): an ungaragerable model needs the opt-in there too
-    if (Object.values(g.replace || {}).some(r => { const m = !r.police && X.byId.get(r.model); return m && m.tag === 'garage_unseen' && !m.special; })) return true;
+    if (Object.values(g.replace || {}).some(r => { const m = !r.police && !r.policeSpec && X.byId.get(r.model); return m && m.tag === 'garage_unseen' && !m.special; })) return true;
     if (Object.values(g.add).some(a => a.edition && (G.editionCars || []).find(e => e.model === a.model)?.experimental)) return true;
     // mods and liveries from the 3D garage editor (garage.py MODS: experimental, not tested on a PS5)
     if (Object.keys(g.mods || {}).length || Object.keys(g.swaps || {}).length || Object.keys(g.mm || {}).length || Object.values(g.add).some(a => a.mods && Object.keys(a.mods).length)) return true;
@@ -13239,8 +13241,10 @@
       }
       const m = X.byId.get(r.model);
       const variant = r.police && r.variant ? gaVariant(m, r.variant) : null;
-      const label = variant?.label || `${r.police ? 'Police ' : ''}${m?.label || m?.name || r.model}`;
-      return [[spot, {...r, spot, label}]];
+      const ps = !!(r.policeSpec && !r.police && m?.policeSpec);   // a police spec replacement (1.60.0)
+      const {policeSpec: _ps, ...rest} = r;
+      const label = variant?.label || `${r.police ? 'Police ' : ''}${m?.label || m?.name || r.model}${ps ? ' (police spec)' : ''}`;
+      return [[spot, {...rest, spot, label, ...(ps ? {policeSpec: true} : {})}]];
     }));
     for (const [uid, sh] of Object.entries(g.shared || {})) if (sh.replace && !spotIds.has(sh.replace)) delete g.shared[uid];   // its car's spot is gone
     // a garage taken back out (REMOVING A GARAGE, #313) only while read() says it can be, with Experimental on
@@ -14792,6 +14796,7 @@
         + (c?.v?.heldBack && !rm && !rep ? `<p class="note warn ga-car-meta ga-held">${GA_HELD}</p>` : '')
         + (c?.pick && !c.pick.shared ? gaPickCallFlags(X, c.pick) : '')
         + (c?.v && !rm && !rep ? gaTrackerNote(s.file, c.v) : rep ? gaAddNote(rep.police) : c?.pick ? gaAddNote(c.pick.police) : '')
+        + (rep?.policeSpec ? `<p class="note ga-car-meta ga-pspec-note">${esc(GA_PSPEC_NOTE)}</p>` : '')
         + (c?.v && !rm && !rep ? ga3TrackerFix(s.file, c.v) : '');
       const panel = open ? gaCustomizePanel(s.file, c.v, o, sid) : '';
       const cls = c.pick || rep || dirtyCar ? 'is-new' : rm ? 'is-removing' : 'is-taken';
@@ -14803,7 +14808,7 @@
             ${badge ? `<div class="ga-vcard-badges">${badge}</div>` : ''}</div>
           <div class="ga-vcard-body">
             <div class="ga-vcard-title">${carName(so ? {label: so.name} : m)}${subLine}${gaM3d(m, so?.config ?? null)}</div>
-            ${rep ? `<div class="ga-repl-banner"><span class="vh">Will be replaced by</span>${ic('arrow-right', true)}${carName((rep.standout || rep.police) ? {label: rep.label} : repM || {label: rep.label || rep.model})}</div>` : ''}
+            ${rep ? `<div class="ga-repl-banner"><span class="vh">Will be replaced by</span>${ic('arrow-right', true)}${carName((rep.standout || rep.police || rep.policeSpec) ? {label: rep.label} : repM || {label: rep.label || rep.model})}</div>` : ''}
             ${meta}
             ${c?.v ? gaCarActions(s.file, c.v, o, sid) : c?.pick?.shared ? `<div class="ga-car-acts"><button class="btn small quiet" data-act="vsh-undo" data-uid="${esc(c.pick.shared.uid)}">${ic('restore')}Undo</button></div>`
               : c?.pick ? `<div class="ga-car-acts"><button class="btn small quiet" data-act="ga-remove" data-key="${esc(c.key)}">${ic('restore')}Undo</button></div>` : ''}
@@ -16122,8 +16127,9 @@
       look.experimental ? '<span class="wd-tag ga-tag--exp">Experimental</span>' : '',
       look.tested ? '<span class="wd-tag ga-tag--tested">Tested on a PS5</span>' : '<span class="wd-tag">Not tested yet</span>',
       picked ? `<span class="wd-tag ga-tag--picked">${esc(`${nf.format(picked)} picked`)}</span>` : ''].filter(Boolean).join('');
-    const repMode = !!(S.ga.replaceFor && S.ga.replaceFor.file === s.file);   // a replacement takes no police spec (garage.py)
-    const add = look.policeSpec ? `<button class="btn small" data-act="ga-add" data-id="${esc(look.model)}" data-pspec="1" ${can && !held && row && !repMode ? '' : 'disabled'}${held ? ' aria-describedby="gp-exp-note"' : ''} aria-label="${esc(`${T('Add')}: ${look.label}`)}">${ic('plus')}Add</button>`
+    // a police spec card swaps a parked car too (1.60.0; Discord, _sandyyshores_, 1.59.5: in Replace every police spec
+    // Add stayed greyed out): garage.py's replace takes "policeSpec" and writes it as the add does
+    const add = look.policeSpec ? `<button class="btn small" data-act="ga-add" data-id="${esc(look.model)}" data-pspec="1" ${can && !held && row ? '' : 'disabled'}${held ? ' aria-describedby="gp-exp-note"' : ''} aria-label="${esc(`${T('Add')}: ${look.label}`)}">${ic('plus')}Add</button>`
       : `<button class="btn small" data-act="ga-add" data-id="${esc(look.model)}" data-police="1"${look.variant ? ` data-variant="${esc(look.variant)}"` : ''} ${can && !held && row ? '' : 'disabled'}${held ? ' aria-describedby="gp-exp-note"' : ''} aria-label="${esc(`${T('Add')}: ${look.label}`)}">${ic('plus')}Add</button>`;
     return `<li class="ga-card gp-card${picked ? ' on' : ''}${sel ? ' is-sel' : ''}" id="gp-c-${esc(look.id)}">
       <div class="ga-card-media">${gaPic(m && {...m, pid: look.id}, 'ga-card-pic')}</div>
@@ -22736,16 +22742,17 @@
   // the model chosen while replacing a parked car: it goes into that car's spot in its place (the car is taken out and
   // this model added there by garage.py's replace). Replace and remove are one or the other on a spot.
   // A police row ("Police ’19 Buffalo") replaces with the police look, as it adds (1.48.0 dropped the look here and
-  // wrote the plain car)
-  function gaReplacePick(file, model, police = false, variant = '') {
+  // wrote the plain car). A police spec card (pspec) replaces with the model on its police spec, as its add (1.60.0)
+  function gaReplacePick(file, model, police = false, variant = '', pspec = false) {
     const rf = S.ga.replaceFor;
     if (!rf || rf.file !== file) return false;
     const m = gaIndex(S.garage[file]).byId.get(model);
     if (!m) return false;
-    const pv = police && variant ? gaVariant(m, variant) : null;
-    const g = gaDraft(file), pol = !!(pv || (police && m.policeLook));
-    g.replace[rf.spot] = {spot: rf.spot, ident: rf.ident, model, label: pv ? pv.label : `${pol ? 'Police ' : ''}${m.label || m.name || model}`,
-      ...(pol ? {police: true} : {}), ...(pv ? {variant: pv.id} : {})};
+    const ps = !!(pspec && m.policeSpec);
+    const pv = !ps && police && variant ? gaVariant(m, variant) : null;
+    const g = gaDraft(file), pol = !ps && !!(pv || (police && m.policeLook));
+    g.replace[rf.spot] = {spot: rf.spot, ident: rf.ident, model, label: pv ? pv.label : `${pol ? 'Police ' : ''}${m.label || m.name || model}${ps ? ' (police spec)' : ''}`,
+      ...(pol ? {police: true} : {}), ...(pv ? {variant: pv.id} : {}), ...(ps ? {policeSpec: true} : {})};
     delete g.remove[rf.spot];
     S.ga.replaceFor = null;
     gaTidy(file);
@@ -22907,7 +22914,7 @@
       if (a.standout || /:ambient:/.test(a.spot || '') || (m && m.tag === 'garage_unseen' && !m.special && !a.police) || gaBare(m) || (m?.editionMissing && !a.edition) || gaPickExp(X, a)) delete g.add[k];
       else if (a.edition && (G.editionCars || []).find(e => e.model === a.model)?.experimental) delete g.add[k];
     }
-    for (const [spot, r] of Object.entries(g.replace || {})) { const m = X.byId.get(r.model); if (gaBare(m) || m?.editionMissing || gaPickExp(X, r) || (m && m.tag === 'garage_unseen' && !m.special && !r.police)) delete g.replace[spot]; }
+    for (const [spot, r] of Object.entries(g.replace || {})) { const m = X.byId.get(r.model); if (gaBare(m) || m?.editionMissing || gaPickExp(X, r) || (m && m.tag === 'garage_unseen' && !m.special && !r.police && !r.policeSpec)) delete g.replace[spot]; }
     g.mods = {}; g.swaps = {}; g.mm = {}; g.sirens = {}; g.owners = {}; g.moves = []; g.unown = {};
     for (const [k, on] of Object.entries(g.specs || {})) if (on && !(G.vehicles || []).find(v => v.key === k)?.specTested) delete g.specs[k];
     // a tracker taken out of a car in a safehouse's parking (garage.py REMOVE TRACKER 1.56.0: experimental there)
@@ -22930,7 +22937,7 @@
       const pv = a.police && a.variant ? gaVariant(X.byId.get(a.model), a.variant) : null;
       return {label: `Vehicle added: ${gaStandout(X, a)?.name || name(a.model)}${pv ? ` (${pv.label}, police look)` : a.police ? ' (police look)' : ''}${a.policeSpec ? ' (police spec)' : ''}${a.spot || a.at ? ` (${prop(pid)}${x === 'ambient' ? ', outside parking' : ''}, spot ${Number(y ?? x) + 1})` : ''}${a.siren && 'bar' in a.siren ? `, roof light bar ${(G.sirens?.options || []).find(o => o.hash === a.siren.bar)?.name || 'none'}` : ''}${a.owner ? `, registered to ${gaOwnerLabel(a.owner)}` : ''}${a.slotModel ? `, called with ScooterBrothers as ${name(a.slotModel)}${a.armed ? ', armed' : ''} (experimental)` : ''}`, value: '', newValue: (a.spot ? 'added' : 'first free spot') + plate(a)};
     }), ...rems.map(r => ({label: `Vehicle removed: ${r.label || r.ident}`, value: r.from || 'parked', newValue: 'removed'})),
-    ...reps.map(r => ({label: `Vehicle replaced: ${carAt(r.spot)}`, value: carAt(r.spot), newValue: `${name(r.model)}${r.police && r.variant ? ` (${gaVariant(X.byId.get(r.model), r.variant)?.label || r.variant}, police look)` : r.police ? ' (police look)' : ''}`})),
+    ...reps.map(r => ({label: `Vehicle replaced: ${carAt(r.spot)}`, value: carAt(r.spot), newValue: `${name(r.model)}${r.police && r.variant ? ` (${gaVariant(X.byId.get(r.model), r.variant)?.label || r.variant}, police look)` : r.police ? ' (police look)' : r.policeSpec ? ' (police spec)' : ''}`})),
     ...Object.values(g.shared || {}).map(x => {                       // shared cars (vehicleshare.py)
       const [pid, a2, b2] = (x.spot || '').split(':');
       const where = x.spot ? ` (${prop(pid)}${a2 === 'ambient' ? ', outside parking' : ''}, spot ${Number(b2 ?? a2) + 1})` : ` in place of ${x.replaceLabel || carAt(x.replace)}`;
@@ -29390,7 +29397,7 @@
       if (a === 'ga-add') {
         if (S.ga.replaceFor && S.ga.replaceFor.file === s.file) {
           const spot = S.ga.replaceFor.spot;
-          gaReplacePick(s.file, b.dataset.id, b.dataset.police === '1', b.dataset.variant || '');
+          gaReplacePick(s.file, b.dataset.id, b.dataset.police === '1', b.dataset.variant || '', b.dataset.pspec === '1');
           S.ga.sub = 'mine'; S.ga.garageKey = ''; S.ga.mineQ = '';
           gaRender();
           const li = document.getElementById(gaSid(spot));
