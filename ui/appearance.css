@@ -265,6 +265,9 @@
 :root[data-text-size] .tp-level span { white-space: normal; }
 /* the section bar's All tasks and the save's name: the name goes under All tasks when both don't fit (pt-BR) */
 :root[data-text-size] .en-row { flex-wrap: wrap; row-gap: var(--sg-space-1); }
+/* Completion's "x of y" under a card's title and Money's "Why money might not show" heading wrap (Turkish) */
+:root[data-text-size] .cp3-of { white-space: normal; }
+:root[data-text-size] .mg3-limits h3 { flex-wrap: wrap; }
 @media (max-width: 600px) {
   /* from 150% a phone has room for a few words a line: the Edit step's task cards put their icon above the title
      instead of beside it (the arrow is only a picture: the whole card is the button), and Play as's button keeps
