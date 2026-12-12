@@ -3309,7 +3309,9 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 .from-to dt { color: var(--sg-text-3); font-size: var(--sg-text-small); }
 .from-to dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .return-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem var(--sg-space-4); }
-.return-note > span { flex: 1 1 20rem; }
+.return-note > span, .return-note > .rn-text { flex: 1 1 20rem; }
+.return-note .rn-text { display: grid; gap: .35rem; }
+.return-note .rn-text p { margin: 0; }
 .callout.recovered, .callout.snapshot { margin: calc(-1 * var(--sg-space-3)) 0 var(--sg-space-5); }
 .stack > .callout.snapshot { margin: 0; }
 @media (max-width: 600px) {

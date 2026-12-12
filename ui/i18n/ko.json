@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "사격장 치트는 메달과 함께 와요: 브론즈 25개에 Max Ammo, 실버 25개에 Infinite Ammo, 골드 25개에 No Reload, 게임이 해금하는 방식 그대로 해금돼요.",
 "{0} of {1} range cheats unlocked in this save.": "이 세이브에서 해금된 사격장 치트: {1}개 중 {0}개.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "이 세이브의 메달로 더 많은 치트를 얻었어요: 완료하기나 다시 적용으로 해금해요.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "사격장 치트가 해금되지 않았어요: 세이브의 치트 목록이 Save Garage가 아는 형식이 아니에요"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "사격장 치트가 해금되지 않았어요: 세이브의 치트 목록이 Save Garage가 아는 형식이 아니에요",
+"Your edited save is safe on this computer.": "편집한 세이브는 이 컴퓨터에 안전하게 있어요.",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "PS5에 넣으려면 Save Garage가 먼저 PS5에서 한 번 다운로드해야 해요. GarlicSaves 웹사이트에서 받은 것 같은 복호화된 세이브 파일에는 세이브만 들어 있어요. PS5는 자기 세이브 사본 안에서만 세이브를 다시 받는데, 그 사본은 다운로드로 생겨요. 다운로드해도 편집 내용은 바뀌지 않아요.",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "아래에서 PS5에서 다운로드하거나 이전 다운로드를 여세요. 그러면 파일이 거기 있는 같은 세이브나 고른 세이브를 대신해요.",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "아래에서 PS5를 찾으세요. 돌려보내지 않은 최근 다운로드가 있으면 자동으로 열리고, 파일이 거기 있는 같은 세이브를 대신해요.",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "Save Garage가 먼저 이 세이브의 PS5 사본을 복호화해요. 파일이 그 안에 들어가야 PS5가 다시 받아요. 파일과 편집 내용은 그대로예요.",
+"Your file goes in as soon as this save is decrypted.": "이 세이브가 복호화되면 바로 파일이 들어가요.",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "보내려면 PS5에서 한 번 다운로드해야 해요. PS5는 자기 세이브 사본 안에서만 세이브를 다시 받아요. 다운로드가 없으면 다음 단계에서 하고, 편집 내용은 그대로예요.",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "다운로드의 그 세이브는 아직 복호화되지 않았어요. Save Garage가 지금 복호화하고 있어요. 파일과 편집 내용은 그대로예요.",
+"That save is still being decrypted": "그 세이브는 아직 복호화 중이에요",
+"Wait until the save shows its mission name.": "세이브에 미션 이름이 나올 때까지 기다리세요.",
+"Choose Use your file in this save again.": "이 세이브에 내 파일 사용을 다시 고르세요."
 }

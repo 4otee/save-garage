@@ -519,6 +519,8 @@
     recovery_import_failed: 'Your file couldn’t be checked once it was in the save, so nothing changed. Try again.',
     recovery_interrupted: 'Putting your file into the save was stopped, so nothing changed.',
     bad_slot: 'That save isn’t there any more. Reload the page, then choose again.',
+    // 1.60.0 (importsend-160): the save of the download a file goes into isn't decrypted yet; the engine starts its decrypt
+    recover_not_decrypted: 'That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.',
     delete_failed: 'Could not delete that item right now. Close anything using it and try again.',
     selection_changed: 'What’s open here changed, in another tab or after a restart. Reload the page, then try again.',
     // an encrypted PS5 save (jailbroken PS5 or no Data Transfer; engine/encsave.py)
@@ -904,6 +906,7 @@
     recovery_import_failed: {title: 'Your file couldn’t be put into the save', why: ERR.recovery_import_failed, steps: ['Try again.']},
     recovery_interrupted: {tone: 'warn', title: 'Putting your file into the save was stopped', why: ERR.recovery_interrupted, steps: ['Try again.']},
     bad_slot: {tone: 'warn', title: 'That save isn’t there any more', why: ERR.bad_slot, steps: ['Reload the page.', 'Choose the save again.']},
+    recover_not_decrypted: {tone: 'warn', title: 'That save is still being decrypted', why: ERR.recover_not_decrypted, steps: ['Wait until the save shows its mission name.', 'Choose Use your file in this save again.']},
     selection_changed: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
     no_slot: {tone: 'warn', title: 'What’s open here changed', why: 'Another tab, or a restart of Save Garage, changed what is open.', steps: ['Reload the page.', 'Try again.']},
     delete_failed: {title: 'That couldn’t be deleted', why: 'Another program may be using it.', steps: ['Close anything that uses it, such as a folder window.', 'Try again.']},
@@ -1762,7 +1765,7 @@
     const sig = slotsSig(st), revs = slotRevs(st);
     if (prevJob && prevJob !== jobKey && job.kind === 'recover' && job.status === 'done') {
       S.journeyFrom = otherPlatform(returnFrom) ? returnFrom : null;      // a save from another platform: its last step is Send back
-      returnFile = null; returnTarget = null; returnFrom = null;
+      returnFile = null; returnTarget = null; returnFrom = null; returnAwait = null;
     }
     if (sig !== S.sig || revsChanged(S.revs, revs)) {   // new download (or a save in it changed): forget per-save data
       S.copyOpen = false; S.copyTo = {}; S.deleted = false;
@@ -1792,10 +1795,14 @@
     }
     if (returnFile && !st.localEdit && sig !== S.returnSession) {
       S.returnSession = sig;
-      returnTarget = st.slots?.find(x => x.inner === returnFile.name)?.file || null;
+      const t = st.slots?.find(x => x.inner === returnFile.name);
+      returnTarget = t?.file || null;
       if (returnTarget) S.slot = returnTarget;
+      // 1.60.0: shown, so decrypted (a save not decrypted yet read "Decrypting this save…" with nothing decrypting it)
+      if (t && pendingDec(t) && st.paired && !mustSignIn(st)) setTimeout(() => decryptSlot(t.file), 0);
     }
     S.state = st;
+    returnAwaited(st);
     pbDataFolder = st.dataFolder || null;
     window.SGPlatformChoice.setSupported(st.xboxCloud?.supported === true);
     window.SGXboxFlow.update(st);
@@ -2453,6 +2460,12 @@
   let returnFile = null;                     // an edited file on its way to a PS5 (Send to PS5), as a File
   let returnTarget = null;                   // the save of the open download it replaces
   let returnFrom = null;                     // the platform that file came from (state.platform.source), for the steps
+  // 1.60.0 (importsend-160): the save of the download the file goes into while it is still being decrypted (decrypt on
+  // demand, 1.56.0): the file goes in by itself once it is. Until then the page asked to put the file into a save that
+  // wasn't decrypted yet (bad_slot, "That save isn't there any more") and showed "Decrypting this save…" for a save
+  // nothing was decrypting, so a player sending a decrypted file (one from the GarlicSaves website) took it for a
+  // request to decrypt their file again.
+  let returnAwait = null;
   let pendingReturnAfterSave = false;        // auto-continue into Send to PS5 once local edits finish saving
 
   // what the picker's last action came to, in the page rather than only in a toast: an error, or what to do next
@@ -2501,7 +2514,13 @@
   // find where to open a VIctory, Xbox or Whiplash save any more. It opens the fold and brings it into view.
   const localButton = () => onThisComputer() ? `<button type="button" class="btn" data-act="open-local-pick" aria-describedby="olp-d">${ic('pc')}Open a save on this computer</button><span class="note olp-d" id="olp-d">A VIctory, Xbox or Whiplash save, a decrypted file, or an earlier download.</span>` : '';
   // an edited file waiting for a download of its PS5 to go back in (Send to PS5, with no download open)
-  const returnNote = () => `<div class="callout info return-note"><span><span>${slotLabel(returnFile.name)}</span>: <span>${S.state?.console ? 'Your save is ready to send to your PS5. Download from it below, or open an earlier download, then choose the save your file replaces.' : 'Your save is ready to send to your PS5. Find your PS5 below: a recent download from it that wasn’t sent back opens by itself.'}</span></span>
+  // 1.60.0 (importsend-160): what the file lacks, and that the download it needs keeps the edits. A decrypted file (one
+  // from the GarlicSaves website, Export the file, another platform's) is the save alone: the PS5 takes a save back only
+  // in its own Data Transfer copy of the saves (lib/, the download's entry), into which the file goes, encrypted again
+  // from that save's own folder (sce_sys/param.sfo, chives.dat) for the PS5 account. No file can bring that copy along.
+  const returnNote = () => `<div class="callout info return-note"><div class="rn-text"><p><strong><span>${slotLabel(returnFile.name)}</span>: <span>Your edited save is safe on this computer.</span></strong></p>
+      <p>To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.</p>
+      <p>${S.state?.console ? 'Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.' : 'Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.'}</p></div>
       <button class="link" type="button" data-act="return-cancel">Cancel</button></div>${journey('pick', otherPlatform(returnFrom) ? returnFrom : 'ps5', true)}`;
 
   // the picker's list: the latest download, then earlier ones, the copies recovered into them and the saves edited on this
@@ -2996,7 +3015,7 @@
       // decrypted file of Export the file is not what the game reads there, so the page says so.
       const image = slot === 'SARC0015' ? 'sdimg_sce_sdmemory' : 'sdimg_SAVEDATA' + slot, inner = slot === 'SARC0015' ? 'memory.dat' : slot;
       return `${otherPlatform(src) ? `<p class="plat-risk">${riskTag('caution')}<span>An Xbox Autosave has been loaded on a jailbroken PS5 through Garlic Manager. Sending one with Data Transfer hasn’t been tested yet.</span></p>${journey('pick', src)}`
-          : '<p class="detail">Send your edited save straight to your PS5 (any unsaved edits are saved first), or export the file.</p>'}
+          : '<p class="detail">Send your edited save straight to your PS5 (any unsaved edits are saved first), or export the file.</p><p class="note">Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.</p>'}
         <div class="row"><button class="btn primary" type="button" data-act="local-return">${ic('send', 1)}Send to PS5</button>
           <button class="btn" type="button" data-act="local-export">${ic('download')}Export the file</button></div>
         <details class="other-save" data-keep="ps5Garlic" ${S.keep.ps5Garlic ? 'open' : ''}><summary>${ic('chevron-down')}Jailbroken PS5 with Garlic Manager</summary>
@@ -3119,8 +3138,24 @@
     if (!returnFile || !st?.hasSession || !st.paired || mustSignIn(st) || running() || otherPlatform(returnFrom)) return false;
     const exact = (st.slots || []).find(x => x.inner === returnFile.name);
     if (!exact) return false;
+    if (pendingDec(exact)) { returnWait(exact.file); return true; }
     recoverIntoSlot(returnFile, exact, st.selectionId);
     return true;
+  }
+  // the save the file goes into isn't decrypted yet: decrypt it (its own folder is what the file goes into, and what is
+  // encrypted again for the PS5), then the file goes in by itself (returnAwaited, from onState)
+  function returnWait(file) {
+    returnAwait = file; returnTarget = file;
+    decryptSlot(file);
+    S.mainKey = ''; renderMain();
+  }
+  function returnAwaited(st) {
+    if (!returnAwait) return;
+    const t = returnFile && !st.localEdit ? (st.slots || []).find(x => x.file === returnAwait) : null;
+    if (!t) { returnAwait = null; return; }               // closed, cancelled, or the save couldn't be read (state.skipped)
+    if (pendingDec(t) || running()) return;
+    returnAwait = null;
+    setTimeout(() => { const x = slotOf(t.file); if (returnFile && x && !pendingDec(x) && !running()) recoverIntoSlot(returnFile, x, S.state.selectionId); }, 0);
   }
   // a decrypted file open on its own (localEdit): export it, send it to a PS5 in a save of one of its downloads, or close it
   async function localFileAction(action) {
@@ -3146,7 +3181,7 @@
       // the file waits from now: a poll that comes back before the close's own answer finds it already
       returnFile = action === 'local-return' ? file : null;
       returnFrom = action === 'local-return' ? st.platform?.source || null : null;
-      S.returnSession = null; returnTarget = null;
+      S.returnSession = null; returnTarget = null; returnAwait = null;
       let next;
       try { next = await api('/api/local-close', {selectionId: st.selectionId}); } catch (e) { returnFile = null; throw e; }
       if (action === 'local-return' && !next.console) {
@@ -3320,7 +3355,8 @@
       <dl class="from-to"><div><dt>Your file</dt><dd><span>${slotLabel(returnFile.name)}</span> <span data-no-i18n>(${esc(returnFile.name)})</span></dd></div>
         <div><dt>Replaces</dt><dd>${target ? `<span>${slotLabel(target.inner)}</span>${slotIdTag(target)}: <span data-no-i18n>${esc(missionName(target))}</span>${noteTag(target)}` : '<span>Choose a save above.</span>'}</dd></div></dl>
       ${cross ? '<div class="callout">This moves progress between the Autosave and a manual save. Continue in the game loads the Autosave.</div>' : ''}
-      <div class="row"><button class="btn${first ? ' primary' : ''}" data-act="attach-local" ${!target || running() ? 'disabled' : ''}>${ic('send', 1)}Use your file in this save</button>
+      ${target && pendingDec(target) ? `<div class="callout info return-dec"><span>Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.</span>${returnAwait === target.file ? ' <span>Your file goes in as soon as this save is decrypted.</span>' : ''}</div>` : ''}
+      <div class="row"><button class="btn${first ? ' primary' : ''}" data-act="attach-local" ${!target || running() || returnAwait === target?.file ? 'disabled' : ''}>${ic('send', 1)}Use your file in this save</button>
         <button class="btn quiet" data-act="return-cancel">Cancel</button></div>
       ${jobBox('recover')}</section>`;
   }
@@ -4145,6 +4181,7 @@
           <span class="k">${slotTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
     if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}
+      ${returnFile ? returnPanel(s) : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
@@ -28375,10 +28412,11 @@
     if (a === 'plat-send') { platOpenForSend(Number(b.dataset.save)); return; }
     if (a === 'keys-fetch' || a === 'keys-forget') { keysAction(a === 'keys-fetch' ? 'fetch' : 'forget'); return; }
     if (a === 'plat-export') { platExport(b.dataset.where); return; }
-    if (a === 'return-cancel') { returnFile = null; returnTarget = null; returnFrom = null; S.sendIntent = false; pickSay(null); S.mainKey = ''; renderMain(); renderPending(); return; }
+    if (a === 'return-cancel') { returnFile = null; returnTarget = null; returnFrom = null; returnAwait = null; S.sendIntent = false; pickSay(null); S.mainKey = ''; renderMain(); renderPending(); return; }
     if (a === 'attach-local' && returnFile) {
       if (mustSignIn(S.state)) { goSignIn('edit'); return; }
       const target = slotOf(returnTarget);
+      if (target && pendingDec(target)) { returnWait(target.file); return; }    // decrypted first, then it goes in (1.60.0)
       if (target) recoverIntoSlot(returnFile, target, S.state.selectionId);
       return;
     }

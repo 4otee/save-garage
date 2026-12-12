@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "射撃場のチートはメダルと一緒に解除されます：ブロンズ25個でMax Ammo、シルバー25個でInfinite Ammo、ゴールド25個でNo Reload。ゲームと同じ方法で解除します。",
 "{0} of {1} range cheats unlocked in this save.": "このセーブで解除済みの射撃場チート：{0}/{1}。",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "このセーブのメダルで、さらにチートが解除できます：「完了にする」か「もう一度適用」で解除します。",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "射撃場のチートは解除されませんでした：セーブのチート一覧がSave Garageの知っている形式ではありません"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "射撃場のチートは解除されませんでした：セーブのチート一覧がSave Garageの知っている形式ではありません",
+"Your edited save is safe on this computer.": "編集したセーブはこのコンピューターに安全に保存されています。",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "PS5に入れるには、Save GarageはまずPS5から一度ダウンロードする必要があります。GarlicSavesのウェブサイトから入手したものなど、復号済みのセーブファイルにはセーブ本体しかありません。PS5はセーブを自分のセーブのコピーの中でしか受け取らず、そのコピーはダウンロードで手に入ります。ダウンロードしても編集内容は変わりません。",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "下でPS5からダウンロードするか、以前のダウンロードを開いてください。その後、ファイルがそこにある同じセーブか、選んだセーブを置き換えます。",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "下でPS5を探してください。送り返していない最近のダウンロードがあれば自動で開き、ファイルがそこにある同じセーブを置き換えます。",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "Save Garageは、まずPS5にあるこのセーブのコピーを復号します。ファイルをその中に入れることで、PS5が受け取れるようになります。ファイルと編集内容はそのままです。",
+"Your file goes in as soon as this save is decrypted.": "このセーブの復号が終わり次第、ファイルが入ります。",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "送信にはPS5からのダウンロードが一度必要です。PS5はセーブを自分のセーブのコピーの中でしか受け取りません。ダウンロードがない場合は次のステップで行います。編集内容はそのままです。",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "ダウンロードのこのセーブはまだ復号されていません。Save Garageが今復号しています。ファイルと編集内容はそのままです。",
+"That save is still being decrypted": "このセーブはまだ復号中です",
+"Wait until the save shows its mission name.": "セーブにミッション名が表示されるまで待ってください。",
+"Choose Use your file in this save again.": "もう一度「このセーブデータをファイルで置き換える」を選んでください。"
 }
