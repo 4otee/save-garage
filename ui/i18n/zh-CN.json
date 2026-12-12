@@ -9746,5 +9746,8 @@
 "NPC piece": "NPC 部件",
 "Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "其他角色服装部件的代码现在也有名称，并显示谁在穿以及适合谁的身体。有玩家把一件 NPC 部件和角色自己的衣服混搭进服装，在游戏中显示了出来，但只由 NPC 部件组成的服装会是空的。打开服装编辑器的实验性选项“允许游戏未给予的物品”后，可以通过代码添加。",
 "Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "要把它添加到这个槽位，请打开高级选项中的“允许游戏未给予的物品”。",
-"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "要把它添加到这个槽位，请先在“衣柜和装备”顶部打开实验性选项，再打开高级选项中的“允许游戏未给予的物品”。"
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "要把它添加到这个槽位，请先在“衣柜和装备”顶部打开实验性选项，再打开高级选项中的“允许游戏未给予的物品”。",
+"Confirmed on PS5 (community)": "已在 PS5 上确认（社区）",
+"Load the edited slot from Load Game to see it": "从“读取游戏”载入编辑过的存档位即可看到",
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "按 PS5 上确认的样子整体写入：Niko 的脸、眼镜、裤子和鞋子，配 Jason 自己的 T 恤。"
 }

@@ -9743,5 +9743,8 @@
 "NPC piece": "NPC 아이템",
 "Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "다른 캐릭터의 의상 아이템 코드에도 이름이 붙고, 누가 입는지와 어느 체형에 맞는지도 표시됩니다. 한 플레이어가 캐릭터 본인의 옷과 섞은 의상에 넣어 게임에서 보이게 했지만, NPC 아이템만으로 된 의상은 비어 있게 됩니다. 의상 편집기의 실험적 옵션 “게임이 주지 않은 아이템 허용”을 켜면 코드로 추가할 수 있습니다.",
 "Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "이 슬롯에 추가하려면 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요.",
-"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "이 슬롯에 추가하려면 옷장과 장비 맨 위의 실험적 옵션을 켠 다음, 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요."
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "이 슬롯에 추가하려면 옷장과 장비 맨 위의 실험적 옵션을 켠 다음, 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요.",
+"Confirmed on PS5 (community)": "PS5에서 확인됨 (커뮤니티)",
+"Load the edited slot from Load Game to see it": "보려면 수정한 슬롯을 게임 불러오기에서 불러오세요",
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5에서 확인된 그대로 한꺼번에 기록합니다: Niko의 얼굴, 안경, 바지, 신발과 Jason 자신의 티셔츠."
 }

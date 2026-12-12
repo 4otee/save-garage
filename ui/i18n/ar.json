@@ -9743,5 +9743,8 @@
 "NPC piece": "قطعة NPC",
 "Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "تظهر أسماء رموز قطع أزياء الشخصيات الأخرى أيضًا، مع من يرتديها والجسم الذي تناسبه. نجح أحد اللاعبين في إظهار واحدة في اللعبة بمزجها في زي مع ملابس الشخصية نفسها، لكن الزي المكوّن من قطع NPC فقط يظهر فارغًا. يضيف محرر الأزياء قطعة كهذه عبر رمزها عند تشغيل خياره التجريبي «السماح بقطع لم تمنحها اللعبة».",
 "Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "شغِّل «السماح بقطع لم تمنحها اللعبة» ضمن الخيارات المتقدمة لإضافتها إلى هذه الخانة.",
-"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "شغِّل الخيارات التجريبية أعلى قسم خزانة الملابس والعتاد، ثم «السماح بقطع لم تمنحها اللعبة» ضمن الخيارات المتقدمة، لإضافتها إلى هذه الخانة."
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "شغِّل الخيارات التجريبية أعلى قسم خزانة الملابس والعتاد، ثم «السماح بقطع لم تمنحها اللعبة» ضمن الخيارات المتقدمة، لإضافتها إلى هذه الخانة.",
+"Confirmed on PS5 (community)": "مؤكَّد على PS5 (المجتمع)",
+"Load the edited slot from Load Game to see it": "حمّل الخانة المعدّلة من تحميل اللعبة لتراه",
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "يُكتب كاملًا كما تأكّد على PS5: وجه Niko ونظارته وبنطاله وحذاؤه مع قميص Jason الخاص."
 }

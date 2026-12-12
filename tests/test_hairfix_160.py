@@ -142,7 +142,9 @@ class Looks(unittest.TestCase):
         self.assertEqual(rows(out), rows(b))
         for pid in ('mandy', 'andy'):
             self.assertFalse(L.cuts_style('lucia', L.PRESETS[('lucia', pid)], ['face', 'body']))
-        self.assertFalse(L.cuts_style('jason', L.PRESETS[('jason', 'hitman')], list(L.PARTS)))   # a community save's
+        # 1.60.0 (nikolook): Niko Bellic is now the recipe confirmed on a PS5, which takes Jason's row out (until then
+        # a community save's look that kept it)
+        self.assertTrue(L.cuts_style('jason', L.PRESETS[('jason', 'hitman')], list(L.PARTS)))
         self.assertTrue(L.cuts_style('jason', L.PRESETS[('jason', 'cal')], ['hair']))
 
     def test_a_row_naming_the_looks_hair_stays(self):

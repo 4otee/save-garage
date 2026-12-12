@@ -9743,5 +9743,8 @@
 "NPC piece": "NPC パーツ",
 "Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "他のキャラクターのコーデパーツのコードにも名前が付き、誰が着ているか、どの体型に合うかがわかります。あるプレイヤーは、キャラクター自身の服と組み合わせたコーデに入れて、ゲーム内で表示させることができましたが、NPC パーツだけのコーデは空になります。衣装エディターの実験的な「ゲームが与えていないアイテムを許可」をオンにすると、コードから追加できます。",
 "Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "このスロットに追加するには、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。",
-"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "このスロットに追加するには、ワードローブと装備の上部にある実験的なオプションをオンにしてから、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。"
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "このスロットに追加するには、ワードローブと装備の上部にある実験的なオプションをオンにしてから、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。",
+"Confirmed on PS5 (community)": "PS5で確認済み（コミュニティ）",
+"Load the edited slot from Load Game to see it": "確認するには、編集したスロットを「ゲームをロード」から読み込んでください",
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5で確認されたとおり、まとめて書き込みます：Nikoの顔、メガネ、ズボン、靴に、Jason自身のTシャツ。"
 }
