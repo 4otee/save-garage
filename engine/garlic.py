@@ -486,6 +486,25 @@ class Challenged(Unavailable):
         self.status = status
 
 
+class UploadFailed(Unavailable):
+    """GitHub #363 (1.59.6): GarlicSaves' upload API (a save in parts, Garlic._upload_chunks) didn't take the save: an
+    answer it has no other meaning for (HTTP 400, 409 after a fresh start, any other 4xx), or no upload ID. That is
+    GarlicSaves' side, not the save's, the key's or this computer's, so it is an Unavailable (RETRYABLE: the backup
+    service gets the job; engine/app.py ends a job with garlic_unavailable), never "internal". Its text is the HTTP
+    status (or what was missing) only, never the server's words."""
+
+    def __init__(self, status, what=None):
+        GarlicError.__init__(self, "GarlicSaves' upload didn't take the save (%s)" % (what or 'HTTP %d' % status))
+        self.status = status
+
+
+class UploadConflict(UploadFailed):
+    """GitHub #363: GarlicSaves answered a request of a chunked upload with a 409 (the upload is in a state that conflicts
+    with the request: its ID expired, or it already has the part) or a 404/410 (no such upload any more), and that
+    request's own earlier try can't explain it. _upload_chunks starts the whole upload once more with a fresh init; a
+    second one is raised as it is (an UploadFailed)."""
+
+
 REACH_PATH = '/api/v1/stats'     # what reachable() asks (1.59.4): part of the API, public, no key
 
 
@@ -1726,8 +1745,13 @@ class Garlic:
         DOWN_WAITS between (on_trouble hears a 5xx or no answer, so FailoverGarlic's backup may step in); a 429 while
         holding (holds()) is waited out and doesn't count as a try, else it raises RateLimited; any other refusal
         (GarlicRefused) raises at once. curl exit 26 (it couldn't read the part, `part`) is a LocalFileError, never sent
-        again. Returns the answer's JSON object ({} for a 2xx with none)."""
-        attempt, last = 0, None
+        again. Returns the answer's JSON object ({} for a 2xx with none).
+        GitHub #363 (1.59.6): a 409 to a part (`part`) whose earlier try got no answer, was cut or got a 5xx means
+        GarlicSaves has that part already (that try reached it; its answer was lost): it counts as sent ({}). Any other
+        409, or a 404 or 410 (no such upload), raises UploadConflict at once (_upload_chunks starts again once). A 400
+        and any other answer that isn't a 2xx are UploadFailed (an Unavailable, so the backup can take the job), the
+        400 at once, the rest after DOWN_TRIES tries: no upload error is ever "internal"."""
+        attempt, last, unanswered = 0, None, False
         while True:
             self._stopped(stop)
             while self.limited():
@@ -1737,11 +1761,18 @@ class Garlic:
                                                    **({'data': data} if data is not None else {}), **({'cwd': cwd} if cwd else {}))
                 if _challenge(status, headers):
                     raise Challenged(status)
-                self._refusal(status, headers, body)
+                if status == 409 and part is not None and unanswered:
+                    return {}                   # this part's earlier try reached GarlicSaves; its answer was lost
+                if status in (404, 409, 410):
+                    raise UploadConflict(status)
+                try:
+                    self._refusal(status, headers, body)
+                except BadRequest:
+                    raise UploadFailed(status) from None
                 if 500 <= status <= 599:
                     raise Unavailable(status)
                 if not 200 <= status < 300:
-                    raise GarlicError('GarlicSaves upload: HTTP %d' % status)
+                    raise UploadFailed(status)
                 try:
                     j = json.loads(body) if body.strip() else {}
                 except ValueError:
@@ -1750,14 +1781,22 @@ class Garlic:
             except NetworkError as e:
                 if e.exit == 26 and part is not None:
                     raise LocalFileError(26, os.fspath(part), e.stderr) from None
-                last = e
+                last, unanswered = e, True
             except RateLimited:
                 if not self.holds():
                     raise
                 self._wait_limit(t0, stop, on_trouble, on_progress)
                 continue
-            except GarlicRefused:
+            except (GarlicRefused, UploadConflict):
                 raise
+            except UploadFailed as e:
+                if e.status == 400:             # the same request would only be refused again
+                    raise
+                last = e
+            except Challenged as e:             # Cloudflare's check: the request never reached GarlicSaves
+                last = e
+            except Unavailable as e:            # a 5xx: GarlicSaves may have taken the part all the same
+                last, unanswered = e, True
             except GarlicError as e:
                 last = e
             attempt += 1
@@ -1773,7 +1812,9 @@ class Garlic:
         towards the same wait the user allows. Each part is written to a folder of its own in the temporary folder and
         given to curl as curl_file says (on Windows by its plain ASCII name, from that folder, so a user folder with
         other letters can't stop curl reading it); the folder is removed when the upload ends, however it ends (Cancel
-        too). on_progress hears 'sending' after each part, with the bytes sent so far (sent) and the save's size."""
+        too). on_progress hears 'sending' after each part, with the bytes sent so far (sent) and the save's size.
+        This is one go (init, every part, complete); _upload_chunks after _submit (GitHub #363) starts it again once
+        on a conflict."""
         init = self._upload_step(
             ['-X', 'POST', self.server + '/api/upload/init',
              '-H', 'Content-Type: application/json', '-H', 'Accept: application/json'],
@@ -1781,7 +1822,7 @@ class Garlic:
             data=json.dumps({'filename': filename, 'total_size': size, 'chunk_size': self.CHUNK_SIZE}))
         upload_id = init.get('upload_id')
         if not isinstance(upload_id, str) or not self.UPLOAD_ID.fullmatch(upload_id):
-            raise GarlicError('GarlicSaves upload: no upload ID')
+            raise UploadFailed(200, 'no upload ID')
         base = self.server + '/api/upload/' + upload_id
         folder = tempfile.mkdtemp(prefix='sg-upload-')
         try:
@@ -1866,6 +1907,22 @@ class Garlic:
                 on_trouble(last)
             self._pause(self.DOWN_WAITS[min(attempt - 1, len(self.DOWN_WAITS) - 1)], stop)
         raise last
+
+    _upload_go = _upload_chunks
+
+    def _upload_chunks(self, file_path, filename, size, t0, stop=None, on_trouble=None, on_progress=None, *more, **kw):
+        """GitHub #363 (1.59.6): the upload as _upload_go (the first _upload_chunks, above) sends it, started again once,
+        with a fresh init, when GarlicSaves answers one of its requests with a conflict (UploadConflict: a 409 that the
+        request's own earlier try can't explain, or no such upload); on_trouble hears it, so the backup may step in
+        meanwhile. A second one is raised: an Unavailable, so the backup service gets the job. Any further arguments go
+        to _upload_go as given."""
+        go = (file_path, filename, size, t0, stop, on_trouble, on_progress) + more
+        try:
+            return self._upload_go(*go, **kw)
+        except UploadConflict as e:
+            if on_trouble:
+                on_trouble(e)
+            return self._upload_go(*go, **kw)
 
     # 1.59.1: a finished job's download is tried more often, and waited for longer, than a status check: GarlicSaves has
     # done the job, so giving up on the download throws away a result that is there (players saw "done" on GarlicSaves'
