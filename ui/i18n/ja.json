@@ -9743,5 +9743,19 @@
 "NPC piece": "NPC パーツ",
 "Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "他のキャラクターのコーデパーツのコードにも名前が付き、誰が着ているか、どの体型に合うかがわかります。あるプレイヤーは、キャラクター自身の服と組み合わせたコーデに入れて、ゲーム内で表示させることができましたが、NPC パーツだけのコーデは空になります。衣装エディターの実験的な「ゲームが与えていないアイテムを許可」をオンにすると、コードから追加できます。",
 "Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "このスロットに追加するには、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。",
-"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "このスロットに追加するには、ワードローブと装備の上部にある実験的なオプションをオンにしてから、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。"
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "このスロットに追加するには、ワードローブと装備の上部にある実験的なオプションをオンにしてから、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。",
+"Network discovery and File and printer sharing are on for this network.": "このネットワークで「ネットワーク探索」と「ファイルとプリンターの共有」がオンになっている。",
+"Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. Turn both on under Private networks. On Windows {0}, it is in Control Panel, then Network and Sharing Center, then Change advanced sharing settings.": "設定、「ネットワークとインターネット」、「ネットワークの詳細設定」、「共有の詳細設定」の順に開きます。「プライベート ネットワーク」で両方をオンにしてください。Windows {0}では、コントロール パネル、「ネットワークと共有センター」、「共有の詳細設定の変更」にあります。",
+"Turn on Network discovery and File and printer sharing for this network.": "このネットワークで「ネットワーク探索」と「ファイルとプリンターの共有」をオンにします。",
+"On Windows, turn on Network discovery and File and printer sharing.": "Windowsでは、「ネットワーク探索」と「ファイルとプリンターの共有」をオンにします。",
+"On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed Save Garage only after that.": "Windowsでは、「プライベート ネットワーク」の「ネットワーク探索」と「ファイルとプリンターの共有」もオンにしてください。設定、「ネットワークとインターネット」、「ネットワークの詳細設定」、「共有の詳細設定」の順に開きます。あるプレイヤーのPS5は、これをした後で初めてSave Garageを表示しました。",
+"Network discovery is off for private networks": "プライベート ネットワークでネットワーク探索がオフです",
+"Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding Save Garage, even when the firewall rules are in place.": "Windowsでプライベート ネットワークの「ネットワーク探索」がオフになっています。そのため、ファイアウォールのルールがあっても、PS5がSave Garageを見つけられないことがあります。",
+"Something on your network redirected the sign-in": "ネットワーク上の何かがサインインをリダイレクトしました",
+"Something on your network redirected GarlicSaves": "ネットワーク上の何かがGarlicSavesをリダイレクトしました",
+"Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). Save Garage didn’t follow it, so nothing was sent there.": "ネットワーク上の何かが、GarlicSavesへのサインインを別の場所に送りました（HTTP {0}）。Save Garageはそれに従わなかったので、そこには何も送られていません。",
+"Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "ネットワーク上の何かが、Save GarageからGarlicSavesへのリクエストを別の場所に送ったため、GarlicSavesに届きませんでした。Save Garageはそれに従わなかったので、そこには何も送られていません。セーブデータはこのコンピューターに安全に残っています。",
+"On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "ホテル、学校、カフェなど、ログインページがあるWi-Fiでは、まずWebブラウザーを開いてログインしてください。",
+"Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "ウイルス対策ソフトのWeb保護やHTTPSスキャン、DNSフィルターやペアレンタルフィルターを一時停止してください。",
+"Or connect this computer to your phone’s hotspot, then try again.": "または、このコンピューターをスマートフォンのテザリングにつないで、もう一度お試しください。"
 }

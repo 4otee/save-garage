@@ -2861,13 +2861,17 @@ built-in key. `state.garlic` says where things are:
   a press asks nothing, since a press GarlicSaves turns away counts against the network's allowance of 20 codes an
   hour), `unavailable` (a 5xx to the first request, or to three checks in a row), `expired` (the code ran out,
   after `expires_in` or 10 minutes, or GarlicSaves said so), `refused` (GarlicSaves turned the sign-in down),
-  `bad_link` (a sign-in link that isn't an http or https address), `bad_answer` (an answer Save Garage doesn't
+  `bad_link` (a sign-in link that isn't an http or https address), `redirected` (1.60.0: a 3xx but 304, from something
+  on the network such as a Wi-Fi login page, a VPN or proxy, a security suite's web protection or a DNS filter; never
+  followed, so the device code never goes to another host), `bad_answer` (an answer Save Garage doesn't
   understand), `not_saved` (`config.json` couldn't be written), `tls_revocation_check` (1.57.0: Windows' curl couldn't
   check the certificate's revocation, see below) or `internal`.
-  `detail` (1.56.0, GitHub #190), with `unreachable` and `tls_revocation_check` only: what curl did, for **Show details** and the terminal. Lines
+  `detail` (1.56.0, GitHub #190), with `unreachable`, `redirected` and `tls_revocation_check` only: what curl did, for **Show details** and the terminal. Lines
   of plain English: curl's exit code, its own words, which curl and its `--version` line, and whether a proxy was used
   and where it was set (`config.json`, or the variable's name). IP addresses, host names other than GarlicSaves', user
-  names in addresses, the device code and the proxy's address are taken out.
+  names in addresses, the device code and the proxy's address are taken out. With `redirected` its first line is
+  `redirected to: <host>`, the host the redirect named and nothing of its path or query (an IP address as `<address>`).
+  A save job that meets a redirect ends with `garlic_redirected`.
 
 `POST /api/signin` runs the flow in the background, and only it: no timer, retry, status check or page load asks
 GarlicSaves for a code (1.59.0). It runs: `POST <server>/api/v1/device/code` with `{"name": "Save Garage"}`

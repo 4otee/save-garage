@@ -9743,5 +9743,19 @@
 "NPC piece": "NPC 아이템",
 "Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "다른 캐릭터의 의상 아이템 코드에도 이름이 붙고, 누가 입는지와 어느 체형에 맞는지도 표시됩니다. 한 플레이어가 캐릭터 본인의 옷과 섞은 의상에 넣어 게임에서 보이게 했지만, NPC 아이템만으로 된 의상은 비어 있게 됩니다. 의상 편집기의 실험적 옵션 “게임이 주지 않은 아이템 허용”을 켜면 코드로 추가할 수 있습니다.",
 "Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "이 슬롯에 추가하려면 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요.",
-"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "이 슬롯에 추가하려면 옷장과 장비 맨 위의 실험적 옵션을 켠 다음, 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요."
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "이 슬롯에 추가하려면 옷장과 장비 맨 위의 실험적 옵션을 켠 다음, 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요.",
+"Network discovery and File and printer sharing are on for this network.": "이 네트워크에서 네트워크 검색과 파일 및 프린터 공유가 켜져 있어요.",
+"Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. Turn both on under Private networks. On Windows {0}, it is in Control Panel, then Network and Sharing Center, then Change advanced sharing settings.": "설정, ‘네트워크 및 인터넷’, ‘고급 네트워크 설정’, ‘고급 공유 설정’ 순서로 여세요. ‘개인 네트워크’에서 둘 다 켜세요. Windows {0}에서는 제어판, ‘네트워크 및 공유 센터’, ‘고급 공유 설정 변경’에 있어요.",
+"Turn on Network discovery and File and printer sharing for this network.": "이 네트워크에서 네트워크 검색과 파일 및 프린터 공유를 켜세요.",
+"On Windows, turn on Network discovery and File and printer sharing.": "Windows에서는 네트워크 검색과 파일 및 프린터 공유를 켜세요.",
+"On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed Save Garage only after that.": "Windows에서는 ‘개인 네트워크’의 네트워크 검색과 파일 및 프린터 공유도 켜세요. 설정, ‘네트워크 및 인터넷’, ‘고급 네트워크 설정’, ‘고급 공유 설정’ 순서로 여세요. 한 플레이어의 PS5는 이렇게 한 뒤에야 Save Garage를 보여 줬어요.",
+"Network discovery is off for private networks": "개인 네트워크에서 네트워크 검색이 꺼져 있어요",
+"Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding Save Garage, even when the firewall rules are in place.": "Windows에서 개인 네트워크의 네트워크 검색이 꺼져 있어요. 그래서 방화벽 규칙이 있어도 PS5가 Save Garage를 찾지 못할 수 있어요.",
+"Something on your network redirected the sign-in": "네트워크의 무언가가 로그인을 리디렉션했어요",
+"Something on your network redirected GarlicSaves": "네트워크의 무언가가 GarlicSaves를 리디렉션했어요",
+"Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). Save Garage didn’t follow it, so nothing was sent there.": "네트워크의 무언가가 GarlicSaves 로그인을 다른 곳으로 보냈어요(HTTP {0}). Save Garage는 따라가지 않았으니 그곳으로는 아무것도 보내지 않았어요.",
+"Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "네트워크의 무언가가 Save Garage의 GarlicSaves 요청을 다른 곳으로 보내서 요청이 GarlicSaves에 닿지 못했어요. Save Garage는 따라가지 않았으니 그곳으로는 아무것도 보내지 않았어요. 세이브는 이 컴퓨터에 안전하게 있어요.",
+"On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "호텔, 학교, 카페처럼 로그인 페이지가 있는 Wi-Fi라면 먼저 웹 브라우저를 열고 로그인하세요.",
+"Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "백신 프로그램의 웹 보호나 HTTPS 검사, DNS 필터나 자녀 보호 필터를 잠시 멈추세요.",
+"Or connect this computer to your phone’s hotspot, then try again.": "또는 이 컴퓨터를 휴대폰 핫스팟에 연결한 뒤 다시 시도하세요."
 }

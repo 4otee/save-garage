@@ -23,6 +23,8 @@ Since 1.56.0, when **Allow Save Garage through Windows Firewall** can't add the 
 
 By hand, in clicks: Windows Security, Firewall & network protection, Allow an app through firewall, Change settings, Allow another app, Browse to Save Garage's `python.exe` (the card shows its path; it is in the `app\python` folder inside the folder Save Garage is installed in), Add, tick Private, OK. To set the network to Private: Settings, Network & internet, Wi-Fi or Ethernet, your network, Network profile type: Private.
 
+Turn on **Network discovery** and **File and printer sharing** for that network too: Settings, Network & internet, Advanced network settings, Advanced sharing settings, then both switches under Private networks (Windows 10: Control Panel, Network and Sharing Center, Change advanced sharing settings). A player whose PS5 never listed Save Garage, even on a phone hotspot, found it was "cause i didnt have sharing on" (Discord, 1.59.5). Since 1.60.0 the Pair step's check reads whether Network discovery is on for private networks from the same inbound rules it already reads (each rule's Group, which is the same in every language; read only, no administrator rights) and shows **Network discovery is off for private networks** when it isn't.
+
 Keep Save Garage open, then search again on the console. A line containing `[data] connection from` in the transfer log indicates that the connection reached the data listener.
 
 # Pairing on a Mac: the PS5 doesn't find Save Garage (CE-112025-1)
@@ -36,7 +38,7 @@ Close Save Garage and open it again after changing either. Some Wi-Fi networks d
 
 # CE-112025-1 when pairing, on any computer
 
-What helped players (7 Dec 2026), in order: click **Start pairing** first and open Data Transfer on the PS5 within 5 minutes (back out and open it again if the PS5 already shows the error); let Save Garage through this computer's firewall; use the home network, not guest, school, college or hotel Wi-Fi, which keep devices apart (client isolation or AP isolation); test with both on a phone's hotspot (pairing only has to work once); and pair again from the start (Forget pairing, restart the PS5 and Save Garage).
+What helped players (7 Dec 2026), in order: click **Start pairing** first and open Data Transfer on the PS5 within 5 minutes (back out and open it again if the PS5 already shows the error); let Save Garage through this computer's firewall; on Windows, turn on Network discovery and File and printer sharing (Settings, Network & internet, Advanced network settings, Advanced sharing settings, under Private networks; added 1.60.0); use the home network, not guest, school, college or hotel Wi-Fi, which keep devices apart (client isolation or AP isolation); test with both on a phone's hotspot (pairing only has to work once); and pair again from the start (Forget pairing, restart the PS5 and Save Garage).
 
 Since 1.56.0 the pairing log says `PS5 search received; Save Garage Pairing answered.` the first time the PS5's search reaches Save Garage, and a pairing that times out says in its details whether it did (`the PS5's search reached this computer` or `no search from the PS5 reached this computer`). No search: the broadcast is stopped by a firewall (UDP 1006), the Mac's settings above, or a network that keeps devices apart. A search but no pairing: the PS5's connection on TCP 1004 is stopped, nearly always by a firewall or a security suite.
 

@@ -2,7 +2,7 @@
 # the additional terms in NOTICE. See LICENSE.
 """GarlicSaves client: decrypt, encrypt and transfer-key derivation, and the sign-in that gets this installation its
 worker key. Uses curl because Cloudflare blocks Python's own HTTP fingerprint."""
-import email.utils, errno, json, math, select, subprocess, sys, tempfile, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
+import email.utils, errno, ipaddress, json, math, select, subprocess, sys, tempfile, time, urllib.request, urllib.parse, shutil, os, re, socket, threading, unicodedata, uuid, zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 import curlshim
@@ -420,9 +420,10 @@ class SignInError(GarlicError):
     """Why a sign-in stopped. code: unreachable (no answer from GarlicSaves), rate_limited (HTTP 429 to the first
     request), unavailable (a 5xx), expired (the code ran out first, or GarlicSaves said so), refused (GarlicSaves turned
     the sign-in down), tls_revocation_check (Windows couldn't check GarlicSaves' certificate's revocation: curl exit 35,
-    revocation_failure), bad_link (a sign-in link that isn't an http or https address), bad_answer (an answer Save Garage
-    doesn't understand) or cancelled. status: the HTTP status of the answer it stopped at, if any. Its text is these two
-    only, never GarlicSaves' words, which could quote a key. detail: for unreachable and tls_revocation_check, what
+    revocation_failure), bad_link (a sign-in link that isn't an http or https address), redirected (1.60.0: a 3xx, from
+    something on the network, never followed: Redirected), bad_answer (an answer Save Garage doesn't understand) or
+    cancelled. status: the HTTP status of the answer it stopped at, if any. Its text is these two
+    only, never GarlicSaves' words, which could quote a key. detail: for unreachable, redirected and tls_revocation_check, what
     curl did (Garlic.diagnose: its exit code and scrubbed words, which curl, whether a proxy was used), for Show
     details; never in the text. wait: for rate_limited, the seconds GarlicSaves' Retry-After asked for, when it gave one."""
 
@@ -673,6 +674,55 @@ class NetworkError(GarlicError):
     def __init__(self, text, exit=None, stderr=''):
         super().__init__(text)
         self.exit, self.stderr = exit, stderr
+
+
+class Redirected(NetworkError):
+    """1.60.0 (Discord, "signin_bad_answer" with HTTP 303 on 1.59.5, while GarlicSaves itself answered our own requests 201
+    and 400 with no redirect): something between this computer and GarlicSaves answered a request with a redirect (a 3xx
+    but 304): a captive portal or Wi-Fi login page, a proxy, a VPN, an ISP or DNS filter, or a security suite's web
+    protection. Save Garage never follows one (curl runs without -L, and -q keeps a ~/.curlrc out): the worker key and the
+    device code must never go to another host. It is a NetworkError, because GarlicSaves never got the request, so it is
+    tried again and handed to the backup like no answer at all. status: the HTTP status; where: redirect_target() of its
+    Location, the host only (never its path or query)."""
+
+    def __init__(self, status, where):
+        self.status, self.where = status, where
+        said = 'redirected (HTTP %d) to %s, not followed' % (status, where)
+        super().__init__('network: something on this network ' + said, None, said)
+
+
+def redirected(status):
+    """Whether an HTTP status is a redirect Save Garage won't follow (any 3xx but 304, which isn't one)."""
+    return 300 <= status <= 399 and status != 304
+
+
+_PLAIN_HOST = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*')
+
+
+def redirect_target(location):
+    """Where a redirect pointed, for Show details: the host of its Location only, never its path, query, fragment, port or
+    a user name or password in it. An IP address is not shown (as scrub_net): '<address> (local network)' or '<address>'.
+    'no Location header' when there is none, 'the same host' for a relative one, '<host>' for anything that isn't a plain
+    host name."""
+    loc = str(location or '').strip()
+    if not loc:
+        return 'no Location header'
+    if '://' not in loc and not loc.startswith('//'):
+        return 'the same host'
+    try:
+        host = urllib.parse.urlsplit(loc).hostname
+    except ValueError:
+        return '<host>'
+    if not host:
+        return '<host>'
+    host = host.rstrip('.').lower()
+    try:
+        ip = ipaddress.ip_address(host.split('%', 1)[0])
+    except ValueError:
+        ip = None
+    if ip is not None:
+        return '<address> (local network)' if ip.is_private or ip.is_link_local or ip.is_loopback else '<address>'
+    return host if len(host) <= 253 and _PLAIN_HOST.fullmatch(host) else '<host>'
 
 
 class LocalFileError(FileNotFoundError):
@@ -1442,7 +1492,7 @@ class Garlic:
         The worker key (sent unless key is False: the sign-in's own requests) and a request body (data) go to curl on its
         standard input (-K -), never on its command line, which other users of the computer can read; -q keeps a
         ~/.curlrc out. Without a key NotSignedIn is raised before anything is sent. A curl failure raises
-        NetworkError('network: ...'). stall: seconds with no byte moving before curl gives up (save jobs), with a
+        NetworkError('network: ...'); a redirect (any 3xx but 304) raises Redirected, never followed. stall: seconds with no byte moving before curl gives up (save jobs), with a
         CONNECT_TIMEOUT to connect. cwd: the folder curl runs in (curl_file), given only when there is one."""
         conf, k = [], None
         if key:
@@ -1475,7 +1525,10 @@ class Garlic:
             err = r.stderr.decode('utf-8', 'replace').strip()
             err = (err.replace(k, '<worker key>') if k else err)[:400]
             raise NetworkError('network: ' + err[:200], rc, err)
-        return parse_response(r.stdout)
+        status, headers, body = parse_response(r.stdout)
+        if redirected(status):                  # 1.60.0: never followed (no -L), so the key stays with GarlicSaves
+            raise Redirected(status, redirect_target(headers.get('location')))
+        return status, headers, body
 
     def _refusal(self, status, headers, body):
         """Raise the GarlicRefused an answer stands for: RateLimited (429, which also starts limited()), KeyDisabled (401,
@@ -1566,6 +1619,9 @@ class Garlic:
         if status == 429:
             self._note_limit(retry_after(headers.get('retry-after')))
             return True
+        if redirected(status):                  # 1.60.0: not GarlicSaves' answer, and never followed (Show details says so)
+            note_http('a request to GarlicSaves was redirected (HTTP %d) by something on this network, not followed' % status)
+            return False
         if status == 200:
             # 1.60.0 (sendkeys-160): the stats this probe read, kept with when, so the send-back's key gate can tell
             # whether a key request would only wait in a closed free queue without asking GarlicSaves again
@@ -2345,7 +2401,9 @@ class Garlic:
         nothing else told nobody why): curl's exit code and its words, which curl and its version, and whether a proxy
         was used and where it was set. Plain English lines, scrubbed (scrub_net): no address, host name but GarlicSaves',
         token, nor the proxy's address itself."""
-        if isinstance(e, NetworkError) and e.exit is not None:
+        if isinstance(e, Redirected):           # 1.60.0: an answer, but not GarlicSaves': host only, outside scrub_net
+            said = 'curl exit code: 0, answer HTTP %d: a redirect, not followed (Save Garage never follows one)' % e.status
+        elif isinstance(e, NetworkError) and e.exit is not None:
             said = 'curl exit code: %d' % e.exit
         elif isinstance(e, NetworkError):
             said = 'curl exit code: none (curl did not finish)'
@@ -2358,7 +2416,7 @@ class Garlic:
         else:
             said = 'curl exit code: none (%s)' % type(e).__name__
         lines = [said]
-        err = (getattr(e, 'stderr', '') or '').strip()
+        err = '' if isinstance(e, Redirected) else (getattr(e, 'stderr', '') or '').strip()
         if err:
             lines.append('curl said: ' + ' / '.join(x.strip() for x in err.splitlines() if x.strip()))
         if isinstance(e, NetworkError) and e.exit == 43:    # 1.58.0: which of its arguments curl turned down
@@ -2367,6 +2425,8 @@ class Garlic:
         lines.append('curl: %s (%s)' % (self.curl, ver or 'curl --version gave nothing'))
         lines += ['http: ' + n for n in http_notes()]     # 1.58.0: how earlier requests went (EXIT43_USED)
         said = scrub_net('\n'.join(x[:300] for x in lines), (self.key,) + tuple(secrets))
+        if isinstance(e, Redirected):           # the host it pointed to, already cut to the host (redirect_target)
+            said = 'redirected to: %s\n%s' % (e.where, said)
         if self.proxy:                          # never the proxy's address, which can hold a user name and password
             scheme = self.proxy.split('://', 1)[0].lower() if '://' in self.proxy else 'http'
             how = 'yes, %s, from %s' % (re.sub(r'[^a-z0-9]', '', scheme)[:10] or '?', self.proxy_from or 'the environment')
@@ -2428,11 +2488,14 @@ class Garlic:
         """POST obj as JSON to one of GarlicSaves' device endpoints, without the worker key. Returns (HTTP status,
         headers, the answer when it is a JSON object, else None). No answer at all raises SignInError('unreachable'),
         its detail what curl did (diagnose), or SignInError('tls_revocation_check') when Windows couldn't check the
-        certificate's revocation (revocation_error)."""
+        certificate's revocation (revocation_error). A redirect (1.60.0) raises SignInError('redirected', its status), its
+        detail where it pointed (the host only) and the proxy line: it is never followed."""
         secrets = [v for v in obj.values() if isinstance(v, str) and v != DEVICE_NAME]
         try:
             status, headers, body = self._curl(['-X', 'POST', '-H', 'Content-Type: application/json', '-H', 'Accept: application/json',
                                                 self.server + path], timeout=40, key=False, data=json.dumps(obj))
+        except Redirected as e:                 # 1.60.0: something on the network answered for GarlicSaves; not followed
+            raise SignInError('redirected', e.status, detail=self.diagnose(e, secrets)) from None
         except (GarlicError, subprocess.SubprocessError, OSError) as e:   # curl's own words are scrubbed (diagnose)
             why = 'tls_revocation_check' if revocation_error(e) else 'unreachable'
             raise SignInError(why, detail=self.diagnose(e, secrets)) from None

@@ -2181,6 +2181,8 @@ def start_job(kind, fn, slots=None):
             failed('garlic_queue_cap', e, info=kept_info(e))
         except (garlic.Unavailable, garlic.JobTimedOut) as e:
             failed('garlic_unavailable', e, info=kept_info(e))
+        except garlic.Redirected as e:          # 1.60.0: something on the network answered with a redirect, never followed
+            failed('garlic_redirected', e)
         except garlic.NetworkError as e:        # no answer at all, after the tries garlic.py makes: the connection or GarlicSaves
             failed('tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', e, info=kept_info(e))
         except garlic.JobFailed as e:           # the worker's own message, when it is a known one (job_failed_code)
@@ -4533,6 +4535,8 @@ def decrypt_error(e, t0=None):
         code, detail = 'garlic_queue_cap', str(e)
     elif isinstance(e, (garlic.Unavailable, garlic.JobTimedOut)):
         code, detail = 'garlic_unavailable', str(e)
+    elif isinstance(e, garlic.Redirected):
+        code, detail = 'garlic_redirected', str(e)
     elif isinstance(e, garlic.NetworkError):
         code, detail = 'tls_revocation_check' if garlic.revocation_error(e) else 'garlic_unreachable', str(e)
     elif isinstance(e, garlic.JobFailed):
