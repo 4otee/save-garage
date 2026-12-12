@@ -5772,3 +5772,17 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .nd-card .w3e-fine { margin: 0; }
 .nd-wear, .nd-staged { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin: 0; }
 .nd-staged > .icon { width: 1rem; height: 1rem; color: var(--sg-lagoon); }
+
+/* ==== uilag-160 (1.60.0): lighter visuals where the system asks for less transparency (Windows: Settings >
+   Personalization > Colors > Transparency effects off; macOS: Reduce transparency). Blurring what is behind a bar
+   (backdrop-filter) and the soft shadows round every garment picture are drawn again as the page scrolls; on a computer
+   whose browser draws without the graphics card (no graphics acceleration, a remote desktop, some laptops' power
+   saving) they are the slowest part of scrolling. Here the bars are solid and the pictures have no shadow; with the
+   setting off nothing changes. ==== */
+@media (prefers-reduced-transparency: reduce) {
+  *, *::before, *::after, ::backdrop { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .edit-nav { background-color: rgb(16 15 39) !important; }
+  :root[data-theme="light"] .edit-nav { background-color: rgb(247 244 241) !important; }
+  :is(.w3e-img, .w3e-limg, .w3e-mimg, .gg3-img, .wd3-mos-img):not(.is-ic), img.wd3-catpic { filter: none; }
+}
+/* ==== end uilag-160 ==== */

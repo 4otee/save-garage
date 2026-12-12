@@ -3540,7 +3540,20 @@ def slot_note_key(slot):
         return None
     if STATE.get('localEdit'):
         return file_note_key(sess, slot.get('inner') or slot.get('file'))
-    return download_note_key(sess, slot.get('inner') or slot.get('file'), (STATE.get('user') or {}).get('id'))
+    # 1.60.0 (uilag-160): the same download, PS5, user and save always give the same key, and /api/state asks for every
+    # save's key each second with LOCK held. download_note_key reads the download's library folders (and its transfer
+    # database when it holds two users' saves) each time, which a slow disk or an antivirus that checks each file opened
+    # makes slow, holding up every other request the page makes meanwhile. Kept here once worked out.
+    name, owner = slot.get('inner') or slot.get('file'), (STATE.get('user') or {}).get('id')
+    k = (str(sess), name, owner, (STATE.get('console') or {}).get('hostId'))
+    if k not in _NOTE_KEYS:
+        if len(_NOTE_KEYS) > 512:
+            _NOTE_KEYS.clear()
+        _NOTE_KEYS[k] = download_note_key(sess, name, owner)
+    return _NOTE_KEYS[k]
+
+
+_NOTE_KEYS = {}                                 # slot_note_key's keys of saves of downloads, worked out once
 
 
 def set_slot_note(body):

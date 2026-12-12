@@ -7,6 +7,19 @@
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const T = s => window.SGI18N?.tr(s) ?? s;          // text shown outside the page (dialogs) in the chosen language
+  // 1.60.0 (uilag-160): writes that leave the page alone when nothing changes, for the parts every poll draws. An
+  // attribute is compared with what was last written here, not with what it reads now: the translation puts its own
+  // words in a title or an aria-label, and the English written again over them each second was a change every time
+  const ATTR_SET = new WeakMap();
+  const setText = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };
+  const setHidden = (el, v) => { if (el && el.hidden !== !!v) el.hidden = !!v; };
+  function setAttr(el, name, v) {
+    if (!el) return;
+    let m = ATTR_SET.get(el);
+    if (!m) ATTR_SET.set(el, m = {});
+    if (m[name] === v && el.hasAttribute(name)) return;
+    m[name] = v; el.setAttribute(name, v);
+  }
   // the version this page's files are from: engine/app.py serves this script as app.js?v=<its version>. Read here, while
   // the script runs (document.currentScript is null later); null from an engine that doesn't add it. See onState.
   const PAGE_VERSION = (() => { try { return new URL(document.currentScript.src).searchParams.get('v') || null; } catch { return null; } })();
@@ -1905,7 +1918,15 @@
     else if (S.stall?.id !== job.id) S.stall = {id: job.id, since: Date.now()};
   }
 
+  // 1.60.0 (uilag-160): while the page can't be seen (a minimised window, another browser tab) it asks every 5 seconds
+  // instead of every second, and at once when it is shown again. The engine counts a page as open for 10 minutes
+  // after its last ask (LAST_SEEN), so it never stops for this.
+  const POLL_MS = 1000, POLL_HIDDEN_MS = 5000;
+  let pollTimer = 0, polling = false;
+  const pollNext = () => { clearTimeout(pollTimer); pollTimer = setTimeout(poll, document.hidden ? POLL_HIDDEN_MS : POLL_MS); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !polling && pollTimer) { clearTimeout(pollTimer); pollTimer = setTimeout(poll, 0); } });
   async function poll() {
+    polling = true;
     try {
       const st = await api('/api/state');
       S.failures = 0; S.offline = false;
@@ -1917,7 +1938,8 @@
       }
       if (++S.failures >= 3) { S.offline = true; renderStatus(); }
     } finally {
-      setTimeout(poll, 1000);
+      polling = false;
+      pollNext();
     }
   }
 
@@ -1927,8 +1949,11 @@
     const connection = xboxUI() ? 'Runs on your own computer. Xbox saves are transferred through your Microsoft account’s cloud storage.' : 'Runs on your own computer. Your PS5 talks to it over your home network.';
     const note = $('#connection-note');
     if (note && note.dataset.source !== connection) { note.textContent = connection; note.dataset.source = connection; }
-    $('#version').textContent = st.version ? 'Version ' + st.version : '';
-    $('#quit').hidden = !st.canQuit;
+    // 1.60.0 (uilag-160): each poll writes only what changed. The same text or attribute written again every second
+    // was a change to the page each time (the translation and the calmer-screens observers ran, and the next drawing
+    // measured the whole page again), on every step, for as long as Save Garage was open
+    setText($('#version'), st.version ? 'Version ' + st.version : '');
+    setHidden($('#quit'), !st.canQuit);
     renderUpdate();
   }
 
@@ -1937,7 +1962,7 @@
   function renderUpdate() {
     const box = $('#update'), u = S.state?.update;
     renderUpdatePill(u);
-    if (!u) { box.hidden = true; return; }       // a Save Garage from before 1.30.0, or the savegarage.dev demo
+    if (!u) { setHidden(box, true); return; }    // a Save Garage from before 1.30.0, or the savegarage.dev demo
     updFollow(u);
     updRender();
     updMaybePrompt(u);
@@ -1966,14 +1991,14 @@
     const sEl = $('#update-status'), aEl = $('#update-actions');
     if (sEl.dataset.html !== status) { sEl.innerHTML = status; sEl.dataset.html = status; }
     if (aEl.dataset.html !== actions) { aEl.innerHTML = actions; aEl.dataset.html = actions; }
-    box.hidden = false;
+    setHidden(box, false);
   }
   // the masthead's version pill: the version this is, lit with "Update available" while a newer one waits (not one
   // that was skipped); it opens the update prompt
   function renderUpdatePill(u) {
     const pill = $('#update-pill');
     if (!pill) return;
-    if (!u || window.SG_DEMO) { pill.hidden = true; return; }
+    if (!u || window.SG_DEMO) { setHidden(pill, true); return; }
     const isNew = updIsNew(u) && u.latest !== u.skip && !(S.restarting || u.restarting);
     const label = isNew ? 'Update available' : `v${u.current}`;
     const aria = isNew ? `Update available: Save Garage ${u.latest}` : `Save Garage ${u.current}. Check for updates`;
@@ -1981,9 +2006,9 @@
     const html = `${ic('refresh')}<span class="mast-pill-label"${isNew ? '' : ' data-no-i18n'}>${esc(label)}</span>${isNew ? '<span class="upd-dot" aria-hidden="true"></span>' : '<span class="vh"> Check for updates</span>'}`;
     if (pill.dataset.html !== html) { pill.innerHTML = html; pill.dataset.html = html; }
     pill.classList.toggle('is-new', isNew);
-    if (isNew) pill.setAttribute('aria-label', aria); else pill.removeAttribute('aria-label');
-    pill.title = aria;
-    pill.hidden = false;
+    if (isNew) setAttr(pill, 'aria-label', aria); else pill.removeAttribute('aria-label');
+    setAttr(pill, 'title', aria);
+    setHidden(pill, false);
   }
 
   function passed(big, small) {
@@ -2015,7 +2040,7 @@
   function renderRoute() {
     const st = S.state;
     if (!st) return;
-    $('#help-pill').setAttribute('aria-current', viewFor(st) === 'help' ? 'page' : 'false');
+    setAttr($('#help-pill'), 'aria-current', viewFor(st) === 'help' ? 'page' : 'false');
     const view = flowView(st);
     const steps = stepsOf(st);
     if (xboxUI()) { window.SGXboxFlow.renderRoute(routeEl); placeSun(); mastArt(view); return; }
@@ -2041,8 +2066,9 @@
     if (!cur || !r.width) { routeEl.classList.remove('is-ready'); return; }
     const c = cur.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
     const x = rtl ? r.right - (c.left + c.width / 2) : c.left + c.width / 2 - r.left;
-    routeEl.style.setProperty('--sun', x.toFixed(1) + 'px');
-    routeEl.style.setProperty('--lit', (x / r.width).toFixed(4));
+    const sun = x.toFixed(1) + 'px', lit = (x / r.width).toFixed(4);
+    if (routeEl.style.getPropertyValue('--sun') !== sun) routeEl.style.setProperty('--sun', sun);
+    if (routeEl.style.getPropertyValue('--lit') !== lit) routeEl.style.setProperty('--lit', lit);
     if (!routeEl.classList.contains('is-ready')) requestAnimationFrame(() => requestAnimationFrame(() => routeEl.classList.add('is-ready')));
   }
   const sunWatch = new ResizeObserver(() => placeSun());
@@ -2051,7 +2077,7 @@
   // the step's art in the masthead: the next shot fades in over the last one once it has loaded
   function mastArt(step) {
     const a = MAST_ART[step] || MAST_ART.edit, imgs = $$('.mast-img'), on = imgs.find(i => i.classList.contains('is-on'));
-    if (on && on.dataset.step === step) { for (const i of imgs) if (i !== on) i.dataset.step = ''; return; }   // a shot still loading is dropped
+    if (on && on.dataset.step === step) { for (const i of imgs) if (i !== on && i.dataset.step !== '') i.dataset.step = ''; return; }   // a shot still loading is dropped
     const next = imgs.find(i => i !== on) || imgs[0];
     next.dataset.step = step;
     next.classList.toggle('is-day', !!a[2]);

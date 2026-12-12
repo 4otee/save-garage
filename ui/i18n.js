@@ -65,8 +65,13 @@
   function renumber(t) { let k = 0; const map = {}; return t.replace(/\{(\d+)\}/g, (_, d) => `{${map[d] ??= k++}}`); }
 
   let lang = 'en', exact = new Map(), tpls = [];
+  // 1.60.0 (uilag-160): one()'s answers, kept until the language changes. A text with no exact translation (a garment's
+  // name, a number, a sentence that is only translated in parts) was tried against every template, over 1,300 regular
+  // expressions, each time it was drawn again, and the page draws the same texts again on every click and keystroke
+  const seenOne = new Map();
+  const SEEN_MAX = 50000;
   function compile(dict) {
-    exact = new Map(); tpls = [];
+    exact = new Map(); tpls = []; seenOne.clear();
     for (const [src, dst] of Object.entries(dict || {})) {
       if (!dst) continue;
       if (!/\{\d+\}/.test(src)) { exact.set(src, dst); continue; }
@@ -80,6 +85,13 @@
   }
   function one(t) {
     if (exact.has(t)) return exact.get(t);
+    if (seenOne.has(t)) return seenOne.get(t);
+    const out = oneScan(t);
+    if (seenOne.size >= SEEN_MAX) seenOne.clear();
+    seenOne.set(t, out);
+    return out;
+  }
+  function oneScan(t) {
     for (const p of tpls) {
       const m = p.re.exec(t);
       if (!m) continue;
