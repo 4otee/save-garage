@@ -413,7 +413,8 @@ def apply(b, edits):
     ({'lucia': {'manicure': hex | 'none', 'pedicure': hex | 'none'}, 'jason': {...}}, the Wardrobe's nail salon: keep one
     nail polish the character owns, or take them off); 'charLooks' is charlooks.py's ({'experimental': True, 'lucia':
     {'preset': id, 'parts': [...]} | {'restore': {'records': {...}}}, 'jason': {...}}, the Barber & salon's Character
-    looks, experimental); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
+    looks, experimental); 'npcDress' is npcdress.py's ({'experimental': True, 'lucia': {'kits': [[garment, state]]}},
+    the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
     [hex], 'drop': [hex]}, 'jason': {...}, 'model': hex}, the Wardrobe's Character glitches, expcodes' fork); 'fixInventory'
     is invrepair.py's ({'characters': ['lucia', 'jason']}, run before everything else); 'gunGear' is gungear.py's
     ({'remove': [{'owner', 'gun', 'item', 'kit'}], 'reset': [{'owner', 'gun'}]}, the Wardrobe's Weapon parts: items
@@ -444,6 +445,8 @@ def _apply(b, edits, items0):
         fix_log += glog
     import guns                                      # every weapon, kit and part the characters hold (after a repair), so the
     held = guns.held_weapons(b)                      # edit can be refused if any of them would be gone afterwards
+    import npcdress                                  # 1.60.0 (npcdress): an NPC look the save has on, its pieces in the worn
+    looks_held = npcdress.hold(b)                    # outfit, their drawing entries and the pointers (THE GUARD, below)
     b, log = _apply_core(b, edits)
     log = fix_log + log
     if edits.get('raw'):
@@ -522,6 +525,11 @@ def _apply(b, edits, items0):
         import equip                                 # outfits, so an item added above is there to be worn
         b, elog = _step('equip', equip.apply, b, edits['equip'], evidence=looks0)
         log += elog
+    # 1.60.0 (npcdress, THE GUARD): every part above that can write the outfit the character has on (the removals, the
+    # Wardrobe's items, nails, saved outfits, the Outfit editor, Equip item by hash) keeps an NPC look's pieces there; what
+    # went missing is put back (none of them takes any out today). The look parts below change a look on purpose.
+    b, klog = _step('npcDress', npcdress.rekeep, b, looks_held)
+    log += klog
     if edits.get('storyHair'):                       # Lucia's story hairstyle and colour (storyhair.py): a KitName swap in
         import storyhair                             # her game records, after the outfit parts (it never touches a saved outfit)
         b, hlog = _step('storyHair', storyhair.apply, b, edits['storyHair'])
@@ -538,6 +546,9 @@ def _apply(b, edits, items0):
         import charlooks                             # face, hair and body in the look records, or the character's own put
         b, clog = _step('charLooks', charlooks.apply, b, edits['charLooks'])   # back; last of the look parts, so it
         log += clog                                  # is what the records hold
+    if edits.get('npcDress'):                        # 1.60.0 (npcdress.py, experimental): clothes worn now over an NPC look,
+        b, dlog = _step('npcDress', npcdress.apply, b, edits['npcDress'])   # after the look (one picked in this edit too),
+        log += dlog                                  # its pieces kept in the outfit the character has on
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
         import mmchar                                # any look kit in the look records, the player model; after the
         b, clog = _step('mmChar', mmchar.apply, b, edits['mmChar'])   # tattoos, so its picks are the last word

@@ -1,0 +1,409 @@
+# Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+"""Dress an NPC look (Save Garage 1.60.0, npcdress, experimental, NOT TESTED ON A PS5): the owner asked that a character
+swapped to an NPC look in NPC swap (Mandy, Vicki, Valentina, Kodak, Niko...) can be dressed in the Wardrobe too, in the
+Outfit editor and in the new Wardrobe preview.
+
+WHERE A LOOK LIVES (charlooks.py has the research)
+  A look is in the character's look records (3db5f65a, 2750d0b2, 13cbed55: face, hair, body) and, the way every working
+  community "play as" save holds it, in the outfit the character wears, 9d26590d (both outfit pointers on it): the
+  look's drawn pieces (head, eyes, hands, feet, lashes, hair, eye caps, teeth, overlays, make-up, tattoos; Jason's brows
+  and beards) beside the clothes, each with a render-cache entry ($0xcabbe057). Those drawn pieces are the "look
+  pieces" here (pieces()): every kit charlooks.WORN_KITS knows that isn't a look's clothes (a confirmed look's 'outfit',
+  a look's own pieces such as Kodak's chain) and isn't the player's own.
+
+DO TODAY'S WARDROBE WRITES DROP THEM? (checked 12 Dec 2026, tests/test_npcdress_160.py)
+  No Save Garage write that the two wardrobes make takes a look piece out of the worn record, its cache entry or the
+  pointers, whether the look was written in an earlier Save edits or goes in with the same one:
+  * the Outfit editor and the new Wardrobe write saved-outfit slots (outfiteditor.py), never the worn record;
+  * "Take off" (equip.py takeOffKept) writes a wardrobe row's worn mark only;
+  * Equip item by hash, Remove owned clothing (all of it, or 41 pieces), the shop cosmetics' removal and Saved outfits
+    leave every look piece, entry and pointer as they were (equip only takes catalogue clothing at the item's own slot
+    off; the look pieces have no catalogue slot);
+  * mandybatch-160 showed the same for a look and those edits in one Save edits (savedit applies the look last).
+  What can lose the look is the game: a saved outfit picked at a wardrobe in the game is worn in place of 9d26590d, and
+  a saved outfit can't hold the look's pieces (an NPC-only piece leaves the slot empty on a PS5, GitHub #312). So a
+  player who dresses Mandy in a saved outfit and then wears it may see Lucia's face again, as in #337 ("Mandy's clothes
+  and tattoo with Lucia's face" after Experimental saved outfits). That is why dressing an NPC look writes the clothes
+  into the outfit she has on (below) instead.
+
+THE GUARD (hold() and rekeep(), savedit runs them)
+  Any part of Save edits that can write the worn record and isn't a look part (the inventory removals, the Wardrobe's
+  items, nails, saved outfits, the Outfit editor, Equip item by hash) runs between hold() (the look pieces, their cache
+  entries and the pointers as the save holds them) and rekeep(), which puts back whatever of them went missing: a piece
+  at the end of the worn record (where a look puts its drawn pieces), the cache entry through charlooks.cache_for, and
+  the two pointers on 9d26590d. None of today's parts drops anything, so the guard writes nothing today; a log line says
+  so when it does. The look parts (Story hairstyles, the Barber, Tattoos, Character looks, Character glitches) change a
+  look on purpose and come after it.
+
+WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 'jason': ...})
+  The clothes of the outfit the character has on (the worn record) become exactly these garments; everything else in
+  it (the look pieces, the player's own kits that aren't clothes) stays where it is, byte for byte, and so do the render
+  cache and the outfit pointers. Clothes are catalogue clothing (items.py, either character), the vests, the clothes of
+  any look (charlooks presets' 'outfit', Kodak's chain) and the pieces of the game's bundled outfits. Only while an NPC
+  look is on (pieces() finds look pieces and both pointers are on 9d26590d): 'no_npc_look' otherwise. The look itself
+  goes in first in the same Save edits (savedit runs this after Character looks).
+  Each garment must be:
+  * a catalogue wardrobe item for this character that Save Garage can give (charlooks.slot_wearable), or a piece the
+    worn record holds now (the look's own clothes, kept on: they came with the look's "clothes" option); anything else
+    is 'npc_only' (GitHub #312: NPC-only pieces stay out; the NPC's own outfit is worn through the look's clothes
+    option), a catalogue item for the other body 'not_compatible';
+  * not one a PS5 showed hiding an outfit (equip.HIDES, 'hides_outfit'), dropped after a load (garmentdrops,
+    'garment_dropped') or never shown on a console (tryonpieces.NO_SHOW_IDS, 'not_shown');
+  * worn in a StateName the game writes: a known word (equip.STATES) or one this garment has in the character's records
+    ('bad_state');
+  * alone at its wardrobe slot (outfiteditor.slot_clash, 'slot_clash').
+  A catalogue garment the character doesn't own goes into the wardrobe first (items.apply, as Equip item by hash's
+  "add if missing"). The worn marks follow, as equip.py writes them: the garments put on get EquippedFlags true on their
+  wardrobe row at their own slot, any other row flagged at that slot loses it, and a catalogue garment taken off loses
+  its own. The new clothes go where the first of the old ones was (at the start when there were none).
+  Checked before writing: the section parses to the old one with exactly the planned worn record, the inventory's
+  flags change only on the planned rows, every look piece is still there in the same order, and the same edit again
+  changes nothing. Refused (FeatureError, nothing written): experimental_off, bad_request, no_npc_look, npc_only,
+  not_compatible, hides_outfit, garment_dropped, not_shown, bad_state, slot_clash, looks_layout, equip_layout,
+  verify_failed, and items.apply's refusals for a garment it adds.
+  NOT TESTED ON A PS5: the game may swap clothes on another character's model, or rebuild the worn outfit at a load.
+"""
+import json
+
+import charlooks as L
+import charlooksdata as C
+import equip
+import featurelib as fl
+import garmentdrops
+import items
+import jsonedit as je
+import money
+import outfitdata as D
+import player as P
+import tryonpieces
+
+FEATURE = 'npcdress'
+WHO = L.WHO
+WORN = L.WORN
+MAX_KITS = 60
+# the clothes of every look (a confirmed look's outfit, every generated and community look's, a look's own pieces) and
+# of the game's bundled outfits: worn record kits that are clothes, not look pieces
+LOOK_CLOTHES = frozenset(k for p in L.PRESETS.values() for k, _ in p.get('outfit') or []) | L.CW_OUTFIT | L.PIECE_KITS
+BUNDLED = frozenset(g for o in D.OUTFITS for g, _ in o['kits'])
+VESTS = frozenset('%08x' % v for v in P.VEST.values())
+# the look pieces: what a look puts into the worn record that isn't clothes (charlooks.WORN_KITS less the looks' clothes;
+# a confirmed look's look kits that are also in its outfit stay look pieces)
+LOOK_PIECES = frozenset((L.WORN_KITS - LOOK_CLOTHES) | L.CW_LOOK)
+
+
+def is_piece(who, kit):
+    """Whether a worn record kit is a look piece of another character (never the player's own)."""
+    return kit in LOOK_PIECES and kit not in C.OWN[who] and not L.grooming(who, kit)
+
+
+def is_clothes(who, kit):
+    """Whether a worn record kit is clothes (module docstring, WEAR IT NOW); a look piece never is."""
+    if is_piece(who, kit):
+        return False
+    try:
+        e = items.ITEMS.get(int(kit, 16))
+    except (TypeError, ValueError):
+        return False
+    if (e and e.get('k') == 'clothing') or kit in LOOK_CLOTHES or kit in VESTS:
+        return True
+    # a bundled outfit's piece, unless it is one of the player's own look kits (the game's story looks hold hair too)
+    return kit in BUNDLED and kit not in C.OWN[who] and L.group_of(who, kit) is None
+
+
+def pieces(who, kits):
+    """The look pieces of a worn record's [(kit, state)], in order."""
+    return [(k, s) for k, s in kits if is_piece(who, k)]
+
+
+def _state(t, who):
+    """(worn_state, [(kit, state)] of the worn record) or (None, None) when it can't be read."""
+    try:
+        st = L.worn_state(t, who)
+    except fl.FeatureError:
+        return None, None
+    if not st['kits'] or st['kits'][1] is None:
+        return st, None
+    return st, st['kits'][1]
+
+
+def look_now(t, who):
+    """The NPC look worn now, or None: {'pieces': [(kit, state)], 'entries': {kit: cache entry bytes}, 'ptr': both
+    pointers on the worn record}. A look is on when the worn record holds look pieces and the character wears it."""
+    st, kits = _state(t, who)
+    if kits is None:
+        return None
+    mine = pieces(who, kits)
+    on = len(st['ptr']) == 2 and all(v == '%08x' % WORN for _, v in st['ptr'].values())
+    if not mine or not on:
+        return None
+    entries = {}
+    if st['cache']:
+        for e in st['cache'][1]:
+            try:
+                k = L._kitid(e)
+            except fl.FeatureError:
+                continue
+            if k in {x for x, _ in mine}:
+                entries.setdefault(k, e)
+    return {'pieces': mine, 'entries': entries, 'ptr': on}
+
+
+def read(b):
+    """{who: {'on': bool, 'pieces': [kit], 'clothes': [[kit, state]]}} for the page (the save as given)."""
+    out = {}
+    try:
+        t = fl.Save(b).text(L.LOOKS)
+    except Exception:
+        t = None
+    for who in WHO:
+        st, kits = _state(t, who) if t is not None else (None, None)
+        on = look_now(t, who) if t is not None else None
+        out[who] = {'on': bool(on), 'pieces': [k for k, _ in on['pieces']] if on else [],
+                    'clothes': [[k, s] for k, s in kits or [] if is_clothes(who, k)] if on else []}
+    return out
+
+
+# ---------------------------------------------------------------- the guard
+def hold(b):
+    """{who: look_now()} of the characters wearing an NPC look in this save; {} when none does or it can't be read."""
+    try:
+        t = fl.Save(b).text(L.LOOKS)
+    except Exception:
+        return {}
+    out = {}
+    for who in WHO:
+        x = look_now(t, who)
+        if x:
+            out[who] = x
+    return out
+
+
+def rekeep(b, held):
+    """-> (bytes, log): the held look pieces, cache entries and pointers put back where an edit took them out (module
+    docstring, THE GUARD). Nothing changes, and the log is empty, when every one of them is still there."""
+    if not held:
+        return b, []
+    s = fl.Save(b)
+    t = t0 = s.text(L.LOOKS)
+    log = []
+    for who, h in held.items():
+        st, kits = _state(t, who)
+        if kits is None:
+            continue
+        have = {k for k, _ in kits}
+        lost = [x for x in h['pieces'] if x[0] not in have]
+        new = kits + lost
+        cuts = []
+        if lost:
+            cuts.append((st['kits'][0][0], st['kits'][0][1], L._text(new)))
+        lost_entries = []
+        if st['cache'] and h['entries']:
+            try:
+                ids = {L._kitid(e) for e in st['cache'][1]}
+            except fl.FeatureError:
+                ids = None
+            if ids is not None:
+                lost_entries = [k for k in h['entries'] if k not in ids]
+                if lost_entries and len(st['cache'][1]) >= L.CACHE_N:
+                    got = L.cache_for(st['cache'][1], [x for x in new if x[0] in L.ALL_CACHE and is_piece(who, x[0])], who)
+                    if got != st['cache'][1]:
+                        cs = st['cache'][0]
+                        cuts.append((cs[0], cs[1], b'[' + b','.join(got) + b']'))
+        ptr = [k for k, (_, v) in st['ptr'].items() if v != '%08x' % WORN]
+        for k in ptr:
+            sp = st['ptr'][k][0]
+            cuts.append((sp[0], sp[1], b'{"$data":"0x%08x"}' % WORN))
+        if not cuts:
+            continue
+        for x, y, nb in sorted(cuts, key=lambda c: -c[0]):
+            t = t[:x] + nb + t[y:]
+        log.append({'what': FEATURE, 'feature': FEATURE, 'step': 'kept', 'character': who, 'experimental': True,
+                    'label': 'NPC look kept in the outfit %s has on (%s)' % (P.NAME[who], ', '.join(
+                        x for x in ('%d look pieces' % len(lost) if lost else '', '%d drawing entries' % len(lost_entries)
+                                    if lost_entries else '', 'outfit pointers' if ptr else '') if x)),
+                    'pieces': [k for k, _ in lost], 'entries': lost_entries, 'pointers': len(ptr)})
+    if t == t0:
+        return b, []
+    try:
+        json.loads(t)
+    except ValueError as e:
+        raise fl.FeatureError('verify_failed') from e
+    s.set_text(L.LOOKS, t)
+    return s.build(), log
+
+
+# ---------------------------------------------------------------- wear it now
+def _norm(edit):
+    if not isinstance(edit, dict) or set(edit) - {'experimental', 'lucia', 'jason'}:
+        raise fl.FeatureError('bad_request')
+    if edit.get('experimental') is not True:
+        raise fl.FeatureError('experimental_off')
+    out = {}
+    for who in WHO:
+        c = edit.get(who)
+        if c is None:
+            continue
+        if not isinstance(c, dict) or set(c) != {'kits'} or not isinstance(c['kits'], list) or len(c['kits']) > MAX_KITS:
+            raise fl.FeatureError('bad_request', who)
+        kits = []
+        for x in c['kits']:
+            if not (isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) and L.HEX.match(y) for y in x)):
+                raise fl.FeatureError('bad_request', who)
+            if x[0] in {k for k, _ in kits}:
+                raise fl.FeatureError('bad_request', who)
+            kits.append((x[0], x[1]))
+        out[who] = kits
+    if not out:
+        raise fl.FeatureError('bad_request')
+    return out
+
+
+def _slot(kit, rowmap):
+    try:
+        h = int(kit, 16)
+    except ValueError:
+        return None
+    return equip._kit_slot(h, rowmap)
+
+
+def plan(t, inv, who, want):
+    """(span of the worn record's kits, old kits, new kits, [catalogue garments to add], {garment: on}) for one character;
+    the refusals of the module docstring."""
+    st, kits = _state(t, who)
+    if kits is None:
+        raise fl.FeatureError('looks_layout', '%08x' % WORN)
+    if not look_now(t, who):
+        raise fl.FeatureError('no_npc_look', who)
+    wds = equip._wardrobes(inv)
+    if who not in wds:
+        raise fl.FeatureError('equip_layout')
+    rows = wds[who][1]
+    rowmap = equip._row_slots(rows)
+    owned = {i for i, _, _ in rows}
+    now = {k: s for k, s in kits}
+    recs = equip._records(t, who)
+    other = next(w for w in WHO if w != who)
+    put, add = [], []
+    for k, s in want:
+        if k in now and not is_clothes(who, k):
+            continue                                          # a look piece or a kept kit: it stays anyway
+        h = int(k, 16)
+        if h in equip.HIDES.get(who, {}):
+            raise fl.FeatureError('hides_outfit', k)
+        if not (k in now or L.slot_wearable(who, k)):
+            raise fl.FeatureError('not_compatible' if L.slot_wearable(other, k) else 'npc_only', k)
+        if h in garmentdrops.DROPPED and k not in now:
+            raise fl.FeatureError('garment_dropped', k)
+        if k in tryonpieces.NO_SHOW_IDS.get(who, ()) and k not in now:
+            raise fl.FeatureError('not_shown', k)
+        sh = int(s, 16)
+        if not (s == now.get(k) or sh in equip.STATES or any(g == h and x == sh for g, x in recs)):
+            raise fl.FeatureError('bad_state', k)
+        put.append((k, s))
+        if L.slot_wearable(who, k) and h not in owned:
+            add.append(k)
+    if equip_slot_clash(put, rowmap):
+        raise fl.FeatureError('slot_clash')
+    first = next((i for i, (k, _) in enumerate(kits) if is_clothes(who, k)), 0)
+    keep = [(i, x) for i, x in enumerate(kits) if not is_clothes(who, x[0])]
+    new = [x for i, x in keep if i < first] + put + [x for i, x in keep if i >= first]
+    flags = {}
+    for k, _ in put:
+        if L.slot_wearable(who, k):
+            flags[int(k, 16)] = True
+    for k, _ in kits:
+        if is_clothes(who, k) and k not in {x for x, _ in put} and L.slot_wearable(who, k):
+            flags.setdefault(int(k, 16), False)
+    return st['kits'][0], kits, new, add, flags
+
+
+def equip_slot_clash(put, rowmap):
+    import outfiteditor
+    return outfiteditor.slot_clash([(int(k, 16), _slot(k, rowmap)) for k, _ in put])
+
+
+def _flag_rows(inv, who, flags):
+    """The inventory text with the worn marks of `flags` ({item: on}) written as equip.py writes them; [(row, new)]."""
+    nth, rows = equip._wardrobes(inv)[who]
+    changed = []
+    for h, on in flags.items():
+        e = items.ITEMS.get(h)
+        if not e:
+            continue
+        slot = int(e['s'], 16)
+        for i, (ih, sl, f) in enumerate(rows):
+            new = None
+            if ih == h and sl == slot:
+                new = on
+            elif on and sl == slot and f and ih != h and flags.get(ih) is not True:
+                new = False
+            if new is not None and f != new:
+                inv = je.put(inv, equip._items_path(nth, i), b'true' if new else b'false')
+                rows[i] = (ih, sl, new)
+                changed.append((i, new))
+    return inv, changed
+
+
+def apply(b, edit):
+    """-> (bytes, log). Wear it now (module docstring)."""
+    want = _norm(edit)
+    s = fl.Save(b)
+    try:
+        t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
+    except Exception as e:
+        raise fl.FeatureError('looks_layout', 'section') from e
+    plans = {who: plan(t, inv, who, kits) for who, kits in want.items()}
+    log = []
+    add = [{'owner': who, 'item': k} for who, p in plans.items() for k in p[3]]
+    if add:                                             # a catalogue garment not owned yet goes into the wardrobe first
+        b, ilog = items.apply(b, {'add': add})
+        log += ilog
+        s = fl.Save(b)
+        t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
+        plans = {who: plan(t, inv, who, kits) for who, kits in want.items()}
+    t0, inv0 = t, inv
+    done = {}
+    for who, (span, old, new, _add, flags) in sorted(plans.items(), key=lambda x: -x[1][0][0]):
+        if new != old:
+            t = t[:span[0]] + L._text(new) + t[span[1]:]
+        inv, rows = _flag_rows(inv, who, flags)
+        if new != old or rows:
+            done[who] = (old, new, rows)
+    if not done:
+        return b, log
+    # the read-back: the section is the old one with exactly the planned worn records, the look pieces untouched
+    try:
+        exp, got = json.loads(t0), json.loads(t)
+        json.loads(inv)
+    except ValueError as e:
+        raise fl.FeatureError('verify_failed') from e
+    for who, (old, new, _rows) in done.items():
+        e = next(x for x in exp[fl.CODE][fl.key(L.LOOKS)][L.K_OUTFITS] if x.get('$key') == '0x%08x' % P.OUTFIT_KEY[who])
+        r = next(r for r in e[L.K_SAVED] if isinstance(r, dict) and r.get('$key') == '0x%08x' % WORN)
+        r[L.K_KITS] = [{L.K_KIT: {'$data': '0x' + k}, L.K_STATE: {'$data': '0x' + st}} for k, st in new]
+        if pieces(who, old) != pieces(who, new):
+            raise fl.FeatureError('verify_failed')
+    if exp != got:
+        raise fl.FeatureError('verify_failed')
+    s.set_text(L.LOOKS, t)
+    s.set_text(money.SEC_INV, inv)
+    out = s.build()
+    s0, s2 = fl.Save(b), fl.Save(out)
+    edited = {s0.index(L.LOOKS), s0.index(money.SEC_INV)}
+    if len(s0.secs) != len(s2.secs) or any(x != y for i, (x, y) in enumerate(zip(s0.secs, s2.secs)) if i not in edited):
+        raise fl.FeatureError('verify_failed')
+    again = fl.Save(out)
+    t2, inv2 = again.text(L.LOOKS), again.text(money.SEC_INV)
+    for who, kits in want.items():                     # the same edit again changes nothing
+        p = plan(t2, inv2, who, kits)
+        if p[3] or p[2] != p[1] or _flag_rows(inv2, who, p[4])[1]:
+            raise fl.FeatureError('verify_failed')
+    for who, (old, new, rows) in done.items():
+        on = [k for k, _ in new if is_clothes(who, k)]
+        off = [k for k, _ in old if is_clothes(who, k) and k not in on]
+        log.append({'what': FEATURE, 'feature': FEATURE, 'step': 'wear', 'character': who, 'experimental': True,
+                    'label': 'Clothes worn now over the NPC look (%s): %d on, %d taken off' % (
+                        P.NAME[who], len([k for k in on if k not in {x for x, _ in old}]), len(off)),
+                    'from': len(old), 'to': len(new), 'on': on, 'off': off, 'flags': len(rows),
+                    'pieces': [k for k, _ in pieces(who, new)]})
+    return out, log

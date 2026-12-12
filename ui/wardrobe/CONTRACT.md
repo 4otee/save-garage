@@ -100,9 +100,13 @@ version query (`new URL(import.meta.url).search`).
 | `outfitSlots(who)` | the save's outfit slots, after `outfitEditor()`: `[{slot, number, listed, name, empty, pieces, free, edited, staged}]` (number as the Outfit editor counts them; name the game's outfit name or ''; free: a new outfit may go there (app.js oeFree); edited: changed in the edits; staged: 'add', 'replace', 'clear' when Saved outfits stages something there, else null); [] without a save |
 | `takeEdit()` | the saved outfit the page's "Change it in the Outfit editor" asked for (app.js oeOpen, Saved outfits: a ready-made or story outfit in this save, or a row of Your outfit slots), handed over once: `{who, slot, label, flag, allowUnwritten, kits: [[id, state]]}` as the Outfit editor shows that slot, else null. index.js makes it the character's draft in that slot (builder `load`), at mount and on every `update()` (editpremade-160) |
 | `lost(quality)` | a 3D view's WebGL context was lost at that quality: the page's rule (ui/quality3d.js: Simple from now on, the note under the views); answers whether to make the view again (false when it was Simple already). The viewer calls this instead of `window.SGQuality3D` |
-| `charLooks()` | what Character looks (engine/charlooks.py, read with `GET /api/items`) offers: `{experimental, who: {lucia, jason: {now: 'own'\|'mixed'\|'preset'\|null, nowName, problem, picked: {preset, parts}\|{restore}\|null, presets: [{id, name, about, src, pieces, outfit, confirmed, tested, players, gen, kind, faceOnly, model}]}}}` (tested: proven on a console, charlooks.PROVEN (testedbadge-159); players: reported working by players, charlooks.PLAYER_CONFIRMED, "Confirmed by players" (npcswap-159); confirmed: a look written as working saves hold it, charlooks.py CW; gen: generated from the game's ped data, never tried in the game; kind: 'cast' or 'people', one face of a model of many people, face and hair only; faceOnly: a story character whose skin in the game's data is the player's own, face and hair only too (playaswrite-158); in Character looks' order: confirmed, story characters, other people, each A to Z), or null before the save is read (wardrobeux-157; gen, kind, model npcall-158). `now` and `nowName` are the save as last written (Save edits included, GET /api/charlooks/now; npcnow-160, GitHub #337) |
+| `charLooks()` | what Character looks (engine/charlooks.py, read with `GET /api/items`) offers: `{experimental, who: {lucia, jason: {now: 'own'\|'mixed'\|'preset'\|null, nowName, problem, picked: {preset, parts}\|{restore}\|null, presets: [{id, name, about, src, pieces, outfit, confirmed, tested, players, gen, kind, faceOnly, model}]}}}` (tested: proven on a console, charlooks.PROVEN (testedbadge-159); players: reported working by players, charlooks.PLAYER_CONFIRMED, "Confirmed by players" (npcswap-159); confirmed: a look written as working saves hold it, charlooks.py CW; gen: generated from the game's ped data, never tried in the game; kind: 'cast' or 'people', one face of a model of many people, face and hair only; faceOnly: a story character whose skin in the game's data is the player's own, face and hair only too (playaswrite-158); in Character looks' order: confirmed, story characters, other people, each A to Z), or null before the save is read (wardrobeux-157; gen, kind, model npcall-158). `now` and `nowName` are the save as last written (Save edits included, GET /api/charlooks/now; npcnow-160, GitHub #337); `nowId` the id of that look (npcdress-160) |
 | `useCharLook(who, id)` | stages that Character look for the character (`id` a preset id), or takes the pick back (`id` null), through Character looks' own handler (app.js onCharLooks: the Experimental gate, the kept copy of the own look, the toast); answers false for a bad `who` |
 | `goTo(place, who)` | the classic page for the rest, the editor closing as the page moves: 'charlooks' (the NPC swap section, from 1.59.0; Barber & salon's Character looks before), 'modelswap' (NPC swap's Advanced part, the player model swap) or 'experimental' (the Experimental options switch) |
+| `npcLook(who)` | the model the character is dressed as (npcdress-160): `{id, name, staged, label, pieces}` for an NPC look (picked, else in the save as last written; `label` "Dressing Lucia as Mandy" in English, `pieces` the look's pieces in the outfit worn, from `/api/outfit-editor`'s `current.lookPieces`), `{mixed: true, label}`, `{own: true}`, or null before the save's looks are read |
+| `pickModel(who, id)` | the model picker (npcdress-160): stages NPC swap's look `id`, or the character's own look for `''`/null, through Character looks' own actions (app.js ndPick, onCharLooks: the same edit NPC swap stages); a Promise of the actions sent |
+| `wearNow(who, kits)` | Wear it now over an NPC look (npcdress-160, engine npcdress.py): `kits` `[[id, state]]` (the builder's `target().kits`) go into the outfit the character has on when Save edits writes, the look's pieces kept there; null takes it back. Answers whether it was staged (false without an NPC look or with Experimental options off) |
+| `wornNow(who)` | what Wear it now has staged for the character, `[[id, state]]`, or null |
 | `close()` | turns the preview off and redraws |
 
 Lane H may add members (documented here first); nobody removes one while a module uses it.
@@ -430,7 +434,7 @@ words for the reason, app.js oeSay/oeErr); no check yet -> 'unknown'.
   `data-wdx-redo`, `data-wdx-shell`, `data-wdx-css`, and every other `data-wdx-*` index.js draws (`data-wdx-panel-of`,
   `-grip`, `-tab`, `-share`, `-write`, `-write-*`, `-quality`, `-keys*`, `-full-on`, `-full-off`, `-rail-toggle`,
   `-drawer-toggle`, `-snack*`, `-status`, `-counts`, `-load*`, `-note`, `-sum`, `-slot*`, `-dlg-close`, `-chars*`,
-  `-split`, `-skip`, `-quick`, `-classic`, and `data-wdx-rove`, which any lane may put on its own group of buttons:
+  `-split`, `-skip`, `-quick`, `-classic`, `-npc*`, `-model`, `-wear-now`, `-wear-undo`, and `data-wdx-rove`, which any lane may put on its own group of buttons:
 section 15, wdxnext-160). Other lanes
   name theirs after their module (`data-wdx-browse-*`, `data-wdx-view-*`...). Classes too: the shell's are
   `wdx-shell`, `-bar`, `-panel`, `-ph`, `-stage`, `-wearbox`, `-wearing`, `-foot`, `-sum`, `-status`, `-counts`, `-st*`,
@@ -586,7 +590,7 @@ breaks a caller.
              "write:done", "share:open", "toast", "announce", "error"],
   "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "models3d", "loadModels3d",
            "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "lost",
-           "charLooks", "useCharLook", "goTo", "close", "takeEdit"],
+           "charLooks", "useCharLook", "goTo", "close", "npcLook", "pickModel", "wearNow", "wornNow", "takeEdit"],
   "strings": ["Try the new Wardrobe (preview)",
               "An early look at the new 3D Wardrobe. It isn’t finished yet. Turn this off to go back to the Outfit editor you know.",
               "The new Wardrobe couldn’t load. Turn the preview off to use the Outfit editor.",
@@ -698,6 +702,13 @@ breaks a caller.
   only): host `takeEdit()`. index.js asks it at mount and after each `update()`, and loads the outfit it answers as
   the draft in its own outfit slot (builder `load`, one undo step), so Write to save picks that slot. No event, module
   export or text changes in the editor.
+- Contract 1, npcdress-160 (the owner: dress the NPC swap models in both wardrobes; additions only): host `npcLook(who)`,
+  `pickModel(who, id)`, `wearNow(who, kits)`, `wornNow(who)`, and `nowId` in `charLooks()`. The shell draws "Dressing
+  Lucia as Mandy" in the bar (`data-wdx-npc-tag`, not on tablets and phones) and at the top of Looks with the model
+  picker (`data-wdx-npc`, `data-wdx-model`: the own look and NPC swap's looks; Experimental, not tested on a PS5 yet)
+  and the clothing note; the Write sheet gains Wear it now for an NPC look (`data-wdx-wear-now`, `-wear-undo`). The 3D
+  view keeps the player's own model: the assets have no models of the game's other people (manifest `characters` holds
+  lucia and jason only). Words: dev_scratch/i18n/delta_160_npcdress.py.
 
 - Contract 1, wdxnext-160 (the default-readiness pass and the players' feedback, additions only):
   - Wearing strip (builder): one low row of chips (about 56 px: picture, name, status, way of wearing, pinned and hidden
