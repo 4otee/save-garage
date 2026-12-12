@@ -2639,6 +2639,7 @@ button.w3e-wpic { cursor: pointer; }
 .ns-who-now b { color: var(--sg-text-1); }
 .ns-who-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: var(--sg-text-label); font-weight: 600; color: var(--sg-sign-green-text); }
 .ns-who-pick .icon { inline-size: .95rem; block-size: .95rem; }
+.ns-who-wait { font-size: var(--sg-text-label); color: var(--sg-sign-yellow-text); }   /* 1.60.0 (npcnow): a pick not saved yet */
 .ns-who-on { margin-inline-start: auto; color: var(--ns-c); }
 @media (hover: hover) and (pointer: fine) { .ns-who-card:not(.is-on):hover { border-color: rgb(255 255 255 / .3); } }
 .ns-pick { display: grid; gap: var(--sg-space-3); margin-block-start: var(--sg-space-5); }

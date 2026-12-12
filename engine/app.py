@@ -3754,6 +3754,37 @@ def slot_items(slot):
     return cached(('items', slot['file']), build)
 
 
+def written_path(slot):
+    """1.60.0 (npcnow, GitHub #337): the save as Save edits last wrote it, and whether that is an edited copy: a file
+    opened on this computer, edited/<inner> (local_result); a download, mod/<its folder>/<inner>. The original when the
+    save has no saved edits, or the edited copy is gone. Edits are always applied to the original (patch_prepare), so
+    GET /api/items reads the original; this is only for what the page says the save holds now."""
+    if slot.get('modified') and STATE.get('session'):
+        sess = Path(STATE['session'])
+        p = sess / 'edited' / slot['inner'] if STATE.get('localEdit') else sess / 'mod' / Path(slot['dir']).name / slot['inner']
+        if p.is_file():
+            return p, True
+    return Path(slot['dir']) / slot['inner'], False
+
+
+def slot_looks_now(slot):
+    """1.60.0 (npcnow, GitHub #337): the look each character has in the save as last written (written_path), for NPC
+    swap's and Character looks' "Lucia now: ..." line and its warning: {'written': read from the edited copy,
+    'characters': {who: {'now', 'cacheMissing', 'problem'}}} (charlooks.read's fields). Until 1.60.0 the line read the
+    save as downloaded, so after Save edits it still said "her own look" and players took the write as failed. Nothing
+    is written. Cached per session, file, and the edited copy's size and time, so a new Save edits reads it again."""
+    path, written = written_path(slot)
+    st = path.stat()
+
+    def build():
+        import charlooks
+        r = charlooks.read(path.read_bytes(), lazy=True)
+        return {'written': written, 'characters': {w: {'now': c.get('now'), 'cacheMissing': bool(c.get('cacheMissing')),
+                                                       'problem': c.get('problem')}
+                                                   for w, c in (r.get('characters') or {}).items()}}
+    return cached(('looksnow', slot['file'], str(path), st.st_size, st.st_mtime_ns), build)
+
+
 def slot_garage(slot):
     """The Garage section's data for one save (garage.read): its vehicles, garages and spots, every property, the model
     catalogue and the budgets, with the Autosave's size limit."""
@@ -9008,6 +9039,14 @@ class H(BaseHTTPRequestHandler):
                 return self._send(404, {'error': 'no_slot'})
             try:
                 return self._send(200, slot_items(slot))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+        if path == '/api/charlooks/now':              # the look each character has in the save as last written (slot_looks_now, 1.60.0)
+            slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
+            if not slot:
+                return self._send(404, {'error': 'no_slot'})
+            try:
+                return self._send(200, slot_looks_now(slot))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
         if path == '/api/charlooks/presets':          # Character looks of the game's other people (charlooks.generated, 1.58.0): no save read

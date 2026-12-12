@@ -429,7 +429,7 @@ class Page(unittest.TestCase):
         for w in L.WHO:
             self.assertIn("'%s'" % SKIP[w], APP)
         self.assertIn('clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes)', APP)
-        self.assertIn('c?.cacheMissing && CL_SKIP[who]', APP)
+        self.assertIn('cw?.cacheMissing && CL_SKIP[who]', APP)
         self.assertIn("...(kept.barber ? {barber: kept.barber} : {})", APP)
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text(encoding='utf-8'))

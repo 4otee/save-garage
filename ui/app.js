@@ -6213,9 +6213,9 @@
   function nw3CharLooks(f) {
     const R = f && S.items[f]?.charLooks;
     if (!R?.characters) return null;
-    const pick = clEdit(draftOf(f).charLooks), out = {experimental: wdExp(), who: {}};
+    const pick = clEdit(draftOf(f).charLooks), out = {experimental: wdExp(), who: {}}, s = slotOf(f);
     for (const who of ['lucia', 'jason']) {
-      const c = R.characters[who] || {}, list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
+      const c0 = R.characters[who] || {}, c = (s && clNowOf(s, R, who)) || c0, list = (R.presets?.[who] || []).filter(p => p.id !== 'own');   // 1.60.0 (npcnow): as written
       const named = list.find(p => p.id === c.now);
       out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, problem: c.problem || null, picked: pick[who] || null,
         // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
@@ -9248,6 +9248,37 @@
   const CL_NOW = {
     lucia: {own: 'Lucia’s look now: her own.', mixed: 'Lucia’s look now: a mix of looks.'},
     jason: {own: 'Jason’s look now: his own.', mixed: 'Jason’s look now: a mix of looks.'}};
+  // 1.60.0 (npcnow, GitHub #337): the "now" line and its warning say what the save holds as last written. GET /api/items
+  // reads the save as downloaded (the edits always go onto it), so after Save edits "Lucia now: her own look" stayed,
+  // and players took the write as failed. A save with saved edits is read again as written (GET /api/charlooks/now,
+  // engine slot_looks_now), once per save of the edits (clNowKey); a save without them is the download, R as it is.
+  const CLN = {data: {}, key: {}, busy: {}};
+  // the same value, the same text, whatever its keys' order (stable()'s, kept here so this part runs on its own in the tests)
+  const clSig = v => (v && typeof v === 'object' ? (Array.isArray(v) ? `[${v.map(clSig).join(',')}]`
+    : `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + clSig(v[k])).join(',')}}`) : JSON.stringify(v ?? null));
+  const clNowKey = s => (s?.modified ? `${s.revision || ''}|${s.editedAt || ''}|${clSig(s.applied || null)}` : '');
+  async function clNowLoad(s) {
+    const f = s.file, k = clNowKey(s);
+    if (CLN.busy[f] === k) return;
+    CLN.busy[f] = k;
+    let r;
+    try { r = await api('/api/charlooks/now?file=' + encodeURIComponent(f)); } catch (e) { r = {error: e.code || 'request_failed'}; }
+    if (CLN.busy[f] !== k) return;              // saved again meanwhile: that read is the one that counts
+    CLN.data[f] = r; CLN.key[f] = k; CLN.busy[f] = null;
+    if (S.slot === f && (S.tab === 'wardrobe' || S.tab === 'npcswap')) wdRender(true);
+  }
+  // the character as the "now" line reads it: R's, with 'now' and 'cacheMissing' of the save as written; null while
+  // that is read. Only for what is said: the put-back buttons and the kept own look go by the download (R), as the edits do
+  function clNowOf(s, R, who) {
+    const c = R?.characters?.[who], k = clNowKey(s);
+    if (!c || c.problem || !k) return c;
+    if (CLN.key[s.file] !== k) { if (CLN.busy[s.file] !== k) setTimeout(() => clNowLoad(s)); return null; }
+    const w = CLN.data[s.file]?.characters?.[who];
+    return w && !w.problem ? {...c, now: w.now, cacheMissing: !!w.cacheMissing} : c;   // not readable: the download's, as before
+  }
+  // a pick (or put-back, or body sliders) staged but not saved yet: the draft's differs from what the save has
+  const clPending = (s, who) => clSig(clEdit(draftOf(s.file).charLooks)[who] || null) !== clSig(clEdit(s?.applied?.charLooks)[who] || null);
+  const CL_WAIT = 'Not in the save yet: it goes in when you press Save edits.';
   function clRow(s, who, p, pick, on, room) {
     const picked = pick?.preset === p.id, n = p.kits.face + p.kits.hair + p.kits.body;
     const use = picked ? `<span class="of-srow-state is-on">${esc('Picked')}</span><button type="button" class="btn small quiet" data-act="cl-unpick" data-who="${who}">${esc('Remove pick')}</button>`
@@ -9373,8 +9404,11 @@
     const d = draftOf(s.file), pick = clEdit(d.charLooks)[who], on = wdExp() || !!pick;
     const gate = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
     const list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
-    const named = list.find(p => p.id === c.now);
-    const now = named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][c.now] ? `<p class="bb-now note">${esc(CL_NOW[who][c.now])}</p>` : '';
+    // 1.60.0 (npcnow, GitHub #337): the look in the save as last written (clNowOf), and a pick not saved yet said so
+    const cw = clNowOf(s, R, who), named = cw && list.find(p => p.id === cw.now);
+    const now = (!cw ? `<p class="bb-now note">${esc('Reading this save…')}</p>` : named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][cw.now] ? `<p class="bb-now note">${esc(CL_NOW[who][cw.now])}</p>` : '')
+      + (clPending(s, who) ? `<p class="bb-now note cl-wait">${esc(CL_WAIT)}</p>` : '')
+      + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
     const partsHtml = clPartsHtml(who, list, pick, on), back = clBackHtml(s, who, c, pick, on, 'cl');
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
     return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + clSliders(s, who, R, c, pick, on)
@@ -9699,9 +9733,13 @@
     return esc(from) + (p.faceOnly || p.kind === 'people' ? ` <span aria-hidden="true">·</span> ${esc('Face and hair only')}` : '');
   }
   // the look a character has now, in one line: "Lucia now: her own look", "Lucia now: Mandy"
-  function nsNow(R, who) {
-    const c = R?.characters?.[who];
-    if (!c || c.problem) return esc(who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save');
+  // 1.60.0 (npcnow, GitHub #337): the save as last written (clNowOf), not as downloaded: after Save edits it says the
+  // look the save holds now; while that is read, "Reading this save…"
+  function nsNow(s, R, who) {
+    const c0 = R?.characters?.[who];
+    if (!c0 || c0.problem) return esc(who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save');
+    const c = clNowOf(s, R, who);
+    if (!c) return esc('Reading this save…');
     const named = (R.presets?.[who] || []).find(p => p.id === c.now && p.id !== 'own');
     if (named) return `<span>${esc(`${whoName(who)} now:`)}</span> <b data-no-i18n>${esc(named.name)}</b>`
       + (c.cacheMissing ? ` <span class="ns-who-warn">${sign('caution')}<span>${esc('Written without the game’s drawing data')}</span></span>` : '');   // 1.59.0: CL_SKIP below the cards
@@ -9714,12 +9752,16 @@
     const picks = clEdit(draftOf(s.file).charLooks);
     const card = k => { const pick = picks[k], p = pick?.preset && pick.preset !== 'own' ? (R.presets?.[k] || []).find(x => x.id === pick.preset) : null;
       const n = Object.keys(pick?.shape || {}).length, look = pick?.preset || pick?.restore;   // BODY SLIDERS: a pick of sliders alone
-      const staged = (look ? (p ? `<span class="ns-who-pick">${ic('check')}<span>${esc('Picked:')}</span> <b data-no-i18n>${esc(p.name)}</b></span>`
-        : `<span class="ns-who-pick">${ic('restore')}<span>${esc(k === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span></span>`) : '')
-        + (n ? `<span class="ns-who-pick">${ic('sliders')}<span>${esc(T(`${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'} set`))}</span></span>` : '');
+      // 1.60.0 (npcnow, GitHub #337): a pick not saved yet says it goes in with Save edits; a saved one is "In the save"
+      // (the now line above has read it back), and a saved put-back needs no line: the now line says the own look
+      const wait = clPending(s, k);
+      const staged = (look ? (p ? `<span class="ns-who-pick">${ic('check')}<span>${esc(wait ? 'Picked:' : 'In the save:')}</span> <b data-no-i18n>${esc(p.name)}</b></span>`
+        : wait ? `<span class="ns-who-pick">${ic('restore')}<span>${esc(k === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span></span>` : '') : '')
+        + (n ? `<span class="ns-who-pick">${ic('sliders')}<span>${esc(T(`${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'} set`))}</span></span>` : '')
+        + (wait && (look || n) ? `<span class="ns-who-wait">${esc(CL_WAIT)}</span>` : '');
       return `<button type="button" class="ns-who-card is-${k}${who === k ? ' is-on' : ''}" data-act="ns-who" data-who="${k}" aria-pressed="${who === k}">
           <img class="ns-who-av" src="art/${k}-avatar-256.webp" alt="" width="56" height="56" decoding="async">
-          <span class="ns-who-txt"><span class="ns-who-nm" data-no-i18n>${whoName(k)}</span><span class="ns-who-now">${nsNow(R, k)}</span>${staged}</span>
+          <span class="ns-who-txt"><span class="ns-who-nm" data-no-i18n>${whoName(k)}</span><span class="ns-who-now">${nsNow(s, R, k)}</span>${staged}</span>
           ${who === k ? `<span class="ns-who-on" aria-hidden="true">${ic('check')}</span>` : ''}</button>`; };
     return `<section class="ns-step" aria-labelledby="ns-who-h"><h3 class="wd3-step-h" id="ns-who-h">Who are you changing?</h3>
       <div class="ns-who" role="group" aria-labelledby="ns-who-h">${card('lucia')}${card('jason')}</div></section>`;
@@ -9788,7 +9830,8 @@
     const warn = `<div class="callout danger"><strong>${esc('Experimental, not tested on a PS5.')}</strong> <span>${esc('The game may not show the new look, or may show it broken (no face, or the wrong skin). Keep a backup of your save.')}</span></div>`;
     const top = head + gate + warn + clHowFold(R, who);
     if (!R?.characters) return top + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`;
-    const whoHtml = nsWho(s, R, who) + (c?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
+    const cw = clNowOf(s, R, who);           // 1.60.0 (npcnow): the warning, as the now line, from the save as last written
+    const whoHtml = nsWho(s, R, who) + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
     if (!c || c.problem) return top + whoHtml + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
       what: esc(ERR['save_' + (c?.problem || 'looks_layout')] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
       + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + nsAdvanced(s, who);
@@ -9796,7 +9839,7 @@
     const back = clBackHtml(s, who, c, pick, on || !!pick, 'ns');
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
         ${back}${clPartsHtml(who, list, pick, on || !!pick)}
-        ${list.length ? nsList(s, who, list, pick, c.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
+        ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
         <p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too
     const sliders = `<section class="group ns-sliders">${clSliders(s, who, R, c, pick, on || !!pick)}</section>`;

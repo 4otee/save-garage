@@ -9601,5 +9601,7 @@
 "This preset isn’t kept any more. Pick another one.": "このプリセットはもう保存されていません。別のものを選んでください。",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garageがデータフォルダーに書き込めなかったため、プリセットは保存されませんでした。",
 "Kodak’s chain, in the outfit he wears": "Kodak のチェーン（着ている衣装に）",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "この外観では Kodak のチェーンも付けられます。「変更する部分」でチェックしてください。Jason が着ている衣装に入り、そこで着けているネックレスと入れ替わります。ほかの服はそのままです。PS5ではまだテストされていません。"
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "この外観では Kodak のチェーンも付けられます。「変更する部分」でチェックしてください。Jason が着ている衣装に入り、そこで着けているネックレスと入れ替わります。ほかの服はそのままです。PS5ではまだテストされていません。",
+"Not in the save yet: it goes in when you press Save edits.": "まだセーブデータに入っていません。編集を保存を押すと反映されます。",
+"In the save:": "セーブデータ内："
 }
