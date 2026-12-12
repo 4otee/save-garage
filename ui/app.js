@@ -2434,6 +2434,7 @@
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : '',
       ['pair', 'send'].includes(view) ? JSON.stringify(st.reachOut || null) : '',
+      ['edit', 'send', 'download'].includes(view) ? JSON.stringify(st.keptSend || null) : '',   // 1.60.0 (nostory-160): keptCard
       ['edit', 'send'].includes(view) ? noteSig(st) : '',      // 1.58.0 (#306): a save's own name and note   // st3: the time hint moves into the job box while it runs
       // 1.59.0: GarlicSaves right now, once it comes, on a sign-in card or the Send back step's keys card (gsLine)
       ['signin', 'pair', 'download', 'send'].includes(view) ? gsParts(gsNow()).join('/') : ''].join('|');
@@ -4057,7 +4058,12 @@
   }
 
   function viewDownload() {
-    const again = S.state.hasSession;
+    const st = S.state, again = st.hasSession, job = st.job || {};
+    // 1.60.0 (nostory-160): edits saved and not sent (a download now, after the PS5's save was deleted, finds nothing);
+    // a download that just found nothing on the PS5, or no download open with edits in one kept here: where they are
+    const unsent = again && st.readyToUpload && !st.localEdit;
+    const nothing = job.kind === 'download' && job.status === 'error' && NOTHING_ON_PS5.includes(job.error?.code);
+    const kept = !unsent && (nothing || returnFile || (!again && st.keptSend?.edited)) ? keptCard(st) : '';
     return `
       <section class="title-card st3-head">${stepChip('download', S.state)}<h1>Download your save</h1>
         <p>Save Garage copies your GTA VI saves from the PS5 to this computer, so you can edit them.</p>
@@ -4067,7 +4073,11 @@
         ${signinFirst('download')}
         ${savesSafe(S.state)}
         <div data-pending-decrypt></div>
-        ${again ? '<div class="callout">You already have a save downloaded. Downloading again replaces it here, and edits you haven’t sent are lost.</div>' : ''}
+        ${unsent ? `<div class="callout danger unsent-edits" role="alert"><strong>Your saved edits haven’t been sent to the PS5 yet.</strong>
+          <p>Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.</p>
+          <div class="row"><button class="btn small primary" type="button" data-act="go" data-view="send">${ic('send', 1)}Go to Send back</button></div></div>`
+          : again ? '<div class="callout">You already have a save downloaded. Downloading again replaces it here, and edits you haven’t sent are lost.</div>' : ''}
+        ${kept}
         ${st3Ready(['In GTA VI, you saved to a manual slot (pause menu, then Game, then Save).', 'GTA VI is closed and the PS5 shows its home screen.'])}
         <p class="note st3-why">A manual save keeps your edits best. ${helpLink('edit', 'which-save', 'Which save should I edit?')}</p>
         <div class="st3-steps"><ol class="how">
@@ -4269,7 +4279,7 @@
   function viewEdit() {
     const st = S.state;
     const s = slotOf(S.slot);
-    if (!s) return empty('No story saves were found in this download.', 'save');
+    if (!s) return empty('No story saves were found in this download.', 'save') + keptCard(st);
     const sel = SECTIONS.some(([id]) => id === S.tab) ? S.tab : 'overview';
     const home = sel === 'overview';
     const newest = newestOf(st.slots || []);
@@ -26316,6 +26326,39 @@
       ${during ? '' : `<div class="row"><button class="btn small" type="button" data-act="key-check" ${S.keyCheck?.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>${guideLink(k.why === 'unreachable' ? 'signin' : 'garlicsaves')}</div>`}</div></div>`;
   }
 
+  // ---- 1.60.0 (nostory-160, Discord: okarun67, palingkebal): players deleted the GTA VI save on their PS5, then the Edit
+  // step said "No story saves were found in this download" and Send back had nothing to send. A download tried after the
+  // delete (the PS5 had no save left to give) became the latest download, or a restart opened none, so the download with
+  // their edits wasn't the one open. Every download stays on this computer: state.keptSend (engine kept_send) names the
+  // one to send instead, the newest with edits not sent back, else the newest with a story save, and this card opens it
+  // on the Send back step (or its folder). Shown only where nothing to send is open, and on the Download step when a
+  // download found nothing on the PS5.
+  function keptCard(st) {
+    const k = st?.keptSend;
+    if (!k || st.localEdit) return '';
+    return `<div class="callout warn kept-send" role="note" data-kept-send>
+      <strong>Already deleted the GTA VI save on your PS5?</strong>
+      <p>${k.edited ? 'Your edits are still on this computer, in an earlier download. Open it, then send it back to the PS5.'
+        : 'Save Garage keeps every download on this computer. Open your last download and send it back: the PS5 gets your saves as they were when you downloaded them.'}</p>
+      <p class="detail">Download date: ${when(k.date)}</p>
+      ${k.sent ? '<p class="detail">This download was sent to the PS5 before.</p>' : ''}
+      <p class="detail">Don’t download again until the PS5 has a GTA VI save: a download now finds nothing to edit.</p>
+      <div class="row"><button class="btn small primary" type="button" data-act="open-kept" data-id="${esc(k.id)}" ${running() ? 'disabled' : ''}>${ic('send', 1)}Open it to send</button>${onThisComputer() ? folderButton(k.id) : ''}</div></div>`;
+  }
+  // the open download has saves but no edits saved: after the PS5's save was deleted it can still go back as it was
+  // downloaded (job_restore with nothing to undo puts the originals in place and makes it ready to send, through the same
+  // checks as any send-back)
+  function sendUnchangedCard(st) {
+    if (!st.hasSession || st.localEdit || st.readyToUpload || !(st.slots || []).length) return '';   // job_restore needs a save listed
+    return `<div class="callout kept-send" role="note" data-send-unchanged>
+      <strong>Already deleted the GTA VI save on your PS5?</strong>
+      <p>Send this download back unchanged: the PS5 gets your saves as they were when you downloaded them. Or edit a save first, then send it.</p>
+      <div class="row"><button class="btn small" type="button" data-act="send-unchanged" ${running() ? 'disabled' : ''}>${ic('send', 1)}Send it back unchanged</button></div></div>`;
+  }
+  // a download that found nothing on the PS5 (its save deleted there, or never saved): the Download step says where the
+  // saves to send back are
+  const NOTHING_ON_PS5 = ['no_gta_save', 'no_story_slot', 'story_slots_empty'];
+
   // 1.57.0 (pendslot-157, pow4764): the saves this send-back carries edits for, named by their slot (Autosave, Manual
   // save 4) before anything is deleted on the PS5, each with Undo this save's edits: an Autosave edited first and a
   // manual save edited after it both go back edited, and only the Send back step's Undo all edits took one out
@@ -26375,7 +26418,7 @@
     }
     if (!st.readyToUpload && !target) {
       return `<section class="title-card st3-head">${stepChip('send', st)}<h1>Nothing to send yet</h1><p>Save some edits first. They’ll wait here until you send them.</p></section>
-        <div class="stack st3-body"><div class="row st3-go"><button class="btn primary" data-act="go" data-view="edit">Edit a save</button></div>${accountChoice(st)}${jobBox('restore upload')}${stallSlot}${CLOUD_HOST}</div>`;
+        <div class="stack st3-body"><div class="row st3-go"><button class="btn primary" data-act="go" data-view="edit">Edit a save</button></div>${sendUnchangedCard(st)}${st.keptSend?.edited || !(st.slots || []).length ? keptCard(st) : ''}${accountChoice(st)}${jobBox('restore upload')}${stallSlot}${CLOUD_HOST}</div>`;
     }
     return `
       <section class="title-card st3-head">${stepChip('send', st)}<h1>Send your save back</h1>
@@ -28896,7 +28939,26 @@
       if (target) recoverIntoSlot(returnFile, target, S.state.selectionId);
       return;
     }
-    if (a === 'download') { act('/api/download', {reuse: S.reuse === true}); return; }
+    if (a === 'download') {
+      // 1.60.0 (nostory-160): edits saved and not sent: a player who deleted the PS5's save sends them, never downloads
+      if (S.state?.hasSession && S.state.readyToUpload && !S.state.localEdit
+        && !confirm(T('Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?'))) return;
+      act('/api/download', {reuse: S.reuse === true}); return;
+    }
+    if (a === 'open-kept') {                     // the download to send instead (keptCard): opened on the Send back step
+      if (running()) return;
+      if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
+      api('/api/open-history', {session: b.dataset.id}).then(next => { returnTarget = null; S.returnSession = null;
+        S.manualView = returnFile ? 'edit' : 'send'; S.mainKey = ''; onState(next); window.scrollTo({top: 0}); })
+        .catch(e => problemNear(b, {code: e.code || 'internal', detail: e.detail || ''}));
+      return;
+    }
+    if (a === 'send-unchanged') {                // sendUnchangedCard: the originals in place, nothing to undo, then Send as usual
+      if (running() || !S.state?.hasSession) return;
+      S.manualView = 'send';
+      act('/api/restore', {selectionId: S.state.selectionId});
+      return;
+    }
     if (a === 'retry-decrypt') { act('/api/retry-decrypt'); return; }
     if (a === 'choose-account') { act('/api/choose-account', {owner: b.dataset.owner, ...(b.dataset.title ? {title: b.dataset.title} : {})}); return; }
     if (a === 'cancel') { act('/api/cancel'); return; }
