@@ -499,6 +499,10 @@ with a phone layout, for every car parked in your garages, every car you are add
 - **Also in it** (experimental): wheel and window glitch presets, glitch roulette, a Stickers tab, stacked
   liveries, aircraft and boat liveries, snorkels, smoke stacks, police spotlight looks and calling more kinds of
   vehicle.
+- **HD models** (1.60.0): the studio draws Save Garage's own high-detail car files (the game's most detailed models
+  at their own texture sizes, made from the game's files), fetched from savegarage.dev for the car on screen, so there
+  is nothing to download first. An edited car stays in high detail. On by default on a computer, off on phones and
+  slow connections; the **HD models** switch is under Car and in the 3D viewer settings.
 - **High-quality 3D models** (experimental): **Import 3D models** brings high-quality car files from a folder or a
   zip on the PC that runs Save Garage into the studio. They stay on that PC (`ui/mm-hq`) and are not part of Save
   Garage's download. A car with those files is drawn from them, and **Use high-quality models** switches back to Save

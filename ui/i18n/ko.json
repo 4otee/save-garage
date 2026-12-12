@@ -9727,5 +9727,11 @@
 "That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "다운로드의 그 세이브는 아직 복호화되지 않았어요. Save Garage가 지금 복호화하고 있어요. 파일과 편집 내용은 그대로예요.",
 "That save is still being decrypted": "그 세이브는 아직 복호화 중이에요",
 "Wait until the save shows its mission name.": "세이브에 미션 이름이 나올 때까지 기다리세요.",
-"Choose Use your file in this save again.": "이 세이브에 내 파일 사용을 다시 고르세요."
+"Choose Use your file in this save again.": "이 세이브에 내 파일 사용을 다시 고르세요.",
+"HD models": "HD 모델",
+"Save Garage HD model": "Save Garage HD 모델",
+"Save Garage model, HD parts": "Save Garage 모델, HD 파츠",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "이 차의 HD 파일을 불러오지 못해 일반 모델을 표시합니다.",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "Save Garage 자체의 고정밀 차량 파일을 savegarage.dev에서 화면에 있는 차만 불러옵니다. 끄면: 더 가벼운 파일. 가져온 3D 모델이 계속 우선합니다.",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 모델: Save Garage 자체의 고정밀 차량 파일로, 게임 파일로 만들었고 화면에 있는 차만 savegarage.dev에서 불러옵니다. 미리 내려받을 것은 없습니다. 휴대폰과 느린 연결에서는 직접 켜지 않으면 꺼져 있습니다. “3D 모델 가져오기”로 들여온 차는 계속 그 파일을 씁니다."
 }

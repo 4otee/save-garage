@@ -9727,5 +9727,11 @@
 "That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "Quel salvataggio del download non è ancora decifrato. Save Garage lo sta decifrando ora. Il tuo file e le sue modifiche restano come sono.",
 "That save is still being decrypted": "Quel salvataggio è ancora in decifratura",
 "Wait until the save shows its mission name.": "Aspetta che il salvataggio mostri il nome della sua missione.",
-"Choose Use your file in this save again.": "Scegli di nuovo Usa il tuo file in questo salvataggio."
+"Choose Use your file in this save again.": "Scegli di nuovo Usa il tuo file in questo salvataggio.",
+"HD models": "Modelli HD",
+"Save Garage HD model": "Modello HD Save Garage",
+"Save Garage model, HD parts": "Modello Save Garage, pezzi HD",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "Non è stato possibile caricare i file HD di questa auto, quindi viene mostrato il modello normale.",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "I file delle auto ad alto dettaglio di Save Garage, da savegarage.dev, per l’auto sullo schermo. Disattivato: i file più leggeri. I modelli 3D importati hanno sempre la precedenza.",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "Modelli HD: i file delle auto ad alto dettaglio di Save Garage, creati dai file del gioco e caricati da savegarage.dev per l’auto sullo schermo. Niente da scaricare prima. Disattivato su telefoni e connessioni lente a meno che tu non lo attivi. Le auto aggiunte con Importa modelli 3D continuano a usare quei file."
 }

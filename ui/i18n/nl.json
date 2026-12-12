@@ -9727,5 +9727,11 @@
 "That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "Die save van de download is nog niet ontsleuteld. Save Garage ontsleutelt hem nu. Je bestand en de bewerkingen blijven zoals ze zijn.",
 "That save is still being decrypted": "Die save wordt nog ontsleuteld",
 "Wait until the save shows its mission name.": "Wacht tot de save de naam van zijn missie toont.",
-"Choose Use your file in this save again.": "Kies opnieuw Je bestand in deze savegame gebruiken."
+"Choose Use your file in this save again.": "Kies opnieuw Je bestand in deze savegame gebruiken.",
+"HD models": "HD-modellen",
+"Save Garage HD model": "HD-model van Save Garage",
+"Save Garage model, HD parts": "Model van Save Garage, HD-onderdelen",
+"This car’s HD files couldn’t be loaded, so it shows the normal model.": "De HD-bestanden van deze auto konden niet worden geladen, dus het normale model wordt getoond.",
+"Save Garage’s own high-detail car files, from savegarage.dev, for the car on screen. Off: the lighter files. Imported 3D models still come first.": "De eigen gedetailleerde autobestanden van Save Garage, van savegarage.dev, voor de auto op het scherm. Uit: de lichtere bestanden. Geïmporteerde 3D-modellen gaan nog steeds voor.",
+"HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD-modellen: de eigen gedetailleerde autobestanden van Save Garage, gemaakt uit de bestanden van het spel en voor de auto op het scherm geladen van savegarage.dev. Je hoeft vooraf niets te downloaden. Uit op telefoons en trage verbindingen, tenzij je het aanzet. Auto’s die met 3D-modellen importeren zijn binnengehaald, gebruiken nog steeds die bestanden."
 }
