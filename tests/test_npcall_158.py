@@ -426,7 +426,13 @@ class Picker(unittest.TestCase):
         self.assertIn('data-wdx-chars-more', INDEX)
         self.assertIn("root.addEventListener('input', onInput)", INDEX)
         self.assertIn('presets: clSort(list).map(p => ({', APP)
-        self.assertIn("gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, skinUnsure: clSkinU(p), model: p.model || ''", APP)
+        # each field the sheet reads, in the presets map's object (later fields, playersLabel and whole in 1.60.0, may
+        # sit between them: their order is not what this protects)
+        a = APP.index('presets: clSort(list).map(p => ({')
+        m = APP[a:APP.index('}))', a)]
+        for f in ("gen: !!p.gen", "kind: p.kind || 'cast'", "faceOnly: !!p.faceOnly", "skinUnsure: clSkinU(p)",
+                  "model: p.model || ''"):
+            self.assertIn(f, m)
 
 
 class Words(unittest.TestCase):

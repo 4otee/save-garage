@@ -79,6 +79,20 @@ class OddCache(unittest.TestCase):
                     b = MS.save(ptr=MS.SAVED, cache_entries=cache)   # Jason's entry gets the same cache
                     self.check(b, who, pid, why)
 
+    def test_recipe_put_back_on_odd_caches(self):
+        """1.60.0: Niko Bellic (a recipe, written whole) replaces any cache, and the kept copy's 'whole' holds the cache
+        as the game wrote it, empty or not the game's way too: "Put back" gives the save back byte for byte (the copy's
+        check refused an empty or reordered cache, so Put back failed there, Dre'Quan's own look too)."""
+        for name, cache, _ in odd_caches():
+            with self.subTest(cache=name):
+                b = MS.save(ptr=MS.SAVED, cache_entries=cache)
+                own = json.loads(json.dumps(L.read(b)['characters']['jason']['own']))   # as the page keeps it
+                self.assertIn('cache', own['whole'])
+                out, log = L.apply(b, {'experimental': True, 'jason': {'preset': 'hitman'}})
+                self.assertTrue(log[0]['cache'])
+                back, _ = L.apply(out, {'experimental': True, 'jason': {'restore': own}})
+                self.assertEqual(back, b)
+
     def test_no_cache_at_all(self):
         for who, pid in LOOKS:
             with self.subTest(look=pid):
