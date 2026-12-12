@@ -2926,7 +2926,7 @@ def discover():
 # host-id isn't 12 hex digits (a PS5's MAC address) or whose system-version isn't 8 hex digits is no console: it could
 # have named a folder outside the data folder ("../.." or an absolute path).
 CONSOLE_ID_RE = re.compile(r'[0-9A-Fa-f]{12}')
-CONSOLE_FW_RE = re.compile(r'[0-9A-Fa-f]{8}')
+CONSOLE_FW_RE = re.compile(r'[0-9A-Fa-f]{8}|unknown')   # 'unknown': dt_discovery's value when a console sends no system-version
 CONSOLE_NAME_BAD = re.compile('[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]')
 
 
