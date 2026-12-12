@@ -9554,5 +9554,7 @@
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "إذا تكرر ذلك، فنزّل أحدث مثبّت أو ملف zip وثبّته فوق هذه النسخة. تبقى حفظاتك وإعداداتك كما هي.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "تأكد من أن برنامج مكافحة الفيروسات لم يعزل أو يحظر ملفات في مجلد Save Garage. إذا فعل ذلك، فاستعدها أو اسمح لـ Save Garage، ثم ثبّته مرة أخرى.",
 "Hide this message": "إخفاء هذه الرسالة",
-"This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "يستخدم هذا الزي قطعًا لا يرتديها إلا NPC، لذلك تترك اللعبة خانة الزي المحفوظ فارغة. استخدم مظهر NPC بدلًا من ذلك."
+"This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "يستخدم هذا الزي قطعًا لا يرتديها إلا NPC، لذلك تترك اللعبة خانة الزي المحفوظ فارغة. استخدم مظهر NPC بدلًا من ذلك.",
+"GarlicSaves and the backup service are both busy": "GarlicSaves والخدمة الاحتياطية مشغولان كلاهما",
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "لم يتمكن GarlicSaves من تنفيذ هذه المهمة، وكانت خدمة Save Garage الاحتياطية مشغولة بحفظات أخرى في كل مرة جرّبها Save Garage، لذا لم يُنفَّذ شيء. المشكلة من جهتهما: جهاز PS5 لديك وشبكتك وSave Garage كلها سليمة. ملفات حفظك في أمان على هذا الحاسوب."
 }

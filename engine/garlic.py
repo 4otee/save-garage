@@ -4040,7 +4040,10 @@ class FailoverGarlic:
                             if why is not None:     # both busy: keep waiting, trying both, instead of failing
                                 start_wait(why, fq, time.monotonic())
                                 continue
-                        if isinstance(primary.outcome[1], JobFailed) or r.early or \
+                        # 1.60.0 (GitHub #359): the backup got no answer at all while GarlicSaves gave one (a 5xx, a 429,
+                        # a job that timed out): GarlicSaves' answer names the trouble, not "can't reach GarlicSaves"
+                        answered = isinstance(e, NetworkError) and not isinstance(primary.outcome[1], NetworkError)
+                        if isinstance(primary.outcome[1], JobFailed) or r.early or answered or \
                                 (primary.checked is not None and r.checked is None):
                             raise pe                # GarlicSaves' own error (or its refused result) names the trouble
                         raise failure(r)
