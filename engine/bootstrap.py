@@ -72,6 +72,13 @@ def run(root):
         _run(Path(root))
     except Exception as e:                  # an install in progress puts itself back before it gets here
         say('the update step was skipped (%r)' % (e,))
+        try:                                # and in update.log, where a bug report looks (GitHub #358)
+            desktop = updater.FROZEN or os.environ.get('SAVEGARAGE_DESKTOP') == '1'
+            upd = updater.data_dir(root, desktop) / 'update'
+            if upd.is_dir():
+                updater.log(upd, 'the update step was skipped: %s' % (repr(e)[:200],))
+        except Exception:
+            pass
 
 
 def installed_version(root):
@@ -104,6 +111,7 @@ def _run(root):
         # an install cut short can leave build.json and the app at different versions: find it by its journal
         other = updater.detect(root, version, desktop, strict=False)
         if other.mode != 'install' or not os.path.lexists(other.data / 'update' / 'journal.json'):
+            _cannot_install(layout, other, version)         # a staged update this copy won't install: say why
             return                                          # a source checkout or another layout: never touch a file
         layout, loose = other, True
     upd = layout.data / 'update'
@@ -141,6 +149,8 @@ def _run(root):
             updater.log(upd, 'the app files and build.json disagree; no update installed')
             return
         st = updater.staged_info(upd, layout)
+        if not st:
+            _explain_staged(upd, layout)
         if st:
             mine = chosen is not None and chosen == st['version']      # chosen by the user: installs whatever the settings say
             if not mine and not auto_on(layout):
@@ -160,6 +170,30 @@ def _run(root):
         updater.hold_run_lock(upd)
     finally:
         lock.release()
+
+
+def _explain_staged(upd, layout):
+    """A staged update that this start leaves where it is: one line in update.log with why and both versions."""
+    st, why = updater.staged_check(upd, layout)
+    if st and why:
+        updater.log(upd, 'staged %s not installed over %s: %s' % (st.get('version'), layout.version, why))
+
+
+def _cannot_install(layout, other, version):
+    """This copy isn't one the update step may change (a checkout, a copy moved out of its folder, or build.json and
+    the app at different versions): if an update is staged in its data folder anyway, say why it stays there."""
+    if layout.why == 'checkout' or other.why == 'checkout':
+        return                                  # a source checkout: never an update to install, nothing to say
+    upd = layout.data / 'update'
+    st = updater.read_json(upd / 'staged' / 'staged.json')
+    if not isinstance(st, dict):
+        return
+    built = (other.build or {}).get('version')
+    if other.mode == 'install' and built != version:
+        why = 'build.json says %s but the app is %s' % (built, version)
+    else:
+        why = 'this copy can\'t install updates (%s)' % (layout.why or other.why or 'unknown')
+    updater.log(upd, 'staged %s not installed over %s: %s' % (st.get('version'), version, why))
 
 
 # ---------------------------------------------------------------- the web UI's address, for the health check
