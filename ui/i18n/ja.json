@@ -9701,5 +9701,9 @@
 "Keep Lucia’s own skin": "Lucia自身の肌を残す",
 "Keep Jason’s own skin": "Jason自身の肌を残す",
 "For a look not confirmed on a PS5: Lucia keeps her own skin tone, arms and legs. The face, hair and body shape still change.": "PS5で確認されていない外観の場合：Luciaは自分の肌の色、腕、脚をそのまま残します。顔、髪、体形は変わります。",
-"For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.": "PS5で確認されていない外観の場合：Jasonは自分の肌の色、腕、脚をそのまま残します。顔、髪、体形は変わります。"
+"For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.": "PS5で確認されていない外観の場合：Jasonは自分の肌の色、腕、脚をそのまま残します。顔、髪、体形は変わります。",
+"The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "射撃場のチートはメダルと一緒に解除されます：ブロンズ25個でMax Ammo、シルバー25個でInfinite Ammo、ゴールド25個でNo Reload。ゲームと同じ方法で解除します。",
+"{0} of {1} range cheats unlocked in this save.": "このセーブで解除済みの射撃場チート：{0}/{1}。",
+"This save’s medals have earned more of them: Complete or Apply again unlocks them.": "このセーブのメダルで、さらにチートが解除できます：「完了にする」か「もう一度適用」で解除します。",
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "射撃場のチートは解除されませんでした：セーブのチート一覧がSave Garageの知っている形式ではありません"
 }

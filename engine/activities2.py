@@ -247,6 +247,24 @@ COURSE MEDALS (1.60.0, Discord FR 1581187025015414844, johnnycagejc3: "set the s
               in the story, and rangerewards.py takes it for a story award. Nothing here says which event the game
               gives it for, so it isn't written (rangerewards.py THE HILLINGER M306 TMR).
 
+RANGE CHEATS (1.60.0, GitHub #366: Save Garage's gold wrote the medals but not the three range cheats, and replaying a
+  course that already reads gold wins no new medal, so the game never checks them again)
+  cheats      Max Ammo (unlock 9dee5781, tracker 69ea7515), Infinite Ammo (3adb11e6, ab40ebc9) and No Reload (813bb5b8,
+              45114a22), from cheatdata.py (EizoVoid's mapping). The game's text: 'Win 25 bronze / silver medals or higher
+              / gold medals at shooting ranges.'
+  evidence    in SARC0005 the three trackers are still open, each a stat threshold on story000's
+              shootingrange{bronze,silver,gold}medals (targets in the game's text: 25), holding the counters' values
+              10, 4 and 2 as their scores. In VIC (all 42 courses gold, counters 42) all three are unlocked (state 2)
+              with their trackers complete.
+  writes      after any shootingranges write, each cheat whose story000 counter reads 25 or more is unlocked as
+              challenges.apply_cheats unlocks one (state |= 2, its tracker completed); a cheat already unlocked is left
+              as it is and none is ever locked (a lowered medal keeps them). The story marker isn't touched. A save
+              that already reads 25 or more but lacks a cheat (Save Garage's gold before 1.60.0) gets it from the same
+              write, so reapply.py offers the line again. A save with no cheat trackers at all writes the line alone; a
+              cheat list in a layout apply_cheats refuses leaves the line's write standing and logs it skipped.
+  risk        experimental: EizoVoid tested the same unlock on a PS5 for these three among his 61, but Save Garage's own
+              cheat unlock isn't confirmed on a PS5 yet (research: mixed reports).
+
 POOL OPPONENTS DEFEATED 0/5 (pool; per-venue flag meaning inferred)
   rows        <68ea5b9f>.pool<venue> (bool) and gameswon.pool<venue> (int32) at 7 venues (delights, kowaachobee,
               rustyanchor, skeetersbar, thethirstywolf, zoticos, <02ee1e5a>); tablecompleted (fcc85334 =
@@ -420,6 +438,12 @@ BRONZE, SILVER, GOLD = 2, 3, 4
 PASSED = 1
 # a shooting-range course's medal as choice['medals'] names it (1.60.0): 'none' is no medal (_medal_target)
 MEDAL_PICK = {'none': 0, 'bronze': BRONZE, 'silver': SILVER, 'gold': GOLD}
+# the range cheats (1.60.0, GitHub #366; RANGE CHEATS in the docstring): (story000 medal counter, medal, unlock id in
+# cheatdata.CHEATS), unlocked by the game at RANGE_CHEAT_AT medals
+RANGE_CHEAT_AT = 25
+RANGE_CHEATS = (('shootingrangebronzemedals', 'bronze', 0x9dee5781),      # Max Ammo
+                ('shootingrangesilvermedals', 'silver', 0x3adb11e6),      # Infinite Ammo
+                ('shootingrangegoldmedals', 'gold', 0x813bb5b8))          # No Reload
 
 
 def H(x):
@@ -754,6 +778,57 @@ def _read_shootingranges(st):
                         for v, lab in VENUES])
 
 
+def _has_cheat_set(s):
+    """Whether the save holds any record of the cheat trackers' set (a game-written save holds all 62)."""
+    try:
+        return any(r['set'] == challenges.CHEAT_SET for r in challenges._records(s.text(challenges.SEC)))
+    except (money.SaveError, fl.FeatureError, KeyError, ValueError, TypeError, IndexError):
+        return False
+
+
+def _read_range_cheats(s, st):
+    """The range cheats (RANGE CHEATS): {'items': [{name, id, medal, count, at, unlocked, due}], 'problem'}. due: the
+    counter reads RANGE_CHEAT_AT or more and the cheat is locked, which the line's write puts right."""
+    try:
+        found, _ = challenges._unlock_lists(s)
+        problem = None
+    except fl.FeatureError as e:
+        found, problem = {}, None if not _has_cheat_set(s) else str(e)
+    items = []
+    for base, medal, u in RANGE_CHEATS:
+        n = st.value(base, 0, ST) or 0
+        state = found[u][2] if u in found else None
+        unlocked = None if state is None else bool(state & challenges.UNLOCKED)
+        items.append({'name': challenges.BY_UNLOCK[u][0], 'id': fl.hexid(u), 'medal': medal, 'count': n,
+                      'at': RANGE_CHEAT_AT, 'unlocked': unlocked, 'due': unlocked is False and n >= RANGE_CHEAT_AT})
+    return {'items': items, 'problem': problem, 'confidence': 'experimental'}
+
+
+def _range_cheats(b):
+    """(new bytes, log): after a shootingranges write, each range cheat whose story000 counter reads RANGE_CHEAT_AT or
+    more is unlocked the way challenges.apply_cheats unlocks one (only unlocked, never locked; the story marker left
+    alone). A save with no cheat trackers changes nothing; a cheat list apply_cheats refuses (cheats_layout) leaves b
+    as it is with the cheats logged as skipped, so the line's own write stands."""
+    s = fl.Save(b)
+    st = fl.Stats(s.text(fl.STATS))
+    due = [(u, medal) for base, medal, u in RANGE_CHEATS if (st.value(base, 0, ST) or 0) >= RANGE_CHEAT_AT]
+    if not due:
+        return b, []
+    try:
+        out, clog = challenges.apply_cheats(b, {'cheats': [fl.hexid(u) for u, _ in due]})
+    except fl.FeatureError as e:
+        if str(e) != 'cheats_layout':
+            raise
+        if not _has_cheat_set(s):
+            return b, []
+        return b, [{'what': 'range_cheats', 'skipped': 'cheats_layout', 'confidence': 'experimental',
+                    'label': 'Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows',
+                    'cheats': [challenges.BY_UNLOCK[u][0] for u, _ in due]}]
+    medal = {fl.hexid(u): m for u, m in due}
+    return out, [dict(x, source='shootingranges', medal=medal.get(x.get('id')), at=RANGE_CHEAT_AT, confidence='experimental')
+                 for x in clog]
+
+
 def _read_pool(st):
     items = [{'id': _name(v), 'flag': st.value(B_POOL_FLAG, v), 'gamesWon': st.value('gameswon', v)} for v in POOL_VENUES]
     n = sum(1 for x in items if x['flag'])
@@ -833,6 +908,7 @@ def read(b):
             r['records'] = _read_records(s, (DRONE_RECORDS,))     # the routes' own results (DRONE TIME TRIALS)
         if key == 'shootingranges':
             r['records'] = _read_records(s, RANGE_RECORDS)        # the courses' own medals (SHOOTING RANGE RECORDS)
+            r['cheats'] = _read_range_cheats(s, st)              # Max Ammo, Infinite Ammo, No Reload (RANGE CHEATS)
         if any(ln == key for _, ln in UNLOCKS):
             r['unlocks'] = _read_unlocks(states, key)
         lines.append(dict(r, key=key, label=label, counter=cnt, of=total, shown=None if cnt is None else min(cnt, total),
@@ -1419,7 +1495,9 @@ def apply(b, choice=None):
     'medals' (1.60.0, Discord FR 1581187025015414844): {course id: 'none' | 'bronze' | 'silver' | 'gold'}, each course's
     medal set one by one (COURSE MEDALS in the docstring), instead of 'courses'; anything but 'gold' needs
     'experimental': True (FeatureError range_medals_experimental), as lowering a medal or writing bronze or silver
-    hasn't been tested on a PS5."""
+    hasn't been tested on a PS5.
+    Any shootingranges write also unlocks the range cheats whose story000 medal counter then reads 25 or more (Max
+    Ammo, Infinite Ammo, No Reload; RANGE CHEATS in the docstring, GitHub #366), never locking one."""
     choice = choice or {}
     extras = choice.get('extras', [])
     if not isinstance(extras, list) or any(not isinstance(x, str) or x not in EXTRA for x in extras):
@@ -1536,4 +1614,7 @@ def apply(b, choice=None):
                 raise
             ulog = []                   # a line's own write stands; read() reports the lists' problem
         log += ulog
+    if 'shootingranges' in keys:        # the range cheats at 25 medals (RANGE CHEATS, GitHub #366), also on a save that
+        out, clog = _range_cheats(out)  # already reads 25 or more, as the game checks them only when a medal is won
+        log += clog
     return (out, log) if log else (b, [])
