@@ -14,12 +14,14 @@ WHAT IS KNOWN ABOUT SUCH PIECES
   * They are no catalogue item (items.ITEMS): the shops don't sell them and the player can't own them
     (charlooks.slot_wearable is False, research/npcreskin/01-decode.md "none (NPC-only)").
   * Worn: 0x9300B144 showed on Jason on a PS5 (CONFIRMED). That is one piece; the others are untested.
-  * In a saved outfit slot: Jason's Finalchapter boss and guard outfits, all NPC-only pieces, put into free saved-outfit
-    slots by NPC swap, came out as empty slots on a PS5 (GitHub #312, 1.59.3; charlooks.py npcslot). So the page never
-    offers an NPC piece for a saved outfit slot, and says so: "NPC piece: works when worn; won't stay in a saved outfit
-    slot." The Outfit editor's own "Add a piece by its code" keeps its rule (outfiteditor.py ALLOWING GARMENTS...): such
-    a piece is written only with the outfit's experimental "Allow pieces the game hasn't given", and the page now names
-    it and says the same.
+  * In a saved outfit slot: Hasta187's gilet went in through the Outfit editor's "Add a piece by its code", mixed with
+    Jason's own clothes, and showed in the game. Jason's Finalchapter boss and guard outfits, made only of NPC pieces and
+    put into free saved-outfit slots by NPC swap, came out as empty slots on a PS5 (GitHub #312, 1.59.3; charlooks.py
+    npcslot, which still refuses a whole NPC outfit for a free slot). So the page says (1.60.0 npcword): "NPC piece: a
+    player got one to show in the game by mixing it into an outfit with the character's own clothes. An outfit made
+    only of NPC pieces comes out empty." Add by item code offers no button to a saved outfit. The Outfit editor's "Add
+    a piece by its code" keeps its rule (outfiteditor.py ALLOWING GARMENTS...): such a piece is written only with the
+    outfit's experimental "Allow pieces the game hasn't given", and the page names the piece and points to that switch.
   * Body: a piece is made for one body fit, read from its garment model (giletbiker_mr1_001: mr1). fr1 is Lucia's body,
     mr1 Jason's; on the other character it doesn't fit ('who'). Other fits (fo1, mb1, mi1: older, bigger bodies) fit
     neither player ('otherBody'). 'suits' names the wearers whose look is for the same player body (the Delights

@@ -6809,7 +6809,8 @@
   const npcOf = id => NPCP.get(id) || null;
   const npcAdd = n => { if (n?.id && /^[0-9a-f]{8}$/.test(n.id)) NPCP.set(n.id, n); };
   const npcFrom = data => { for (const c of data?.characters || []) for (const x of [c.current, ...(c.slots || [])]) for (const k of x?.kits || []) if (k.npc) npcAdd(k.npc); };
-  const NPC_NOTE = 'NPC piece: works when worn; won’t stay in a saved outfit slot.';
+  // 1.60.0 (npcword, GitHub #312): the gilet showed mixed with Jason's own clothes; outfits of only NPC pieces came out empty
+  const NPC_NOTE = 'NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.';
   const NPC_EXP = 'Experimental: only a few NPC pieces are confirmed on a PS5.';
   const NPC_FEW = 'Only a few NPC pieces are confirmed on a PS5.';
   const NPC_OK = 'Confirmed by a player on a {0} ({1}).';
@@ -6818,7 +6819,10 @@
   const NPC_WRONG_OE = {jason: 'This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.',
     lucia: 'This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.'};
   const NPC_OTHER_BODY = 'Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.';
-  const NPC_NOT_WD = 'It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.';
+  const NPC_NOT_WD = 'It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.';
+  // the Outfit editor's experimental switch an NPC piece needs (outfiteditor.py NPC PIECES: 'unverified_garment' without it)
+  const npcAllowLine = () => wdExp() ? 'Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.'
+    : 'Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.';
   const npcOkLine = n => n?.confirmed ? T(NPC_OK).replace('{0}', n.confirmed.platform).replace('{1}', n.confirmed.ref) : '';
   // its name: the type in the page's language where the garment names have it, and the one character who wears it
   const npcName = n => { if (!n?.typeName) return ''; const t = gnType(n.type) || n.typeName; return n.byCount === 1 && n.by?.[0] ? `${t} (${n.by[0]})` : t; };
@@ -7070,7 +7074,7 @@
   function w3eStatus(c, who, id, kitIds = [], allow = false) {
     if (c?.noShow?.includes(id)) return {k: 'no', why: 'noshow'};    // 1.57.0 (GitHub #297): never written, allowed or not
     const e = WDX?.byId?.get(id), mine = !!(e && e.l === 4 && e.c.includes(who === 'jason' ? 'J' : 'L'));
-    // 1.60.0 (npccodes): another character's outfit piece says so (NPC_NOTE), and the way to allow it isn't offered
+    // 1.60.0 (npccodes): another character's outfit piece says so (NPC_NOTE); npcword: its chip points to the switch
     if (!w3dWritable(c, who, id)) { const why = !e && npcOf(id) ? 'npc' : 'x'; return allow ? {k: 'allowed', why} : {k: 'no', why}; }
     c._owned ||= new Set(c.owned || []);
     c._unt ||= new Set(c.untested || []);
@@ -7118,7 +7122,7 @@
       : st.why === 'dropped' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('A PS5 dropped this piece from the wardrobe after loading a save, so it can’t be saved.')]
       : st.why === 'noshow' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.')]
       : st.why === 'other' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('This piece is made for the other character, so it can’t be saved.')]
-      : st.why === 'npc' ? ['is-no', 'sign-caution', 'NPC piece', `<span>${esc(NPC_NOTE)}</span> <span>${esc(NPC_EXP)}</span>`]
+      : st.why === 'npc' ? ['is-no', 'sign-caution', 'NPC piece', `<span>${esc(NPC_NOTE)}</span> <span>${esc(NPC_EXP)}</span>${hint ? ` <span>${esc(npcAllowLine())}</span>` : ''}`]
       : ['is-no', 'sign-caution', 'Won’t show in the game', (st.why === 'own'
         ? esc(`${whoName(who)} doesn’t own this piece and it can’t be added to the wardrobe: it only comes with one of the game’s own outfits. An outfit mixed with pieces like this was hidden in the game, so saving is refused.`)
         : esc(`The game hasn’t given this piece to ${whoName(who)} in any save Save Garage knows. Saving is refused while the outfit has it, so the outfit isn’t hidden in the game.`)) + (hint ? w3eAllowHint() : '')];
@@ -7129,7 +7133,7 @@
     const [, , label, why] = w3eWhy(st, who, false);
     const off = `<button type="button" class="btn small" data-act="oe-remove" data-id="${esc(r.id)}" aria-label="${esc(`${T('Take it off')}: ${r.name}`)}">${ic('minus')}<span>Take it off</span></button>`;
     const rest = r.rest ? `<button type="button" class="btn small quiet w3e-rest" data-act="oe-complete" data-id="${esc(r.id)}">${esc(r.rest === 1 ? 'Add the 1 other piece of its outfit' : `Add the ${nf.format(r.rest)} other pieces of its outfit`)}</button>` : '';
-    const allowable = st.k === 'untested' || (st.k === 'no' && (st.why === 'x' || st.why === 'own'));
+    const allowable = st.k === 'untested' || (st.k === 'no' && (st.why === 'x' || st.why === 'own' || st.why === 'npc'));
     const fix = st.why === 'own' && r.rest ? 'Take it off, or add the other pieces of the game outfit it comes with.'
       : !allowable ? 'Take it off. The outfit can then be saved.'
       : wdExp() ? 'Take it off. Or, at your own risk, allow pieces like this under Advanced options at the end of the Outfit editor (experimental).'
@@ -11449,7 +11453,7 @@
     oeSet(s.file, who, slot, {...t, kits: [...t.kits, [id, state]]});
     const maskLine = oeMasks(s.file).has(id) ? ' ' + T(MASK_TIP) : '';   // 1.55.0: the car trunk tip
     if (tr) toast((t.allowUnwritten ? T(tryOnLine(id)) : `${T(tryOnLine(id))} ${T(tryOnHow())}`) + (tr.sub === 'bags' ? ' ' + T(BAG_LINE) : '') + maskLine);
-    else if (np) toast(`${npcName(np) || '0x' + id.toUpperCase()}: ${T(NPC_NOTE)} ${np.confirmed ? npcOkLine(np) : T(NPC_EXP)}`);
+    else if (np) toast(`${npcName(np) || '0x' + id.toUpperCase()}: ${T(NPC_NOTE)} ${np.confirmed ? npcOkLine(np) : T(NPC_EXP)}${t.allowUnwritten ? '' : ' ' + T(npcAllowLine())}`);
     else if (maskLine) toast(T(MASK_TIP));
     else if (!known.name && !st) toast(t.allowUnwritten ? 'Added. Save Garage doesn’t know this code: it is saved only because this outfit allows such pieces.' : 'Added. Save Garage doesn’t know this code, so the outfit can’t be saved with it unless you allow such pieces (experimental).');
     wdRender(true);
@@ -26257,7 +26261,7 @@
         para('Open Wardrobe and gear, then Tools & hair, and type the code under Add by item code. It takes a hash of 8 hexadecimal digits, with or without 0x, or the internal name another tool shows. Clothes, hair, guns, costume pieces and other characters’ pieces are all found.',
           'It says what the item is, whose it is, whether the character has it and whether the game has ever written it, then adds it the way Save Garage adds that kind of item: to the wardrobe, in the Barber, with a game outfit under Saved outfits, or in the Outfit editor.',
           'An item Save Garage has never seen the game write that way needs Experimental options: keep a backup of your save. A code Save Garage doesn’t know is never written.',
-          'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.')],
+          'Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.')],
       ['zero', 'A balance of 0 can’t be edited', para('The game doesn’t store an empty balance. Get a little money in the game, save, and download again.')],
       ['ammo', 'An ammo type isn’t listed', para('Only ammo a character is carrying is listed. Pick some up in the game, save, and download again.')],
       ['spend', 'Money I added can’t be spent, or the game nearly freezes when it pays',

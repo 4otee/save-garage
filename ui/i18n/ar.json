@@ -9728,7 +9728,7 @@
 "That save is still being decrypted": "لا يزال فك تشفير هذا الحفظ جاريًا",
 "Wait until the save shows its mission name.": "انتظر حتى يظهر اسم المهمة في الحفظ.",
 "Choose Use your file in this save again.": "اختر «استخدام ملفك في ملف الحفظ هذا» مرة أخرى.",
-"NPC piece: works when worn; won’t stay in a saved outfit slot.": "قطعة NPC: تعمل عند ارتدائها، ولا تبقى في خانة زي محفوظ.",
+"NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.": "قطعة NPC: نجح أحد اللاعبين في إظهار واحدة في اللعبة بمزجها في زي مع ملابس الشخصية نفسها. الزي المكوّن من قطع NPC فقط يظهر فارغًا.",
 "Experimental: only a few NPC pieces are confirmed on a PS5.": "تجريبي: قطع NPC المؤكدة على PS5 قليلة فقط.",
 "Only a few NPC pieces are confirmed on a PS5.": "قطع NPC المؤكدة على PS5 قليلة فقط.",
 "Confirmed by a player on a {0} ({1}).": "أكّدها لاعب على {0} ({1}).",
@@ -9739,7 +9739,9 @@
 "This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "قطعة NPC هذه مصنوعة لجسم جيسون، لذا لن تناسب لوسيا. أضفها إلى أحد أزياء جيسون بدلاً من ذلك.",
 "This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "قطعة NPC هذه مصنوعة لجسم لوسيا، لذا لن تناسب جيسون. أضفها إلى أحد أزياء لوسيا بدلاً من ذلك.",
 "Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "مصنوعة لجسم آخر، ليس جسم لوسيا ولا جيسون، لذا لن تناسب أيًّا منهما.",
-"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "ليست عنصرًا من خزانة الملابس، لذا لا يمكن إضافتها إلى الخزانة، ولا يعرضها Save Garage لزي محفوظ.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.": "ليست عنصرًا من خزانة الملابس، لذا لا يمكن إضافتها إلى الخزانة. يستطيع محرر الأزياء وضعها في زي عبر رمزها: يحتاج حفظها إلى «السماح بقطع لم تمنحها اللعبة» ضمن الخيارات المتقدمة.",
 "NPC piece": "قطعة NPC",
-"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "تظهر أسماء رموز قطع أزياء الشخصيات الأخرى أيضًا، مع من يرتديها والجسم الذي تناسبه. قطعة NPC تعمل عند ارتدائها لكنها لا تبقى في خانة زي محفوظ، لذا لا يعرضها Save Garage لخانة كهذه."
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "تظهر أسماء رموز قطع أزياء الشخصيات الأخرى أيضًا، مع من يرتديها والجسم الذي تناسبه. نجح أحد اللاعبين في إظهار واحدة في اللعبة بمزجها في زي مع ملابس الشخصية نفسها، لكن الزي المكوّن من قطع NPC فقط يظهر فارغًا. يضيف محرر الأزياء قطعة كهذه عبر رمزها عند تشغيل خياره التجريبي «السماح بقطع لم تمنحها اللعبة».",
+"Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "شغِّل «السماح بقطع لم تمنحها اللعبة» ضمن الخيارات المتقدمة لإضافتها إلى هذه الخانة.",
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "شغِّل الخيارات التجريبية أعلى قسم خزانة الملابس والعتاد، ثم «السماح بقطع لم تمنحها اللعبة» ضمن الخيارات المتقدمة، لإضافتها إلى هذه الخانة."
 }

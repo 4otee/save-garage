@@ -9728,7 +9728,7 @@
 "That save is still being decrypted": "這個存檔仍在解密",
 "Wait until the save shows its mission name.": "請等到存檔顯示任務名稱。",
 "Choose Use your file in this save again.": "請再次選擇「在此存檔中使用你的檔案」。",
-"NPC piece: works when worn; won’t stay in a saved outfit slot.": "NPC 部件：穿著時有效；不會留在儲存的服裝槽位中。",
+"NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.": "NPC 部件：有玩家把一件 NPC 部件和角色自己的衣服混搭進服裝，在遊戲中顯示了出來。只由 NPC 部件組成的服裝會是空的。",
 "Experimental: only a few NPC pieces are confirmed on a PS5.": "實驗性：在 PS5 上確認過的 NPC 部件還很少。",
 "Only a few NPC pieces are confirmed on a PS5.": "在 PS5 上確認過的 NPC 部件還很少。",
 "Confirmed by a player on a {0} ({1}).": "已由一位玩家在 {0} 上確認（{1}）。",
@@ -9739,7 +9739,9 @@
 "This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "這個 NPC 部件是為傑森的身體製作的，所以露西婭穿不合身。請改為新增到傑森的某套服裝中。",
 "This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "這個 NPC 部件是為露西婭的身體製作的，所以傑森穿不合身。請改為新增到露西婭的某套服裝中。",
 "Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "為另一種身體製作，不是露西婭或傑森的，所以兩人都穿不合身。",
-"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "它不是衣櫃物品，所以不能放進衣櫃，Save Garage 也不會為儲存的服裝提供它。",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.": "它不是衣櫃物品，所以不能放進衣櫃。「服裝編輯器」可以透過代碼把它放進服裝：儲存時需要「進階選項」中的「允許遊戲未給予的衣物」。",
 "NPC piece": "NPC 部件",
-"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "其他角色服裝部件的代碼現在也有名稱，並顯示誰在穿以及適合誰的身體。NPC 部件穿著時有效，但不會留在儲存的服裝槽位中，所以 Save Garage 不會為槽位提供它。"
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "其他角色服裝部件的代碼現在也有名稱，並顯示誰在穿以及適合誰的身體。有玩家把一件 NPC 部件和角色自己的衣服混搭進服裝，在遊戲中顯示了出來，但只由 NPC 部件組成的服裝會是空的。開啟「服裝編輯器」的實驗性選項「允許遊戲未給予的衣物」後，可以透過代碼新增。",
+"Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "要把它新增到這個槽位，請開啟「進階選項」中的「允許遊戲未給予的衣物」。",
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "要把它新增到這個槽位，請先在「衣櫥和裝備」頂部開啟實驗性選項，再開啟「進階選項」中的「允許遊戲未給予的衣物」。"
 }

@@ -9728,7 +9728,7 @@
 "That save is still being decrypted": "Esse save ainda está sendo descriptografado",
 "Wait until the save shows its mission name.": "Espere até o save mostrar o nome da missão.",
 "Choose Use your file in this save again.": "Escolha Usar seu arquivo neste save de novo.",
-"NPC piece: works when worn; won’t stay in a saved outfit slot.": "Peça de NPC: funciona quando vestida; não fica num espaço de roupa salva.",
+"NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.": "Peça de NPC: um jogador conseguiu fazer uma aparecer no jogo misturando-a numa roupa com as roupas do próprio personagem. Uma roupa feita só de peças de NPC fica vazia.",
 "Experimental: only a few NPC pieces are confirmed on a PS5.": "Experimental: só algumas peças de NPC foram confirmadas no PS5.",
 "Only a few NPC pieces are confirmed on a PS5.": "Só algumas peças de NPC foram confirmadas no PS5.",
 "Confirmed by a player on a {0} ({1}).": "Confirmado por um jogador no {0} ({1}).",
@@ -9739,7 +9739,9 @@
 "This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "Esta peça de NPC é feita para o corpo do Jason, então não vai servir na Lucia. Adicione-a a uma das roupas do Jason.",
 "This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "Esta peça de NPC é feita para o corpo da Lucia, então não vai servir no Jason. Adicione-a a uma das roupas da Lucia.",
 "Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "Feita para outro corpo, nem o da Lucia nem o do Jason, então não vai servir em nenhum dos dois.",
-"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "Não é um item do guarda-roupa, então não pode ir para o guarda-roupa, e o Save Garage não a oferece para uma roupa salva.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.": "Não é um item de guarda-roupa, então não pode ir para o guarda-roupa. O editor de trajes pode colocá-lo em um traje pelo código: para salvar, é preciso “Permitir peças que o jogo não deu” em Opções avançadas.",
 "NPC piece": "Peça de NPC",
-"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "Os códigos de peças de roupa de outros personagens também ganham nome, com quem as usa e em qual corpo servem. Uma peça de NPC funciona quando vestida, mas não fica num espaço de roupa salva, então o Save Garage não a oferece para um."
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "Os códigos de peças de roupa de outros personagens também ganham nome, com quem as usa e em qual corpo servem. Um jogador conseguiu fazer uma aparecer no jogo misturando-a numa roupa com as roupas do próprio personagem, mas uma roupa feita só de peças de NPC fica vazia. O editor de trajes adiciona uma pelo código quando você ativa a opção experimental “Permitir peças que o jogo não deu”.",
+"Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "Ative “Permitir peças que o jogo não deu” em Opções avançadas para adicioná-la a este espaço.",
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "Ative Opções experimentais no topo de Guarda-roupa e equipamento e depois “Permitir peças que o jogo não deu” em Opções avançadas para adicioná-la a este espaço."
 }

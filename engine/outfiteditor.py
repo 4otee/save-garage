@@ -162,8 +162,9 @@ TRY ON: OTHER CHARACTERS' PIECES (1.53.1, experimental, not tested on a PS5)
 NPC PIECES (1.60.0, npccodes, GitHub #312, display only)
   Another character's outfit piece added by its code (npcpieces.py: no catalogue item, the look of an NPC holds it) is
   checked like any other piece added by code: 'unverified_garment' unless the slot's allowUnwritten lets it through.
-  Nothing about it is relaxed. read() names it (component()'s 'npc'), and the page says it works when worn and won't
-  stay in a saved outfit slot (all-NPC outfits came out empty in saved slots on a PS5), and doesn't offer the switch for it.
+  Nothing about it is relaxed. read() names it (component()'s 'npc'), and the page says a player got one to show mixed
+  with the character's own clothes (GitHub #312, the gilet), that an outfit made only of NPC pieces comes out empty (as
+  all-NPC outfits did in saved slots on a PS5), and points to allowUnwritten's switch to add it (1.60.0 npcword).
 
 STORY OUTFITS (1.53.0, experimental, not tested on a PS5)
   The story outfits (outfitdata rows with 'story', built by tools/gen_gamewardrobe.py from the game's own looks) count
