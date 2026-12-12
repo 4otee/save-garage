@@ -4609,7 +4609,6 @@
 "Xbox account:": "Xbox 帳戶：",
 "The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.": "當你選擇傳送至 Xbox 時，那裡的存檔會被替換。你的下載保持原樣，並且傳送至 Xbox 會先下載一份新的備份，所以恢復備份可以把舊存檔放回去。",
 "Only the slot’s name and number change, so the game accepts the save in this slot. The game data stays exactly as it is.": "只改變存檔位的名稱和編號，讓遊戲在這個存檔位接受該存檔。遊戲資料完全保持原樣。",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental and not tested on an Xbox yet.": "Xbox 存檔沒有 Save Garage 所知的帳戶簽名：它們用遊戲自己的金鑰封存，而這個金鑰對所有玩家都一樣。如果遊戲還會在存檔內部檢查是誰建立的，這一點在這裡無法更改。這是實驗功能，尚未在 Xbox 上測試。",
 "Put it in this slot": "放入這個存檔位",
 "File:": "檔案：",
 "From:": "來自：",
@@ -9897,5 +9896,6 @@
 "Experimental and not tested on a PS5: whether the treasures appear at their wrecks again and Kenton takes them hasn’t been seen yet. Keep a copy of your save.": "實驗性，未在 PS5 上測試：寶藏是否會重新出現在沉船處、Kenton 是否會收下，還沒有確認。請保留存檔副本。",
 "Put the treasures back": "放回寶藏",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "被批量編輯標記為已找到的 Kenton 寶藏（實驗性）",
-"{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "遊戲中的 {1} 件裡有 {0} 件（書或漫畫）尚未識別，因此無法在這裡標記。用實驗性下的換書，或加上你在遊戲中找到的，這一行仍能達到 {2}。"
+"{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "遊戲中的 {1} 件裡有 {0} 件（書或漫畫）尚未識別，因此無法在這裡標記。用實驗性下的換書，或加上你在遊戲中找到的，這一行仍能達到 {2}。",
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "Xbox 存檔沒有 Save Garage 所知的帳戶簽名：它們用遊戲自己的金鑰封存，而這個金鑰對所有玩家都一樣。如果遊戲還會在存檔內部檢查是誰建立的，這一點在這裡無法更改。這是實驗功能，已由玩家在 Xbox 上測試：一個大量編輯過的 PS5 存檔在這裡放入存檔位後，在未改裝的 Xbox 上順利讀取，100% 劇情、身體改動、服裝和 Vicki 外觀都保留了下來（和在 PS5 上一樣，外觀需要再讀取一次存檔）。請保留一份存檔副本。"
 }

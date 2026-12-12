@@ -4609,7 +4609,6 @@
 "Xbox account:": "Xboxアカウント：",
 "The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.": "そこにあるセーブは、Xbox に送信を選んだときに置き換えられます。ダウンロードはそのまま残り、Xbox に送信はまず新しいバックアップをダウンロードするので、バックアップを復元で元のセーブに戻せます。",
 "Only the slot’s name and number change, so the game accepts the save in this slot. The game data stays exactly as it is.": "ゲームがこのスロットのセーブとして受け付けるように、スロットの名前と番号だけを変更します。ゲームデータはまったくそのままです。",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental and not tested on an Xbox yet.": "XboxのセーブにはSave Garageが知るアカウント署名はありません。セーブはゲーム自身の鍵で封印されており、その鍵は全プレイヤー共通です。ゲームがセーブの中で作成者も確認している場合、それはここでは変更できません。これは実験的な機能で、まだXboxでは検証されていません。",
 "Put it in this slot": "このスロットに入れる",
 "File:": "ファイル：",
 "From:": "元：",
@@ -9897,5 +9896,6 @@
 "Experimental and not tested on a PS5: whether the treasures appear at their wrecks again and Kenton takes them hasn’t been seen yet. Keep a copy of your save.": "実験的でPS5では未テストです。財宝が再び沈没船に現れ、Kentonが受け取るかはまだ確認されていません。セーブデータのコピーを残してください。",
 "Put the treasures back": "財宝を元に戻す",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "一括編集で発見済みにされたKentonの財宝（実験的）",
-"{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "ゲームの{1}冊のうち{0}冊（本またはコミック）はまだ特定されていないため、ここではマークできません。実験的の本の交換を使うか、ゲームで見つけたものがあれば、この項目は{2}に届きます。"
+"{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "ゲームの{1}冊のうち{0}冊（本またはコミック）はまだ特定されていないため、ここではマークできません。実験的の本の交換を使うか、ゲームで見つけたものがあれば、この項目は{2}に届きます。",
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "XboxのセーブにはSave Garageが知るアカウント署名はありません。セーブはゲーム自身の鍵で封印されており、その鍵は全プレイヤー共通です。ゲームがセーブの中で作成者も確認している場合、それはここでは変更できません。これは実験的な機能で、プレイヤーがXboxでテスト済みです。大きく編集したPS5のセーブをここでスロットに入れたところ、改造していないXboxで問題なく読み込め、ストーリー100%、体型の変更、衣装、Vickiのルックもそのまま残りました（ルックはPS5と同じく、セーブをもう一度読み込む必要がありました）。セーブデータのコピーを残しておいてください。"
 }

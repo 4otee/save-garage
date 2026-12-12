@@ -3219,7 +3219,8 @@ file editing. All jobs share the existing single-job lock; moving between screen
 | `/api/xbox-cloud/putback` | `{"confirmed":true,"backup":"d-...","containers":["SARC0003,savedGame"]}` | Job (1.58.0): put those story saves of a listed backup back in the cloud, in place of the saves of those slots there: the backup is checked again in full (`backup.verify`), then the send runs as `restore` does (a fresh backup of the cloud first, which joins the list, only those containers written, every one read back). `transfer.putBack` is the backup's id; Restore backup undoes it. Errors: `xbox_no_such_backup`, `xbox_no_such_slot` (not a story save of that backup), `xbox_backup_other_account`, `xbox_confirm_needed`, and a send's codes. |
 | `/api/xbox-cloud/leave` | `{}` | Job: keep the Xbox editing session and restore the previous PlayStation editor context. |
 
-**Someone else's save in one of your slots** (`place`, 1.52.0, EXPERIMENTAL, not tested on an Xbox). A story save is
+**Someone else's save in one of your slots** (`place`, 1.52.0, EXPERIMENTAL, tested on an Xbox by a player: a heavily
+edited PS5 save put in a slot loaded fine on a stock Xbox, GitHub #385). A story save is
 tied to its slot only by its ASAV header: the slot's name (0x128), its number (0x15C) and the Autosave mark (0x150),
 covered by the header checksum (0x160) and the integrity trailer. `platforms.fit_slot` rewrites those three fields and
 the version (2), then the checksum and the trailer; the encrypted game data is kept byte for byte, the title, time,

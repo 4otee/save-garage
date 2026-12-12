@@ -42,6 +42,9 @@
     xboxcloud: 'xbox',      // Xbox cloud download and send-back on Windows: LotteWS, NeoK182, jays8043, mezy; also
                             // Windows 11 ARM64 end-to-end (#187, ultrasliver259-ux) and a Series S end-to-end run of
                             // 4,600+ edits (perrytheplatypus7610)
+    xboxPlace: 'xbox',      // Xbox cloud saves > Open a save from this computer (place, 1.52.0): a heavily edited PS5
+                            // save put in an Xbox slot loaded fine on a stock Xbox with its 100% story, body changes,
+                            // outfits and the Vicki look (GitHub #385, a player, 1.59.5). The note stays Experimental
     // feature-level crash flags, curated for specific cards as the owner wires them in. crashwarn-156 writes the
     // detailed warning; this map only holds the short status.
     marshall: 'maycrash',       // '20 Marshall: README Vehicles lists it tested, but 3 spawn-crash reports on 8 Dec
