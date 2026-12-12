@@ -77,6 +77,26 @@ WHAT ONE GUN HOLDS (1.57.0; zymdog on Discord, 10 Dec 2026: the game crashed aft
   'gun_full'), and the log names the guns, as NO STANDARD KIT does. The page's Add all for one gun picks within the
   same bounds, with at most one camo and no character or story variant (wdGearBulk).
 
+MORE VERSIONS ON SOME GUNS (1.60.0; GitHub #364, squishynugget on Xbox: DWNPLY's K17, added from Guns, Character and
+  edition weapons, never showed, while the Furry DW9 added in the same edit did)
+  Most saves already hold 3 kits on the Klose K17 (its standard kit, Caminos Signature K17 and PTT Youngin$ K17), so
+  WHAT ONE GUN HOLDS left DWNPLY's K17 out, with only a log line, and the Guns tab still offered it as tested on a PS5.
+  The 3 came from the owner's 23 inventories, all early in the story. Read again over the 107 distinct decrypted saves
+  on the development machine (read only, 12 Dec 2026), keeping the 92 nothing else wrote into (no GUID from an
+  editor's base, no run of 500 or more GUIDs counting up, every gun's rows together in Items, as the game keeps them)
+  and, in those, only the kits the game wrote (the console's own GUIDs, no kit of another gun beside it, never 0 in the
+  unlock lists): 9 saves of several players, further into the story, hold more than 3 kits on a gun, story weapons the
+  game hands out among them. research/swapsaves-159's SARC0000 holds the Duke 556 with Clunker, Raul's CQB, Raul's Heist
+  and Kolt & Associates (all 15, the state the game writes for what it hands out), and saves/SARC0001 holds 8 kits on
+  the Duke 556. The scan's per-gun most is GAME_KITS below (the Klose K17: 5, saves/SARC0005 and the Mandy saves), and
+  kit_max(gun) is the bound for that gun; every other gun stays at GAME_MAX_KITS. The Kalinga .50 of zymdog's crash
+  (4 kits) is not among them. DWNPLY's K17 itself is in no game-written save (tag edited); it showed on a PS5 when
+  Save Garage added it (Necrul, 1.44.1). Not tested on a PS5 yet with more than 3 kits on a gun.
+  A gun at its bound is no longer offered as if the variant would be added: variant_offers() says so ('full', 'kits',
+  'kitMax') and lists the versions that can be taken out for it ('replace', gungear.py's Remove: never the standard
+  kit, a found one or the last), and the page stages that Remove (gunGear, run before the adds) with the add. A kit
+  left out still logs 'gun_full', now with each gun's name and count ('kitsFull'), and the Save edits card shows it.
+
 WORN NOW (1.58.0; olireed on Discord, PS5, 1.57.0: after "add all clothes" the game's wardrobe ticked a T-shirt as worn
   while Jason wore a Hawaiian shirt, and picking the T-shirt left him shirtless, "because the game thinks it's already on")
   The game marks a worn garment twice (equip.py): EquippedFlags true on its wardrobe row (with its StateName in
@@ -163,6 +183,17 @@ def item_limit(who, n, add):
 
 # what the game itself writes for one gun (WHAT ONE GUN HOLDS; gungear.py WHAT THE GAME WRITES): adds stop there
 GAME_MAX_KITS, GAME_MAX_PARTS, GAME_MAX_PER_SLOT = 3, 34, 5
+# the guns the game-written saves show with more kits than that, and the most kits seen on each (MORE VERSIONS ON SOME
+# GUNS): Duke 556, Duke 1922, Wortham W-10, Klose K17, Kozlov KZ-59, Girardi ES9, Hawk & Little .38, Fortune & Son
+# Laird 350, Fortune & Son Moreland 850, Zhang Wu Type 9
+GAME_KITS = {0x298d4e30: 8, 0x63701876: 6, 0x241c85a2: 6, 0x5875b5dc: 5, 0x5dd5e66d: 5,
+             0x362c337e: 4, 0xb0942fb7: 4, 0x13a8dc79: 4, 0xf238661c: 4, 0x817f229b: 4}
+
+
+def kit_max(w):
+    """The most kits gun w may hold after an add: what the game itself writes on it (GAME_KITS), never under
+    GAME_MAX_KITS."""
+    return max(GAME_MAX_KITS, GAME_KITS.get(w, 0))
 
 ITEMS = {int(e['id'], 16): e for e in itemcatalog.ITEMS}
 GUNS = {int(w, 16): g for w, g in itemcatalog.GUNS.items()}
@@ -455,6 +486,7 @@ class _Plan:
         self.skipped = Counter()                                 # why -> entries skipped
         self.left_out = []                                       # (part, gun): no standard kit to fit it on, not written
         self.full = []                                           # (item, gun): past what the game keeps for a gun (WHAT ONE GUN HOLDS)
+        self.full_kits = {}                                      # gun -> its kits when a kit was left out for that
         self.worn = frozenset()                                  # garments the outfit the character has on holds (WORN NOW)
         self.worn_left = []                                      # garments left out for that (WORN NOW)
         self.beard_left = []                                     # facial hair items left out (ONE BEARD ROW)
@@ -507,8 +539,9 @@ class _Plan:
             raise fl.FeatureError('gun_not_owned')
         if k in info['kits'] or (c.get('b') and info['base'] is not None):
             return 'has'
-        if info['kitRows'] >= GAME_MAX_KITS:                     # WHAT ONE GUN HOLDS: left out, not refused
+        if info['kitRows'] >= kit_max(w):                        # WHAT ONE GUN HOLDS: left out, not refused
             self.full.append((k, w))
+            self.full_kits[w] = info['kitRows']
             return 'gun_full'
         slot = _h((c.get('gs') or {}).get('%08x' % w) or c['s'])
         info['kitRows'] += 1
@@ -1067,10 +1100,16 @@ def _left_out_log(plans):
             continue
         per_gun = Counter(w for _, w in full)
         names = sorted({_gun_name(w) for w in per_gun}, key=str.lower)
+        kits_full = plans[who].full_kits                         # MORE VERSIONS ON SOME GUNS: the card names each gun
         out.append({'what': 'items', 'label': 'Gun items left out (%s), past what the game keeps for one gun: %s' % (NAME[who], ', '.join(names)),
                     'from': '', 'to': len(full), 'character': who, 'step': 'gun_full', 'leftOut': len(full),
                     'guns': ['%08x' % w for w in sorted(per_gun)],
-                    'parts': [{'item': '%08x' % x, 'gun': '%08x' % w} for x, w in full]})
+                    'parts': [{'item': '%08x' % x, 'gun': '%08x' % w} for x, w in full],
+                    'kitsFull': [{'gun': '%08x' % w, 'name': _gun_name(w), 'kits': kits_full[w], 'max': kit_max(w),
+                                  'items': ['%08x' % x for x, g in full if g == w and ITEMS[x]['k'] == 'weapon_kit'],
+                                  'labels': [_item_name(x) for x, g in full if g == w and ITEMS[x]['k'] == 'weapon_kit']}
+                                 for w in sorted(kits_full)],
+                    'partsLeft': sum(1 for x, _ in full if ITEMS[x]['k'] != 'weapon_kit')})
     return out
 
 
@@ -1912,6 +1951,7 @@ def read(b):
         chars.append(c)
     return {'feature': FEATURE, 'characters': chars, 'guidDigits': guid_digits, 'itemLimit': ITEM_LIMIT, 'itemMax': ITEM_MAX,
             'itemSeen': money.ITEM_SEEN, 'itemHeadroom': ITEM_HEADROOM,
+            'kitMax': GAME_MAX_KITS, 'gunKitMax': {'%08x' % w: kit_max(w) for w in sorted(GAME_KITS)},   # MORE VERSIONS ON SOME GUNS
             'size': len(b), 'risk': 'experimental'}
 
 
@@ -1924,14 +1964,30 @@ def read(b):
 VARIANTS = [e for e in SHOWN_ITEMS if e['k'] == 'weapon_kit' and not e.get('b') and e.get('t') and e.get('g')]
 
 
+def _replaceable(inv, st, w):
+    """For the gun row of weapon w an add goes to (_State.guns): (its gungear key, [{'id', 'label'}] of the kits on it
+    gungear.py's Remove takes out: never the standard kit, a kit the game recorded as found, or the last kit)."""
+    import gungear                                               # gungear imports this module: here, not at the top
+    guid = st.guns[w]['row'][1]
+    rows = gungear._gun_rows(st, w)
+    i = next(n for n, r in enumerate(rows) if r['guid'] == guid)
+    gun = gungear._Gun(st, w, gungear._award_kits(inv), rows[i])
+    return gungear._gun_key(w, i), [{'id': '%08x' % k['item'], 'label': gungear._name(k['item'])}
+                                    for k in gun.kits if gun.why_not_kit(k) is None]
+
+
 def variant_offers(inv, who):
     """The weapon variants this character doesn't have, for the Guns tab: ([{'id', 'label', 'gun', 'gunLabel', 'name'
     (the gun's weaponspec, or None), 'type', 'words', 'kit' (the kit's own name), 'hasGun', 'story', 'edition',
-    'gameWritten', 'ps5Tested'}], how many it has). The gun is the first of the variant's guns the character has, else
-    its first gun (hasGun false: the gun has to be there first, as Weapon parts asks). FeatureError as _State."""
+    'gameWritten', 'ps5Tested', 'kits' (the kits the gun holds now, 0 without the gun), 'kitMax' (kit_max), 'full' (the
+    gun holds kitMax already, so an add alone leaves it out: MORE VERSIONS ON SOME GUNS), 'gunKey' (gungear's key for
+    that gun row, or None) and 'replace' (on a full gun, the kits that can be taken out for it, [{'id', 'label'}])}], how
+    many it has). The gun is the first of the variant's guns the character has, else its first gun (hasGun false: the
+    gun has to be there first, as Weapon parts asks). FeatureError as _State."""
     st = _State(inv, who)
     code = WHO_CODE[who]
     out, have = [], 0
+    swap = {}                                                    # gun -> (gungear key, replaceable kits), once per gun
     for e in VARIANTS:
         if code not in e['c']:
             continue
@@ -1942,9 +1998,18 @@ def variant_offers(inv, who):
         gs = [int(g, 16) for g in e['g']]
         gun = next((g for g in gs if g in st.guns), gs[0])
         tg = e.get('tg') or []
+        kits = st.guns[gun]['kitRows'] if gun in st.guns else 0
+        full = kits >= kit_max(gun)
+        if full and gun not in swap:
+            try:
+                swap[gun] = _replaceable(inv, st, gun)
+            except (StopIteration, KeyError, IndexError):        # the row items.py adds to isn't one gungear reads
+                swap[gun] = (None, [])
+        key, replace = swap.get(gun, (None, [])) if full else (None, [])
         out.append({'id': e['id'], 'label': e['t'], 'gun': '%08x' % gun, 'gunLabel': _gun_name(gun),
                     'name': guns._ITEMS_BY_HASH.get(gun), 'type': e.get('wt'), 'words': e.get('ww', ''), 'kit': e.get('n') or '',
                     'hasGun': gun in st.guns, 'story': 'story' in tg, 'edition': 'edition' in tg, 'gameWritten': 'game' in tg,
-                    'ps5Tested': k in weaponunlocks.PS5_CONFIRMED})
+                    'ps5Tested': k in weaponunlocks.PS5_CONFIRMED, 'kits': kits, 'kitMax': kit_max(gun), 'full': full,
+                    'gunKey': key, 'replace': replace})
     out.sort(key=lambda x: (x['gunLabel'].lower(), x['label'].lower(), x['id']))
     return out, have

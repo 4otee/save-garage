@@ -9633,5 +9633,18 @@
 "Courses at gold": "ゴールドのコース",
 "Set": "設定",
 "Set all to gold": "すべてゴールドに",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "ブロンズ、シルバー、なし、射撃場の低いメダルは実験的です。先に達成率タブの上部にある「実験的」をオンにしてください。"
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "ブロンズ、シルバー、なし、射撃場の低いメダルは実験的です。先に達成率タブの上部にある「実験的」をオンにしてください。",
+"gun full": "武器がいっぱい",
+"This gun already has {0} versions in this save, the most the game keeps.": "この武器はこのセーブですでに{0}個のバージョンを持っています。これはゲームが保持する上限です。",
+"To add this one, pick a version to replace.": "これを追加するには、置き換えるバージョンを選んでください。",
+"None of them can be taken out here, so this one can’t be added.": "ここで外せるものがないため、これは追加できません。",
+"Replace a version": "バージョンを置き換える",
+"Don’t replace any": "置き換えない",
+"Replace:": "置き換え:",
+"{0} versions": "{0}個のバージョン",
+"Not added, the gun already has as many versions as the game keeps on it:": "追加されませんでした。武器にはすでにゲームが保持する上限の数のバージョンがあります:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "武器パーツ1個が追加されませんでした。その武器にはすでにゲームが保持する上限の数のパーツがあります。",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "武器パーツ{0}個が追加されませんでした。その武器にはすでにゲームが保持する上限の数のパーツがあります。",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "それでもバージョンを追加するには、「武器」の「キャラクター武器とエディション武器」で置き換えるものを選ぶか、「ワードローブと装備」の「武器パーツ」、「このセーブでのこの武器の中身」で1つ外してください。",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "武器が持てるバージョンの数は、ゲーム自体がその武器に保持する数までです。ほとんどの武器で{0}個、ゲームのセーブでそれ以上が確認された一部の武器では最大{1}個です。すでにその数がある武器では、置き換えるバージョンを選んでください。選ばないと新しいものは追加されません。1つの武器に{2}個より多い状態はまだPS5でテストされていません。"
 }

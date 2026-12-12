@@ -9636,5 +9636,18 @@
 "Courses at gold": "金牌关卡",
 "Set": "设置",
 "Set all to gold": "全部设为金牌",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "铜牌、银牌、无以及较低的射击场奖牌都是实验性的：请先在完成度标签页顶部开启“实验性”。"
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "铜牌、银牌、无以及较低的射击场奖牌都是实验性的：请先在完成度标签页顶部开启“实验性”。",
+"gun full": "武器已满",
+"This gun already has {0} versions in this save, the most the game keeps.": "这把武器在此存档中已有 {0} 个版本，已是游戏保留的上限。",
+"To add this one, pick a version to replace.": "要添加这个，请选一个要替换的版本。",
+"None of them can be taken out here, so this one can’t be added.": "这里不能移除其中任何一个，所以无法添加这个。",
+"Replace a version": "替换一个版本",
+"Don’t replace any": "不替换",
+"Replace:": "替换：",
+"{0} versions": "{0} 个版本",
+"Not added, the gun already has as many versions as the game keeps on it:": "未添加，这把武器已有游戏在其上保留的最多版本数：",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 个武器部件未添加：它的武器已有游戏保留的最多部件数。",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} 个武器部件未添加：它们的武器已有游戏保留的最多部件数。",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "若仍要添加一个版本，请在“武器”的“角色与版本武器”中选一个要替换的版本，或在“衣橱和装备”的“武器部件”、“这把武器在此存档中的内容”中移除一个。",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "一把武器保留的版本数与游戏本身在其上保留的一样多：大多数武器为 {0} 个，少数游戏存档显示更多的武器最多 {1} 个。若武器已有这么多，请选一个要替换的版本，否则新版本不会添加。一把武器超过 {2} 个尚未在 PS5 上测试。"
 }

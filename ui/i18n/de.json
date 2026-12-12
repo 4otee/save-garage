@@ -9633,5 +9633,18 @@
 "Courses at gold": "Parcours mit Gold",
 "Set": "Setzen",
 "Set all to gold": "Überall Gold",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronze, Silber, Keine und eine niedrigere Medaille auf der Schießanlage sind experimentell: Schalte zuerst Experimentell oben im Tab Komplettierung ein."
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronze, Silber, Keine und eine niedrigere Medaille auf der Schießanlage sind experimentell: Schalte zuerst Experimentell oben im Tab Komplettierung ein.",
+"gun full": "Waffe voll",
+"This gun already has {0} versions in this save, the most the game keeps.": "Diese Waffe hat in diesem Spielstand schon {0} Versionen, so viele, wie das Spiel höchstens behält.",
+"To add this one, pick a version to replace.": "Um diese hinzuzufügen, wähle eine Version, die sie ersetzt.",
+"None of them can be taken out here, so this one can’t be added.": "Keine davon kann hier entfernt werden, daher kann diese nicht hinzugefügt werden.",
+"Replace a version": "Eine Version ersetzen",
+"Don’t replace any": "Keine ersetzen",
+"Replace:": "Ersetzen:",
+"{0} versions": "{0} Versionen",
+"Not added, the gun already has as many versions as the game keeps on it:": "Nicht hinzugefügt, die Waffe hat schon so viele Versionen, wie das Spiel auf ihr behält:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 Waffenteil wurde nicht hinzugefügt: Seine Waffe hat schon so viele Teile, wie das Spiel behält.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} Waffenteile wurden nicht hinzugefügt: Ihre Waffe hat schon so viele Teile, wie das Spiel behält.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "Um trotzdem eine Version hinzuzufügen, wähle unter Waffen, Figuren- und Editionswaffen eine, die sie ersetzt, oder entferne eine unter Garderobe und Ausrüstung, Waffenteile, Was diese Waffe in diesem Spielstand hat.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "Eine Waffe behält so viele Versionen, wie das Spiel selbst auf ihr behält: {0} auf den meisten Waffen, bis zu {1} auf den wenigen, bei denen Spielstände des Spiels mehr zeigen. Hat eine Waffe schon so viele, wähle eine Version, die ersetzt wird, sonst wird die neue nicht hinzugefügt. Mehr als {2} auf einer Waffe ist noch nicht auf einer PS5 getestet."
 }

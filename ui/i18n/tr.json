@@ -9633,5 +9633,18 @@
 "Courses at gold": "Altın alınan parkurlar",
 "Set": "Ayarla",
 "Set all to gold": "Hepsini altın yap",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronz, gümüş, Yok ve daha düşük bir atış poligonu madalyası deneyseldir: önce Tamamlanma sekmesinin üstünde Deneysel’i açın."
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronz, gümüş, Yok ve daha düşük bir atış poligonu madalyası deneyseldir: önce Tamamlanma sekmesinin üstünde Deneysel’i açın.",
+"gun full": "silah dolu",
+"This gun already has {0} versions in this save, the most the game keeps.": "Bu silahın bu kayıtta zaten {0} sürümü var, oyunun tuttuğu en fazla sayı bu.",
+"To add this one, pick a version to replace.": "Bunu eklemek için değiştirilecek bir sürüm seçin.",
+"None of them can be taken out here, so this one can’t be added.": "Burada hiçbiri çıkarılamıyor, bu yüzden bu eklenemiyor.",
+"Replace a version": "Bir sürümü değiştir",
+"Don’t replace any": "Hiçbirini değiştirme",
+"Replace:": "Değiştir:",
+"{0} versions": "{0} sürüm",
+"Not added, the gun already has as many versions as the game keeps on it:": "Eklenmedi, silahta zaten oyunun onda tuttuğu kadar sürüm var:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 silah parçası eklenmedi: silahında zaten oyunun tuttuğu kadar parça var.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} silah parçası eklenmedi: silahlarında zaten oyunun tuttuğu kadar parça var.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "Yine de bir sürüm eklemek için Silahlar, Karakter ve sürüm silahları altında değiştirilecek birini seçin ya da Gardırop ve ekipman, Silah parçaları, Bu silahın bu kayıtta sahip olduğu altında birini çıkarın.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "Bir silah, oyunun kendisinin onda tuttuğu kadar sürüm tutar: çoğu silahta {0}, oyun kayıtlarının daha fazlasını gösterdiği birkaç silahta {1} adede kadar. Zaten o kadar sürümü olan bir silahta değiştirilecek bir sürüm seçin, yoksa yenisi eklenmez. Bir silahta {2} adetten fazlası henüz bir PS5’te denenmedi."
 }

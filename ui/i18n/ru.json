@@ -9633,5 +9633,18 @@
 "Courses at gold": "Упражнения с золотом",
 "Set": "Задать",
 "Set all to gold": "Золото везде",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Бронза, серебро, «Нет» и более низкая медаль стрельбища экспериментальны: сначала включи «Экспериментально» вверху вкладки «Прохождение»."
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Бронза, серебро, «Нет» и более низкая медаль стрельбища экспериментальны: сначала включи «Экспериментально» вверху вкладки «Прохождение».",
+"gun full": "оружие заполнено",
+"This gun already has {0} versions in this save, the most the game keeps.": "У этого оружия в сохранении уже столько версий, сколько игра хранит: {0}.",
+"To add this one, pick a version to replace.": "Чтобы добавить эту, выберите версию для замены.",
+"None of them can be taken out here, so this one can’t be added.": "Ни одну из них здесь нельзя убрать, поэтому эту добавить нельзя.",
+"Replace a version": "Заменить версию",
+"Don’t replace any": "Ничего не заменять",
+"Replace:": "Заменить:",
+"{0} versions": "версий: {0}",
+"Not added, the gun already has as many versions as the game keeps on it:": "Не добавлено: у оружия уже столько версий, сколько игра на нём хранит:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 деталь оружия не добавлена: у её оружия уже столько деталей, сколько хранит игра.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "Не добавлено деталей оружия: {0}. У их оружия уже столько деталей, сколько хранит игра.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "Чтобы всё же добавить версию, выберите одну для замены в разделе Оружие, Оружие персонажей и изданий или уберите одну в разделе Гардероб и снаряжение, Детали оружия, Что есть у этого оружия в сохранении.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "На оружии остаётся столько версий, сколько сама игра на нём хранит: {0} на большинстве оружия, до {1} на немногих, где сохранения игры показывают больше. Если на оружии их уже столько, выберите версию для замены, иначе новая не добавится. Больше {2} на одном оружии ещё не проверено на PS5."
 }

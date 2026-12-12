@@ -631,6 +631,16 @@ What each character of this save has of the catalogue, for the Wardrobe and gear
 catalogue's kits it has and the parts under its standard kit. `ammoOnly` names thrown weapons whose ammo it has without
 the weapon (left alone, as on the Ammo tab). `problem` is a refusal code (below) while nothing can be added. `items`,
 `parents`, `rows`, `guidDigits` and `indexDigits` let the page work out the inventory slots and bytes a pick adds.
+`kitMax` (3) and `gunKitMax` (`{"5875b5dc": 5, "298d4e30": 8, …}`, 1.60.0) are the most kits an add leaves on one gun:
+what the game itself writes on it (`engine/items.py` MORE VERSIONS ON SOME GUNS); a kit past that is left out, with a
+`gun_full` line in the log whose `kitsFull` (`[{"gun", "name", "kits", "max", "items", "labels"}]`) and `partsLeft`
+say what, kept in the save's `changes` for the page's Save edits card.
+
+The Guns tab's weapon variants (`/api/guns`, per character `variants`, `engine/items.py` `variant_offers`) carry, from
+1.60.0 (GitHub #364), `kits` (the kits the gun holds now), `kitMax`, `full` (the gun holds `kitMax` already: the variant
+alone would be left out), `gunKey` (the gun row's key for `gunGear`) and `replace` (`[{"id", "label"}]`, the kits
+`gunGear`'s `remove` can take out for it: never the standard kit, a kit the game recorded as found, or the last kit).
+The page sends that `remove` with the add in one edit; `gunGear` runs before `items`.
 
 `variantStates` (`engine/weaponunlocks.py`) says how many weapon variants the characters own that the weapon locker won't
 equip yet, because their state in the save's unlock lists isn't the owned one (15): `{"count": 2, "ids": ["520e3438",

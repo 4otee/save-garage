@@ -95,10 +95,11 @@ class EngineStopsAtWhatTheGameKeeps(unittest.TestCase):
         self.assertGreaterEqual(len(add['add']) - 1, 3)                     # the polymer gun has 3 variants or more
         out, log = items.apply(b, add)
         kits, _, _, _ = shape(out, 'lucia', '%08x' % POLYMER)
-        self.assertEqual(kits, 3)                                           # its base kit and 2 variants
+        most = items.kit_max(POLYMER)                                       # 1.60.0 (#364): 5 on the K17, as game saves hold it
+        self.assertEqual(kits, most)                                        # its base kit and the variants up to that
         full = [x for x in log if x.get('step') == 'gun_full']
         self.assertEqual(len(full), 1)
-        self.assertEqual(full[0]['leftOut'], len(add['add']) - 3)
+        self.assertEqual(full[0]['leftOut'], len(add['add']) - most)
         self.assertTrue(full[0]['label'].startswith('Gun items left out (Lucia), past what the game keeps for one gun: '))
         again, log2 = items.apply(out, add)                                 # nothing more goes in the second time
         self.assertEqual(again, out)
@@ -108,7 +109,9 @@ class EngineStopsAtWhatTheGameKeeps(unittest.TestCase):
         b = zip_save()
         out, log = items.apply(b, give_everything(b, 'lucia', CARBINE))     # 1.55.0's every kit, part and camo
         kits, most, slot, _ = shape(out, 'lucia', CARBINE)
-        self.assertLessEqual((kits, most, slot), (3, 34, 5))
+        # 1.60.0 (#364): the Duke 556's own bound, 8 kits as game-written saves hold it (items.py MORE VERSIONS ON SOME GUNS)
+        self.assertLessEqual(kits, items.kit_max(int(CARBINE, 16)))
+        self.assertTrue(all(x <= y for x, y in zip((most, slot), (34, 5))))
         self.assertTrue(any(x.get('step') == 'gun_full' for x in log))
         self.assertEqual(gungear.read(out)['lucia']['guns'][CARBINE]['odd'], [])
         guns.check_kept(guns.held_weapons(b), guns.held_weapons(out))       # nothing the gun had changed

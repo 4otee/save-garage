@@ -9633,5 +9633,18 @@
 "Courses at gold": "مسارات بالذهبية",
 "Set": "تعيين",
 "Set all to gold": "الذهبية لكل المسارات",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "البرونزية والفضية و«لا شيء» وميدالية ميدان رماية أقل ميزات تجريبية: فعّل «تجريبي» أعلى تبويب الإكمال أولًا."
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "البرونزية والفضية و«لا شيء» وميدالية ميدان رماية أقل ميزات تجريبية: فعّل «تجريبي» أعلى تبويب الإكمال أولًا.",
+"gun full": "السلاح ممتلئ",
+"This gun already has {0} versions in this save, the most the game keeps.": "لدى هذا السلاح {0} نسخ في هذا الحفظ، وهو أقصى ما تحتفظ به اللعبة.",
+"To add this one, pick a version to replace.": "لإضافة هذه، اختر نسخة لتستبدلها.",
+"None of them can be taken out here, so this one can’t be added.": "لا يمكن إزالة أي منها هنا، لذلك لا يمكن إضافة هذه.",
+"Replace a version": "استبدال نسخة",
+"Don’t replace any": "لا تستبدل أي نسخة",
+"Replace:": "استبدال:",
+"{0} versions": "{0} نسخ",
+"Not added, the gun already has as many versions as the game keeps on it:": "لم تُضف، فالسلاح لديه أصلًا أقصى عدد من النسخ تحتفظ به اللعبة عليه:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "لم تُضف قطعة سلاح واحدة: سلاحها يحمل أصلًا أقصى عدد من القطع تحتفظ به اللعبة.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "لم تُضف قطع أسلحة ({0}): سلاحها يحمل أصلًا أقصى عدد من القطع تحتفظ به اللعبة.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "لإضافة نسخة على أي حال، اختر واحدة لتستبدلها في الأسلحة، أسلحة الشخصيات والإصدارات، أو أزل واحدة في خزانة الملابس والعتاد، قطع الأسلحة، ما لدى هذا السلاح في هذا الحفظ.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "يحتفظ السلاح بعدد النسخ الذي تحتفظ به اللعبة نفسها عليه: {0} على معظم الأسلحة، وحتى {1} على القليل منها حيث تُظهر حفظات اللعبة أكثر. على سلاح لديه هذا العدد أصلًا، اختر نسخة لتستبدلها، وإلا فلن تُضاف الجديدة. أكثر من {2} على سلاح واحد لم يُختبر على PS5 بعد."
 }

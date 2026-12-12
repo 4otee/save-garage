@@ -152,7 +152,8 @@ class GunsTab(unittest.TestCase):
     def test_the_page_writes_the_same_pick(self):
         body = cut(JS, 'function onGunVariant(el)', 'function gvPrune(file)')
         self.assertIn('key = wdKey(who, id, gun)', body)
-        self.assertIn('if (el.checked) d.items[key] = {owner: who, item: id, gun}; else delete d.items[key];', body)
+        self.assertIn('if (el.checked) d.items[key] = {owner: who, item: id, gun};', body)
+        self.assertIn('else delete d.items[key];', body)            # 1.60.0 (#364): a full gun's pick takes its Replace off first
         wd = cut(JS, 'function wdSet(file, who, e, gun, on)', 'const WD_ADD_ALL_SKIP')
         self.assertIn('d.items[key] = {owner: who, item: e.id, ...(gun ? {gun} : {})};', wd)
         self.assertIn("if (el.dataset.gvar && el.type === 'checkbox') onGunVariant(el);", JS)

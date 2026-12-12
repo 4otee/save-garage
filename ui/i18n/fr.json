@@ -9633,5 +9633,18 @@
 "Courses at gold": "Parcours en or",
 "Set": "Appliquer",
 "Set all to gold": "Or partout",
-"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronze, argent, Aucune et une médaille de stand de tir plus basse sont expérimentaux : active d’abord Expérimental en haut de l’onglet Complétion."
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronze, argent, Aucune et une médaille de stand de tir plus basse sont expérimentaux : active d’abord Expérimental en haut de l’onglet Complétion.",
+"gun full": "arme pleine",
+"This gun already has {0} versions in this save, the most the game keeps.": "Cette arme a déjà {0} versions dans cette sauvegarde, le maximum que le jeu garde.",
+"To add this one, pick a version to replace.": "Pour ajouter celle-ci, choisissez une version à remplacer.",
+"None of them can be taken out here, so this one can’t be added.": "Aucune ne peut être retirée ici, donc celle-ci ne peut pas être ajoutée.",
+"Replace a version": "Remplacer une version",
+"Don’t replace any": "Ne rien remplacer",
+"Replace:": "Remplacer :",
+"{0} versions": "{0} versions",
+"Not added, the gun already has as many versions as the game keeps on it:": "Non ajoutée, l’arme a déjà autant de versions que le jeu en garde sur elle :",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 pièce d’arme n’a pas été ajoutée : son arme a déjà autant de pièces que le jeu en garde.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} pièces d’armes n’ont pas été ajoutées : leur arme a déjà autant de pièces que le jeu en garde.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "Pour ajouter quand même une version, choisissez-en une à remplacer dans Armes, Armes de personnages et d’édition, ou retirez-en une dans Garde-robe et équipement, Pièces d’armes, Ce que cette arme a dans cette sauvegarde.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "Une arme garde autant de versions que le jeu lui-même en garde sur elle : {0} sur la plupart des armes, jusqu’à {1} sur les quelques-unes où les sauvegardes du jeu en montrent plus. Sur une arme qui en a déjà autant, choisissez une version à remplacer, sinon la nouvelle n’est pas ajoutée. Plus de {2} sur une même arme n’est pas encore testé sur une PS5."
 }
