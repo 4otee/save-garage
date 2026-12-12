@@ -4129,7 +4129,9 @@ class FailoverGarlic:
                             gate(True)
                             start_backup(e, early=False)
                             continue
-                        if hold and backup_busy(backup, outcome[1]) and time.monotonic() < deadline:
+                        # (no backup try yet: only when the backup was switched off during the job, so GarlicSaves'
+                        # own error ends it; 1.60.0: this read an unset outcome and threw UnboundLocalError)
+                        if hold and backup is not None and backup_busy(backup, outcome[1]) and time.monotonic() < deadline:
                             fq = self.free_queue(now=True)
                             why = held_why(e, fq)
                             if why is not None:
