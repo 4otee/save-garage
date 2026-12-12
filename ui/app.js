@@ -9465,7 +9465,18 @@
   const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.',
     jason: 'Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.'};
   const clSkipNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.cacheSkipped && CL_SKIP[c.character]).map(c => c.character))]
-    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + gunFullNote(changes);
+    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + gunFullNote(changes) + trunkSkipNote(changes);
+  // 1.60.0 (garagerefuse; Discord, bester017, 1.59.5: save_bad_request "garage: refused (garage.py line 3910)"): a car
+  // whose trunk edit asked for a number a trunk slot or bag doesn't take (more than 99, and not what the save already
+  // holds there) has its trunk left as it is, and every other edit is saved (engine garage.py GARAGEREFUSE); said here
+  function trunkSkipNote(changes) {
+    const left = (changes || []).filter(c => c?.step === 'trunk' && c.skipped === 'qty_over');
+    if (!left.length) return '';
+    const max = left[0].qtyMax || 99;
+    return `<div class="callout warn trunk-skip" role="note">${sign('caution')}<div><p><span>${esc(T('Trunk left as it is, the rest of the edit was saved:'))}</span>
+      <span class="mg3-names" data-no-i18n>${esc(left.map(c => `${c.vehicle || ''} (${(c.over || []).map(o => `${o.name || '0x' + o.item} ×${nf.format(o.qty)}`).join(', ')})`).join('; '))}</span></p>
+      <p>${esc(T('A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.').replace('{0}', nf.format(max)))}</p></div></div>`;
+  }
   // 1.60.0 (GitHub #364, squishynugget: DWNPLY's K17 silently not added): what the edit left out because its gun already
   // holds as many versions (kits), or parts, as the game keeps on it (engine items.py 'gun_full', 'kitsFull'), said on
   // the Save edits card and in What's being sent, never only in Show details
@@ -13860,8 +13871,10 @@
           const clbl = cm?.label || ('0x' + c.item);
           const sub = cm?.unitValue ? `$${nf.format(cm.unitValue * (c.qty || 0))}` : `0x${c.item}`;
           const valInput = cm?.unitValue ? `<label class="gtr-val-wrap" title="Set target $ value in this bag ($${cm.unitValue}/unit, max $${nf.format(cm.unitValue * qtyMax)})"><span>$</span><input class="gtr-val" type="number" min="${cm.unitValue}" max="${cm.unitValue * qtyMax}" step="${cm.unitValue}" value="${cm.unitValue * (c.qty || 1)}" data-ga-tr-cval="${esc(sel.guid)}" data-slot="${i}" data-ci="${ci}" data-unit="${cm.unitValue}" aria-label="Target dollar value"></label>` : '';
+          // 1.60.0 (garagerefuse): more than 99 here is the save's own count (the page never writes one); kept as it is
+          const overNote = (c.qty || 0) > qtyMax ? `<span class="gtr-comm-sub gtr-over">${esc(T('The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.').replace('{0}', nf.format(c.qty)).replace('{1}', nf.format(qtyMax)))}</span>` : '';
           return `<div class="gtr-comm">
-            <div class="gtr-comm-l"><span class="gtr-comm-name">${esc(clbl)}</span><span class="gtr-comm-sub">${esc(sub)}</span></div>
+            <div class="gtr-comm-l"><span class="gtr-comm-name">${esc(clbl)}</span><span class="gtr-comm-sub">${esc(sub)}</span>${overNote}</div>
             <div class="gtr-comm-r">
               ${valInput}
               <button type="button" class="gtr-qbtn" data-act="ga-tr-setqty" data-guid="${esc(sel.guid)}" data-slot="${i}" data-ci="${ci}" data-qty="99" title="Set to max (99)">99</button>

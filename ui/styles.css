@@ -743,6 +743,8 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 .weapons.guns .gv-swap { display: block; width: calc(100% - 1.3rem); margin: 0 .65rem .65rem; min-height: 2rem; font-size: .75rem; }
 .callout.gun-full p { margin: 0 0 .35rem; }
 .callout.gun-full p:last-child { margin-bottom: 0; }
+.callout.trunk-skip p { margin: 0 0 .35rem; }
+.callout.trunk-skip p:last-child { margin-bottom: 0; }
 .wd-elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: 0 0 var(--sg-space-3); }
 .wd-elsewhere .note { margin: 0; }
 .wd-elsewhere .n { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }
@@ -5650,6 +5652,7 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .gtr-comm-l { min-width: 0; flex: 1 1 8rem; display: grid; gap: .08rem; }
 .gtr-comm-name { font-size: .84rem; font-weight: 600; color: var(--sg-text-1, #f8f0e8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gtr-comm-sub { font-size: .75rem; color: var(--sg-cash, #6be49c); font-variant-numeric: tabular-nums; }
+.gtr-comm-sub.gtr-over { color: var(--sg-warn, #f5b85b); white-space: normal; }   /* 1.60.0 garagerefuse: the save's own count over 99 */
 .gtr-comm-r { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .28rem; margin-left: auto; flex: none; }
 input.gtr-qty[type="number"] { width: 72px; min-width: 0; max-width: 72px; flex: 0 0 72px; box-sizing: border-box; padding: .28rem .4rem; margin: 0; height: 30px; min-height: 0; border-radius: 7px; border: 1px solid var(--sg-border-2, rgba(255,255,255,.15)); background: var(--sg-night-950, #09081b); color: var(--sg-text-1, #f8f0e8); font-size: .82rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .gtr-val-wrap { display: inline-flex; align-items: center; gap: .25rem; font-size: .76rem; font-weight: 600; color: var(--sg-cash, #6be49c); }
