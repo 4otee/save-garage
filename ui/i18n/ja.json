@@ -9542,5 +9542,9 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "Save Garageのpython.exeを選んでください：Save Garageがインストールされているフォルダーで、app、python の順に開きます。",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "ネットワークを「プライベート」にするには、設定を開き、「ネットワークとインターネット」に進みます。「Wi-Fi」または「Ethernet」を選び、自分のネットワークを選んで、「ネットワーク プロファイルの種類」を「プライベート」にしてください。",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "Save Garageを管理者として実行する必要はありません。管理者権限を求めるのは「WindowsファイアウォールでSave Garageを許可」だけで、その前にWindowsが確認します。",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "Windowsでは、ホームネットワークを「プライベート」にして、「ペアリング」のステップで「WindowsファイアウォールでSave Garageを許可」を選んでください。"
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "Windowsでは、ホームネットワークを「プライベート」にして、「ペアリング」のステップで「WindowsファイアウォールでSave Garageを許可」を選んでください。",
+"Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "GarlicSavesの無料キューの再開を待っています（現在停止中）。Save Garageのバックアップサービスも混雑しているため、両方を試しています",
+"Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "GarlicSavesの無料キューの再開を待っています（現在停止中、{0} 件待ち）。Save Garageのバックアップサービスも混雑しているため、両方を試しています",
+"Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "GarlicSavesの制限が解けるのを待っています。Save Garageのバックアップサービスも混雑しているため、両方を試しています",
+"waiting for GarlicSaves’ free queue": "GarlicSavesの無料キューを待機中"
 }

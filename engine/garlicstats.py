@@ -123,6 +123,11 @@ class Stats:
             return failed()
         return dict(self.data, ok=True, age=max(0, int(now - self.at)))
 
+    def peek(self):
+        """The stats as get() would give them from what is kept, never asking GarlicSaves (1.59.4: for a job log line)."""
+        with self.lock:
+            return self._answer(self.clock())
+
     def get(self):
         """The stats as the page gets them: {ok, closed, cooldown, reopenIn, freeQueued, workers, queued, decryptRate,
         encryptRate, age} (age: seconds since GarlicSaves gave them), or ok False with every field None. Never raises."""

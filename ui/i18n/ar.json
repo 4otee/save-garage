@@ -9542,5 +9542,9 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "اختر ملف python.exe الخاص بـ Save Garage: في المجلد المثبّت فيه Save Garage، افتح app، ثم python.",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "لضبط الشبكة على «خاصة»، افتح «الإعدادات»، ثم «الشبكة والإنترنت». اختر Wi-Fi أو Ethernet، واختر شبكتك، واضبط «نوع ملف تعريف الشبكة» على «خاصة».",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "لا حاجة إلى تشغيل Save Garage كمسؤول. وحده «السماح لـ Save Garage عبر جدار حماية Windows» يطلب صلاحيات المسؤول، ويسألك Windows أولًا.",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "في Windows، اضبط شبكتك المنزلية على «خاصة»، واختر «السماح لـ Save Garage عبر جدار حماية Windows» في خطوة «إقران»."
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "في Windows، اضبط شبكتك المنزلية على «خاصة»، واختر «السماح لـ Save Garage عبر جدار حماية Windows» في خطوة «إقران».",
+"Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "في انتظار إعادة فتح طابور GarlicSaves المجاني (مغلق الآن)؛ خدمة Save Garage الاحتياطية مشغولة أيضًا، تتم محاولة الاثنين",
+"Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "في انتظار إعادة فتح طابور GarlicSaves المجاني (مغلق الآن، {0} في الانتظار)؛ خدمة Save Garage الاحتياطية مشغولة أيضًا، تتم محاولة الاثنين",
+"Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "في انتظار زوال حدّ GarlicSaves؛ خدمة Save Garage الاحتياطية مشغولة أيضًا، تتم محاولة الاثنين",
+"waiting for GarlicSaves’ free queue": "في انتظار طابور GarlicSaves المجاني"
 }

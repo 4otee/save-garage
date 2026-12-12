@@ -3932,14 +3932,29 @@
     backWorkers: ['The backup service is busy, so Save Garage went back to GarlicSaves, whose workers are online', 'back at GarlicSaves'],
     worker: ['Your PS5 is working on it', 'your PS5 has it'],
     bothWorker: ['Your PS5 is trying too, alongside GarlicSaves', 'your PS5 trying too'],
+    // 1.59.4, the free wait: GarlicSaves' free queue closed (or its limit on) and the backup service busy too, so the save
+    // waits and Save Garage tries both (decryptInfo.waiting: how many wait in the free queue, when its stats say)
+    waitClosed: ['Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both', 'waiting for GarlicSaves’ free queue'],
+    waitLimited: ['Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both', 'waiting for GarlicSaves’ limit'],
     opening: ['Downloaded, opening it', 'opening it']};
+  // the free wait's words with the free queue's count, when its stats give one (the panel and the send-back step)
+  const freeWait = (why, n) => why === 'closed'
+    ? (Number.isInteger(n) && n >= 0 ? `Waiting for GarlicSaves’ free queue to reopen (closed now, ${n} waiting); Save Garage’s backup service is busy too, trying both` : DEC_STAGE.waitClosed[0])
+    : DEC_STAGE.waitLimited[0];
+  // how long Save Garage waits (state.queueWait, the queue-wait setting under Advanced options), for the free wait
+  const waitLimitNote = () => {
+    const q = S.state?.queueWait || {};
+    return `${q.minutes == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.minutes} minutes.`} You can change this on the Sign in step, under Advanced options.`;
+  };
   const DEC_POOL = {
     both: ['A community console in the Save Garage pool is trying too, alongside GarlicSaves', 'pool console trying too'],
     fallback: ['GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', 'pool console trying'],
     backup: ['A community console in the Save Garage pool is working on it', 'pool console has it']};
   // the stages GarlicSaves has a hand in: only these get GarlicSaves right now, and its words when it is slow
   const DEC_GARLIC = ['turn', 'hold', 'sending', 'queue', 'limited', 'working', 'both', 'bothWorker', 'back', 'backPrio', 'backWorkers'];
-  const decWords = i => i && ((i.pool && DEC_POOL[i.stage]) || DEC_STAGE[i.stage]) || null;
+  DEC_GARLIC.push('waitClosed', 'waitLimited');      // 1.59.4: the free wait is GarlicSaves' too
+  const decWords = i => i && (i.stage === 'waitClosed' ? [freeWait('closed', i.waiting), DEC_STAGE.waitClosed[1]]
+    : (i.pool && DEC_POOL[i.stage]) || DEC_STAGE[i.stage]) || null;
   const decInfo = x => (x.decrypt === 'queued' || x.decrypt === 'running') && x.decryptInfo && typeof x.decryptInfo === 'object' ? x.decryptInfo : null;
   // whole minutes, never a time to come: '' under a minute in the row
   const decMin = n => n >= 3600 ? `${Math.floor(n / 3600)} h ${Math.floor(n % 3600 / 60)} min` : `${Math.floor(n / 60)} min`;
@@ -3980,13 +3995,14 @@
     const again = i.try > 1 ? `<p class="detail">${esc(`Retrying (try ${i.try} of ${i.tries}): the copy that came back was damaged, so Save Garage asked again.`)}</p>` : '';
     const garlic = !i.stage || DEC_GARLIC.includes(i.stage);
     const live = garlic ? gsLine() : '';
+    const waitNote = i.stage === 'waitClosed' || i.stage === 'waitLimited' ? `<p class="detail">${esc(waitLimitNote())}</p>` : '';
     const slow = s.decryptStale ? `<p class="dec-slow"><strong>This is taking much longer than usual.</strong>${garlic ? ` <span>${esc(DEC_SLOW[decGarlic() || 'unknown'])}</span>` : ''}
       <span>Press Try again below to ask for it again from the start, or leave it waiting.</span></p>` : '';
     const others = !st.localEdit && (st.slots || []).some(x => x.file !== s.file && !pendingDec(x));
     const can = [others ? 'You can keep editing other saves meanwhile.' : '', 'Nothing is lost: the download is on this computer.',
       'Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
       'Keep the save on your PS5 until right before you send it back.'].filter(Boolean);
-    return `${name}${now}${again}${live}${slow}<ul class="dec-can">${can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    return `${name}${now}${again}${live}${waitNote}${slow}<ul class="dec-can">${can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   }
   // each state (onState): the rows and the open save's details say what the decrypt is at now, without drawing the page
   // again (a save being edited meanwhile keeps its fields, focus and scroll). Only what changed is written.
@@ -26958,19 +26974,22 @@
       const pool = c.by && /pool/.test(c.by);
       const backupWho = pool ? 'A community console in the Save Garage pool is working on it' : 'Save Garage’s backup service is working on it';
       const tryingWho = pool ? 'Trying a community console in the Save Garage pool' : 'Trying the backup service';
-      const who = c.service === 'backup' ? backupWho
+      // 1.59.4, the free wait: GarlicSaves' free queue closed (or its limit on) and the backup service busy too
+      const waiting = c.wait && (c.wait.why === 'closed' || c.wait.why === 'limited');
+      const who = waiting ? freeWait(c.wait.why, c.wait.waiting)
+        : c.service === 'backup' ? backupWho
         : c.service === 'worker' ? 'Your PS5 is working on it'
         : c.status === 'sending' && job.line ? 'Waiting in the Save Garage line'
         : c.status === 'sending' ? 'Sending it to GarlicSaves'
         : c.status === 'limited' ? 'Your sign-in reached GarlicSaves’ limit for now, so Save Garage waits, then carries on'
         : c.status === 'running' || c.status === 'done' ? 'GarlicSaves is working on it'
         : 'Waiting in GarlicSaves’ queue';
-      const where = c.service === 'backup' || c.service === 'worker' ? '' : c.position != null ? `Number ${c.position} in the queue`
+      const where = waiting || c.service === 'backup' || c.service === 'worker' ? '' : c.position != null ? `Number ${c.position} in the queue`
         : c.eta != null ? `About ${ago(c.eta)} to go` : '';
-      return `<div class="detail crypto">${slot ? `${slotTag(slot)} ` : ''}<span>${esc(who)}</span>${where ? ` · <span>${esc(where)}</span>` : ''} · <span class="m">${esc(ago(c.elapsed || 0))}</span>${c.service === 'both' ? `<div><strong>${esc(tryingWho)}</strong> <span>The first good result is used.</span></div>` : ''}${c.service === 'bothWorker' ? `<div><strong>Trying your PS5 too</strong> <span>The first good result is used.</span></div>` : ''}</div>`;
+      return `<div class="detail crypto">${slot ? `${slotTag(slot)} ` : ''}<span>${esc(who)}</span>${where ? ` · <span>${esc(where)}</span>` : ''} · <span class="m">${esc(ago(c.elapsed || 0))}</span>${c.service === 'both' && !waiting ? `<div><strong>${esc(tryingWho)}</strong> <span>The first good result is used.</span></div>` : ''}${waiting ? `<div><span>The first good result is used.</span> <span>${esc(waitLimitNote())}</span></div>` : ''}${c.service === 'bothWorker' ? `<div><strong>Trying your PS5 too</strong> <span>The first good result is used.</span></div>` : ''}</div>`;
     }).join('');
     // GitHub #253: a save that has waited a while in GarlicSaves' queue: whose wait it is, and that it keeps its place
-    const long = list.some(([, c]) => ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker'
+    const long = list.some(([, c]) => (c.wait || ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker')
       && (c.elapsed || 0) >= CRYPTO_QUEUE_NOTE);
     const note = long ? `<div class="detail queue-note">GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.</div>${gsLine()}` : '';
     return `${rows}${note}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;

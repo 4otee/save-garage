@@ -131,7 +131,14 @@ an account with Priority the backup never goes first because GarlicSaves' queue 
 #348): nor while Priority isn't known (`state.garlic.prioritySource` `unknown`) and GarlicSaves' workers are online, so
 GarlicSaves keeps the job and the backup steps in only after the usual waits; an account known to have no Priority is as
 before. The first good result is used. At most twice a job, never one try per
-service more than one at a time, and GarlicSaves not again within 30 s of its last try ending. "Save edits to all saves" encrypts two saves at a time and imports them in order.
+service more than one at a time, and GarlicSaves not again within 30 s of its last try ending. 1.59.4, the free wait:
+while the queue-wait setting is on, a job whose GarlicSaves try ended because GarlicSaves is limiting requests (429) or
+its free queue is closed (its public stats, cached 30 s), with the backup busy too, keeps waiting instead of failing:
+the backup is asked again 30 s after each busy answer, GarlicSaves again once its rate limit is over (Retry-After,
+`garlic-limits.json`), at least 60 s after its last try, when its free queue is open or due to reopen (every 5 minutes
+while it reads closed with no reopen time). The first good result is used; only once the queue-wait setting is used up
+does the job end, with `garlic_queue_cap`. Meanwhile `job.crypto[...]` carries `"wait": {"why": "closed" | "limited",
+"waiting"}`, `waiting` the free queue's count when the stats give it. Priority accounts go to GarlicSaves as before. "Save edits to all saves" encrypts two saves at a time and imports them in order.
 
 `ownPs5` (1.56.0, GitHub #200) is the user's own jailbroken PS5 running GarlicTransfer's save helper
 (engine/localworker.py), the Sign in step's "Use my own jailbroken PS5 (GarlicTransfer helper)". `on`: it is set;
@@ -224,7 +231,9 @@ limit), `working` (a GarlicSaves worker has it), `both` (the backup service trie
 `back` (1.59.1: the backup service was busy, so Save Garage went back to GarlicSaves, the backup still trying;
 1.60.0: `backPrio` when that was for the account's Priority, `backWorkers` for GarlicSaves' workers being online),
 `worker` / `bothWorker` (the user's own PS5, alone or alongside GarlicSaves), `opening` (the copy is back and is being
-read), or `null` before the decrypt has said anything. `pool`: a community console in the Save Garage pool is the
+read), `waitClosed` / `waitLimited` (1.59.4: waiting for GarlicSaves' free queue to reopen, or its rate limit to pass,
+with the backup service busy too, both tried; `waiting`: how many wait in the free queue, when its stats say), or `null`
+before the decrypt has said anything. `pool`: a community console in the Save Garage pool is the
 backup. `try` of `tries`: a damaged copy is asked for again, up to three tries. `garlic`: GarlicSaves itself had the
 save. `waited`: whole seconds since the save was first shown decrypting (a Try again or a recovery keeps it). It comes
 with the state the page already polls; there is no route of its own.

@@ -486,23 +486,21 @@ def crypto_failover(op, phase, error):
         log('GarlicSaves sent back a damaged copy (%s), so %s is decrypting it' % (refused, service))
     elif phase == 'start' and refused is not None:
         log("GarlicSaves sent back a result that failed Save Garage's check, so %s is doing the %s" % (service, op))
+    elif phase == 'start' and isinstance(error, garlic.FreeWait):      # 1.59.4: the backup again, in a free wait
+        log('Trying %s again for this %s (%s)' % (service, op, error))
     elif phase == 'start' and isinstance(error, garlic.QueueBusy):
         log("GarlicSaves hasn't finished this %s yet (%s), so %s is trying it too; the first good result is used, and "
             "only that one" % (op, error, service))
     elif phase == 'start':
-        if isinstance(error, garlic.JobTimedOut):
-            why = str(error)
-        elif isinstance(error, garlic.JobFailed):
-            why = "its worker couldn't finish the image: %s" % str(error)[:120]
-        elif isinstance(error, garlic.BadResult):
-            why = "what it sent back isn't a save image"
-        elif isinstance(error, garlic.RateLimited):
-            why = 'it is limiting requests'
-        elif isinstance(error, garlic.Unavailable):
-            why = 'it is down or overloaded (HTTP %s)' % error.status
-        else:
-            why = 'no answer from it'
-        log("GarlicSaves couldn't %s this save (%s), so %s is doing it" % (op, why, service))
+        log("GarlicSaves couldn't %s this save (%s), so %s is doing it" % (op, garlic_why(error), service))
+    elif phase in ('wait', 'again', 'park'):    # 1.59.4: a free wait starts; GarlicSaves asked again, or not for now
+        log('%s (%s)' % (str(error)[:1].upper() + str(error)[1:], op))
+    elif phase == 'held':                       # 1.59.4: GarlicSaves' try in a free wait ended without the job
+        log("GarlicSaves couldn't take this %s yet (%s), so Save Garage keeps waiting" % (op, garlic_why(error)))
+    elif phase == 'busy':                       # 1.59.4: the backup busy again in a free wait
+        log('%s is busy too (%s), trying it again in %d s' % (service, str(error)[:120], garlic.FailoverGarlic.BACKUP_EVERY))
+    elif phase == 'waitover':
+        log('Stopped waiting: %s (%s)' % (error, op))
     elif phase == 'done':
         log('%s: %s finished' % (service, op))
         if offdevice_service(service):          # the maintainer backup or a community console in the pool really did it
@@ -525,6 +523,36 @@ def crypto_failover(op, phase, error):
         log("%s's result failed Save Garage's check too" % service)
     else:
         log("%s couldn't %s it either: %s" % (service, op, str(error)[:200]))
+
+
+def garlic_why(error):
+    """Why GarlicSaves couldn't do a save job, in a few words for the job log: its error's kind and, when its public stats
+    (cached, never asked here) say its free queue is closed, that too (1.59.4: a 429 read as "no answer from it" while
+    its free queue was closed with 308 waiting). A request that got no answer while a rate limit GarlicSaves announced is
+    on reads as the limit."""
+    if isinstance(error, garlic.JobTimedOut):
+        why = str(error)
+    elif isinstance(error, garlic.JobFailed):
+        why = "its worker couldn't finish the image: %s" % str(error)[:120]
+    elif isinstance(error, garlic.BadResult):
+        why = "what it sent back isn't a save image"
+    elif isinstance(error, garlic.RateLimited) or (isinstance(error, (garlic.NetworkError, garlic.Unavailable))
+                                                   and not isinstance(error, garlic.Challenged) and G.limited()):
+        left = G.limit_left()
+        why = 'it is limiting requests' + (', for about %d s more' % left if left else '')
+    elif isinstance(error, garlic.Unavailable):
+        why = 'it is down or overloaded (HTTP %s)' % error.status
+    else:
+        why = 'no answer from it'
+    if account_priority() is not True:
+        try:
+            d = GARLIC_STATS.peek()
+        except Exception:
+            d = {}
+        if d.get('ok') and (d.get('closed') or d.get('cooldown')):
+            n = d.get('freeQueued')
+            why += "; its free queue is closed" + (' (%d waiting)' % n if isinstance(n, int) else '')
+    return why
 
 
 def relayworker_pool_service():
@@ -650,10 +678,12 @@ def build_backends():
     crypt_fb = _crypt_fallback(fallback, backup)        # the own console / backup, with the pool folded in when on
     if isinstance(crypt_fb, poolrouting.CryptChain):
         wg = garlic.FailoverGarlic(G, crypt_fb, allowed=crypt_fb.any_allowed, notify=crypto_failover,
+                                   garlic_stats=GARLIC_STATS.get,
                                    garlic_up=garlic_route, priority=lambda: account_priority())
     elif crypt_fb is not None:
         wg = garlic.FailoverGarlic(G, crypt_fb, allowed=(backup_on if crypt_fb is backup else None),
-                                   notify=crypto_failover, garlic_up=garlic_route, priority=lambda: account_priority())
+                                   notify=crypto_failover, garlic_stats=GARLIC_STATS.get,
+                                   garlic_up=garlic_route, priority=lambda: account_priority())
     else:
         wg = G
     # the user's worker in front of GarlicSaves' side: asked first with "first", or without a sign-in
@@ -4316,7 +4346,9 @@ def decrypt_note(info, news):
     rate limit), 'working' (a GarlicSaves worker has it), 'both' (the backup service tries too, alongside GarlicSaves),
     'fallback' (the backup service, after GarlicSaves had it and couldn't), 'backup' (the backup service alone,
     GarlicSaves never had it), 'back' (1.59.1: the backup service was busy, so GarlicSaves has it again, the backup
-    still trying; 1.60.0: 'backPrio' when that was for the account's Priority, 'backWorkers' for its workers online), 'worker' / 'bothWorker' (the user's own PS5, alone or alongside GarlicSaves) and 'opening'. 'garlic' is True once GarlicSaves itself had the save (the first 'sending' is Save Garage's own)."""
+    still trying; 1.60.0: 'backPrio' when that was for the account's Priority, 'backWorkers' for its workers online), 'worker' / 'bothWorker' (the user's own PS5, alone or alongside GarlicSaves), 'opening', and (1.59.4) 'waitClosed' / 'waitLimited':
+    waiting for GarlicSaves' free queue to reopen (waiting: how many wait in it, when its stats say) or its limit to pass,
+    with the backup service busy too, both tried. 'garlic' is True once GarlicSaves itself had the save (the first 'sending' is Save Garage's own)."""
     if 'try' in news:
         info.update(attempt=news['try'], tries=news.get('tries'), stage=None, position=None, pool=False,
                     garlic=False if news['try'] == 1 else info.get('garlic', False), said=False)
@@ -4340,16 +4372,21 @@ def decrypt_note(info, news):
     if news.get('back') and service in ('garlic', 'both'):
         # 1.60.0: 'backPrio' when it was for the account's Priority, 'backWorkers' for GarlicSaves' workers being online
         stage = {'priority': 'backPrio', 'workers': 'backWorkers'}.get(news.get('backWhy'), 'back')
+    wait = news.get('wait') if isinstance(news.get('wait'), dict) else None
+    if wait is not None and wait.get('why') in ('closed', 'limited'):
+        # 1.59.4: waiting for GarlicSaves' free queue to reopen (or its limit to pass), the backup service busy too
+        stage = 'waitClosed' if wait['why'] == 'closed' else 'waitLimited'
     pos = info.get('position') if service == 'garlic' and status is None else news.get('position')
     info.update(stage=stage, position=pos if stage == 'queue' and isinstance(pos, int) and pos > 0 else None,
-                pool=bool(news.get('by')) and 'pool' in str(news.get('by')))
+                pool=bool(news.get('by')) and 'pool' in str(news.get('by')),
+                waiting=wait.get('waiting') if wait is not None and isinstance(wait.get('waiting'), int) else None)
 
 
 def decrypt_info(slot, now=None):
     """The page's view of a save being decrypted in the background (state.slots[].decryptInfo, 1.59.0), or None when it
-    isn't: {stage, position, pool, try, tries, waited, garlic}. stage: 'turn' (queued behind the saves being decrypted,
-    at most DECRYPT_AT_ONCE at a time), 'hold' (queued while a recovery copies the download), else decrypt_note's, or
-    None when the decrypt hasn't said yet. waited: whole seconds since the page has shown it decrypting. Under LOCK."""
+    isn't: {stage, position, pool, try, tries, waited, garlic}, and (1.59.4) in a free wait 'waiting', the free queue's
+    count. stage: 'turn' (queued behind the saves being decrypted, at most DECRYPT_AT_ONCE at a time), 'hold' (queued
+    while a recovery copies the download), else decrypt_note's, or None when the decrypt hasn't said yet. waited: whole seconds since the page has shown it decrypting. Under LOCK."""
     state = slot.get('decrypt')
     if state not in ('queued', 'running'):
         return None
@@ -4363,7 +4400,8 @@ def decrypt_info(slot, now=None):
         stage, pos, pool = info.get('stage'), info.get('position'), bool(info.get('pool'))
     return {'stage': stage, 'position': pos, 'pool': pool, 'try': info.get('attempt') or 1,
             'tries': info.get('tries') or DECRYPT_TRIES, 'garlic': bool(info.get('garlic')),
-            'waited': max(0, int(now - asked)) if asked is not None else None}
+            'waited': max(0, int(now - asked)) if asked is not None else None,
+            **({'waiting': info.get('waiting')} if state == 'running' and stage in ('waitClosed', 'waitLimited') else {})}
 
 
 def _decrypt_done(slot):
@@ -5853,6 +5891,10 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
             entry['back'] = True                # 1.59.1: back at GarlicSaves, the backup service being busy
             if info.get('backWhy') in ('priority', 'workers'):
                 entry['backWhy'] = info['backWhy']      # 1.60.0: for the account's Priority, or its workers online
+        w = info.get('wait')
+        if isinstance(w, dict) and w.get('why') in ('closed', 'limited'):
+            # 1.59.4: waiting for GarlicSaves (its free queue closed, or its limit) with the backup service busy too
+            entry['wait'] = {'why': w['why'], 'waiting': w['waiting'] if isinstance(w.get('waiting'), int) else None}
         if not progress:
             try:
                 report(entry)

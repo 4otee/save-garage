@@ -9542,5 +9542,9 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "Выбери python.exe Save Garage: в папке, куда установлен Save Garage, открой app, затем python.",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "Чтобы сделать сеть частной, открой «Параметры», затем «Сеть и Интернет». Выбери Wi-Fi или Ethernet, выбери свою сеть и установи «Тип сетевого профиля» на «Частная сеть».",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "Запускать Save Garage от имени администратора не нужно. Права администратора запрашивает только «Разрешить Save Garage в брандмауэре Windows», и Windows сначала спросит тебя.",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "В Windows сделай домашнюю сеть частной и выбери «Разрешить Save Garage в брандмауэре Windows» на шаге «Сопряжение»."
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "В Windows сделай домашнюю сеть частной и выбери «Разрешить Save Garage в брандмауэре Windows» на шаге «Сопряжение».",
+"Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "Ждём, когда бесплатная очередь GarlicSaves снова откроется (сейчас закрыта); резервный сервис Save Garage тоже занят, пробуем оба",
+"Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "Ждём, когда бесплатная очередь GarlicSaves снова откроется (сейчас закрыта, ждут: {0}); резервный сервис Save Garage тоже занят, пробуем оба",
+"Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "Ждём снятия лимита GarlicSaves; резервный сервис Save Garage тоже занят, пробуем оба",
+"waiting for GarlicSaves’ free queue": "ждёт бесплатную очередь GarlicSaves"
 }
