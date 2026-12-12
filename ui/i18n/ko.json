@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Save Garage를 완전히 종료한 다음 다시 시작하세요.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "계속 이런다면 최신 설치 프로그램이나 zip을 내려받아 지금 버전 위에 설치하세요. 세이브와 설정은 그대로 남습니다.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "백신 프로그램이 Save Garage 폴더의 파일을 격리하거나 차단하지 않았는지 확인하세요. 그랬다면 파일을 복원하거나 Save Garage를 허용한 다음 다시 설치하세요.",
-"Hide this message": "이 메시지 숨기기"
+"Hide this message": "이 메시지 숨기기",
+"Export progress": "진행 상황 내보내기",
+"For map and checklist trackers": "지도 및 체크리스트 트래커용",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "이 세이브에서 한 것과 아직 안 한 것을 다운로드해요. 스턴트, 수집품, 활동, 미션, 달성도 체크리스트의 각 항목이 완료 여부와 함께 표시되고, Save Garage가 위치를 아는 항목은 지도 위 위치도 들어가요. 온라인 지도나 체크리스트 트래커에서 사용하세요.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "읽기 전용: 세이브는 전혀 바뀌지 않고, 파일에는 계정 이름이나 파일 경로가 들어가지 않아요. 아직 저장하지 않은 편집은 포함되지 않아요.",
+"Download JSON": "JSON 다운로드",
+"Download CSV": "CSV 다운로드",
+"Progress exported. Nothing in your save was changed.": "진행 상황을 내보냈어요. 세이브는 전혀 바뀌지 않았어요.",
+"The progress couldn’t be exported from this save.": "이 세이브에서 진행 상황을 내보내지 못했어요."
 }

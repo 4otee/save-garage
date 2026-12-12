@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Sluit Save Garage helemaal af en start het opnieuw.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Gebeurt het steeds weer, download dan de nieuwste installer of zip en installeer die over deze kopie. Je saves en instellingen blijven bewaard.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Controleer of je antivirus geen bestanden in de map van Save Garage in quarantaine heeft gezet of heeft geblokkeerd. Zo ja, zet ze terug of sta Save Garage toe, en installeer het daarna opnieuw.",
-"Hide this message": "Dit bericht verbergen"
+"Hide this message": "Dit bericht verbergen",
+"Export progress": "Voortgang exporteren",
+"For map and checklist trackers": "Voor kaart- en checklisttrackers",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Download wat deze savegame wel en niet gedaan heeft: stunts, verzamelobjecten, activiteiten, missies en de voltooiingschecklist, elk item gemarkeerd als gedaan of niet, met de plek op de kaart waar Save Garage die kent. Gebruik het met een online kaart of checklisttracker.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Alleen lezen: er verandert niets aan je savegame, en het bestand bevat geen accountnamen of bestandspaden. Wijzigingen die je nog niet hebt opgeslagen staan er niet in.",
+"Download JSON": "JSON downloaden",
+"Download CSV": "CSV downloaden",
+"Progress exported. Nothing in your save was changed.": "Voortgang geëxporteerd. Er is niets aan je savegame veranderd.",
+"The progress couldn’t be exported from this save.": "De voortgang kon niet uit deze savegame worden geëxporteerd."
 }

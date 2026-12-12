@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Feche o Save Garage por completo e abra de novo.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Se continuar acontecendo, baixe o instalador ou o zip mais recente e instale por cima desta cópia. Seus saves e configurações continuam.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Verifique se o seu antivírus não colocou em quarentena nem bloqueou arquivos na pasta do Save Garage. Se fez isso, restaure os arquivos ou permita o Save Garage e instale de novo.",
-"Hide this message": "Ocultar esta mensagem"
+"Hide this message": "Ocultar esta mensagem",
+"Export progress": "Exportar progresso",
+"For map and checklist trackers": "Para mapas e listas de acompanhamento",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Baixe o que este save já fez e o que ainda não fez: manobras, colecionáveis, atividades, missões e a lista de conclusão, cada item marcado como feito ou não, com o lugar no mapa quando o Save Garage o conhece. Use com um mapa ou lista de acompanhamento online.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Somente leitura: nada no seu save é alterado, e o arquivo não tem nomes de conta nem caminhos de arquivos. Edições que você ainda não salvou não estão nele.",
+"Download JSON": "Baixar JSON",
+"Download CSV": "Baixar CSV",
+"Progress exported. Nothing in your save was changed.": "Progresso exportado. Nada no seu save foi alterado.",
+"The progress couldn’t be exported from this save.": "Não foi possível exportar o progresso deste save."
 }

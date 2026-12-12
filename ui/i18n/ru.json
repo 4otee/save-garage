@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Полностью закрой Save Garage и запусти снова.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Если это повторяется, скачай последний установщик или zip и установи поверх этой копии. Сохранения и настройки останутся.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Проверь, не поместил ли антивирус в карантин или не заблокировал ли файлы в папке Save Garage. Если да, восстанови их или разреши Save Garage, а затем установи снова.",
-"Hide this message": "Скрыть это сообщение"
+"Hide this message": "Скрыть это сообщение",
+"Export progress": "Экспорт прогресса",
+"For map and checklist trackers": "Для карт и чек-листов прохождения",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Скачай, что в этом сохранении сделано, а что нет: трюки, коллекционные предметы, занятия, миссии и чек-лист прохождения, каждый пункт отмечен как сделанный или нет, с местом на карте там, где Save Garage его знает. Используй файл с онлайн-картой или чек-листом.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Только чтение: в сохранении ничего не меняется, а в файле нет имён аккаунтов и путей к файлам. Правки, которые ты ещё не сохранил, в него не входят.",
+"Download JSON": "Скачать JSON",
+"Download CSV": "Скачать CSV",
+"Progress exported. Nothing in your save was changed.": "Прогресс экспортирован. В сохранении ничего не изменилось.",
+"The progress couldn’t be exported from this save.": "Не удалось экспортировать прогресс из этого сохранения."
 }

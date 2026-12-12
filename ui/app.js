@@ -23341,7 +23341,32 @@
           `<p class="note">The same edits in finer steps, plus extras the checklist doesn’t count: map discoveries, gym memberships, convenience-store robberies, single challenge categories, and the experiments.</p>${stuntGroups(s)}${compParts(s)}`,
           !!(d.discovery || d.gyms || d.robberies?.lines?.includes('convenience') || (d.challenges && d.challenges.categories !== 'all') || S.stuntPick[s.file]?.size))}
         ${cp3Fold('compLeft', S.keep.compLeft, 'What’s left to play in the game', '', leftToPlay(s) || '<p class="note">Not available for this save.</p>')}
+        ${cp3Fold('compExport', S.keep.compExport, 'Export progress', 'For map and checklist trackers', progressExportPart())}
         </div></section>`;
+  }
+
+  // ---- Export progress (1.60.0, Discord feature requests): what this save has done and not done, as a JSON or CSV file
+  // for online map and checklist trackers (GET /api/progress-export, engine/progexport.py). Read only: the engine reads
+  // the save as the Completion tab does and writes nothing; the file has no account names or paths in it.
+  const progressExportPart = () => `<div class="group prog-export"><p>Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.</p>
+      <p class="note">Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.</p>
+      <div class="row"><button type="button" class="btn" data-act="progress-export" data-fmt="json">${ic('download')}Download JSON</button>
+        <button type="button" class="btn" data-act="progress-export" data-fmt="csv">${ic('download')}Download CSV</button></div></div>`;
+  async function progressExport(fmt) {
+    const s = slotOf(S.slot);
+    if (!s) return;
+    try {
+      const r = await fetch('/api/progress-export?' + new URLSearchParams({file: s.file, format: fmt === 'csv' ? 'csv' : 'json'}), {signal: AbortSignal.timeout(90000)});
+      if (!r.ok) throw new Error('export_failed');
+      const name = /filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') || '')?.[1] || `save-garage-progress.${fmt === 'csv' ? 'csv' : 'json'}`;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await r.blob()); link.download = name;
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      toast(T('Progress exported. Nothing in your save was changed.'), 'ok');
+    } catch {
+      toast(T('The progress couldn’t be exported from this save.'), 'error');
+    }
   }
 
   // ---- cheats: GTA VI's 62 story cheats (challenges.read_cheats; engine/cheatdata.py holds EizoVoid's 61 from
@@ -25836,6 +25861,7 @@
     ['Heist prep', [W_EDIT, W_COMP], 'heist board cell towers hidden charges cartel bank airport finale timer monty missing link interrogation intel lockboxes vault story fix', {tab: 'completion', find: 'Heist prep'}],
     ['Clear gang operations already found', [W_EDIT, W_COMP], 'gang operations clear', {tab: 'completion', find: 'Clear gang operations already found'}],
     ['Cheat unlocks', [W_EDIT, W_COMP], 'cheats super jump codes', {tab: 'completion', find: 'Cheat unlocks'}],
+    ['Export progress', [W_EDIT, W_COMP], 'export progress download json csv map tracker checklist collectibles stunts missions', {tab: 'completion', find: 'Export progress'}],
     ['Experimental', [W_EDIT, W_COMP], 'experimental switch experiments include untested bret decks book swaps magazine styles cocaine flamingos optional tasks gang operations', {tab: 'completion', find: 'Experimental'}],
     ['World', [W_EDIT], 'world lucia jason characters people', {tab: 'world'}],
     ['Health and armour', [W_EDIT, W_WORLD], 'health armour armor overpowered vest fill', {tab: 'world', find: 'Health and armour'}],
@@ -28043,6 +28069,7 @@
       S.mainKey = ''; renderMain(); renderPending(); renderCounts();
       return;
     }
+    if (a === 'progress-export') { progressExport(b.dataset.fmt); return; }   // 1.60.0: read only, nothing is picked
     if (a === 'cheats-add' || a === 'cheats-undo') {   // all the cheats; the story option stays as it is
       const d = draftOf(S.slot).completion, flag = !!d.cheats?.story_flag;
       if (a === 'cheats-add') d.cheats = flag ? {cheats: 'all', story_flag: true} : {cheats: 'all'};

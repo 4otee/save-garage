@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Save Garage を完全に終了して、もう一度起動してください。",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "それでも続く場合は、最新のインストーラーまたは zip をダウンロードして、このコピーの上にインストールしてください。セーブデータと設定はそのまま残ります。",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "ウイルス対策ソフトが Save Garage のフォルダー内のファイルを隔離またはブロックしていないか確認してください。そうなっていたら、ファイルを復元するか Save Garage を許可してから、もう一度インストールしてください。",
-"Hide this message": "このメッセージを隠す"
+"Hide this message": "このメッセージを隠す",
+"Export progress": "進行状況をエクスポート",
+"For map and checklist trackers": "マップやチェックリストのトラッカー向け",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "このセーブデータで済んでいるものと済んでいないものをダウンロードします。スタント、コレクタブル、アクティビティ、ミッション、達成率チェックリストの各項目が済み・未済で示され、Save Garageが位置を知っている項目にはマップ上の場所も付きます。オンラインのマップやチェックリストのトラッカーで使えます。",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "読み取り専用です。セーブデータは何も変更されず、ファイルにアカウント名やファイルパスは含まれません。まだ保存していない編集は含まれません。",
+"Download JSON": "JSONをダウンロード",
+"Download CSV": "CSVをダウンロード",
+"Progress exported. Nothing in your save was changed.": "進行状況をエクスポートしました。セーブデータは何も変更されていません。",
+"The progress couldn’t be exported from this save.": "このセーブデータから進行状況をエクスポートできませんでした。"
 }

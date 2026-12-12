@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Cierra Save Garage por completo y vuelve a abrirlo.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Si sigue pasando, descarga el instalador o el zip más reciente e instálalo encima de esta copia. Tus partidas guardadas y tus ajustes se conservan.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Comprueba que tu antivirus no haya puesto en cuarentena ni bloqueado archivos de la carpeta de Save Garage. Si lo hizo, restáuralos o permite Save Garage y vuelve a instalarlo.",
-"Hide this message": "Ocultar este mensaje"
+"Hide this message": "Ocultar este mensaje",
+"Export progress": "Exportar progreso",
+"For map and checklist trackers": "Para rastreadores de mapas y listas de control",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Descarga lo que esta partida ha hecho y lo que no: acrobacias, coleccionables, actividades, misiones y la lista de completado, cada elemento marcado como hecho o no, con su lugar en el mapa cuando Save Garage lo conoce. Úsalo con un mapa o una lista de control en línea.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Solo lectura: no se cambia nada en tu partida, y el archivo no contiene nombres de cuenta ni rutas de archivos. Los cambios que aún no has guardado no están incluidos.",
+"Download JSON": "Descargar JSON",
+"Download CSV": "Descargar CSV",
+"Progress exported. Nothing in your save was changed.": "Progreso exportado. No se cambió nada en tu partida.",
+"The progress couldn’t be exported from this save.": "No se pudo exportar el progreso de esta partida."
 }

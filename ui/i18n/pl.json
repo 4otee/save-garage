@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Zamknij całkowicie Save Garage i uruchom go ponownie.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Jeśli to się powtarza, pobierz najnowszy instalator lub zip i zainstaluj go na tej kopii. Twoje zapisy i ustawienia zostaną.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Sprawdź, czy antywirus nie przeniósł do kwarantanny ani nie zablokował plików w folderze Save Garage. Jeśli tak, przywróć je albo zezwól na Save Garage, a potem zainstaluj go ponownie.",
-"Hide this message": "Ukryj ten komunikat"
+"Hide this message": "Ukryj ten komunikat",
+"Export progress": "Eksportuj postęp",
+"For map and checklist trackers": "Dla map i list postępu",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Pobierz to, co w tym zapisie jest zrobione, a co nie: wyczyny, znajdźki, aktywności, misje i listę ukończenia, każdy element oznaczony jako zrobiony lub nie, z miejscem na mapie tam, gdzie Save Garage je zna. Użyj go z mapą lub listą postępu online.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Tylko do odczytu: nic w twoim zapisie się nie zmienia, a plik nie zawiera nazw kont ani ścieżek plików. Zmian, których jeszcze nie zapisano, w nim nie ma.",
+"Download JSON": "Pobierz JSON",
+"Download CSV": "Pobierz CSV",
+"Progress exported. Nothing in your save was changed.": "Postęp wyeksportowany. Nic w twoim zapisie się nie zmieniło.",
+"The progress couldn’t be exported from this save.": "Nie udało się wyeksportować postępu z tego zapisu."
 }

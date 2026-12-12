@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "完全關閉 Save Garage，然後重新啟動。",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "如果還是發生，請下載最新的安裝程式或 zip，並覆蓋安裝到這個副本上。你的存檔和設定會保留。",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "檢查防毒軟體是否隔離或封鎖了 Save Garage 資料夾中的檔案。如果是，請還原這些檔案或允許 Save Garage，然後重新安裝。",
-"Hide this message": "隱藏此訊息"
+"Hide this message": "隱藏此訊息",
+"Export progress": "匯出進度",
+"For map and checklist trackers": "用於地圖和清單追蹤工具",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "下載這個存檔已完成和未完成的內容：特技、收集品、活動、任務和完成度清單，每一項都標明是否完成，Save Garage 知道位置的還附有地圖上的位置。可用於線上地圖或清單追蹤工具。",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "只讀：你的存檔不會有任何改動，檔案中也沒有帳戶名稱或檔案路徑。尚未儲存的編輯不包含在內。",
+"Download JSON": "下載 JSON",
+"Download CSV": "下載 CSV",
+"Progress exported. Nothing in your save was changed.": "進度已匯出。你的存檔沒有任何改動。",
+"The progress couldn’t be exported from this save.": "無法從這個存檔匯出進度。"
 }

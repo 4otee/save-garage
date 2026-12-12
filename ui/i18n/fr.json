@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Ferme complètement Save Garage, puis relance-le.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Si ça recommence, télécharge le dernier installateur ou zip et installe-le par-dessus cette copie. Tes sauvegardes et tes réglages sont conservés.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Vérifie que ton antivirus n’a pas mis en quarantaine ou bloqué des fichiers du dossier de Save Garage. Si c’est le cas, restaure-les ou autorise Save Garage, puis réinstalle-le.",
-"Hide this message": "Masquer ce message"
+"Hide this message": "Masquer ce message",
+"Export progress": "Exporter la progression",
+"For map and checklist trackers": "Pour les cartes et listes de suivi",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Télécharge ce que cette sauvegarde a fait et pas encore fait : cascades, objets à collectionner, activités, missions et la liste de complétion, chaque élément marqué fait ou non, avec sa place sur la carte quand Save Garage la connaît. Utilise-le avec une carte ou une liste de suivi en ligne.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Lecture seule : rien n’est changé dans ta sauvegarde, et le fichier ne contient ni noms de compte ni chemins de fichiers. Les modifications que tu n’as pas encore enregistrées n’y sont pas.",
+"Download JSON": "Télécharger en JSON",
+"Download CSV": "Télécharger en CSV",
+"Progress exported. Nothing in your save was changed.": "Progression exportée. Rien n’a été changé dans ta sauvegarde.",
+"The progress couldn’t be exported from this save.": "La progression n’a pas pu être exportée depuis cette sauvegarde."
 }

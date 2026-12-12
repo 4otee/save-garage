@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "Beende Save Garage vollständig und starte es neu.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Wenn es wieder passiert, lade den neuesten Installer oder die neueste ZIP-Datei herunter und installiere sie über diese Kopie. Deine Spielstände und Einstellungen bleiben erhalten.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Prüfe, ob dein Virenschutz Dateien im Ordner von Save Garage in Quarantäne verschoben oder blockiert hat. Wenn ja, stelle sie wieder her oder lass Save Garage zu und installiere es dann erneut.",
-"Hide this message": "Diese Meldung ausblenden"
+"Hide this message": "Diese Meldung ausblenden",
+"Export progress": "Fortschritt exportieren",
+"For map and checklist trackers": "Für Karten- und Checklisten-Tracker",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Lade herunter, was in diesem Spielstand erledigt ist und was nicht: Stunts, Sammelobjekte, Aktivitäten, Missionen und die Komplettierungs-Checkliste, jeder Eintrag als erledigt oder nicht markiert, mit seinem Ort auf der Karte, wo Save Garage ihn kennt. Nutze die Datei mit einer Online-Karte oder einem Checklisten-Tracker.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Nur lesen: An deinem Spielstand wird nichts geändert, und die Datei enthält keine Kontonamen oder Dateipfade. Änderungen, die du noch nicht gespeichert hast, sind nicht enthalten.",
+"Download JSON": "JSON herunterladen",
+"Download CSV": "CSV herunterladen",
+"Progress exported. Nothing in your save was changed.": "Fortschritt exportiert. An deinem Spielstand wurde nichts geändert.",
+"The progress couldn’t be exported from this save.": "Der Fortschritt konnte aus diesem Spielstand nicht exportiert werden."
 }

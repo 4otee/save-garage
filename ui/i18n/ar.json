@@ -9553,5 +9553,13 @@
 "Close Save Garage completely and start it again.": "أغلق Save Garage تمامًا ثم شغّله من جديد.",
 "If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "إذا تكرر ذلك، فنزّل أحدث مثبّت أو ملف zip وثبّته فوق هذه النسخة. تبقى حفظاتك وإعداداتك كما هي.",
 "Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "تأكد من أن برنامج مكافحة الفيروسات لم يعزل أو يحظر ملفات في مجلد Save Garage. إذا فعل ذلك، فاستعدها أو اسمح لـ Save Garage، ثم ثبّته مرة أخرى.",
-"Hide this message": "إخفاء هذه الرسالة"
+"Hide this message": "إخفاء هذه الرسالة",
+"Export progress": "تصدير التقدّم",
+"For map and checklist trackers": "لمتتبّعات الخرائط وقوائم المهام",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "نزّل ما أنجزه ملف الحفظ هذا وما لم ينجزه: الحركات الاستعراضية والمقتنيات والأنشطة والمهمات وقائمة الإكمال، وكل عنصر معلَّم كمُنجَز أو غير مُنجَز، مع مكانه على الخريطة حيث يعرفه Save Garage. استخدمه مع خريطة أو قائمة مهام متتبّعة على الإنترنت.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "للقراءة فقط: لا يتغيّر شيء في ملف حفظك، ولا يحتوي الملف على أسماء حسابات أو مسارات ملفات. التعديلات التي لم تحفظها بعد ليست فيه.",
+"Download JSON": "تنزيل JSON",
+"Download CSV": "تنزيل CSV",
+"Progress exported. Nothing in your save was changed.": "تم تصدير التقدّم. لم يتغيّر شيء في ملف حفظك.",
+"The progress couldn’t be exported from this save.": "تعذّر تصدير التقدّم من ملف الحفظ هذا."
 }
