@@ -183,6 +183,9 @@
 :root[data-theme="light"] .mast { border-bottom: 1px solid var(--sg-line-2); }
 /* the section bar at the top of a task: page chrome, so light like the page (styles.css draws it in night at 94%) */
 :root[data-theme="light"] .edit-nav { background: rgb(247 244 241 / .96); border-bottom-color: var(--sg-line-2); box-shadow: 0 8px 18px -14px rgb(120 40 70 / .35); }
+/* the unsaved-edits bar at the bottom: page chrome, so light like the page. styles.css paints it --sg-night-850 itself
+   (solid, so the page doesn't show through), which Light doesn't remap; its words are the page's, ink on Light */
+:root[data-theme="light"] .pending { background: var(--sg-surface-1); }
 /* the 100% checklist's silver and bronze medal words (styles.css draws them pale, for night): darker, on light */
 :root[data-theme="light"] .sr-range .medal--silver { color: #555a6b; }
 :root[data-theme="light"] .sr-range .medal--bronze { color: #8a4a1c; }
