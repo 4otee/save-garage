@@ -229,6 +229,33 @@ KODAK'S CHAIN (1.60.0, kodakchain; Discord: players use the Kodak look on Jason,
   record with it; his other clothes stay. Any other look, the look without 'outfit', 'own' and a restore take the
   piece back out (WORN_KITS); the kept copy puts his necklace back. Not tested on a console: the page says so.
 
+THE SKIN OF A LOOK NOBODY HAS CONFIRMED (1.60.0, npcskin; Discord thread 1581189988060762162: Bailey, Cellerica
+  Cassie and Kat on Lucia show a darker or wrong skin, the four confirmed looks don't)
+  A look's skin is four kinds of kit (SKIN_ROLES): the hands and feet (the arms and legs skin, layers b4d9d470 and
+  e0622b84, one drawable for every fr1 or mr1 character, retextured), the complexion (tag 0d6de047, whose value is a
+  skin tone of the game's table: ped_decorations' 'skin_tones', an RGB each), the skin overlays (tag 37192355 at an
+  opacity, ae947435) and a skin set kit (SAVE_ROLES). Compared on the game's data (tests/test_npcskin_160.py reads it
+  when it is on the machine):
+  * Kat and Cellerica Cassie write the same complexion as the confirmed Mandy look (14e0819e, tone c9575610), Kat and
+    Bailey the very hands and feet of the working Mandy save (806b7d17, 2d338191) with its cache entries, Cassie the
+    same textures in another kit (098bb855, cd13a1a6). Bailey's complexion is 55a08b23 (tone 93a4f0ef, Jason's own
+    kit). All five heads are fr1 'cau' textures (head_skins' library), Mandy's, Valentina's and Vicki's too. So no skin
+    piece of these looks is missing from the write, and none is the player's own in place of theirs.
+  * What can't be written: most of a character's skin detail is a list of overlays on its grooming set itself (the
+    variation's own tags: Mandy 9, Bailey 6, Kat 3, Cassie 9, each at its opacity), not a kit, so no look record can
+    hold it. Every look keeps the player's own overlay kits (Lucia's 11, made for her face) and her upper-body skin
+    c4a50ff5 (her own texture cb95198f8a74cb70), as the working saves do; the generated looks add their own overlay
+    kits at 100% on top. The complexion goes into the look records with no cache entry, as in the working Mandy and
+    Sexyy Red saves (the Vicki and Valentina saves hold one for theirs; the rule builds both byte for byte, but no
+    save shows that the entry changes what the game draws).
+  So the data can't give a generated look the skin the character has in the game. Such a look (skin_unsure: one of
+  another character with skin kits of its own, not a confirmed or community save's, not PROVEN) says so on the page
+  (SKIN_NOTE), and can keep the player's own skin ('ownSkin': True with the preset, own_skin()): the look's kits of
+  SKIN_ROLES stay out of the look records and the worn record (so no cache entry), and the player's own skin kits stay
+  where they are (keeps_own); where a record holds none of a role (another look took them out), the ones of the look
+  the game gives the player (OWN_LOOK) go in after the group (reskin). The head, eyes, make-up, hair, build and body
+  shape are the look's. Not tested on a console.
+
 WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhair and lookrepair)
   Every record of the character that holds a head (a kit with the role 'head' or 'eyes' in OWN or ROLES): her base look
   3db5f65a and the other looks the game keeps with her face (2750d0b2, 13cbed55, a714bf1a in 16 of 27 game-written
@@ -254,7 +281,8 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   since), and every kit in the copy is either such a kept kit or one of the groups'. The result is the copy, byte for
   byte (the whole file, when nothing else in the edit changed it). Without a copy, the preset 'own' puts back the look the game gives the character (OWN_LOOK).
 
-WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit']} |
+WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
+                  'ownSkin': True (skin_unsure looks only, 1.60.0)} |
                   {'restore': {'records': {...}, 'size': n, 'worn': {'active', 'last'}}}, 'jason': {...}})
   The kit lists of the records above and, for every look but a story disguise (and to take one off), the worn record
   9d26590d, the render cache and the two outfit pointers; nothing else. 'outfit' is a confirmed look's part, or a
@@ -496,6 +524,47 @@ def worn_of(p):
     return [x for x in worn_candidates(p) if x[0] in ALL_CACHE]
 
 
+# 1.60.0 (npcskin): a look's skin (module docstring, THE SKIN OF A LOOK NOBODY HAS CONFIRMED)
+SKIN_ROLES = frozenset({'hands', 'feet', 'complexion', 'overlay', 'skinset'})
+SKIN_NOTE = 'Skin may not match this character in game (not confirmed on a PS5).'
+
+
+def _role(who, kit):
+    return C.OWN[who].get(kit) or ROLES.get(kit)
+
+
+def skin_unsure(p):
+    """Whether a look's skin may not match its character in the game: a look of another character with skin kits of
+    its own (SKIN_ROLES), made from the game's data (not a working or community save's look, not 'own' or a story
+    disguise, not PROVEN). The page says SKIN_NOTE and offers 'ownSkin'."""
+    if p.get('cw') or p.get('id') == 'own' or p.get('src') in ('own', 'story', 'save', 'community') or proven(p):
+        return False
+    own = C.OWN[p['who']]
+    return any(ROLES.get(k) in SKIN_ROLES and k not in own for g in GROUPS for k, _ in p.get(g) or [])
+
+
+def own_skin(p):
+    """The look with the player's own skin ('ownSkin'): its kits of SKIN_ROLES out of every group and of the worn
+    pieces. The player's own skin kits stay where the records hold them (keeps_own), and reskin() puts the game's own
+    ones (skin_fill) where a record holds none."""
+    who = p['who']
+    keep = lambda x: _role(who, x[0]) not in SKIN_ROLES                       # noqa: E731
+    return {**p, **{g: [list(x) for x in p.get(g) or [] if keep(x)] for g in GROUPS},
+            'worn': [list(x) for x in p.get('worn') or [] if keep(x)], 'ownSkin': True}
+
+
+def skin_fill(who, group):
+    """{role: [kits]} of the player's own skin in the look the game gives them (OWN_LOOK), for that group: what an
+    'ownSkin' look puts back into a record that holds no kit of the player's of that role. The kits every look keeps
+    anyway (KEEP_ROLES, OWN_KEEP: the overlays, Lucia's upper-body skin) aren't among them."""
+    out = {}
+    for k in OWN_LOOK[who].get(group, ()):
+        r = C.OWN[who].get(k)
+        if r in SKIN_ROLES and r not in KEEP_ROLES and k not in OWN_KEEP[who]:
+            out.setdefault(r, []).append(k)
+    return out
+
+
 def _presets():
     out = {}
     for p in C.PRESETS:
@@ -603,7 +672,7 @@ _BRINGS = {}
 
 def _brings(who, p):
     """(kits, roles, barber kinds) a look puts into the look records, for look_group."""
-    key = (who, p.get('id'))
+    key = (who, p.get('id'), bool(p.get('ownSkin')))
     if key not in _BRINGS:
         kits = {k for g in GROUPS for k, _ in p.get(g) or []}
         kinds = {_bkind(who, k) for k in kits} - {None}
@@ -617,11 +686,14 @@ def keeps_own(who, kit, preset):
     """Whether a look keeps this kit of the player's own in the look records (1.59.0, jasonlook; module docstring, THE
     PLAYER'S OWN SKIN STAYS): the skin overlays, make-up, body decals and tattoos (KEEP_ROLES), the eye caps and teeth
     unless the look brings its own, the colours of OWN_KEEP, and Jason's barber hair and beard colour unless the look
-    brings one. A kit the look itself holds goes in at the look's place, once."""
+    brings one. A kit the look itself holds goes in at the look's place, once. With 'ownSkin' (1.60.0, npcskin) every
+    skin kit of the player's own too (SKIN_ROLES: hands, feet, complexion)."""
     kits, roles, kinds = _brings(who, preset)
     if kit in kits:
         return False
     r = C.OWN[who].get(kit)
+    if r in SKIN_ROLES and preset.get('ownSkin'):        # 1.60.0 (npcskin): the player's own skin stays (own_skin)
+        return True
     if r in OWN_ONE:
         return r not in roles
     if r in KEEP_ROLES or kit in OWN_KEEP[who]:
@@ -705,16 +777,28 @@ def kept(who, kits):
 def reskin(who, kits, preset, parts):
     """The record's kits with the preset's groups in `parts` put in (module docstring). A hairstyle or hair colour the
     preset puts in replaces the record's own (1.58.0, barber.DOUBLED): every look ends with at most the one, whatever
-    group a preset lists it in, so the Barber never finds two in a look written here."""
+    group a preset lists it in, so the Barber never finds two in a look written here. An 'ownSkin' look (1.60.0,
+    npcskin) puts the player's own skin of the game's look (skin_fill) after its group where the record holds no skin
+    kit of the player's of that role, so a look written before without it (that took hers out) gives her skin back."""
     out, done, put = [], set(), set()
+    mine = preset.get('ownSkin')
+    has = {C.OWN[who].get(k) for k, _ in kits if k not in OWN_KEEP[who]} if mine else set()
     for k, s in kits:
         g = look_group(who, k, preset)
-        if g in parts:
-            if g not in done:
-                done.add(g)
-                put.update(range(len(out), len(out) + len(preset[g])))
-                out += [(x, y) for x, y in preset[g]]
-            continue
+        # with 'ownSkin', a skin kit of the player's that another look replaces (hands, feet, complexion) stays, and
+        # still marks the place of its group, as it does for every other look
+        mark = (g is None and mine and C.OWN[who].get(k) in SKIN_ROLES - KEEP_ROLES and k not in OWN_KEEP[who]
+                and group_of(who, k) in parts)
+        if g in parts or mark:
+            gg = group_of(who, k) if mark else g
+            if gg not in done:
+                done.add(gg)
+                put.update(range(len(out), len(out) + len(preset[gg])))
+                out += [(x, y) for x, y in preset[gg]]
+                if mine:
+                    out += [(x, BASE) for r, xs in skin_fill(who, gg).items() if r not in has for x in xs]
+            if not mark:
+                continue
         out.append((k, s))
     brought = {kind for kind in BB.DOUBLED if any(_bkind(who, out[i][0]) == kind for i in put)}
     if brought:                                    # (a kit no group holds is never taken out: a restore keeps it)
@@ -815,7 +899,9 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin'} or ('preset' in c and 'restore' in c):
+        raise fl.FeatureError('bad_request', who)
+    if 'ownSkin' in c and (not isinstance(c['ownSkin'], bool) or 'preset' not in c):     # 1.60.0 (npcskin)
         raise fl.FeatureError('bad_request', who)
     shape = _sliders(who, c['shape']) if 'shape' in c else None          # BODY SLIDERS: with a look, or alone
     if 'preset' not in c and 'restore' not in c:
@@ -866,6 +952,10 @@ def _choice(who, c):
     if not parts:                     # a story face has no body: her own stays; the outfit part is a CW look's (or
         # a look's with LOOK_PIECES, 1.60.0) only
         raise fl.FeatureError('bad_request', who)
+    if c.get('ownSkin'):              # 1.60.0 (npcskin): the player's own skin, for a look whose skin is unsure only
+        if not skin_unsure(p):
+            raise fl.FeatureError('bad_request', who)
+        p = own_skin(p)               # (the parts stay the look's: a body of hands and feet only still gives hers back)
     return ('preset', (p, parts), None, None, shape)
 
 
@@ -1191,7 +1281,7 @@ def _short(p):
     npcslot) how many of its pieces only NPCs can wear (npc_only) as 'npcOnly'."""
     kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
     return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
-            'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p),
+            'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p), **({'skinUnsure': True} if skin_unsure(p) else {}),
             'kits': {g: len(p[g]) for g in GROUPS}, 'parts': [g for g in GROUPS if p.get(g)],
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
@@ -1245,7 +1335,8 @@ def read(b, lazy=False):
     """{'presets': {who: [{'id', 'name', 'about', 'model', 'src', 'outfits', 'kits': {group: n}, 'outfit': {'kits',
     'label', 'flag', 'allowUnwritten'} | None, 'left': [[kit, state]] (outfit pieces left out), 'npcOnly': [[kit, state]]
     (the outfit's pieces only NPCs can wear, npc_only(): 1.60.0, npcslot), 'gen': generated (1.58.0),
-    'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0), 'playerConfirmed': {'platform', 'note',
+    'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0), 'skinUnsure': True when the look's skin
+    may not match its character and 'ownSkin' is offered (skin_unsure, 1.60.0; absent otherwise), 'playerConfirmed': {'platform', 'note',
     'source'} when players reported it working (PLAYER_CONFIRMED, 1.59.0; absent otherwise), 'fromSave': True for a
     community save's look (COMMUNITY, 1.59.1; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
@@ -1271,6 +1362,7 @@ def read(b, lazy=False):
                                     'parts': [g for g in PARTS if p.get(g)],
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
                                     'faceOnly': bool(p.get('faceOnly')),
+                                    **({'skinUnsure': True} if skin_unsure(p) else {}),
                                     **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p)}, p))
     try:
         t = fl.Save(b).text(LOOKS)
@@ -1402,6 +1494,8 @@ def apply(b, choice):
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),
                     'tested': bool(kind == 'preset' and proven(arg[0])),
                     'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
+        if kind == 'preset' and arg[0].get('ownSkin'):     # 1.60.0 (npcskin): the player's own skin kept
+            log[-1]['ownSkin'] = True
         if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too
             log[-1]['pieces'] = [k for k, _ in look_pieces(arg[0], arg[1])]
         if row_done:                                  # the barber hairstyle row (Jason 1.59.0, Lucia 1.60.0)

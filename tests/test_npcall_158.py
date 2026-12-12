@@ -273,11 +273,12 @@ class Api(unittest.TestCase):
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
         x = next(p for p in g['lucia'] if p['id'] == 'ali')     # (Nicole until 1.59.1, now a community save's look)
         self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left',
-                                  'npcOnly'})                    # 1.60.0 (npcslot): pieces only NPCs can wear, a count
+                                  'npcOnly',                     # 1.60.0 (npcslot): pieces only NPCs can wear, a count
+                                  'skinUnsure'})                 # 1.60.0 (npcskin): its skin may not match (Ali's has skin kits)
         ali = L.PRESETS[('lucia', 'ali')]
         kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in ali['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
-        self.assertLess(len(json.dumps(g)), 500_000)
+        self.assertLess(len(json.dumps(g)), 520_000)              # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("charlooks.read(b, lazy=True)", app)
         self.assertIn("path == '/api/charlooks/presets'", app)
@@ -423,7 +424,7 @@ class Picker(unittest.TestCase):
         self.assertIn('data-wdx-chars-more', INDEX)
         self.assertIn("root.addEventListener('input', onInput)", INDEX)
         self.assertIn('presets: clSort(list).map(p => ({', APP)
-        self.assertIn("gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, model: p.model || ''", APP)
+        self.assertIn("gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, skinUnsure: clSkinU(p), model: p.model || ''", APP)
 
 
 class Words(unittest.TestCase):

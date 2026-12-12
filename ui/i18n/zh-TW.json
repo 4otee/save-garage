@@ -9696,5 +9696,10 @@
 "1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 個武器部件未新增：它的武器已有遊戲保留的最多部件數。",
 "{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} 個武器部件未新增：它們的武器已有遊戲保留的最多部件數。",
 "To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "若仍要新增一個版本，請在「武器」的「角色與版本武器」中選一個要替換的版本，或在「衣櫥和裝備」的「武器部件」、「這把武器在這個存檔中的內容」中移除一個。",
-"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "一把武器保留的版本數與遊戲本身在其上保留的一樣多：大多數武器為 {0} 個，少數遊戲存檔顯示更多的武器最多 {1} 個。若武器已有這麼多，請選一個要替換的版本，否則新版本不會新增。一把武器超過 {2} 個尚未在 PS5 上測試。"
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "一把武器保留的版本數與遊戲本身在其上保留的一樣多：大多數武器為 {0} 個，少數遊戲存檔顯示更多的武器最多 {1} 個。若武器已有這麼多，請選一個要替換的版本，否則新版本不會新增。一把武器超過 {2} 個尚未在 PS5 上測試。",
+"Skin may not match this character in game (not confirmed on a PS5).": "在遊戲中，皮膚可能與這個角色不符（未在 PS5 上確認）。",
+"Keep Lucia’s own skin": "保留 Lucia 本身的皮膚",
+"Keep Jason’s own skin": "保留 Jason 本身的皮膚",
+"For a look not confirmed on a PS5: Lucia keeps her own skin tone, arms and legs. The face, hair and body shape still change.": "對於未在 PS5 上確認的造型：Lucia 保留自己的膚色、手臂和腿。臉、頭髮和體型仍會改變。",
+"For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.": "對於未在 PS5 上確認的造型：Jason 保留自己的膚色、手臂和腿。臉、頭髮和體型仍會改變。"
 }
