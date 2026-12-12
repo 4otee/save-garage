@@ -1122,6 +1122,13 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .cl-sl.is-on .cl-sl-v { color: var(--sg-text-1); font-weight: 650; }
 .cl-sl-n { font-size: .72rem; color: var(--sg-text-3); white-space: nowrap; }
 .cl-sl-x { min-width: 2rem; padding-inline: .35rem; }
+/* 1.60.0 (slidehelp): what the slider changes, a line under its row; on a narrow screen only its title and what a
+   screen reader says (aria-describedby), so the list stays short */
+.cl-sl-d { grid-column: 1 / -1; margin: -.3rem 0 .35rem; font-size: .75rem; line-height: 1.35; color: var(--sg-text-3); }
+.cl-sl-scale { margin: .5rem 0 0; }
+@media (max-width: 600px) {
+  .cl-sl-d { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+}
 /* 1.58.0 (npcall): hundreds of looks; the group pills and search above the list, a heading per group in it */
 .cl-tools { margin: .25rem 0 .75rem; }
 .cl-group-h h4 { margin: .75rem 0 .1rem; font-size: var(--sg-text-label); font-weight: 600; color: var(--sg-text-2); }
