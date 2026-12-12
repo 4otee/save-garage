@@ -421,7 +421,7 @@ out.after = noteTag(S.state.slots[0]); out.calls = calls.length;
             'the Send back list': "${missionName(x) ? `: ${esc(missionName(x))}` : ''}${noteTag(x)}${saved(x.savedAt, newest)}",
             'sent with edits, and the save bar': '<span data-no-i18n>${esc(missionName(s))}</span>${noteTag(s)}</span>`;',
             'Copy to other saves': '<span data-no-i18n>${esc(missionName(x))}</span>${noteTag(x)}${x.modified',
-            'Send to PS5 replaces': '${esc(missionName(target))}</span>${noteTag(target)}',
+            'Send to PS5 replaces': "${esc(missionName(x))}</span>` : ''}${noteTag(x)}`",   # 1.60.0 sendpick: the card's own save list
             'the redraw': "['edit', 'send'].includes(view) ? noteSig(st) : ''",
             'a new download closes the form': 'SN.edit = null;                          // 1.58.0 (#306)',
         }
