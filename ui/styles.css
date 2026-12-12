@@ -736,6 +736,13 @@ img[src$="jason-portrait-1200.webp"] { --eyes-x: .525; --eyes-y: .275; }
 /* 1.57.0 (GitHub #271): the one Standout weapons list: Who gets it, under a ticked weapon */
 .weapons.guns .sw-who { display: block; width: calc(100% - 1.3rem); margin: 0 .65rem .65rem; min-height: 2rem; font-size: .75rem; }
 .weapons.guns li:not(.on) .sw-who { display: none; }
+/* 1.60.0 (GitHub #364): a weapon variant whose gun already holds as many versions as the game keeps: the note, and the
+   version to replace for it */
+.weapons.guns .gv-full { display: flex; align-items: flex-start; gap: .35rem; margin: 0 .65rem .45rem; color: var(--sg-sign-yellow-text); font-size: .72rem; line-height: 1.3; }
+.weapons.guns .gv-full svg { flex: none; width: .9rem; height: .9rem; margin-top: .05rem; }
+.weapons.guns .gv-swap { display: block; width: calc(100% - 1.3rem); margin: 0 .65rem .65rem; min-height: 2rem; font-size: .75rem; }
+.callout.gun-full p { margin: 0 0 .35rem; }
+.callout.gun-full p:last-child { margin-bottom: 0; }
 .wd-elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin: 0 0 var(--sg-space-3); }
 .wd-elsewhere .note { margin: 0; }
 .wd-elsewhere .n { color: var(--sg-text-3); font-variant-numeric: tabular-nums; }

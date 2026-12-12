@@ -5244,11 +5244,35 @@
   const gvReady = (file, who, v) => !!(v.hasGun || gunPicksOf(draftOf(file).guns, who).includes(v.gun) || draftOf(file).items?.[wdKey(who, v.gun, '')]);
   const gvPicked = (file, who, list) => list.filter(v => draftOf(file).items?.[wdKey(who, v.id, v.gun)]).length;
   const gvSum = n => n ? (n === 1 ? '1 picked.' : `${nf.format(n)} picked.`) : 'None picked yet.';
+  // 1.60.0 (GitHub #364, squishynugget: DWNPLY's K17 never showed): a gun that already holds as many versions as the
+  // game keeps on it (engine items.py MORE VERSIONS ON SOME GUNS, v.full) is said to be full, and its variant is added
+  // only in place of one of its versions (v.replace): the pick stages gungear.py's Remove of that version (gunGear, run
+  // before the adds) with the add. d.gvSwap remembers which Remove a pick brought, so taking the pick off takes it too.
+  const gvSwapOf = (file, who, v) => {
+    const d = draftOf(file), rm = d.gunGear?.remove || {}, own = d.gvSwap?.[wdKey(who, v.id, v.gun)];
+    const staged = id => !!rm[ggRmKey({owner: who, gun: v.gunKey, item: id})];
+    return own && staged(own) ? own : '';
+  };
+  function gvSwapSet(file, who, v, kit) {
+    const d = draftOf(file), key = wdKey(who, v.id, v.gun), old = d.gvSwap?.[key];
+    if (old) { delete d.gunGear?.remove?.[ggRmKey({owner: who, gun: v.gunKey, item: old})]; if (d.gunGear && !ggCount(d.gunGear)) delete d.gunGear; }
+    if (d.gvSwap) { delete d.gvSwap[key]; if (!Object.keys(d.gvSwap).length) delete d.gvSwap; }
+    d.items ||= {};
+    if (!kit) { delete d.items[key]; return; }
+    const g = d.gunGear ||= {}, p = {owner: who, gun: v.gunKey, item: kit};
+    (g.remove ||= {})[ggRmKey(p)] = p;
+    (d.gvSwap ||= {})[key] = kit;
+    d.items[key] = {owner: who, item: v.id, gun: v.gun};
+  }
   const variantItem = (file, who, v) => {
     const on = !!draftOf(file).items?.[wdKey(who, v.id, v.gun)], ready = gvReady(file, who, v);
-    const notes = [v.gunLabel, v.ps5Tested ? T('tested on a PS5') : '', ready ? '' : T('add the gun first')].filter(Boolean).join(', ');
-    return `<li class="${on ? 'on' : ''}${ready ? '' : ' is-wait'}" data-gq="${esc(gunHay(v))}"><label><input type="checkbox" data-gvar="${who}" data-id="${esc(v.id)}" data-gun-id="${esc(v.gun)}" ${on ? 'checked' : ''} ${ready || on ? '' : 'disabled'}>
-    <span class="pic${weaponArt(v.name, v.gunLabel) ? '' : ' is-fallback'}">${weaponPic(v.name, v.gunLabel)}</span><span class="nm">${esc(v.label)}</span>${wtTag(v.type)}<span class="kind">${esc(notes)}</span></label></li>`;
+    const swap = v.full ? gvSwapOf(file, who, v) : '', blocked = v.full && !swap;
+    const notes = [v.gunLabel, v.ps5Tested && !v.full ? T('tested on a PS5') : '', v.full ? T('gun full') : '', ready ? '' : T('add the gun first')].filter(Boolean).join(', ');
+    const full = v.full ? `<span class="gv-full help">${sign('caution')}<span>${esc(T(`This gun already has ${v.kits} versions in this save, the most the game keeps.`))} ${esc(T(v.replace?.length ? 'To add this one, pick a version to replace.' : 'None of them can be taken out here, so this one can’t be added.'))}</span></span>${v.replace?.length && v.gunKey ? `
+      <select class="gv-swap" data-gvar-swap="${who}" data-id="${esc(v.id)}" data-gun-id="${esc(v.gun)}" aria-label="${esc(T('Replace a version'))}">
+        <option value="">${esc(T('Don’t replace any'))}</option>${v.replace.map(r => `<option value="${esc(r.id)}" ${r.id === swap ? 'selected' : ''}>${esc(T('Replace:'))} ${esc(r.label)}</option>`).join('')}</select>` : ''}` : '';
+    return `<li class="${on ? 'on' : ''}${ready ? '' : ' is-wait'}${v.full ? ' is-full' : ''}" data-gq="${esc(gunHay(v))}"><label><input type="checkbox" data-gvar="${who}" data-id="${esc(v.id)}" data-gun-id="${esc(v.gun)}" ${on ? 'checked' : ''} ${(ready && !blocked) || on ? '' : 'disabled'}>
+    <span class="pic${weaponArt(v.name, v.gunLabel) ? '' : ' is-fallback'}">${weaponPic(v.name, v.gunLabel)}</span><span class="nm">${esc(v.label)}</span>${wtTag(v.type)}<span class="kind">${esc(notes)}</span></label>${full}</li>`;
   };
   function variantsSection(s, G) {
     const ch = (G?.characters || []).filter(c => !c.problem && c.variantsOwned != null);
@@ -5266,16 +5290,27 @@
         <div class="plat-more-body"><p class="note">Editions, story characters’ guns and shop finishes, such as Donnie’s H&amp;L .38 and DWNPLY’s K17. Each goes under its gun, already unlocked, so the weapon locker equips it. Tested on a PS5 by Necrul with Donnie’s H&amp;L .38 and DWNPLY’s K17. It is the same as picking one under Wardrobe and gear, Weapon parts.</p>
         <p class="note">Reward and ex-con weapons, such as the Little Friend W-10, are under Standout weapons, with Experimental on, each listed once.</p>
         <p class="note">A weapon variant needs its gun: one the character has, or one picked above in this edit.</p>
+        <p class="note">A gun keeps as many versions as the game itself keeps on it: 3 on most guns, up to 8 on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than 3 on one gun isn’t tested on a PS5 yet.</p>
         <div class="fields">${rows}</div></div></details>`;
   }
   function onGunVariant(el) {
     const s = slotOf(S.slot);
     if (!s) return;
-    const d = draftOf(s.file), who = el.dataset.gvar, id = el.dataset.id, gun = el.dataset.gunId, key = wdKey(who, id, gun);
+    const d = draftOf(s.file), who = el.dataset.gvar ?? el.dataset.gvarSwap, id = el.dataset.id, gun = el.dataset.gunId, key = wdKey(who, id, gun);
+    const c = S.detail[s.file]?.guns?.characters?.find(x => x.key === who), v = (c?.variants || []).find(x => x.id === id && x.gun === gun);
     d.items ||= {};
-    if (el.checked) d.items[key] = {owner: who, item: id, gun}; else delete d.items[key];
-    el.closest('li')?.classList.toggle('on', el.checked);
-    const c = S.detail[s.file]?.guns?.characters?.find(x => x.key === who), sum = $(`[data-gvar-sum="${who}"]`);
+    if (el.dataset.gvarSwap != null) {                      // a full gun's Replace menu (1.60.0, #364): the Remove and the add together
+      if (v) gvSwapSet(s.file, who, v, el.value);
+      const li = el.closest('li'), box = li?.querySelector('input[data-gvar]');
+      if (box) { box.checked = !!el.value; box.disabled = !el.value; }
+      li?.classList.toggle('on', !!el.value);
+    } else {
+      if (el.checked) d.items[key] = {owner: who, item: id, gun};
+      else if (v?.full) { gvSwapSet(s.file, who, v, ''); const m = el.closest('li')?.querySelector('select[data-gvar-swap]'); if (m) m.value = ''; el.disabled = true; }
+      else delete d.items[key];
+      el.closest('li')?.classList.toggle('on', el.checked);
+    }
+    const sum = $(`[data-gvar-sum="${who}"]`);
     if (c && sum) sum.textContent = gvSum(gvPicked(s.file, who, c.variants || []));
     renderPending(); renderCounts();
   }
@@ -5286,7 +5321,7 @@
     for (const c of S.detail[file]?.guns?.characters || []) {
       for (const v of c.variants || []) {
         const key = wdKey(c.key, v.id, v.gun);
-        if (d.items?.[key] && !gvReady(file, c.key, v)) { delete d.items[key]; gone++; }
+        if (d.items?.[key] && !gvReady(file, c.key, v)) { if (v.full) gvSwapSet(file, c.key, v, ''); else delete d.items[key]; gone++; }
       }
     }
     return gone;
@@ -9285,7 +9320,19 @@
   const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.',
     jason: 'Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.'};
   const clSkipNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.cacheSkipped && CL_SKIP[c.character]).map(c => c.character))]
-    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('');
+    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + gunFullNote(changes);
+  // 1.60.0 (GitHub #364, squishynugget: DWNPLY's K17 silently not added): what the edit left out because its gun already
+  // holds as many versions (kits), or parts, as the game keeps on it (engine items.py 'gun_full', 'kitsFull'), said on
+  // the Save edits card and in What's being sent, never only in Show details
+  function gunFullNote(changes) {
+    const full = (changes || []).filter(c => c?.step === 'gun_full');
+    if (!full.length) return '';
+    const kits = full.flatMap(c => (c.kitsFull || []).map(k => `${(k.labels || []).join(', ')} (${k.name}, ${whoName(c.character)}: ${T(`${k.kits} versions`)})`));
+    const parts = full.reduce((n, c) => n + (c.partsLeft ?? (c.kitsFull ? 0 : c.leftOut || 0)), 0);
+    return `<div class="callout warn gun-full" role="note">${sign('caution')}<div>${kits.length ? `<p><span>${esc(T('Not added, the gun already has as many versions as the game keeps on it:'))}</span>
+      <span class="mg3-names" data-no-i18n>${esc(kits.join('; '))}</span></p>` : ''}${parts ? `<p>${esc(T(parts === 1 ? '1 gun part wasn’t added: its gun already holds as many parts as the game keeps.' : `${parts} gun parts weren’t added: their gun already holds as many parts as the game keeps.`))}</p>` : ''}
+      <p>${esc(T('To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.'))}</p></div></div>`;
+  }
   const CL_TIPS = ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time.',
     'Another save slot may keep the look until you load that slot again.'];
   const clAll = () => { try { const v = JSON.parse(localStorage.getItem(CL_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
@@ -10459,7 +10506,8 @@
     && !(e.k === 'piercing' && e.l === 1);
   // 1.57.0 (zymdog, Discord, 10 Dec 2026: the game crashed after Add all in this category for several guns, and the page
   // said "Not as the game writes it"): Add all for one gun picks only what the game itself keeps on a gun (engine
-  // items.py WHAT ONE GUN HOLDS, gungear.py WHAT THE GAME WRITES): 3 kits, 2 of them variants at most (no character or
+  // items.py WHAT ONE GUN HOLDS, gungear.py WHAT THE GAME WRITES): 3 kits, 2 of them variants at most (1.60.0: more on the
+  // guns game-written saves show with more, items.GAME_KITS, read as gunKitMax) (no character or
   // story variant unless the story switch is on), one camo, 5 rows in a slot and 34 under the standard kit, counting
   // what the gun has and what is picked for it already. Its standard kit first, then items seen in a game-written save.
   const GUN_MAX = {kits: 3, variants: 2, camos: 1, perSlot: 5, parts: 34};
@@ -10473,6 +10521,8 @@
       (e.k === 'weapon_kit' ? kits : parts).add(e.id);
       if (e.b) for (const [p] of rec.p || []) parts.add(p);
     }
+    // 1.60.0 (#364): the most kits the game keeps on this gun (engine items.kit_max; 3 unless game-written saves show more)
+    const kitMax = S.items?.[file]?.gunKitMax?.[gun] ?? S.items?.[file]?.kitMax ?? GUN_MAX.kits;
     let nKits = kits.size, nVar = [...kits].filter(k => ent(k) && !ent(k).b).length, nCamo = 0;
     const per = {};
     for (const id of parts) { const e = ent(id); if (!e) continue; per[slotOf(e)] = (per[slotOf(e)] || 0) + 1; if (e.k === 'camo') nCamo++; }
@@ -10482,7 +10532,7 @@
     for (const e of order) {
       if (e.tg.includes('anycamo') || isPicked(e)) continue;
       if (e.k === 'weapon_kit') {
-        if (nKits >= GUN_MAX.kits || (!e.b && (nVar >= GUN_MAX.variants || (!S.wd.story && e.tg.includes('story'))))) continue;
+        if (nKits >= kitMax || (!e.b && (nVar >= kitMax - 1 || (!S.wd.story && e.tg.includes('story'))))) continue;
         nKits++;
         if (!e.b) nVar++;
         else for (const [p] of rec.p || []) if (!parts.has(p)) { parts.add(p); nParts++; const x = ent(p); if (x) per[slotOf(x)] = (per[slotOf(x)] || 0) + 1; }
@@ -29719,6 +29769,7 @@
     if (el.dataset.gun && el.type === 'checkbox') onGun(el);
     if ((el.dataset.sw && el.type === 'checkbox') || el.dataset.swWho) onStandout(el);   // the Standout weapons list (1.57.0)
     if (el.dataset.gvar && el.type === 'checkbox') onGunVariant(el);
+    if (el.dataset.gvarSwap != null && el.tagName === 'SELECT') onGunVariant(el);
     if (el.dataset.arm && el.type === 'checkbox') onArmory(el);
     if (el.dataset.wdItem !== undefined && el.type === 'checkbox') onWardrobe(el);
     if (el.dataset.of !== undefined && el.type === 'checkbox') onOutfitBox(el);

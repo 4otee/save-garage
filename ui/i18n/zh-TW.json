@@ -9683,5 +9683,18 @@
 "Don’t start Data Transfer on your PS5 yet.": "先不要在 PS5 上開始資料傳輸。",
 "Your PS5 waits only about {0} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.": "你的 PS5 只會等待傳輸金鑰大約 {0} 分鐘，所以 Save Garage 會在 GarlicSaves 能立即傳送金鑰時才開始 PS5 步驟。到時會通知你。",
 "Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.": "你的存檔安全地保存在這台電腦上。等待期間不要再刪除 PS5 上的任何內容。",
-"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "你的 PS5 在資料傳輸畫面上只等大約 {0} 分鐘。如果到那時 GarlicSaves 還無法傳送金鑰，PS5 會停止，Save Garage 隨後會告訴你下一步怎麼做。"
+"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "你的 PS5 在資料傳輸畫面上只等大約 {0} 分鐘。如果到那時 GarlicSaves 還無法傳送金鑰，PS5 會停止，Save Garage 隨後會告訴你下一步怎麼做。",
+"gun full": "武器已滿",
+"This gun already has {0} versions in this save, the most the game keeps.": "這把武器在這個存檔中已有 {0} 個版本，已是遊戲保留的上限。",
+"To add this one, pick a version to replace.": "要新增這個，請選一個要替換的版本。",
+"None of them can be taken out here, so this one can’t be added.": "這裡無法移除其中任何一個，所以無法新增這個。",
+"Replace a version": "替換一個版本",
+"Don’t replace any": "不替換",
+"Replace:": "替換：",
+"{0} versions": "{0} 個版本",
+"Not added, the gun already has as many versions as the game keeps on it:": "未新增，這把武器已有遊戲在其上保留的最多版本數：",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 個武器部件未新增：它的武器已有遊戲保留的最多部件數。",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} 個武器部件未新增：它們的武器已有遊戲保留的最多部件數。",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "若仍要新增一個版本，請在「武器」的「角色與版本武器」中選一個要替換的版本，或在「衣櫥和裝備」的「武器部件」、「這把武器在這個存檔中的內容」中移除一個。",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "一把武器保留的版本數與遊戲本身在其上保留的一樣多：大多數武器為 {0} 個，少數遊戲存檔顯示更多的武器最多 {1} 個。若武器已有這麼多，請選一個要替換的版本，否則新版本不會新增。一把武器超過 {2} 個尚未在 PS5 上測試。"
 }

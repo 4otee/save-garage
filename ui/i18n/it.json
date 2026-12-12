@@ -9683,5 +9683,18 @@
 "Don’t start Data Transfer on your PS5 yet.": "Non avviare ancora Trasferimento dei dati sulla tua PS5.",
 "Your PS5 waits only about {0} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.": "La tua PS5 aspetta solo circa {0} minuti le sue chiavi di trasferimento, quindi Save Garage avvia il passaggio sulla PS5 appena GarlicSaves può inviarle subito. Te lo dice lui.",
 "Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.": "I tuoi salvataggi sono al sicuro su questo computer. Non eliminare nient’altro sulla tua PS5 mentre aspetti.",
-"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "La tua PS5 aspetta solo circa {0} minuti sulla schermata di Trasferimento dei dati. Se GarlicSaves non riesce a inviare le chiavi entro allora, la PS5 si ferma, e Save Garage ti dice cosa fare dopo."
+"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "La tua PS5 aspetta solo circa {0} minuti sulla schermata di Trasferimento dei dati. Se GarlicSaves non riesce a inviare le chiavi entro allora, la PS5 si ferma, e Save Garage ti dice cosa fare dopo.",
+"gun full": "arma piena",
+"This gun already has {0} versions in this save, the most the game keeps.": "Quest’arma ha già {0} versioni in questo salvataggio, il massimo che il gioco tiene.",
+"To add this one, pick a version to replace.": "Per aggiungere questa, scegli una versione da sostituire.",
+"None of them can be taken out here, so this one can’t be added.": "Nessuna di esse si può togliere qui, quindi questa non si può aggiungere.",
+"Replace a version": "Sostituisci una versione",
+"Don’t replace any": "Non sostituire nessuna",
+"Replace:": "Sostituisci:",
+"{0} versions": "{0} versioni",
+"Not added, the gun already has as many versions as the game keeps on it:": "Non aggiunta, l’arma ha già tante versioni quante il gioco ne tiene su di essa:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 componente d’arma non è stato aggiunto: la sua arma ha già tanti componenti quanti il gioco ne tiene.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} componenti d’arma non sono stati aggiunti: la loro arma ha già tanti componenti quanti il gioco ne tiene.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "Per aggiungere comunque una versione, scegline una da sostituire in Armi, Armi dei personaggi e delle edizioni, oppure togline una in Guardaroba ed equipaggiamento, Componenti delle armi, Cosa ha quest’arma in questo salvataggio.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "Un’arma tiene tante versioni quante il gioco stesso ne tiene su di essa: {0} sulla maggior parte delle armi, fino a {1} sulle poche in cui i salvataggi del gioco ne mostrano di più. Su un’arma che ne ha già tante, scegli una versione da sostituire, altrimenti la nuova non viene aggiunta. Più di {2} su una sola arma non è ancora testato su una PS5."
 }

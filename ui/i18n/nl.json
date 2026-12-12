@@ -9683,5 +9683,18 @@
 "Don’t start Data Transfer on your PS5 yet.": "Start Dataoverdracht op je PS5 nog niet.",
 "Your PS5 waits only about {0} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.": "Je PS5 wacht maar ongeveer {0} minuten op zijn overdrachtssleutels, dus Save Garage begint de PS5-stap zodra GarlicSaves ze meteen kan sturen. Het laat je dat weten.",
 "Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.": "Je savegames zijn veilig op deze computer. Verwijder niets meer op je PS5 terwijl je wacht.",
-"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "Je PS5 wacht maar ongeveer {0} minuten op het scherm van Dataoverdracht. Kan GarlicSaves de sleutels dan nog niet sturen, dan stopt de PS5, en Save Garage zegt je daarna wat je moet doen."
+"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "Je PS5 wacht maar ongeveer {0} minuten op het scherm van Dataoverdracht. Kan GarlicSaves de sleutels dan nog niet sturen, dan stopt de PS5, en Save Garage zegt je daarna wat je moet doen.",
+"gun full": "wapen vol",
+"This gun already has {0} versions in this save, the most the game keeps.": "Dit wapen heeft in deze save al {0} versies, het meeste dat de game bewaart.",
+"To add this one, pick a version to replace.": "Kies een versie om te vervangen om deze toe te voegen.",
+"None of them can be taken out here, so this one can’t be added.": "Geen ervan kan hier worden verwijderd, dus deze kan niet worden toegevoegd.",
+"Replace a version": "Een versie vervangen",
+"Don’t replace any": "Niets vervangen",
+"Replace:": "Vervangen:",
+"{0} versions": "{0} versies",
+"Not added, the gun already has as many versions as the game keeps on it:": "Niet toegevoegd, het wapen heeft al zoveel versies als de game erop bewaart:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "1 wapenonderdeel is niet toegevoegd: het wapen heeft al zoveel onderdelen als de game bewaart.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "{0} wapenonderdelen zijn niet toegevoegd: hun wapen heeft al zoveel onderdelen als de game bewaart.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "Wil je toch een versie toevoegen, kies er dan een om te vervangen onder Wapens, Personage- en editiewapens, of verwijder er een onder Kleding en uitrusting, Wapenonderdelen, Wat dit wapen in deze save heeft.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "Een wapen houdt zoveel versies als de game zelf erop bewaart: {0} op de meeste wapens, tot {1} op de paar waar saves van de game er meer tonen. Heeft een wapen er al zoveel, kies dan een versie om te vervangen, anders wordt de nieuwe niet toegevoegd. Meer dan {2} op één wapen is nog niet getest op een PS5."
 }

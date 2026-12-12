@@ -9683,5 +9683,18 @@
 "Don’t start Data Transfer on your PS5 yet.": "PS5에서 데이터 전송을 아직 시작하지 마세요.",
 "Your PS5 waits only about {0} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.": "PS5는 전송 키를 약 {0}분만 기다려서, Save Garage는 GarlicSaves가 키를 바로 보낼 수 있을 때 PS5 단계를 시작해요. 그때 알려 드려요.",
 "Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.": "세이브는 이 컴퓨터에 안전하게 있어요. 기다리는 동안 PS5에서 더 이상 아무것도 삭제하지 마세요.",
-"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "PS5는 데이터 전송 화면에서 약 {0}분만 기다려요. 그때까지 GarlicSaves가 키를 보내지 못하면 PS5가 멈추고, Save Garage가 다음에 할 일을 알려 줘요."
+"Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.": "PS5는 데이터 전송 화면에서 약 {0}분만 기다려요. 그때까지 GarlicSaves가 키를 보내지 못하면 PS5가 멈추고, Save Garage가 다음에 할 일을 알려 줘요.",
+"gun full": "총이 가득 참",
+"This gun already has {0} versions in this save, the most the game keeps.": "이 총은 이 세이브에 이미 버전이 {0}개 있으며, 게임이 유지하는 최대치입니다.",
+"To add this one, pick a version to replace.": "이것을 추가하려면 바꿀 버전을 고르세요.",
+"None of them can be taken out here, so this one can’t be added.": "여기서는 그중 어느 것도 뺄 수 없어 이것을 추가할 수 없습니다.",
+"Replace a version": "버전 바꾸기",
+"Don’t replace any": "바꾸지 않음",
+"Replace:": "바꾸기:",
+"{0} versions": "버전 {0}개",
+"Not added, the gun already has as many versions as the game keeps on it:": "추가되지 않음, 총에 이미 게임이 유지하는 만큼의 버전이 있습니다:",
+"1 gun part wasn’t added: its gun already holds as many parts as the game keeps.": "무기 부품 1개가 추가되지 않았습니다: 그 총에는 이미 게임이 유지하는 만큼의 부품이 있습니다.",
+"{0} gun parts weren’t added: their gun already holds as many parts as the game keeps.": "무기 부품 {0}개가 추가되지 않았습니다: 그 총에는 이미 게임이 유지하는 만큼의 부품이 있습니다.",
+"To add a version anyway, pick one to replace under Guns, Character and edition weapons, or remove one under Wardrobe and gear, Weapon parts, What this gun has in this save.": "그래도 버전을 추가하려면 무기, 캐릭터 및 에디션 무기에서 바꿀 것을 고르거나, 옷장과 장비, 무기 부품, 이 세이브에서 이 무기가 가진 것에서 하나를 빼세요.",
+"A gun keeps as many versions as the game itself keeps on it: {0} on most guns, up to {1} on the few where game saves show more. On a gun that already has that many, pick a version to replace, or the new one isn’t added. More than {2} on one gun isn’t tested on a PS5 yet.": "총은 게임 자체가 그 총에 유지하는 만큼의 버전을 가집니다: 대부분의 총은 {0}개, 게임 세이브에서 더 많이 보이는 몇몇 총은 최대 {1}개입니다. 이미 그만큼 있는 총에서는 바꿀 버전을 고르세요. 그러지 않으면 새 버전은 추가되지 않습니다. 한 총에 {2}개를 넘는 것은 아직 PS5에서 테스트되지 않았습니다."
 }

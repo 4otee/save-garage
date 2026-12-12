@@ -12,7 +12,9 @@ WHY
 
 WHAT THE GAME WRITES (the owner's game-written saves on the development machine, 23 distinct inventories, about 900
   gun rows; read only, nothing kept)
-  * A gun row has 0 to 3 kits under it, exactly one equipped when it has any.
+  * A gun row has 0 to 3 kits under it, exactly one equipped when it has any. (1.60.0, GitHub #364: other players'
+    game-written saves, further into the story, hold up to 8 on a few guns, items.GAME_KITS; read() marks 'many_kits'
+    past items.kit_max for that gun.)
   * Under a kit, every slot that holds rows has exactly ONE row fitted (EquippedFlags true): never none, never two. A
     slot holds 1 to 5 rows (the others owned, not fitted). An unequipped kit keeps its own parts fitted.
   * The camo slot (06ff21b4) holds one row, fitted (20 times out of 20).
@@ -291,7 +293,7 @@ def _plan(gun, removes, reset, uses=()):
 def _odd(gun):
     """The shapes this gun holds that no game-written save has (WHAT THE GAME WRITES), as codes for the page."""
     st, out = gun.st, set()
-    if len(gun.kits) > GAME_MAX_KITS:
+    if len(gun.kits) > items.kit_max(gun.w):                     # items.py MORE VERSIONS ON SOME GUNS (1.60.0)
         out.add('many_kits')
     if sum(1 for k in gun.kits if st.eq.get(k['guid']) is True) > 1:
         out.add('two_kits_in_use')
