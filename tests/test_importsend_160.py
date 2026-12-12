@@ -160,6 +160,7 @@ const decryptSlot = f => log.push(['decrypt', f]); const recoverIntoSlot = (file
 const renderMain = () => {}; const draftOf = () => ({}); const editCount = () => 0; const slotLabel = n => n; const esc = s => String(s);
 const slotIdTag = () => ''; const missionName = () => 'M'; const noteTag = () => ''; const ic = () => ''; const jobBox = () => '';
 const platTag = () => ''; const riskTag = () => ''; const journey = () => '';
+const sortedSlots = st => st.slots || []; const slotTag = () => '';   // the card's own list of saves (sendpick-160)
 ''' + flow + panel + r'''
 const st = dec => ({selectionId: 'sel1', hasSession: true, paired: true, localEdit: false, job: {status: 'idle'},
   slots: [{file: 'sdimg_sce_sdmemory', inner: 'memory.dat'}, {file: 'sdimg_SAVEDATASARC0001', inner: 'SARC0001', ...(dec ? {decrypt: dec} : {})}]});

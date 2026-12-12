@@ -9766,5 +9766,11 @@
 "HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD 模型：Save Garage 自己的高細節車輛檔案，由遊戲檔案製作，只為畫面上的車從 savegarage.dev 載入。不必事先下載。在手機和慢速連線上預設關閉，除非你開啟。透過「匯入 3D 模型」帶入的車仍使用那些檔案。",
 "Confirmed on PS5 (community)": "已在 PS5 上確認（社群）",
 "Load the edited slot from Load Game to see it": "從「讀取遊戲」載入編輯過的存檔位即可看到",
-"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "按 PS5 上確認的樣子整體寫入：Niko 的臉、眼鏡、褲子和鞋子，配 Jason 自己的 T 恤。"
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "按 PS5 上確認的樣子整體寫入：Niko 的臉、眼鏡、褲子和鞋子，配 Jason 自己的 T 恤。",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "請在下方選擇你的檔案要替換的存檔。你的檔案會取代那個存檔，並在 PS5 上沿用它的任務名稱。這次下載中的其他存檔會原樣傳回。",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "這次下載只有一個存檔。你的檔案會取代那個存檔，並在 PS5 上沿用它的任務名稱。這次下載中的其他存檔會原樣傳回。",
+"Choose a save below.": "請在下方選擇一個存檔。",
+"Choose the save your file replaces": "選擇你的檔案要替換的存檔",
+"Replace the Autosave with your file?": "用你的檔案替換自動存檔？",
+"Replace Manual save {0} with your file?": "用你的檔案替換手動存檔 {0}？"
 }

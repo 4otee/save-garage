@@ -3386,18 +3386,30 @@
     act('/api/local-enc/export', {selectionId: st.selectionId, account: acct.toLowerCase() === st.encrypted.account ? null : acct});
   }
   // the open download's Edit step while an edited file waits to go into one of its saves
+  // 1.60.0 (sendpick-160, GitHub #369): the card holds its own list of the download's saves, every one of them, even one.
+  // The save row above it shows only with two saves or more, and in a section it is folded under Change save, so with a
+  // one-save download whose file id isn't the file's (Manual save 2, SARC0001, into a download of SARC0000 alone) the card
+  // said "Choose a save above." with nothing to choose, and Use your file in this save stayed disabled.
   function returnPanel(s) {
-    const target = slotOf(returnTarget), cross = !!target && (returnFile.name === 'memory.dat') !== (target.inner === 'memory.dat');
+    const slots = sortedSlots(S.state || {}), target = slotOf(returnTarget);
+    // one save and none with the file's id: it is offered by name; the button asks before it replaces (recoverIntoSlot)
+    const offer = !target && slots.length === 1 ? slots[0] : null, into = target || offer;
+    const cross = !!into && (returnFile.name === 'memory.dat') !== (into.inner === 'memory.dat');
     const first = !editCount(draftOf(s.file), s.file) && !s.modified;      // else the bar's Save or Go to send back is the one
     const from = otherPlatform(returnFrom) ? returnFrom : null;
+    const pick = slots.length ? `<div class="saves rf-saves" role="group" aria-label="Choose the save your file replaces">${slots.map(x => `
+        <button class="save" type="button" data-act="return-pick" data-file="${esc(x.file)}" aria-pressed="${x.file === target?.file}">
+          <span class="k">${slotTag(x)}${slotIdTag(x)}</span>${pendingDec(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}</button>`).join('')}</div>` : '';
+    const saveLine = x => `<span>${slotLabel(x.inner)}</span>${slotIdTag(x)}${missionName(x) ? `: <span data-no-i18n>${esc(missionName(x))}</span>` : ''}${noteTag(x)}`;
     return `<section class="panel return-file" aria-labelledby="rf-h"><div class="lf-head"><h2 class="h3" id="rf-h">Send your edited file to the PS5</h2>${from ? `${platTag(from)}${riskTag('caution')}` : ''}</div>
-      <p class="detail">Choose the save it replaces above. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.</p>
+      <p class="detail">${offer ? 'This download has one save.' : 'Choose the save your file replaces below.'} Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.</p>
       ${from ? `<p class="detail">Sending a save from an Xbox, VIctory or Whiplash with Data Transfer hasn’t been tested yet.</p>${journey('pick', from, true)}` : ''}
       <dl class="from-to"><div><dt>Your file</dt><dd><span>${slotLabel(returnFile.name)}</span> <span data-no-i18n>(${esc(returnFile.name)})</span></dd></div>
-        <div><dt>Replaces</dt><dd>${target ? `<span>${slotLabel(target.inner)}</span>${slotIdTag(target)}: <span data-no-i18n>${esc(missionName(target))}</span>${noteTag(target)}` : '<span>Choose a save above.</span>'}</dd></div></dl>
+        <div><dt>Replaces</dt><dd>${into ? saveLine(into) : '<span>Choose a save below.</span>'}</dd></div></dl>
+      ${offer ? `<p class="rf-offer"><strong>${offer.inner === 'memory.dat' ? 'Replace the Autosave with your file?' : `Replace ${slotLabel(offer.inner)} with your file?`}</strong>${slotIdTag(offer)}</p>` : pick}
       ${cross ? '<div class="callout">This moves progress between the Autosave and a manual save. Continue in the game loads the Autosave.</div>' : ''}
-      ${target && pendingDec(target) ? `<div class="callout info return-dec"><span>Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.</span>${returnAwait === target.file ? ' <span>Your file goes in as soon as this save is decrypted.</span>' : ''}</div>` : ''}
-      <div class="row"><button class="btn${first ? ' primary' : ''}" data-act="attach-local" ${!target || running() || returnAwait === target?.file ? 'disabled' : ''}>${ic('send', 1)}Use your file in this save</button>
+      ${into && pendingDec(into) ? `<div class="callout info return-dec"><span>Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.</span>${returnAwait === into.file ? ' <span>Your file goes in as soon as this save is decrypted.</span>' : ''}</div>` : ''}
+      <div class="row"><button class="btn${first ? ' primary' : ''}" data-act="attach-local"${offer ? ` data-file="${esc(offer.file)}"` : ''} ${!into || running() || returnAwait === into?.file ? 'disabled' : ''}>${ic('send', 1)}Use your file in this save</button>
         <button class="btn quiet" data-act="return-cancel">Cancel</button></div>
       ${jobBox('recover')}</section>`;
   }
@@ -28577,7 +28589,10 @@
     if (a === 'return-cancel') { returnFile = null; returnTarget = null; returnFrom = null; returnAwait = null; S.sendIntent = false; pickSay(null); S.mainKey = ''; renderMain(); renderPending(); return; }
     if (a === 'attach-local' && returnFile) {
       if (mustSignIn(S.state)) { goSignIn('edit'); return; }
-      const target = slotOf(returnTarget);
+      // the only save of the download, offered by name (sendpick-160): chosen by this click, the confirm still asks first
+      const only = b.dataset.file && (S.state.slots || []).length === 1 ? slotOf(b.dataset.file) : null;
+      const target = slotOf(returnTarget) || only;
+      if (target) returnTarget = target.file;
       if (target && pendingDec(target)) { returnWait(target.file); return; }    // decrypted first, then it goes in (1.60.0)
       if (target) recoverIntoSlot(returnFile, target, S.state.selectionId);
       return;
@@ -28669,6 +28684,8 @@
       return;
     }
     if (a === 'slot') { S.slot = b.dataset.file; if (returnFile) returnTarget = S.slot; S.saveAsk = null; S.reviewOpen = false; S.copyOpen = false; S.copyTo = {}; S.mainKey = ''; decryptSlot(S.slot); renderMain(); renderPending(); return; }
+    // the Send your edited file card's own list of saves (sendpick-160): as the save row, the save it replaces opens with it
+    if (a === 'return-pick' && returnFile) { S.slot = returnTarget = b.dataset.file; S.saveAsk = null; S.reviewOpen = false; S.copyOpen = false; S.copyTo = {}; S.mainKey = ''; decryptSlot(S.slot); renderMain(); renderPending(); return; }
     if (a === 'decrypt-slot') { decryptSlot(b.dataset.file); S.mainKey = ''; renderMain(); renderPending(); return; }
     if (a === 'sendto') { S.sendTo = b.dataset.user || null; S.mainKey = ''; renderMain(); return; }
     if (a === 'find-open') { findOpen(); return; }

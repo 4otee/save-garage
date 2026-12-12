@@ -9766,5 +9766,11 @@
 "HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "Modele HD: własne, bardzo szczegółowe pliki aut Save Garage, zrobione z plików gry i wczytywane z savegarage.dev dla auta na ekranie. Nic nie trzeba wcześniej pobierać. Na telefonach i wolnych łączach wyłączone, chyba że je włączysz. Auta dodane przez Importuj modele 3D nadal używają tamtych plików.",
 "Confirmed on PS5 (community)": "Potwierdzone na PS5 (społeczność)",
 "Load the edited slot from Load Game to see it": "Wczytaj edytowany slot przez Wczytaj grę, żeby to zobaczyć",
-"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Zapisywane w całości, tak jak potwierdzono na PS5: twarz, okulary, spodnie i buty Niko z własnym T-shirtem Jasona."
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Zapisywane w całości, tak jak potwierdzono na PS5: twarz, okulary, spodnie i buty Niko z własnym T-shirtem Jasona.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Wybierz poniżej zapis, w miejsce którego trafi twój plik. Twój plik zajmie miejsce tego zapisu i zachowa na PS5 jego tytuł misji. Pozostałe zapisy z tego pobrania wracają bez zmian.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "To pobranie ma jeden zapis. Twój plik zajmie miejsce tego zapisu i zachowa na PS5 jego tytuł misji. Pozostałe zapisy z tego pobrania wracają bez zmian.",
+"Choose a save below.": "Wybierz zapis poniżej.",
+"Choose the save your file replaces": "Wybierz zapis, w miejsce którego trafi twój plik",
+"Replace the Autosave with your file?": "Zastąpić autozapis twoim plikiem?",
+"Replace Manual save {0} with your file?": "Zastąpić zapis ręczny {0} twoim plikiem?"
 }

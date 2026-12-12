@@ -9766,5 +9766,11 @@
 "HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD-модели: собственные высокодетальные файлы машин Save Garage, сделанные из файлов игры и загружаемые с savegarage.dev для машины на экране. Заранее ничего скачивать не нужно. На телефонах и медленных подключениях выключено, если вы не включите. Машины, добавленные через «Импорт 3D-моделей», по-прежнему используют те файлы.",
 "Confirmed on PS5 (community)": "Подтверждено на PS5 (сообщество)",
 "Load the edited slot from Load Game to see it": "Чтобы увидеть, загрузите изменённый слот через «Загрузить игру»",
-"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Записывается целиком, как подтверждено на PS5: лицо, очки, брюки и обувь Niko с собственной футболкой Jason."
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "Записывается целиком, как подтверждено на PS5: лицо, очки, брюки и обувь Niko с собственной футболкой Jason.",
+"Choose the save your file replaces below. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "Выбери ниже сохранение, вместо которого встанет твой файл. Твой файл займёт место этого сохранения, а название миссии на PS5 останется прежним. Остальные сохранения этой загрузки вернутся без изменений.",
+"This download has one save. Your file takes that save’s place and keeps its mission title on the PS5. The other saves of this download go back as they are.": "В этой загрузке одно сохранение. Твой файл займёт место этого сохранения, а название миссии на PS5 останется прежним. Остальные сохранения этой загрузки вернутся без изменений.",
+"Choose a save below.": "Выбери сохранение ниже.",
+"Choose the save your file replaces": "Выбери сохранение, вместо которого встанет твой файл",
+"Replace the Autosave with your file?": "Заменить автосохранение твоим файлом?",
+"Replace Manual save {0} with your file?": "Заменить ручное сохранение {0} твоим файлом?"
 }
