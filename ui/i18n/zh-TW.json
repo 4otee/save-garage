@@ -9797,5 +9797,7 @@
 "Turn on Experimental at the top of the Garage tab to change this car’s parts.": "請在「車庫」標籤頁頂部開啟「實驗性」，才能變更這輛車的零件。",
 "An edition car comes as the game delivers it, so its parts can’t be changed here.": "版本車輛會以遊戲交付時的樣子送達，所以無法在這裡變更它的零件。",
 "A Standout Vehicle comes with its own parts, so they can’t be changed here.": "特色車輛自帶專屬零件，所以無法在這裡變更。",
-"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "新車進入你的存檔後，才能升級並在 Car Editor Studio 中變更。請先儲存修改：Save Garage 會把這些變更寫入車輛記錄，而新車要到儲存時才會有記錄。"
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "新車進入你的存檔後，才能升級並在 Car Editor Studio 中變更。請先儲存修改：Save Garage 會把這些變更寫入車輛記錄，而新車要到儲存時才會有記錄。",
+"Experimental, tested on PS5 by players": "實驗性，已由玩家在 PS5 上測試",
+"Tested on a PS5 by players: the body changed in the game with no problems. Not tested on an Xbox yet. Keep a backup of your save.": "已由玩家在 PS5 上測試：遊戲中的身體變化沒有任何問題。尚未在 Xbox 上測試。請保留存檔的備份。"
 }
