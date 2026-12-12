@@ -9728,7 +9728,7 @@
 "That save is still being decrypted": "このセーブはまだ復号中です",
 "Wait until the save shows its mission name.": "セーブにミッション名が表示されるまで待ってください。",
 "Choose Use your file in this save again.": "もう一度「このセーブデータをファイルで置き換える」を選んでください。",
-"NPC piece: works when worn; won’t stay in a saved outfit slot.": "NPC パーツ：着ていれば表示されます。保存したコーデスロットには残りません。",
+"NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.": "NPC パーツ：あるプレイヤーは、キャラクター自身の服と組み合わせたコーデに入れて、ゲーム内で表示させることができました。NPC パーツだけのコーデは空になります。",
 "Experimental: only a few NPC pieces are confirmed on a PS5.": "実験的：PS5 で確認された NPC パーツはまだわずかです。",
 "Only a few NPC pieces are confirmed on a PS5.": "PS5 で確認された NPC パーツはまだわずかです。",
 "Confirmed by a player on a {0} ({1}).": "プレイヤーが {0} で確認しました（{1}）。",
@@ -9739,7 +9739,9 @@
 "This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "この NPC パーツはジェイソンの体型用なので、ルシアには合いません。代わりにジェイソンのコーディネートに追加してください。",
 "This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "この NPC パーツはルシアの体型用なので、ジェイソンには合いません。代わりにルシアのコーディネートに追加してください。",
 "Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "ルシアでもジェイソンでもない別の体型用なので、どちらにも合いません。",
-"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "ワードローブのアイテムではないため、ワードローブには入れられません。Save Garage は保存したコーデにも勧めません。",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.": "ワードローブのアイテムではないため、ワードローブには入れられません。衣装エディターでコードから衣装に入れられます。保存するには詳細オプションの「ゲームが与えていないアイテムを許可」が必要です。",
 "NPC piece": "NPC パーツ",
-"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "他のキャラクターのコーデパーツのコードにも名前が付き、誰が着ているか、どの体型に合うかがわかります。NPC パーツは着ていれば表示されますが、保存したコーデスロットには残らないため、Save Garage はスロット用には勧めません。"
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "他のキャラクターのコーデパーツのコードにも名前が付き、誰が着ているか、どの体型に合うかがわかります。あるプレイヤーは、キャラクター自身の服と組み合わせたコーデに入れて、ゲーム内で表示させることができましたが、NPC パーツだけのコーデは空になります。衣装エディターの実験的な「ゲームが与えていないアイテムを許可」をオンにすると、コードから追加できます。",
+"Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "このスロットに追加するには、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。",
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "このスロットに追加するには、ワードローブと装備の上部にある実験的なオプションをオンにしてから、詳細オプションの「ゲームが与えていないアイテムを許可」をオンにしてください。"
 }

@@ -9728,7 +9728,7 @@
 "That save is still being decrypted": "Ten zapis jest wciąż odszyfrowywany",
 "Wait until the save shows its mission name.": "Poczekaj, aż zapis pokaże nazwę swojej misji.",
 "Choose Use your file in this save again.": "Wybierz ponownie Użyj pliku w tym zapisie.",
-"NPC piece: works when worn; won’t stay in a saved outfit slot.": "Element NPC: działa, gdy jest noszony; nie zostaje w zapisanym miejscu na strój.",
+"NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.": "Element NPC: jednemu graczowi udało się pokazać taki element w grze, łącząc go w stroju z własnymi ubraniami postaci. Strój złożony tylko z elementów NPC wychodzi pusty.",
 "Experimental: only a few NPC pieces are confirmed on a PS5.": "Eksperymentalne: tylko kilka elementów NPC potwierdzono na PS5.",
 "Only a few NPC pieces are confirmed on a PS5.": "Tylko kilka elementów NPC potwierdzono na PS5.",
 "Confirmed by a player on a {0} ({1}).": "Potwierdzone przez gracza na {0} ({1}).",
@@ -9739,7 +9739,9 @@
 "This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "Ten element NPC jest zrobiony na ciało Jasona, więc nie będzie pasować na Lucię. Dodaj go do jednego ze strojów Jasona.",
 "This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "Ten element NPC jest zrobiony na ciało Lucii, więc nie będzie pasować na Jasona. Dodaj go do jednego ze strojów Lucii.",
 "Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "Zrobione na inne ciało, nie Lucii ani Jasona, więc nie będzie pasować na żadne z nich.",
-"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "To nie jest przedmiot z garderoby, więc nie może trafić do garderoby, a Save Garage nie proponuje go do zapisanego stroju.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.": "To nie jest przedmiot garderoby, więc nie może trafić do garderoby. Edytor strojów może dodać go do stroju po kodzie: do zapisania potrzeba „Zezwól na elementy, których gra nie dała” w Opcjach zaawansowanych.",
 "NPC piece": "Element NPC",
-"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "Kody elementów strojów innych postaci też mają nazwy, z tym, kto je nosi i na czyje ciało pasują. Element NPC działa, gdy jest noszony, ale nie zostaje w zapisanym miejscu na strój, więc Save Garage nie proponuje go do takiego miejsca."
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "Kody elementów strojów innych postaci też mają nazwy, z tym, kto je nosi i na czyje ciało pasują. Jednemu graczowi udało się pokazać taki element w grze, łącząc go w stroju z własnymi ubraniami postaci, ale strój złożony tylko z elementów NPC wychodzi pusty. Edytor strojów dodaje go po kodzie, gdy włączysz jego eksperymentalną opcję „Zezwól na elementy, których gra nie dała”.",
+"Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "Włącz „Zezwól na elementy, których gra nie dała” w Opcjach zaawansowanych, aby dodać go do tego miejsca.",
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "Włącz Opcje eksperymentalne u góry sekcji Garderoba i ekwipunek, a potem „Zezwól na elementy, których gra nie dała” w Opcjach zaawansowanych, aby dodać go do tego miejsca."
 }

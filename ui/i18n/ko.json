@@ -9728,7 +9728,7 @@
 "That save is still being decrypted": "그 세이브는 아직 복호화 중이에요",
 "Wait until the save shows its mission name.": "세이브에 미션 이름이 나올 때까지 기다리세요.",
 "Choose Use your file in this save again.": "이 세이브에 내 파일 사용을 다시 고르세요.",
-"NPC piece: works when worn; won’t stay in a saved outfit slot.": "NPC 아이템: 입고 있으면 보이지만, 저장된 의상 슬롯에는 남지 않습니다.",
+"NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.": "NPC 아이템: 한 플레이어가 캐릭터 본인의 옷과 섞은 의상에 넣어 게임에서 보이게 했습니다. NPC 아이템만으로 된 의상은 비어 있게 됩니다.",
 "Experimental: only a few NPC pieces are confirmed on a PS5.": "실험적: PS5에서 확인된 NPC 아이템은 아직 몇 개뿐입니다.",
 "Only a few NPC pieces are confirmed on a PS5.": "PS5에서 확인된 NPC 아이템은 아직 몇 개뿐입니다.",
 "Confirmed by a player on a {0} ({1}).": "한 플레이어가 {0}에서 확인했습니다({1}).",
@@ -9739,7 +9739,9 @@
 "This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "이 NPC 아이템은 제이슨의 체형용이라 루시아에게는 맞지 않습니다. 대신 제이슨의 의상에 추가하세요.",
 "This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "이 NPC 아이템은 루시아의 체형용이라 제이슨에게는 맞지 않습니다. 대신 루시아의 의상에 추가하세요.",
 "Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "루시아도 제이슨도 아닌 다른 체형용이라 두 사람 모두에게 맞지 않습니다.",
-"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "옷장 아이템이 아니라서 옷장에 넣을 수 없고, Save Garage는 저장된 의상용으로도 제안하지 않습니다.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe. The Outfit editor can put it in an outfit by its code: saving it needs “Allow pieces the game hasn’t given” under Advanced options.": "옷장 아이템이 아니라서 옷장에 넣을 수 없어요. 의상 편집기가 코드로 의상에 넣을 수 있어요. 저장하려면 고급 옵션의 “게임이 주지 않은 아이템 허용”이 필요해요.",
 "NPC piece": "NPC 아이템",
-"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "다른 캐릭터의 의상 아이템 코드에도 이름이 붙고, 누가 입는지와 어느 체형에 맞는지도 표시됩니다. NPC 아이템은 입고 있으면 보이지만 저장된 의상 슬롯에는 남지 않으므로, Save Garage는 슬롯용으로 제안하지 않습니다."
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "다른 캐릭터의 의상 아이템 코드에도 이름이 붙고, 누가 입는지와 어느 체형에 맞는지도 표시됩니다. 한 플레이어가 캐릭터 본인의 옷과 섞은 의상에 넣어 게임에서 보이게 했지만, NPC 아이템만으로 된 의상은 비어 있게 됩니다. 의상 편집기의 실험적 옵션 “게임이 주지 않은 아이템 허용”을 켜면 코드로 추가할 수 있습니다.",
+"Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "이 슬롯에 추가하려면 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요.",
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "이 슬롯에 추가하려면 옷장과 장비 맨 위의 실험적 옵션을 켠 다음, 고급 옵션의 “게임이 주지 않은 아이템 허용”을 켜세요."
 }
