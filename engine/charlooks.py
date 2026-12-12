@@ -216,6 +216,8 @@ LOOKS FROM COMMUNITY SAVES (1.59.1, nikonicole; COMMUNITY below)
     generated `hitman` (Niko's own head, eyes, hair and brows kits, players reported it buggy) is replaced. The save
     also wears and caches Jason's own eye caps, teeth and a hair colour (SG-style entries): left out, as his own.
   No player has confirmed the save in the game (Discord, 11 Dec 2026 21:44-21:52Z: reposts and requests only).
+  1.60.0 (testedflips): players have since seen our Nicole in the game on a PS5 (PLAYER_CONFIRMED, 12 Dec 2026), with
+  scars and smudged make-up some of them noticed: the look stays "From a community save", now "Confirmed by players".
   1.60.0 (nikolook): Niko Bellic is now the confirmed recipe below; the 1.59.1 write stays known (LEGACY) so a save
   written with it still reads as Niko Bellic and every other look and 'own' still take its pieces out.
 
@@ -449,9 +451,24 @@ def proven(p):
 # says 'players'. A look on PROVEN stays "Proven on PS5/Xbox". Empty until the reports are checked; what a look writes
 # doesn't depend on it.
 # 1.60.0 (nikolook): 'label', when given, is the page's tag in place of "Confirmed by players".
+# 1.60.0 (testedflips): the Discord scan of 5 to 12 Dec 2026 (dev_scratch/research/tested-matrix.md, NPC looks): a look
+# joins only with at least two players who saw it in the game on a PS5 after the 1.59.0 Jason fix, and no report of
+# that look failing since. Andrea on Lucia: sayfifty ("RAUL AND ANDREA DOES WORK", PS5, screenshot) and profentleaner
+# ("my lucia is still andrea", PS5). Dre'Quan on Jason: im.fam ("dre'quan works", PS5, screenshot), profentleaner ("i
+# can turn jason into de quan") and doixmegatron (thread 1581122899807313971, after a second load; platform not said).
+# Nicole on Lucia (the community look): sayfifty, nametape ("nicole works on ps5", screenshot) and raylynx; raylynx and
+# sixsen7 see scars and smudged make-up on her, which the note says. Left out, mixed or one player only: Kodak (face and
+# wicks show for most, several "loaded as Jason"), Raul (no beard, a deep tan), Cal and Niko on 1.59.x (body only),
+# Roxy and the Final Chapter guard and boss (one player each).
 PLAYER_CONFIRMED = {
     'hitman': {'who': 'jason', 'platform': 'PS5', 'label': 'Confirmed on PS5 (community)',
                'note': 'Load the edited slot from Load Game to see it', 'source': 'a community-confirmed recipe (PS5)'},
+    'andrea': {'who': 'lucia', 'platform': 'PS5', 'note': '',
+               'source': 'Discord #general, 12 Dec 2026: sayfifty, profentleaner (PS5, 1.59.x)'},
+    'drequan': {'who': 'jason', 'platform': 'PS5', 'note': '',
+                'source': 'Discord, 12 Dec 2026: im.fam, profentleaner (PS5), doixmegatron (1.59.x)'},
+    'nicole': {'who': 'lucia', 'platform': 'PS5', 'note': 'Some players see scars and smudged make-up on her',
+               'source': 'Discord, 12 Dec 2026: sayfifty, nametape, raylynx, sixsen7 (PS5, 1.59.x)'},
 }
 
 
