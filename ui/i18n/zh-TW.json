@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "遊戲沒有給這個車款後車廂：和機車、船隻、飛機一樣，遊戲檔案裡沒有它的後車廂。在這裡寫入的後車廂在遊戲中放不進任何東西。",
 "Turn on Experimental to write one anyway.": "如仍要寫入，請開啟「實驗性」。",
 "No trunk added, the game gives these models none:": "未加入後車廂，遊戲沒有給這些車款後車廂：",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "勾選要移除的車庫，然後點選頁面底部的「儲存修改」。"
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "勾選要移除的車庫，然後點選頁面底部的「儲存修改」。",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "你為這輛車選的車位已經不再空著：現在被另一輛車或另一項變更佔用。所以它被移到第一個空車位，顯示在上方。如有需要，可以另選一個車位。",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "請在「車庫」標籤頁頂部開啟「實驗性」，才能變更這輛車的零件。",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "版本車輛會以遊戲交付時的樣子送達，所以無法在這裡變更它的零件。",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "特色車輛自帶專屬零件，所以無法在這裡變更。",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "新車進入你的存檔後，才能升級並在 Car Editor Studio 中變更。請先儲存修改：Save Garage 會把這些變更寫入車輛記錄，而新車要到儲存時才會有記錄。"
 }

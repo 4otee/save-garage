@@ -207,7 +207,7 @@ class StudioWiring(unittest.TestCase):
             self.assertIn('data-act="st-enter"', body)
 
     def test_page_hooks(self):
-        self.assertIn("if (v.classList.contains('st-stage')) return;", self.app)        # the wheel zooms the studio's view
+        self.assertIn("if (v.closest('.st-stage, .st-rz-host')) return;", self.app)        # the wheel zooms the studio's view
         mount = self._fn_body('geMount')
         self.assertIn("document.body.classList.toggle('st-open', stOn);", mount)
         self.assertIn("document.body.classList.remove('st-open');", self._fn_body('geClose'))

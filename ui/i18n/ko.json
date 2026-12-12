@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "게임은 이 모델에 트렁크를 주지 않습니다. 오토바이, 보트, 항공기처럼 게임 파일에 이 모델의 트렁크가 없습니다. 여기서 쓴 트렁크에는 게임에서 아무것도 넣을 수 없습니다.",
 "Turn on Experimental to write one anyway.": "그래도 쓰려면 실험적 기능을 켜세요.",
 "No trunk added, the game gives these models none:": "트렁크를 추가하지 않았습니다. 게임은 이 모델들에 트렁크를 주지 않습니다:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "제거할 차고에 체크한 다음 페이지 아래의 편집 저장을 선택하세요."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "제거할 차고에 체크한 다음 페이지 아래의 편집 저장을 선택하세요.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "이 차량에 고른 자리는 더 이상 비어 있지 않습니다. 다른 차량이나 다른 변경이 그 자리를 쓰고 있습니다. 그래서 위에 보이는 첫 번째 빈자리로 옮겼습니다. 원하면 다른 자리를 고르세요.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "이 차량의 부품을 바꾸려면 차고 탭 위쪽의 실험적 기능을 켜세요.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "에디션 차량은 게임이 보내 주는 그대로 오기 때문에 여기서 부품을 바꿀 수 없습니다.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "스탠드아웃 차량은 자체 부품을 달고 오기 때문에 여기서 바꿀 수 없습니다.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "새 차량은 세이브에 들어간 뒤에 업그레이드하고 Car Editor Studio에서 바꿀 수 있습니다. 먼저 수정 사항을 저장하세요. Save Garage는 이런 변경을 차량 기록에 쓰는데, 새 차량은 저장할 때에야 기록을 받습니다."
 }

@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Игра не даёт этой модели багажника: в её файлах его нет, как у мотоциклов, лодок и самолётов. Багажник, записанный здесь, в игре ничего не вмещает.",
 "Turn on Experimental to write one anyway.": "Включите Экспериментально, чтобы всё равно записать его.",
 "No trunk added, the game gives these models none:": "Багажник не добавлен, игра не даёт его этим моделям:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "Отметь гаражи, которые нужно удалить, затем выбери «Сохранить изменения» внизу страницы."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Отметь гаражи, которые нужно удалить, затем выбери «Сохранить изменения» внизу страницы.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "Место, выбранное для этой машины, больше не свободно: теперь его занимает другая машина или другое изменение. Поэтому машина перенесена на первое свободное место, показанное выше. Выберите другое место, если хотите.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "Включите «Экспериментально» вверху вкладки «Гараж», чтобы менять детали этой машины.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "Машина из издания приходит такой, какой её доставляет игра, поэтому её детали здесь не изменить.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "Особая машина (standout) приходит со своими деталями, поэтому их здесь не изменить.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "Новую машину можно улучшить и изменить в Car Editor Studio, когда она уже будет в сохранении. Сначала сохраните изменения: Save Garage записывает такие изменения в запись машины, а новая машина получает её только при сохранении."
 }

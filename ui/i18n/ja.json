@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "ゲームはこのモデルにトランクを与えません。バイク、ボート、航空機と同じく、ゲームのファイルにこのモデルのトランクはありません。ここで書き込んだトランクはゲーム内で何も入りません。",
 "Turn on Experimental to write one anyway.": "それでも書き込むには「実験的」をオンにしてください。",
 "No trunk added, the game gives these models none:": "トランクは追加されませんでした。ゲームはこれらのモデルにトランクを与えません：",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "削除するガレージにチェックを入れ、ページ下部の「編集を保存」を選んでください。"
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "削除するガレージにチェックを入れ、ページ下部の「編集を保存」を選んでください。",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "この車に選んだスペースはもう空いていません。別の車か別の変更がそこを使っています。そのため、上に表示されている最初の空きスペースに移しました。必要なら別のスペースを選んでください。",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "この車のパーツを変えるには、ガレージタブ上部の「実験的」をオンにしてください。",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "エディションの車はゲームが届けるままの状態で来るため、ここではパーツを変更できません。",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "スタンドアウト車両は専用のパーツ付きで来るため、ここでは変更できません。",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "新しい車は、セーブに入ってからアップグレードしたり Car Editor Studio で変更したりできます。先に編集を保存してください。Save Garage はこれらの変更を車のレコードに書き込みますが、新しい車は保存したときに初めてレコードを持ちます。"
 }

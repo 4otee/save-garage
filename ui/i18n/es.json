@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "El juego no da maletero a este modelo: sus archivos no tienen ninguno para él, como pasa con motos, barcos y aeronaves. Un maletero escrito aquí no guarda nada en el juego.",
 "Turn on Experimental to write one anyway.": "Activa Experimental para escribir uno de todos modos.",
 "No trunk added, the game gives these models none:": "No se añadió maletero, el juego no da ninguno a estos modelos:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "Marca los garajes que quieres quitar y luego elige Guardar cambios al final de la página."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Marca los garajes que quieres quitar y luego elige Guardar cambios al final de la página.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "La plaza que elegiste para este coche ya no está libre: ahora la ocupa otro coche u otro cambio. Por eso se ha movido a la primera plaza libre, que se muestra arriba. Elige otra plaza si quieres.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "Activa Experimental arriba en la pestaña Garaje para cambiar las piezas de este coche.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "Un coche de edición llega tal como lo entrega el juego, así que sus piezas no se pueden cambiar aquí.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "Un vehículo destacado trae sus propias piezas, así que no se pueden cambiar aquí.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "El coche nuevo se puede mejorar y cambiar en el Car Editor Studio cuando ya esté en tu partida. Guarda los cambios primero: Save Garage escribe esos cambios en el registro del coche, y el coche nuevo solo lo recibe al guardar."
 }

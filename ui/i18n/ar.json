@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "لا تعطي اللعبة هذا الطراز صندوق أمتعة: ملفاتها لا تحوي واحدًا له، كما في الدراجات النارية والقوارب والطائرات. صندوق الأمتعة المكتوب هنا لا يحمل شيئًا في اللعبة.",
 "Turn on Experimental to write one anyway.": "شغّل الوضع التجريبي لكتابته على أي حال.",
 "No trunk added, the game gives these models none:": "لم يُضف صندوق أمتعة، فاللعبة لا تعطي هذه الطرازات واحدًا:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "حدّد المرائب التي تريد إزالتها، ثم اختر حفظ التعديلات أسفل الصفحة."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "حدّد المرائب التي تريد إزالتها، ثم اختر حفظ التعديلات أسفل الصفحة.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "المكان الذي اخترته لهذه السيارة لم يعد فارغًا: تشغله الآن سيارة أخرى أو تغيير آخر. لذلك نُقلت إلى أول مكان فارغ، الظاهر أعلاه. اختر مكانًا آخر إن أردت.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "شغّل الوضع التجريبي أعلى تبويب المرآب لتغيير قطع هذه السيارة.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "سيارة الإصدار تأتي كما تسلّمها اللعبة، لذلك لا يمكن تغيير قطعها هنا.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "المركبة المميزة تأتي بقطعها الخاصة، لذلك لا يمكن تغييرها هنا.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "يمكن ترقية السيارة الجديدة وتغييرها في Car Editor Studio بعد أن تصبح في حفظك. احفظ التعديلات أولًا: يكتب Save Garage هذه التغييرات في سجل السيارة، والسيارة الجديدة لا تحصل على سجلها إلا عند الحفظ."
 }

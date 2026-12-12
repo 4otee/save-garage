@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Oyun bu modele bagaj vermiyor: motosikletlerde, teknelerde ve uçaklarda olduğu gibi dosyalarında onun için bir bagaj yok. Buraya yazılan bir bagaj oyunda hiçbir şey almaz.",
 "Turn on Experimental to write one anyway.": "Yine de yazmak için Deneysel seçeneğini açın.",
 "No trunk added, the game gives these models none:": "Bagaj eklenmedi, oyun bu modellere bagaj vermiyor:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "Kaldırılacak garajları işaretleyin, ardından sayfanın altındaki Düzenlemeleri kaydet’i seçin."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Kaldırılacak garajları işaretleyin, ardından sayfanın altındaki Düzenlemeleri kaydet’i seçin.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "Bu araç için seçtiğiniz yer artık boş değil: şimdi orayı başka bir araç ya da başka bir değişiklik kullanıyor. Bu yüzden araç, yukarıda gösterilen ilk boş yere taşındı. İsterseniz başka bir yer seçin.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "Bu aracın parçalarını değiştirmek için Garaj sekmesinin en üstünde Deneysel’i açın.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "Sürüm aracı oyunun teslim ettiği haliyle gelir, bu yüzden parçaları burada değiştirilemez.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "Öne çıkan araç kendi parçalarıyla gelir, bu yüzden parçaları burada değiştirilemez.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "Yeni araç kayıt dosyanıza girdikten sonra yükseltilebilir ve Car Editor Studio’da değiştirilebilir. Önce düzenlemeleri kaydedin: Save Garage bu değişiklikleri aracın kaydına yazar ve yeni araç kaydını ancak kaydedildiğinde alır."
 }

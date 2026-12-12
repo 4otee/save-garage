@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "De game geeft dit model geen kofferbak: de bestanden hebben er geen voor, net als bij motoren, boten en vliegtuigen. Een kofferbak die hier wordt geschreven houdt in de game niets vast.",
 "Turn on Experimental to write one anyway.": "Zet Experimenteel aan om er toch een te schrijven.",
 "No trunk added, the game gives these models none:": "Geen kofferbak toegevoegd, de game geeft deze modellen er geen:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "Vink de garages aan die je wilt verwijderen en kies dan onderaan de pagina Wijzigingen opslaan."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Vink de garages aan die je wilt verwijderen en kies dan onderaan de pagina Wijzigingen opslaan.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "De plek die je voor deze auto koos is niet meer vrij: een andere auto of wijziging neemt hem nu in. Daarom is hij naar de eerste vrije plek verplaatst, hierboven te zien. Kies een andere plek als je wilt.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "Zet Experimenteel aan bovenaan het tabblad Garage om de onderdelen van deze auto te wijzigen.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "Een editie-auto komt zoals het spel hem levert, dus zijn onderdelen zijn hier niet te wijzigen.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "Een standout-voertuig komt met zijn eigen onderdelen, dus die zijn hier niet te wijzigen.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "De nieuwe auto kan worden geüpgraded, en gewijzigd in de Car Editor Studio, zodra hij in je save staat. Sla eerst de wijzigingen op: Save Garage schrijft die wijzigingen in het record van de auto, en de nieuwe auto krijgt dat pas bij het opslaan."
 }

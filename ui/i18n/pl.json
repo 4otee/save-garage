@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Gra nie daje temu modelowi bagażnika: jej pliki nie mają go dla niego, tak jak dla motocykli, łodzi i samolotów. Bagażnik zapisany tutaj nic w grze nie pomieści.",
 "Turn on Experimental to write one anyway.": "Włącz Eksperymentalne, aby mimo to go zapisać.",
 "No trunk added, the game gives these models none:": "Nie dodano bagażnika, gra nie daje go tym modelom:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "Zaznacz garaże do usunięcia, a potem wybierz Zapisz zmiany na dole strony."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Zaznacz garaże do usunięcia, a potem wybierz Zapisz zmiany na dole strony.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "Miejsce wybrane dla tego samochodu nie jest już wolne: zajmuje je teraz inny samochód lub inna zmiana. Dlatego samochód trafił na pierwsze wolne miejsce, pokazane wyżej. Wybierz inne miejsce, jeśli chcesz.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "Włącz Eksperymentalne u góry karty Garaż, aby zmienić części tego samochodu.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "Samochód z edycji przychodzi taki, jakim dostarcza go gra, więc nie można tu zmienić jego części.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "Pojazd standout ma własne części, więc nie można ich tu zmienić.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "Nowy samochód można ulepszyć i zmienić w Car Editor Studio, gdy będzie już w twoim zapisie. Najpierw zapisz zmiany: Save Garage wpisuje takie zmiany do rekordu samochodu, a nowy samochód dostaje go dopiero przy zapisie."
 }

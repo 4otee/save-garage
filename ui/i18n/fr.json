@@ -4508,7 +4508,7 @@
 "Amber": "Orange",
 "Steady (no flashing)": "Fixe (sans clignoter)",
 "Siren sound": "Son de sirène",
-"Off": "Aucun",
+"Off": "Désactivé",
 "Wail": "Wail",
 "Yelp": "Yelp",
 "Swaps the police car’s roof light bar for another one the game’s police cars use. Not tested on a PS5: on a car whose own police versions use another bar, the game may show it oddly.": "Remplace la rampe lumineuse de la voiture de police par une autre qu’utilisent les voitures de police du jeu. Pas testé sur une PS5 : sur une voiture dont les versions police ont une autre rampe, le jeu peut l’afficher bizarrement.",
@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Le jeu ne donne pas de coffre à ce modèle : ses fichiers n’en ont aucun pour lui, comme pour les motos, les bateaux et les avions. Un coffre écrit ici ne contient rien dans le jeu.",
 "Turn on Experimental to write one anyway.": "Activez Expérimental pour en écrire un quand même.",
 "No trunk added, the game gives these models none:": "Aucun coffre ajouté, le jeu n’en donne pas à ces modèles :",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "Coche les garages à retirer, puis choisis Enregistrer les modifications en bas de la page."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Coche les garages à retirer, puis choisis Enregistrer les modifications en bas de la page.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "La place choisie pour cette voiture n’est plus libre : une autre voiture ou un autre changement la prend maintenant. Elle a donc été déplacée à la première place libre, indiquée ci-dessus. Choisis une autre place si tu veux.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "Active Expérimental en haut de l’onglet Garage pour changer les pièces de cette voiture.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "Une voiture d’édition arrive telle que le jeu la livre, donc ses pièces ne peuvent pas être changées ici.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "Un véhicule standout arrive avec ses propres pièces, donc elles ne peuvent pas être changées ici.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "La nouvelle voiture pourra être améliorée, et modifiée dans le Car Editor Studio, une fois dans ta sauvegarde. Enregistre d’abord les modifications : Save Garage écrit ces changements dans la fiche de la voiture, que la nouvelle voiture ne reçoit qu’à l’enregistrement."
 }

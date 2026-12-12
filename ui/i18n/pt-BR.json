@@ -9792,5 +9792,10 @@
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "O jogo não dá porta-malas a este modelo: os arquivos dele não têm nenhum, como acontece com motos, barcos e aeronaves. Um porta-malas gravado aqui não guarda nada no jogo.",
 "Turn on Experimental to write one anyway.": "Ative Experimental para gravar um mesmo assim.",
 "No trunk added, the game gives these models none:": "Nenhum porta-malas adicionado, o jogo não dá um a estes modelos:",
-"Tick the garages to remove, then select Save edits at the bottom of the page.": "Marque as garagens que quer remover e depois escolha Salvar edições no fim da página."
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Marque as garagens que quer remover e depois escolha Salvar edições no fim da página.",
+"The spot you picked for this car isn’t free any more: another car or change now takes it. So it moved to the first free spot, shown above. Pick another spot if you want.": "A vaga que você escolheu para este carro não está mais livre: outro carro ou outra alteração ocupa ela agora. Por isso ele foi para a primeira vaga livre, mostrada acima. Escolha outra vaga se quiser.",
+"Turn on Experimental at the top of the Garage tab to change this car’s parts.": "Ative Experimental no topo da aba Garagem para trocar as peças deste carro.",
+"An edition car comes as the game delivers it, so its parts can’t be changed here.": "Um carro de edição vem como o jogo o entrega, então as peças dele não podem ser trocadas aqui.",
+"A Standout Vehicle comes with its own parts, so they can’t be changed here.": "Um veículo de destaque vem com as próprias peças, então elas não podem ser trocadas aqui.",
+"The new car can be upgraded, and changed in the Car Editor Studio, once it is in your save. Save edits first: Save Garage writes those changes into the car’s record, which the new car only gets when it is saved.": "O carro novo pode receber melhorias, e ser alterado no Car Editor Studio, quando estiver no seu save. Salve as alterações primeiro: o Save Garage grava essas mudanças no registro do carro, e o carro novo só recebe o registro ao salvar."
 }
