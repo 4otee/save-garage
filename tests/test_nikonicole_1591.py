@@ -22,10 +22,12 @@ import unittest
 import zipfile
 
 import synth  # noqa: F401  (puts engine on sys.path)
+import barber as BB
 import charlooks as L
 import charlooksdata as C
 import charlooksworn as CW
 import featurelib as fl
+import money
 import player as P
 import test_beardfix_158 as BF
 import test_jasonlook_159 as JL
@@ -305,8 +307,23 @@ class AgainstTheSave(unittest.TestCase):
                 self.assertEqual(ptr, rptr, (who, name))
                 if who == 'jason':
                     self.assertEqual(JL.rows(out), JL.rows(b), name)               # the barber rows as they were
-                back, _ = go(out, who, restore=L.read(b)['characters'][who]['own'])
-                self.assertEqual(back, b, (who, name))
+                back, blog = go(out, who, restore=L.read(b)['characters'][who]['own'])
+                want = b
+                if name == 'zip SARC0002':
+                    # 1.60.0 (piercings-160, test_piercings_160): this base is a Story hairstyles write of Chapter 2
+                    # waves a187dec1 beside her barber row 1b4dbfc8 (a hairstyle row next to hair the barber doesn't
+                    # sell: the piercings and the ponytail), so Put back leaves that row out. The only difference
+                    # from the base is that row and its Items entry, taken out by the Remove write (cut_style).
+                    s = fl.Save(b)
+                    t, kept, _ = BB.cut_style(s.text(money.SEC_INV), who)
+                    self.assertEqual(kept['item'], '1b4dbfc8')
+                    s.set_text(money.SEC_INV, t)
+                    want = s.build()
+                    self.assertNotEqual(want, b)
+                    self.assertEqual((blog[0]['styleRow'], blog[0]['styleItem']), ('left', '1b4dbfc8'), (who, name))
+                else:                                   # its row names the hair she wears: the row comes back
+                    self.assertEqual(blog[0].get('styleRow'), 'back', (who, name))
+                self.assertEqual(back, want, (who, name))
         print('\nNiko Bellic and Nicole against the community save, what still differs:\n  ' + '\n  '.join(report))
 
 
