@@ -18777,9 +18777,12 @@
     }
     for (const [slot, part] of Object.entries(gePicks(file, car))) {
       const cat = parseInt(joaat(slot), 16) >>> 0;
-      const at = list.findIndex(w => d.optCat.get(w) === cat);
+      // A shared lamp tint can be missing from the model's categories. Replace its saved word in the preview too.
+      const saved = Object.values(ST_LIGHT_SLOT).includes(slot) ? parseInt(car.v?.mods?.slots?.[slot]?.part, 16) : null;
+      const matches = w => d.optCat.get(w) === cat || w === saved;
+      const at = list.findIndex(matches);
       const put = part != null ? parseInt(part, 16) >>> 0 : fac[String(cat)] != null ? Number(fac[String(cat)]) >>> 0 : null;
-      for (let k = list.length - 1; k >= 0; k--) if (d.optCat.get(list[k]) === cat) list.splice(k, 1);
+      for (let k = list.length - 1; k >= 0; k--) if (matches(list[k])) list.splice(k, 1);
       if (put != null) list.splice(at >= 0 ? at : list.length, 0, put);
     }
     return list;
@@ -19610,7 +19613,8 @@
     const writes = pmWrites(s.file, car);
     const rail = stViewTab() + ST_CATS_HQ.map(([k, label, icon]) => `<button type="button" class="st-rail-b${ST.cat === k ? ' is-on' : ''}" data-act="st-cat" data-cat="${k}" aria-pressed="${ST.cat === k}">
         <span class="st-rail-ic">${ic(icon)}</span><span class="st-rail-t">${esc(T(label === 'Lights & windows' ? 'Lights' : label))}</span>${nCat(k) ? `<span class="st-dot">${nCat(k)}</span>` : ''}</button>`).join('');
-    const row = sl => `<button type="button" class="st-row${info.changed(sl) ? ' is-changed' : ''}" data-act="st-open" data-slot="${esc(sl.slot)}">
+    const row = sl => `<button type="button" class="st-row${info.changed(sl) ? ' is-changed' : ''}" data-act="st-open" data-slot="${esc(sl.slot)}"
+        ${car.v?.mods?.slots?.[sl.slot]?.locked ? `disabled title="${esc(T(ERR.save_mod_slot_locked))}"` : ''}>
         <span class="st-row-n">${esc(T(geSlotLabel(sl)))}${info.changed(sl) ? '<span class="st-mark" aria-label="Changed"></span>' : ''}</span>
         <span class="st-row-v" data-no-i18n>${esc(info.name(sl, info.cur(sl)))}</span>${ic('chevron-right')}</button>`;
     let panel;
@@ -19703,7 +19707,8 @@
         paint: CH && MMHQ.game?.paint ? stPaintUi(s, car, CH) + stDoorUi(s, car, CH) + stLivUi(s, car, hq, X) : (sw.length ? `<h4 class="st-gh">${esc(T('Body paint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4>${CH ? `<p class="st-note">${esc(T('Where the save keeps the body colour isn’t known yet, so this colours the 3D only. The car starts in its factory colours.'))}</p>` : ''}<div class="st-sw">${sw.map((c, i) => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(allSw ? MMHQ.colours[i]?.name || c : c)}" title="${esc(allSw ? MMHQ.colours[i]?.name || c : c)}"></button>`).join('')}</div>` : ''),
         wheels: CH ? stFitUiHq(s, car, CH, X) : '',
         presets: stPreUiHq(s, car, hq, CH, X),
-        lights: CH && MMHQ.game?.tint ? stLightUi(s, car, CH) : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`,
+        lights: (CH ? stLightUi(s, car, CH, row) : '') +
+          (CH && MMHQ.game?.tint ? '' : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`),
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
       }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '');
@@ -20410,13 +20415,17 @@
     }
     pmDropEmpty(s.file, car); gaTidy(s.file);
   }
-  function stLightUi(s, car, M) {
-    const G = MMHQ.game, own = new Set(M.cats.map(x => x.lk).filter(Boolean));     // the car's own lists of a kind (the indicator tints) stay the one place for it
-    // 1.60.0: a tint the Mod shop has a slot for on this car (Headlight tint, Tail light tint) is picked there, in the
-    // Lights group, and written the way the Mod shop writes it; this row would write the same word another way
-    const shop = new Set((geSlots(s.file, car.model) || []).map(sl => sl.slot));
+  function stLightUi(s, car, M, shopRow) {
+    const G = MMHQ.game, own = new Set(M.cats.map(x => x.lk).filter(Boolean));
+    const shop = new Map((geSlots(s.file, car.model) || []).map(sl => [sl.slot, sl]));
     const row = ([k, label]) => {
-      if (own.has(k) || (k === 'hb' && !stBulbFits(M)) || (ST_LIGHT_SLOT[k] && shop.has(ST_LIGHT_SLOT[k]))) return '';
+      if (own.has(k) || (k === 'hb' && !stBulbFits(M))) return '';
+      // When the model omits a lamp category, show the Mod shop's own picker here, even on packs without game.json.
+      if (ST_LIGHT_SLOT[k] && shop.has(ST_LIGHT_SLOT[k])) {
+        const sl = shop.get(ST_LIGHT_SLOT[k]);
+        return M.cats.some(x => x.slot?.slot === sl.slot) ? '' : shopRow({...sl, label});
+      }
+      if (!G?.tint) return '';
       const now = stLightNow(s, car, M, k), o = now && now.w != null ? stLightOpts(k).find(x => x[0] === now.w) : null;
       let val = o ? `${o[2] ? `<span class="st-swd" style="--sw:#${esc(o[2])}"></span>` : ''}${esc(T(o[1]))}` : esc(T(stLightNone(k)));
       if (!o && 'ABC'.includes(k[1]) && k[0] === 'g') {            // not set by itself: what the tint set gives it
@@ -20429,7 +20438,7 @@
     };
     return ST_LIGHT.map(([head, note, rows]) => { const body = rows.map(row).join('');
       return body ? `<h4 class="st-gh">${PM_BADGE} ${esc(T(head))} <span class="st-only">${esc(T('Experimental'))}</span></h4><p class="st-note">${esc(T(note))}</p>${body}` : ''; }).join('')
-      + `<p class="st-note">${esc(T('Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.'))}</p>`;
+      + (G?.tint ? `<p class="st-note">${esc(T('Written as the game keeps them: one word in the car’s record. Only the headlight and tail light tints have been seen in a save so far, so keep a backup.'))}</p>` : '');
   }
   function stLightList(s, car, M) {
     const k = ST.light, grp = [...ST_LIGHT, ST_PAINT_GRP, ST_DOOR_GRP].find(g => g[2].some(r => r[0] === k)), row = grp[2].find(r => r[0] === k);
