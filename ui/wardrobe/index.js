@@ -611,6 +611,19 @@ async function setWho(ctx, who) {
   ctx.browse.refresh();
 }
 
+// 1.60.0 (editpremade): the page's Change it in the Outfit editor on a saved outfit (a ready-made one such as SWAT too)
+// while the preview is on: host.takeEdit() hands that outfit over once ({who, slot, label, flag, allowUnwritten, kits}),
+// and it becomes the character's draft in that same outfit slot (one undo step), so Write to save puts the changes
+// back where the outfit is. Its costume pieces stay allowed there (engine outfiteditor.py KEPT PIECES).
+async function openEdit(ctx) {
+  let e = null;
+  try { e = ctx.host.takeEdit?.() || null; } catch { e = null; }
+  if (!e || !['lucia', 'jason'].includes(e.who) || !/^[0-9a-f]{8}$/.test(e.slot || '') || !Array.isArray(e.kits) || !e.kits.length) return false;
+  if (ctx.store.get().who !== e.who) await setWho(ctx, e.who);
+  return !!ctx.builder?.apply?.({type: 'load', who: e.who, outfit: {slot: e.slot, label: e.label, flag: e.flag, allowUnwritten: !!e.allowUnwritten,
+    pieces: e.kits.map(k => ({id: k[0], state: k[1]}))}});
+}
+
 // the sheet's grip on a phone: drag it up or down (it follows the finger, then settles on the nearest height), or press
 // it (and arrow keys on it) to step through the heights
 function gripHandlers(ctx, grip) {
@@ -790,6 +803,7 @@ export async function mount(root, host = {}) {
   syncBar(ctx);
   drawFooter(ctx);
   debugHook(ctx, me);
+  await openEdit(ctx);
   return {ctx, update, unmount};
 }
 
@@ -830,6 +844,7 @@ export function update() {
   const cd = q(ctx, '[data-wdx-chars-dlg]');
   if (cd?.open) drawChars(ctx);
   ctx.bus.emit('host:update', {});
+  openEdit(ctx).catch(() => {});
 }
 
 export function unmount() {
