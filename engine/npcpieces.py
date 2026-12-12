@@ -13,7 +13,10 @@ WHY (GitHub #312, Hasta187, PS5, 12 Dec 2026)
 WHAT IS KNOWN ABOUT SUCH PIECES
   * They are no catalogue item (items.ITEMS): the shops don't sell them and the player can't own them
     (charlooks.slot_wearable is False, research/npcreskin/01-decode.md "none (NPC-only)").
-  * Worn: 0x9300B144 showed on Jason on a PS5 (CONFIRMED). That is one piece; the others are untested.
+  * Worn: 0x9300B144 showed on Jason on a PS5 (CONFIRMED). The same gilet model (giletbiker_mr1_001) in six other NPC
+    outfits, 0x4C172372, 0xB709688D, 0x42450FCE, 0x2ED148D2, 0x3DA3521C and 0xE22A2F81, showed nothing on Jason on a
+    PS5 (Hasta187, GitHub #312, "nothing appears"): NOT_SHOWN keeps them out of CONFIRMED. Nothing on the page reads it
+    yet; it records the result so a code isn't marked confirmed again by mistake. The other pieces are untested.
   * In a saved outfit slot: Hasta187's gilet went in through the Outfit editor's "Add a piece by its code", mixed with
     Jason's own clothes, and showed in the game. Jason's Finalchapter boss and guard outfits, made only of NPC pieces and
     put into free saved-outfit slots by NPC swap, came out as empty slots on a PS5 (GitHub #312, 1.59.3; charlooks.py
@@ -37,6 +40,15 @@ FIT = {'fr1': 'lucia', 'mr1': 'jason'}
 # NPC pieces a player has shown worn in the game: id -> (platform, where it was reported). Only reports, never guessed.
 CONFIRMED = {
     '9300b144': ('PS5', 'GitHub #312'),         # Hasta187, 12 Dec 2026: the Delights Bouncer's biker gilet on Jason
+}
+# NPC pieces a player tested worn and that showed nothing: id -> (platform, where it was reported). Never in CONFIRMED.
+NOT_SHOWN = {
+    '4c172372': ('PS5', 'GitHub #312'),         # Hasta187, Dec 2026: giletbiker_mr1_001, Finalchapter (M)
+    'b709688d': ('PS5', 'GitHub #312'),         # Finalchapter - guard (M)
+    '42450fce': ('PS5', 'GitHub #312'),         # Finalchapter - boss (M)
+    '2ed148d2': ('PS5', 'GitHub #312'),         # Tattoo Patron AB (M)
+    '3da3521c': ('PS5', 'GitHub #312'),         # Tattoo Par Lour Casual OB (M)
+    'e22a2f81': ('PS5', 'GitHub #312'),         # Genpop Patriots Casual (M)
 }
 MAX_BY = 12
 

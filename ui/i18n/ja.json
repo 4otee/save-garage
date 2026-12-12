@@ -9784,5 +9784,6 @@
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "次回は、データ転送でユーザーデータだけにチェックを入れ、本体設定はチェックしないでください。",
 "No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "その後ゲームの音が出ない場合は、PS5で 設定 → サウンド → 音声出力 を開き、ヘッドホンへの出力 を すべての音声 にしてください。",
 "Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Priorityキーをお持ちですか？Save Garageに入力する必要はありません。PriorityはGarlicSavesアカウントに付いているので、そのアカウントでサインインするだけで使えます。",
-"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "達成率の項目でストーリーが進んだり、ミッションが飛ばされたりはしません。ストーリー進行はそのままです。"
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "達成率の項目でストーリーが進んだり、ミッションが飛ばされたりはしません。ストーリー進行はそのままです。",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "削除するガレージにチェックを入れ、ページ下部の「編集を保存」を選んでください。"
 }
