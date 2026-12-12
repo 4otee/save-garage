@@ -27,7 +27,8 @@ WYMAN_DONE = {k: (1795833664, K.DONE) for k in K.WYMAN.values()}
 
 
 def done_save(unique=None, **kw):
-    return base.save(unique={**WYMAN_DONE, **(unique or {})}, story_pct=100.0, **kw)
+    # 1.60.0 (collectibles2 KENTON'S MISSIONS): Kenton's two missions played, as in the 100% reference saves
+    return base.save(unique={**WYMAN_DONE, **(unique or {})}, story_pct=100.0, records=base.KENTON_DONE, **kw)
 
 
 def entries(b, table, keys):
@@ -135,7 +136,7 @@ class Members(unittest.TestCase):
 
     def test_kenton_keeps_a_returned_treasure_and_never_writes_money(self):
         have = {K.KENTON_TREASURES[0]: (1795601973, K.RETURNED)}
-        out, log = K.apply(base.save(unique=have), {'categories': ['kenton'], 'experimental': ['kenton']})
+        out, log = K.apply(base.save(unique=have, records=base.KENTON_DONE), {'categories': ['kenton'], 'experimental': ['kenton']})
         self.assertEqual(entries(out, 'U', K.KENTON_TREASURES[:1]), [(1795601973, K.RETURNED)])
         self.assertEqual(next(x for x in log if x.get('what') == 'kenton')['marked'], 29 + 4)
         self.assertEqual(synth.stats_of(out).value('lifetimemoneyearned', 'soldkentontreasures'), 0)

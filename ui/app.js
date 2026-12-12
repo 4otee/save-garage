@@ -387,6 +387,7 @@
     save_unknown_card_set: 'A card set in the edit isn’t one Save Garage knows. Reload the page and try again.',
     save_unproven_format: 'This save’s collectibles are in a layout no tested save has, so they are left as they are.',
     save_mission_scans: 'Left out for now. These collectibles include the wrecks Wyman’s Classic Car Collection waits for, and the save doesn’t say which ones they are, so marking them all can leave that mission stuck. Offered once the story is complete and all five of Wyman’s cars are collected.',
+    save_kenton_missions: 'Left out for now. Kenton’s treasures are only marked once Treasure Hunter - Rivals and Maritime Disputes are done: marked before them, the treasures don’t appear at their wrecks and his missions can get stuck.',
     save_counter_only_required: 'Only the counter can be set for this part in this save. Reload the page and try again.',
     save_not_reofferable: 'No known edit brings that missed event back, so it is left as it is.',
     save_post_missing: 'This save is from before that event, so there is nothing to offer again.',
@@ -23373,7 +23374,8 @@
     const repair = [...new Set(more && 'repair' in more ? more.repair : old.repair || [])];
     const exp = cur.filter(k => EXP_PICK.includes(k)).concat(sets ? ['cardsets'] : [], repair.includes('wyman_shells') ? ['wymanshells'] : [],
       repair.includes('hideout_watches') ? ['hideoutwatches'] : [], repair.includes('cards_back') ? ['cardsback'] : [],
-      repair.includes('magazine_styles_unlock') ? ['magstyleunlock'] : [], repair.includes('magazine_styles_back') ? ['magstylesback'] : []);
+      repair.includes('magazine_styles_unlock') ? ['magstyleunlock'] : [], repair.includes('magazine_styles_back') ? ['magstylesback'] : [],
+      repair.includes('kenton_back') ? ['kentonback'] : []);
     const give = sets || (o.give && cur.includes('cards')) || repair.includes('card_items');
     if (!cur.length && !repair.length) { delete d.collectibles; return; }
     d.collectibles = {categories: cur, card_items: sets || o.give ? 'give' : 'skip', watch_items: 'skip', ...(give ? {card_character: o.who} : {}),
@@ -23467,7 +23469,7 @@
     if (!(file in S.compExp)) S.compExp[file] = !!compExpKept()[file];
     const c = S.drafts[file]?.completion;
     return S.compExp[file] || !!S.stuntTick?.[file]?.size || !!(c?.sidemissions?.experimental || c?.gangs?.experimental || c?.encounters?.experimental || c?.activities2?.experimental
-      || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback'].includes(x)));
+      || c?.collectibles?.experimental?.some(x => ['cardsets', 'wymanshells', 'hideoutwatches', 'cardsback', 'magstyleunlock', 'magstylesback', 'kentonback'].includes(x)));
   }
   function compExpSet(file, on) {
     S.compExp[file] = on;
@@ -23708,11 +23710,23 @@
       </div>`;
   }
 
+  // 1.60.0 (collectibles2 KENTON'S MISSIONS; Discord, .trepidation): Kenton's treasures wait for his two missions. Marked
+  // before them, the treasures don't spawn at their wrecks and the strand waits for returns that can't come
+  function kentonProblem(file) {
+    const cat = (S.comp[file]?.collectibles?.categories || []).find(c => c.key === 'kenton') || {};
+    const wait = cat.kentonGate?.waitingFor || [];
+    if (wait.includes('records')) return cp3Problem(esc(ERR.save_kenton_missions), esc('This save’s mission records can’t be read, so it can’t be told whether Kenton’s missions are done.'));
+    const fix = wait.includes('rival') && wait.includes('plane') ? 'Bring the treasures back to Kenton in the game until Treasure Hunter - Rivals and Maritime Disputes are done, then download the save again.'
+      : wait.includes('rival') ? 'Play on until Treasure Hunter - Rivals is done, then download the save again.'
+      : 'Play on until Maritime Disputes, Kenton’s last mission, is done, then download the save again.';
+    return cp3Problem(esc('Kenton’s missions move on when you bring each wreck’s treasures back to his shop. Marked found now, the treasures don’t appear at their wrecks and his missions can get stuck.'), esc(fix));
+  }
   // a line held back on this save (collectibles2 scan_gate / GATE_NEEDS): the 146 scan family (underwater + WAiNK)
   // waits for the story alone; the unnamed collectibles also wait for the five Wyman cars (the shells live among
   // them). What is wrong, and what the save still waits for.
   function heldProblem(file, key) {
     const code = lineHeld(file, key), p = LINE_PICK[key];
+    if (code === 'kenton_missions') return kentonProblem(file);
     if (code !== 'mission_scans') return cp3Problem(esc(ERR['save_' + code] || ERR.save_layout_changed), '');
     const cat = (S.comp[file]?.collectibles?.categories || []).find(c => c.key === p?.[1]) || {};
     const g = cat.scanGate || {}, wait = g.waitingFor || [], cars = Object.values(g.wymanCars || {}).filter(Boolean).length;
@@ -23725,6 +23739,11 @@
     return cp3Problem(esc(why), esc(fix));
   }
 
+  // a line only part of which can be done here: why, where the save says (the magazines' unidentified books and comics)
+  function linePartial(file, key) {
+    const m = key === 'magazines' && (S.comp[file]?.collectibles?.categories || []).find(c => c.key === 'magazines');
+    return m?.notIdentified ? magUnknown(m) : 'Only part of this can be done here.';
+  }
   function lineRow(s, l, a, v) {
     const money = l.of != null && l.of >= 1000;
     const fmt = (v, of) => of == null ? (typeof v === 'number' ? nf2.format(v) + '%' : '') : money ? `$${nf.format(v)} of $${nf.format(of)}` : `${nf.format(v)} of ${nf.format(of)}`;
@@ -23756,7 +23775,7 @@
     const pctNow = Math.max(0, Math.min(100, l.percent ?? 0)), pctAfter = moved ? Math.max(0, Math.min(100, a.percent ?? 0)) : pctNow;
     const name = sentence(l.label), state = full ? 'done' : 'left';
     return `<li class="cp3-line${picked ? ' is-picked' : ''}${full ? ' is-done' : ''}" data-cp3-name="${esc(name.toLowerCase())}" data-cp3-state="${state}"${v && !cp3Shown(v, name.toLowerCase(), state) ? ' hidden' : ''}>
-        <div class="cp3-line-main"><span class="cp3-line-name">${esc(name)}</span>${l.grade === 'partial' ? '<small>Only part of this can be done here.</small>' : ''}
+        <div class="cp3-line-main"><span class="cp3-line-name">${esc(name)}</span>${l.grade === 'partial' ? `<small>${esc(linePartial(s.file, l.key))}</small>` : ''}
           <span class="mini" aria-hidden="true"><span style="width:${pctNow}%"></span>${pctAfter > pctNow ? `<span class="add" style="inset-inline-start:${pctNow}%;width:${pctAfter - pctNow}%"></span>` : ''}</span>
           <span class="cp3-line-meta"><span class="num">${fmt(l.value, l.of)}</span>${moved ? `<small class="after">${fmt(a.value, a.of)} after</small>` : ''}<small class="cp3-worth">Worth ${l.weight}%</small>${itemsChip(l)}</span></div>
         <div class="cp3-line-act">${act}${notYet}</div>${hint}${prob}</li>`;
@@ -24370,7 +24389,8 @@
     const sfOk = (sf?.fixes || []).some(f => f.canFix), sfPick = Object.values(d.storyFixes || {}).some(Boolean);
     const rep = d.collectibles?.repair || [], hwKeys = (C.collectibles?.repairs?.hideoutWatches?.stuck || []).length;
     const hwPick = !!(d.hideoutWatches?.locations?.length || Object.values(d.hideoutWatches?.watches || {}).some(x => x?.length)) || rep.includes('hideout_watches');
-    const ceOk = !!(C.collectibles?.repairs?.wymanShells?.swept || []).length, cePick = d.collectibles?.cards === 'sets_but_one' || rep.includes('wyman_shells') || rep.includes('cards_back');
+    const ceOk = !!(C.collectibles?.repairs?.wymanShells?.swept || []).length || !!(C.collectibles?.repairs?.kentonBack?.swept || []).length;
+    const cePick = d.collectibles?.cards === 'sets_but_one' || rep.includes('wyman_shells') || rep.includes('cards_back') || rep.includes('kenton_back');
     const cbOk = !!(C.collectibles?.repairs?.cardsBack?.ready || []).length;
     const ms = C.collectibles?.repairs?.magazineStyles, msPick = rep.includes('magazine_styles_unlock') || rep.includes('magazine_styles_back');
     const msOk = !!(ms?.toUnlock || Object.keys(ms?.swept || {}).length);
@@ -24537,10 +24557,13 @@
     return comp + disc + chal + gymBox + med + robberyParts(s) + activityParts(s) + collectibleParts(s);
   }
 
+  // 1.60.0 (collectibles2 BOOKS AND COMICS; Discord, red.john666: 25 of 30): which of the line's entries can't be marked
+  // here and why, on the magazines pick and on the checklist line
+  const magUnknown = c => `${nf.format(c.notIdentified)} of the game’s ${nf.format(c.gameTotal)} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches ${nf.format(c.needed)} with the book swaps under Experimental, or with ones you found in the game.`;
   // collectibles: the proven kinds, the experimental ones (no save has one to copy), and the ones that can't be written yet
   const COLL = {
     cards: ['Collectible cards', c => `All ${c.entries} cards in their 18 sets (the checklist needs 15); ${c.found} found in this save.${c.turnedIn ? ` ${c.turnedIn === 1 ? '1 card turned in.' : `${nf.format(c.turnedIn)} cards turned in.`}` : ''} Marking them found fills the checklist line. In the game every card you pick up also goes in a pocket, and a card that isn’t in a pocket stays on the map and doesn’t count toward Don’t Touch My Deck (on a PS5 it stayed at 0 of 3). Tick “Put the cards in a pocket” below to give each card its card item too.`],
-    magazines: ['Magazines, books and comics', c => `The ${c.entries} identified so far; ${c.found} found. They count toward MAGAZINES, BOOKS & COMICS (${c.line?.value ?? '?'} of ${c.line?.of ?? 30}).`],
+    magazines: ['Magazines, books and comics', c => `<span>The ${c.entries} identified so far; ${c.found} found. They count toward MAGAZINES, BOOKS & COMICS (${c.line?.value ?? '?'} of ${c.line?.of ?? 30}).</span>${c.notIdentified ? ` <span>${magUnknown(c)}</span>` : ''}`],
     watches: ['Luxury watches', c => `All ${c.entries} watches, which count as discovered styles (${c.line?.value ?? '?'} of ${c.line?.of ?? 70}); ${c.found} found. The watches themselves aren’t added to the wardrobe.${c.hideoutHeld === 1 ? ' 1 watch is left out: it is loot in a gang hideout you haven’t cleared, and a hideout only counts when you pick its watch up there.' : c.hideoutHeld ? ` ${nf.format(c.hideoutHeld)} watches are left out: they are loot in gang hideouts you haven’t cleared, and a hideout only counts when you pick its watch up there.` : ''}`],
     bookswaps: ['Book swaps (experimental)', c => `${c.entries} library book swaps that count toward magazines, books and comics. No save has one yet, so how the game records it is a best guess. Tested on a PS5: the game counts them.`],
     magazinestyles: ['Magazine styles (experimental)', c => `${c.entries} tattoos, make-up looks and hairstyles from magazines that count as discovered styles. Tested on a PS5: the game counts them. Once all the hairstyle or make-up magazines are marked, their styles are unlocked in the salon and barbers too. The magazine tattoos aren’t unlocked: which tattoos each magazine gives isn’t known yet. To get them, put the tattoo scans back under Experiments and scan them in the game.`],
@@ -24628,7 +24651,16 @@
         <span class="help">Experimental and not tested on a PS5: if Wyman’s texts have already moved on to the next car, he may not count these shells again, and the wrecks may not come back. Keep a copy of your save.</span></div>
       <div class="inputs">${!swept.length ? '' : !exp ? off : rep.includes('wyman_shells') ? '<span class="note">Will be undone. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="wyman_shells">Undo</button>'
         : '<button class="btn small" data-act="coll-repair" data-value="wyman_shells">Undo the shells</button>'}</div></div>`;
-    return `<div class="group"><div class="fields">${cardsBackField(s, cards, exp, off)}${setsField}${shellField}</div></div>`;
+    // 1.60.0 (collectibles2 KENTON'S MISSIONS): the treasures a bulk edit marked, back at their wrecks while his missions wait
+    const kb = C.repairs?.kentonBack || {}, kn = kb.treasures || 0, kOn = (kb.swept || []).length > 0;
+    const kentonField = `<div class="field"><div class="name">Undo a sweep of Kenton’s treasures ${riskTag('experimental')}
+        <span class="help">Kenton’s missions move on when you bring each wreck’s treasures back to his shop. A bulk edit that marked them all found means they don’t appear at the wrecks any more, so Treasure Hunter - Rivals and Maritime Disputes can’t start.</span>
+        <span class="help">${kOn ? `${kn === 1 ? '1 of Kenton’s 30 treasures is' : `${nf.format(kn)} of Kenton’s 30 treasures are`} marked by a bulk edit while his missions wait. This puts them back to not found, with any N.S. del Ocio doubloon pickup the edit marked, and lowers Kenton sets completed to what the treasures still found count for. Treasures you brought back yourself keep their own time and stay as they are.`
+          : 'No Kenton treasure in this save was marked by a bulk edit while his missions wait, so there is nothing to undo.'}</span>
+        <span class="help">Experimental and not tested on a PS5: whether the treasures appear at their wrecks again and Kenton takes them hasn’t been seen yet. Keep a copy of your save.</span></div>
+      <div class="inputs">${!kOn ? '' : !exp ? off : rep.includes('kenton_back') ? '<span class="note">Will be undone. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="kenton_back">Undo</button>'
+        : '<button class="btn small" data-act="coll-repair" data-value="kenton_back">Put the treasures back</button>'}</div></div>`;
+    return `<div class="group"><div class="fields">${cardsBackField(s, cards, exp, off)}${setsField}${shellField}${kentonField}</div></div>`;
   }
   // 1.57.0 (collectibles2 MAGAZINE STYLES, magstyleunlocks.py; Discord, kzrentv): the magazine styles' store unlocks a
   // 1.56.0 pick never wrote (Apply again), and the bulk-marked magazine scans back to not scanned, ticked per group
@@ -24705,6 +24737,7 @@
       rep.includes('card_items') && {label: `Cards found but not in a pocket, put in a pocket (${who})`, value: '', newValue: 'given'},
       rep.includes('wyman_shells') && {label: 'Wyman’s shells marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
       rep.includes('hideout_watches') && {label: 'Hideout watches marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
+      rep.includes('kenton_back') && {label: 'Kenton’s treasures marked found by a bulk edit (experimental)', value: '', newValue: 'not found'},
       rep.includes('cards_back') && {label: `Collectible cards put back on the map: ${(c.card_sets || []).length} ${(c.card_sets || []).length === 1 ? 'set' : 'sets'} (experimental)`, value: '', newValue: 'not found'},
       rep.includes('magazine_styles_unlock') && {label: 'Magazine styles unlocked in the stores (experimental)', value: '', newValue: 'unlocked'},
       rep.includes('magazine_styles_back') && {label: 'Magazine scans marked by a bulk edit (experimental)', value: '', newValue: 'not scanned'}].filter(Boolean);

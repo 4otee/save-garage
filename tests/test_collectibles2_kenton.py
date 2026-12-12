@@ -12,6 +12,7 @@ import synth
 import checklist
 import collectibles2 as K
 import featurelib as fl
+import tasks
 
 ST = 'story000'
 SAVE_TIME = 1796000000
@@ -37,7 +38,18 @@ def tables(unique=None, infinite=None):
                     K.K_TURNED: col('int_array', [e[3] for e in ie])}}
 
 
-def save(sets=0, kenton_pct=0.0, unique=None, infinite=None, story_pct=0.0, extra_rows=()):
+def completion_section(ids):
+    """ScriptGameCompletion with a record per content id (signed int32 order, as the game keeps them)."""
+    s32 = lambda x: x - (1 << 32) if x & 0x80000000 else x                                       # noqa: E731
+    rows = ','.join('{"$0xea0ddfb4":{"$data":"0x%08x"},"$0x56a4ee91":2}' % i for i in sorted(ids, key=s32))
+    return ('{"$0x24d043f2":{"$0x5299e475":{"$0x45a134ec":{"$0x7ed0c5af":[%s]}}}}' % rows).encode()
+
+
+KENTON_DONE = tuple(h for _, h, _ in K.KENTON_MISSIONS)      # Treasure Hunter - Rivals and Maritime Disputes played
+
+
+def save(sets=0, kenton_pct=0.0, unique=None, infinite=None, story_pct=0.0, extra_rows=(), records=None):
+    """records: content ids for a ScriptGameCompletion section (None: the save has none, as before 1.60.0)."""
     spawn = json.dumps({K.SCRIPT_BLOCK: {'$0xec2a7ce9': {'$0x45a134ec': {'$0xdee94c27': {'$0xebeb1c7f': SAVE_TIME}}}}},
                        separators=(',', ':')).encode()
     rows = [('int32', 'numcollected', q, ST, v) for q, v in (('collectiblesetscompleted', sets), (0x3207163f, 0),
@@ -46,8 +58,10 @@ def save(sets=0, kenton_pct=0.0, unique=None, infinite=None, story_pct=0.0, extr
     rows += [('float', 'totalprogressmade', ln['qual'], ST,
               kenton_pct if ln['key'] == 'kenton' else story_pct if ln['key'] == 'story' else 0.0) for ln in checklist.LINES]
     rows += [('float', 'totalprogressmade', 0, ST, 0.0)] + list(extra_rows)
-    return synth.container([(K.SEC, synth.code_section(K.SEC, tables(unique, infinite))), (K.SPAWN, spawn),
-                            (fl.STATS, synth.stats_section(rows))])
+    secs = [(K.SEC, synth.code_section(K.SEC, tables(unique, infinite))), (K.SPAWN, spawn), (fl.STATS, synth.stats_section(rows))]
+    if records is not None:
+        secs.append((tasks.SEC_COMPLETION, completion_section(records)))
+    return synth.container(secs)
 
 
 def cat(b, key):

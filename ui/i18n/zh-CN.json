@@ -9885,5 +9885,20 @@
 "Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "在上方选择 {0}、{1}、{2}、{3} 或 {4} 个槽位，为此载具添加后备箱。",
 "Trunk left as it is, a {0}-slot trunk needs Experimental:": "后备箱保持原样，{0} 槽位的后备箱需要开启“实验性”：",
 "Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "每条路线都拿到金牌后，下次在游戏中结束射击场挑战时（失败也可以），就会获得 Hillinger M306 TMR。",
-"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "请选择整行射击场，而不是单个关卡：在每条路线都是金牌之前，单个关卡只会改变进度菜单读取的奖牌，不会改变地图上的奖牌。"
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "请选择整行射击场，而不是单个关卡：在每条路线都是金牌之前，单个关卡只会改变进度菜单读取的奖牌，不会改变地图上的奖牌。",
+"Left out for now. Kenton’s treasures are only marked once Treasure Hunter - Rivals and Maritime Disputes are done: marked before them, the treasures don’t appear at their wrecks and his missions can get stuck.": "暂时不包括。Kenton 的宝藏要等 Treasure Hunter - Rivals 和 Maritime Disputes 完成后才会标记：提前标记的话，宝藏不会出现在沉船处，他的任务可能卡住。",
+"This save’s mission records can’t be read, so it can’t be told whether Kenton’s missions are done.": "无法读取此存档的任务记录，因此无法判断 Kenton 的任务是否已完成。",
+"Bring the treasures back to Kenton in the game until Treasure Hunter - Rivals and Maritime Disputes are done, then download the save again.": "请在游戏中把宝藏带回给 Kenton，直到 Treasure Hunter - Rivals 和 Maritime Disputes 完成，然后重新下载存档。",
+"Play on until Treasure Hunter - Rivals is done, then download the save again.": "请继续游戏直到 Treasure Hunter - Rivals 完成，然后重新下载存档。",
+"Play on until Maritime Disputes, Kenton’s last mission, is done, then download the save again.": "请继续游戏直到 Kenton 的最后一个任务 Maritime Disputes 完成，然后重新下载存档。",
+"Kenton’s missions move on when you bring each wreck’s treasures back to his shop. Marked found now, the treasures don’t appear at their wrecks and his missions can get stuck.": "Kenton 的任务会在你把每艘沉船的宝藏带回他的店时推进。现在标记为已找到的话，宝藏不会出现在沉船处，他的任务可能卡住。",
+"Undo a sweep of Kenton’s treasures": "撤销对 Kenton 宝藏的批量标记",
+"Kenton’s missions move on when you bring each wreck’s treasures back to his shop. A bulk edit that marked them all found means they don’t appear at the wrecks any more, so Treasure Hunter - Rivals and Maritime Disputes can’t start.": "Kenton 的任务会在你把每艘沉船的宝藏带回他的店时推进。批量编辑把它们全部标记为已找到后，它们不会再出现在沉船处，因此 Treasure Hunter - Rivals 和 Maritime Disputes 无法开始。",
+"{0} of Kenton’s {1} treasures is marked by a bulk edit while his missions wait. This puts them back to not found, with any N.S. del Ocio doubloon pickup the edit marked, and lowers Kenton sets completed to what the treasures still found count for. Treasures you brought back yourself keep their own time and stay as they are.": "Kenton 的 {1} 件宝藏中有 {0} 件在他的任务等待期间被批量编辑标记。此操作会把它们恢复为未找到，连同编辑标记的 N.S. del Ocio 达布隆拾取，并把 Kenton 已完成的套数降到仍找到的宝藏所能支持的数量。你自己带回的宝藏保留原来的时间，保持不变。",
+"{0} of Kenton’s {1} treasures are marked by a bulk edit while his missions wait. This puts them back to not found, with any N.S. del Ocio doubloon pickup the edit marked, and lowers Kenton sets completed to what the treasures still found count for. Treasures you brought back yourself keep their own time and stay as they are.": "Kenton 的 {1} 件宝藏中有 {0} 件在他的任务等待期间被批量编辑标记。此操作会把它们恢复为未找到，连同编辑标记的 N.S. del Ocio 达布隆拾取，并把 Kenton 已完成的套数降到仍找到的宝藏所能支持的数量。你自己带回的宝藏保留原来的时间，保持不变。",
+"No Kenton treasure in this save was marked by a bulk edit while his missions wait, so there is nothing to undo.": "此存档中没有在他的任务等待期间被批量编辑标记的 Kenton 宝藏，因此没有可撤销的内容。",
+"Experimental and not tested on a PS5: whether the treasures appear at their wrecks again and Kenton takes them hasn’t been seen yet. Keep a copy of your save.": "实验性，未在 PS5 上测试：宝藏是否会重新出现在沉船处、Kenton 是否会收下，还没有确认。请保留存档副本。",
+"Put the treasures back": "放回宝藏",
+"Kenton’s treasures marked found by a bulk edit (experimental)": "被批量编辑标记为已找到的 Kenton 宝藏（实验性）",
+"{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "游戏中的 {1} 件里有 {0} 件（书或漫画）尚未识别，因此无法在这里标记。用实验性下的换书，或加上你在游戏中找到的，这一行仍能达到 {2}。"
 }
