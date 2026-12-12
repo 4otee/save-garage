@@ -172,7 +172,9 @@ export function create(ctx = {}) {
     for (const w of ['lucia', 'jason']) {
       const C = char(w);
       if (!C) continue;
-      const cur = (C.raw.current?.kits || []).filter(k => HEX8.test(k?.id || ''));
+      // 1.60.0 (npcdress): an NPC look's face, hair and skin in the outfit worn (lookPieces) aren't clothes to dress with
+      const look = new Set(Array.isArray(C.raw.current?.lookPieces) ? C.raw.current.lookPieces : []);
+      const cur = (C.raw.current?.kits || []).filter(k => HEX8.test(k?.id || '') && !look.has(k.id));
       if (cur.length) store.seed(w, {who: w, slot: null, label: null, flag: 0, allowUnwritten: false,
         pieces: cur.map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))});
     }
@@ -425,7 +427,8 @@ export function create(ctx = {}) {
       if (rec) {
         saved = {who: w, slot: sl ? sl.slot : null, label: sl && HEX8.test(sl.label || '') && sl.label !== '00000000' ? sl.label : null,
           flag: sl?.flag || 0, allowUnwritten: false, allowUntested: false, acknowledgeUnverified: false,
-          pieces: (rec.kits || []).filter(k => HEX8.test(k?.id || '')).map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))};
+          pieces: (rec.kits || []).filter(k => HEX8.test(k?.id || '') && (sl || !(rec.lookPieces || []).includes(k.id)))   // not an NPC look's pieces (npcdress)
+            .map(k => ({id: k.id, state: HEX8.test(k.state || '') ? k.state : null, hidden: false, pinned: false}))};
       }
     }
     const st = store.get();

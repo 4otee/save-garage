@@ -315,6 +315,8 @@
     // Character looks (charlooks.py)
     save_looks_layout: 'This character’s look records in this save aren’t stored the way the game writes them, so their look is left as it is.',
     save_no_look: 'None of this character’s look records in this save holds a face yet. Play past the prologue, save, and try again.',
+    save_no_npc_look: 'Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.',   // 1.60.0 (npcdress.py)
+    save_npc_only: 'A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.',
     save_restore_mismatch: 'The kept copy of the own look doesn’t match this save any more (the game changed the look since). Use “Put back the look the game gives” instead.',
     save_experimental_off: 'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.',
     save_several_rows: 'This character has more than one row for a hair item, which only an edited save has. Use the Remove button under Tools & hair first, then pick again.',
@@ -4263,6 +4265,7 @@
     if (a.barber && typeof a.barber === 'object' && bbCount(a.barber)) d.barber = bbEdit(a.barber);   // saved with Barber picks
     if (a.nails && typeof a.nails === 'object' && nlCount(a.nails)) d.nails = nlEdit(a.nails);   // saved with nail salon picks
     if (a.charLooks && typeof a.charLooks === 'object' && clCount(a.charLooks)) d.charLooks = clEdit(a.charLooks);   // saved with a Character looks pick
+    if (a.npcDress && typeof a.npcDress === 'object' && ndCount(a.npcDress)) d.npcDress = ndEdit(a.npcDress);   // saved with clothes worn now over an NPC look (1.60.0)
     if (a.mmChar && typeof a.mmChar === 'object') { const m = mcFromApplied(a.mmChar); if (m) d.mmChar = m; }   // saved with Character glitches (expcodes' fork)
     if (a.garage) gaMerge(d, a.garage, true);
     if (a.world) d.world = JSON.parse(JSON.stringify(a.world));
@@ -4341,6 +4344,7 @@
                            ...(bbCount(d.barber) ? {barber: bbEdit(d.barber)} : {}),
                            ...(nlCount(d.nails) ? {nails: nlEdit(d.nails)} : {}),
                            ...(clCount(d.charLooks) ? {charLooks: {experimental: true, ...clEdit(d.charLooks)}} : {}),
+                           ...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...ndEdit(d.npcDress)}} : {}),
                            ...(mcCount(d.mmChar) ? {mmChar: mcEdit(d.mmChar)} : {}),
                            ...(gaCount(d.garage) ? {garage: gaEdit(d.garage)} : {}),
                            ...(ccCount(d.consumables) ? {consumables: ccEdit(d.consumables)} : {}),
@@ -4417,7 +4421,7 @@
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gaCount(d.garage)
-                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + fiCount(d.fixInventory) + mcCount(d.mmChar)
+                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar)
                          + ccCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
@@ -4438,7 +4442,7 @@
   const scKey = c => scCount(c) ? '/sc:' + [...c.bankRows].sort().join(',') : '';   // the unused bank rows out (1.57.1)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
-    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
+    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (ndCount(e?.npcDress) ? '|nd' + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
@@ -4456,7 +4460,7 @@
     const out = {...d};
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
-    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'charLooks', 'slotsCleanup', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'charLooks', 'npcDress', 'slotsCleanup', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
     if (out.garage?.add && typeof out.garage.add === 'object') gaPspecClean(out.garage);   // a 1.56.0 police spec pick also called (1.57.0)
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
@@ -6217,6 +6221,13 @@
       // the classic page for the rest: 'charlooks' (Barber & salon, Character looks), 'modelswap' (Tools & hair,
       // Character glitches) or 'experimental' (the Experimental options switch); the editor closes as the page moves
       goTo: (place, who) => nw3GoTo(place, who),
+      // 1.60.0 (npcdress): the model the character is dressed as ({id, name, staged} | {mixed} | {own}, label: "Dressing
+      // Lucia as Mandy" in English), the model picker (Character looks' own actions, ndPick), and Wear it now over an NPC
+      // look (kits [[id, state]] or null to take it back; answers whether it was staged) with what is staged
+      npcLook: who => { const x = ndLook(file(), who); return x ? {...x, label: ndLabel(who, x), pieces: [...(oeChar(file(), who)?.current?.lookPieces || [])]} : null; },
+      pickModel: (who, id) => ndPick(who, id || ''),
+      wearNow: (who, kits) => { const f = file(); if (!f || !['lucia', 'jason'].includes(who)) return false; const ok = ndWear(f, who, kits); if (ok) wdRender(false); return ok; },
+      wornNow: who => ndEdit(draftOf(file()).npcDress)[who]?.kits || null,
       close: () => { nw3Set(false); wdRender(true); }};
   }
   function nw3CharLooks(f) {
@@ -6226,7 +6237,7 @@
     for (const who of ['lucia', 'jason']) {
       const c0 = R.characters[who] || {}, c = (s && clNowOf(s, R, who)) || c0, list = (R.presets?.[who] || []).filter(p => p.id !== 'own');   // 1.60.0 (npcnow): as written
       const named = list.find(p => p.id === c.now);
-      out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, problem: c.problem || null, picked: pick[who] || null,
+      out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, nowId: named ? named.id : null, problem: c.problem || null, picked: pick[who] || null,
         // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
         presets: clSort(list).map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
           outfit: clOutfitN(p), confirmed: !!p.confirmed, tested: clProven(p), players: clPlayers(p), gen: !!p.gen, kind: p.kind || 'cast', faceOnly: !!p.faceOnly, model: p.model || ''}))};
@@ -9675,6 +9686,129 @@
       value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') && c.confirmed !== false ? 'With her clothes' : c.tested === true ? 'Experimental' : c.players === true ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')};
   }
 
+  // ---- Dress an NPC look (1.60.0, npcdress; the owner: "on the old wardrobe and the new one can you have it so you
+  // can use the models from the npc swap so people can dress them on the wardrobe too"). Both wardrobes say which model
+  // is dressed ("Dressing Lucia as Mandy": the look picked, else the look in the save as last written, clNowOf), and
+  // have a model picker: the character's own look and NPC swap's looks, staged through Character looks' own handler
+  // (onCharLooks: 'cl-use', 'cl-unpick', 'cl-restore', 'cl-own'), exactly as NPC swap's buttons stage them. With an NPC
+  // look on, "Wear it now" puts an outfit's clothes into the outfit the character has on, where the look's face, hair and
+  // body pieces stay (engine npcdress.py; d.npcDress = {who: {kits: [[id, state]]}}, sent with experimental: true): a
+  // saved outfit can't hold those pieces, so wearing one at a wardrobe in the game may bring the own face back. The
+  // clothes are the character's own catalogue clothes, as both wardrobes offer them (GitHub #312: pieces only NPCs wear
+  // stay out; the NPC's own outfit goes on through the look's clothes option in NPC swap). Experimental, not tested on a
+  // PS5 yet. The 3D view keeps the player's own model: the 3D assets have no models of the game's other people.
+  const ND_MAX = 60;                                 // npcdress.MAX_KITS
+  function ndEdit(x) {
+    const out = {};
+    for (const who of ['lucia', 'jason']) {
+      const v = x?.[who], seen = new Set();
+      if (!v || !Array.isArray(v.kits)) continue;
+      const kits = v.kits.filter(k => Array.isArray(k) && k.length === 2 && clHex(k[0]) && clHex(k[1]) && !seen.has(k[0]) && seen.add(k[0])).slice(0, ND_MAX);
+      if (kits.length) out[who] = {kits: kits.map(k => [k[0], k[1]])};
+    }
+    return out;
+  }
+  const ndCount = x => Object.keys(ndEdit(x)).length;
+  // the model a character is dressed as: {id: preset id, name} of an NPC look, {mixed: true}, or {own: true}; staged:
+  // picked and not in the save yet. null while the save's looks aren't read
+  function ndLook(f, who) {
+    const L = f ? nw3CharLooks(f)?.who?.[who] : null;
+    if (!L) return null;
+    const s = slotOf(f), pick = L.picked, staged = !!(s && clPending(s, who));
+    if (pick?.restore || pick?.preset === 'own') return {own: true, staged};
+    if (pick?.preset) { const p = L.presets.find(x => x.id === pick.preset); return {id: pick.preset, name: p?.name || pick.preset, staged}; }
+    if (L.now === 'preset' && L.nowId) return {id: L.nowId, name: L.nowName || L.nowId, staged: false};
+    if (L.now === 'mixed') return {mixed: true, staged: false};
+    return {own: true, staged: false};
+  }
+  const ndNpc = x => !!x && !x.own;
+  // the label both wardrobes show (the look's name is the game's, kept as it is)
+  const ndLabel = (who, x) => !ndNpc(x) ? '' : x.mixed ? (who === 'jason' ? 'Dressing Jason with a mix of looks' : 'Dressing Lucia with a mix of looks')
+    : `Dressing ${whoName(who)} as ${x.name}`;
+  const ND_NOTE = 'The clothes here are the ones the character can buy in the game. Pieces only NPCs wear can’t go into a saved outfit: the game leaves that outfit empty. To wear the NPC’s own clothes, tick the look’s clothes option in NPC swap.';
+  const ND_WEAR = 'A saved outfit can’t hold the NPC’s face, so wearing it at a wardrobe in the game may bring the own face back. Wear it now puts the clothes into the outfit the character has on, and keeps the NPC’s face, hair and body there.';
+  const ND_3D = 'The 3D view keeps the player’s own model: there are no 3D models of the game’s other people yet.';
+  // which of Character looks' actions a pick in the model picker sends, in order (the ones NPC swap's buttons send):
+  // an NPC look: 'cl-use'; the own look: the pick taken back, then the own look put back when the save has another
+  // (with the kept copy: 'cl-restore', else 'cl-own')
+  function ndActs(id, pick, inSave, kept) {
+    if (id) return pick?.preset === id ? [] : ['cl-use'];
+    const out = [];
+    if (pick?.preset && pick.preset !== 'own') out.push('cl-unpick');
+    if (inSave && !pick?.restore && pick?.preset !== 'own') out.push(kept ? 'cl-restore' : 'cl-own');
+    return out;
+  }
+  async function ndPick(who, id) {
+    const s = slotOf(S.slot);
+    if (!s || !['lucia', 'jason'].includes(who) || !wdExp()) return [];
+    const L = nw3CharLooks(s.file)?.who?.[who];
+    if (!L) return [];
+    const acts = ndActs(id || '', L.picked, L.now === 'preset' || L.now === 'mixed', !!clKept(s.file, who));
+    for (const a of acts) await onCharLooks(a, {dataset: {who, id: id || ''}});
+    if (!id) { const d = draftOf(s.file); if (d.npcDress?.[who]) { delete d.npcDress[who]; if (!ndCount(d.npcDress)) delete d.npcDress; } }   // no NPC look: nothing to wear over it
+    wdRender(true);
+    return acts;
+  }
+  // the picker: the character's own look first, then NPC swap's looks in its groups (game names, never translated)
+  function ndPicker(f, who, attrs) {
+    const L = nw3CharLooks(f)?.who?.[who], x = ndLook(f, who);
+    if (!L) return '';
+    const sel = ndNpc(x) && x.id ? x.id : '', g = p => p.confirmed ? 'confirmed' : p.kind === 'people' ? 'people' : 'story';
+    const groups = [['confirmed', 'Confirmed by working saves'], ['story', 'Story characters'], ['people', 'Other people']];
+    const opt = p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`;
+    return `<select ${attrs} ${wdExp() ? '' : 'disabled'}><option value=""${sel ? '' : ' selected'}>${esc(T(who === 'jason' ? 'Jason (his own look)' : 'Lucia (her own look)'))}</option>${groups.map(([k, l]) => {
+      const list = L.presets.filter(p => g(p) === k);
+      return list.length ? `<optgroup label="${esc(T(l))}">${list.map(opt).join('')}</optgroup>` : ''; }).join('')}</select>`;
+  }
+  // an outfit's clothes for Wear it now: the look's own pieces left out (the engine keeps them), a state for each
+  const ndKits = (f, who, kits) => { const own = new Set(oeChar(f, who)?.current?.lookPieces || []);
+    return (kits || []).filter(k => k && clHex(k[0]) && !own.has(k[0])).map(k => [k[0], clHex(k[1]) ? k[1] : '44e21c90']); };
+  function ndWear(f, who, kits) {
+    const d = draftOf(f), x = ndLook(f, who);
+    if (!kits) { if (d.npcDress?.[who]) delete d.npcDress[who]; if (!ndCount(d.npcDress)) delete d.npcDress; return true; }
+    if (!wdExp() || !ndNpc(x)) return false;
+    const k = ndKits(f, who, kits);
+    if (!k.length) return false;
+    d.npcDress = {...ndEdit(d.npcDress), [who]: {kits: k}};
+    return true;
+  }
+  // the classic Outfit editor's card (the new Wardrobe draws its own from nw3Host's npcLook, pickModel and wearNow)
+  function ndCard(s, who, sel) {
+    const x = ndLook(s.file, who);
+    if (!x) return '';
+    const npc = ndNpc(x), staged = ndEdit(draftOf(s.file).npcDress)[who], c = oeChar(s.file, who);
+    const t = sel && sel !== 'current' && c && !c.problem ? oeNow(s.file, who, c, sel) : null, kits = ndKits(s.file, who, t?.kits);
+    const state = !npc ? '' : x.staged ? CL_WAIT : 'In the save as last written.';
+    const wear = !npc ? '' : staged ? `<p class="nd-staged" role="status">${ic('check')}<span>${esc(T(`Worn now when you save: ${nf.format(staged.kits.length)} pieces, with the NPC look kept.`))}</span>
+        <button type="button" class="btn small quiet" data-act="nd-unwear" data-who="${who}">${esc('Don’t wear it now')}</button></p>`
+      : `<div class="nd-wear"><button type="button" class="btn small" data-act="nd-wear" data-who="${who}" ${kits.length && wdExp() ? '' : 'disabled aria-describedby="nd-wear-why"'}>${ic('hanger')}<span>${esc('Wear it now with this look')}</span></button>
+        ${kits.length ? '' : `<span class="w3e-fine" id="nd-wear-why">${esc('Pick or make an outfit first, then wear it now.')}</span>`}</div>`;
+    return `<section class="nd-card${npc ? ' is-npc' : ''}" aria-labelledby="nd-h-${who}">
+      <div class="nd-top"><h4 id="nd-h-${who}" class="nd-label">${ic('user')}<span>${esc(npc ? T(ndLabel(who, x)) : T(`Dressing ${whoName(who)}`))}</span></h4>
+        <span class="wd-tag of-tag-exp">${esc('Experimental, not tested on a PS5 yet')}</span></div>
+      <label class="ga-sel nd-model"><span>${esc('Model to dress')}</span>${ndPicker(s.file, who, `data-nd-model data-who="${who}" aria-describedby="nd-note-${who}"`)}</label>
+      ${wdExp() ? '' : `<p class="w3e-fine">${esc('Turn on Experimental options to pick a model.')}</p>`}
+      ${state ? `<p class="w3e-fine">${esc(state)}</p>` : ''}
+      <p class="w3e-fine" id="nd-note-${who}">${esc(ND_NOTE)}</p>
+      ${npc ? `<p class="w3e-fine">${esc(ND_WEAR)}</p>${wear}` : ''}
+    </section>`;
+  }
+  function onNpcDress(a, b) {
+    const s = slotOf(S.slot), who = b.dataset.who;
+    if (!s || !['lucia', 'jason'].includes(who)) return;
+    if (a === 'nd-unwear') { ndWear(s.file, who, null); toast('It won’t be worn now. The outfit stays in your edits.', 'ok'); }
+    else if (a === 'nd-wear') {
+      const sel = (OE.sel[s.file] || {})[who], c = oeChar(s.file, who), t = sel && sel !== 'current' && c ? oeNow(s.file, who, c, sel) : null;
+      if (!ndWear(s.file, who, t?.kits)) return;
+      toast('These clothes go on over the NPC look when you save.', 'ok');
+    } else return;
+    wdRender(true);
+    $(`[data-act^="nd-"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+  }
+  function ndReview(x) {
+    return Object.entries(ndEdit(x)).map(([who, v]) => ({label: T(`${whoName(who)}: clothes worn now over the NPC look`), plain: T('Experimental, not tested on a PS5 yet'), value: '', newValue: v.kits.length}));
+  }
+
   // ---- Experimental options: one switch at the top of Wardrobe and gear (kept in this browser) shows the wardrobe's
   // options a PS5 hasn't confirmed, with what each can do. Each keeps its own scope (the override is per outfit); off,
   // they are hidden unless already on in the draft, so nothing staged ever disappears from view.
@@ -11062,7 +11196,7 @@
         diff: edited ? {gone: [...origIds].filter(id => !kits.some(k => k[0] === id))} : null,
         stage: ready ? '' : flatStage(x.name || `Outfit ${i + 1}`, slotArt)});
     }
-    return head + o;
+    return head + ndCard(s, who, sel) + o;     // 1.60.0 (npcdress): who is dressed, the model picker, Wear it now
   }
   async function oeAddHash(s, who, slot, hash) {
     const c = oeChar(s.file, who);
@@ -11130,7 +11264,8 @@
       const empty = c.slots.find(sl => oeFree(s.file, who, c, sl)); if (!empty) return;
       const takingOff = new Set(draftOf(s.file).equip?.[who]?.unequip || []);
       const props = ($('[data-oe="with-props"]')?.checked ? c.current.wornElsewhere : []).filter(h => !takingOff.has(h));
-      const kits = c.current.kits.map(k => [k.id, k.state]);
+      const look = new Set(c.current.lookPieces || []);       // 1.60.0 (npcdress): an NPC look's face, hair and skin aren't clothes
+      const kits = c.current.kits.filter(k => !look.has(k.id)).map(k => [k.id, k.state]);
       // the game's own saved outfits hold the worn hat or glasses too: their states looked up at once, kept in order
       kits.push(...await Promise.all(props.map(h => api(`/api/equip?file=${encodeURIComponent(s.file)}&who=${who}&hash=${h}`)
         .then(r => [h, r.item?.state || '44e21c90'], () => [h, '44e21c90']))));
@@ -25340,7 +25475,7 @@
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
-    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, expcodes' fork)
+    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks) + ndCount(d.npcDress);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, expcodes' fork)
     n.npcswap = nsCount(d);                    // NPC swap (1.59.0): the same Character looks and model swap picks, counted where they are made too
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
@@ -25973,7 +26108,7 @@
   // save_bad_request with the part of the edit the engine refused and what in it (savedit.named, 1.51.0): the part as the
   // page names it, so a report says where to look. The field is the engine's own words, left in English.
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Wardrobe and gear', removeItems: 'Wardrobe and gear', removeClothing: 'Wardrobe and gear', gunGear: 'Weapon parts',
-    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
+    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', npcDress: 'Outfit editor', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
@@ -27610,6 +27745,7 @@
       .concat(bbReview(d.barber, s.file))
       .concat(mcReview(d.mmChar, s.file))
       .concat(clReview(d.charLooks, s.file))
+      .concat(ndReview(d.npcDress))
       .concat(nlReview(d.nails, s.file))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
         return {label: k === 'lucia' ? 'Inventory fixed (Lucia)' : 'Inventory fixed (Jason)', value: '', newValue: R?.changes ? R.changes.rows + R.changes.items + (R.changes.orphans || 0) + (R.changes.reparented || 0) : 'yes'}; }))
@@ -28524,7 +28660,8 @@
     if (a === 'cl-go') { nw3GoTo(b.dataset.place, b.dataset.who); return; }   // Play as another character: to Character looks or the model swap
     if (a.startsWith('pa-')) { onPlayAs(a, b); return; }
     if (a.startsWith('ns-')) { onNpcSwap(a, b); return; }   // NPC swap (1.59.0): Character looks' handler and the model swap's, in one section   // Play as another character, the sheet from the Edit step's main view (playas)
-    if (a.startsWith('cl-')) { onCharLooks(a, b); return; }   // Character looks (charlooks.py)
+    if (a.startsWith('cl-')) { onCharLooks(a, b); return; }
+    if (a.startsWith('nd-')) { onNpcDress(a, b); return; }   // 1.60.0 (npcdress): Wear it now over an NPC look   // Character looks (charlooks.py)
     if (a.startsWith('wd-')) {                  // Wardrobe and gear
       const s = slotOf(S.slot), W = S.wd, d = draftOf(S.slot);
       if (!s || !WDX) return;
@@ -29126,7 +29263,7 @@
     S.saveAsk = null;
     const d = draftList(draftOf(s.file));
     const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
-      && !d.charLooks && !d.nails && !d.slotsCleanup;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
+      && !d.charLooks && !d.npcDress && !d.nails && !d.slotsCleanup;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return
     if (none) {                                // this save's original only: the other saves keep their edits, saved or not
@@ -29467,6 +29604,7 @@
     }
     if (el.dataset.bb !== undefined && el.type === 'radio') onBarber(el);   // the Barber
     if (el.dataset.nl !== undefined && el.type === 'radio') onNails('nl-pick', el);   // the nail salon
+    if (el.dataset.ndModel !== undefined) ndPick(el.dataset.who, el.value);   // 1.60.0 (npcdress): the Outfit editor's model picker
     if (el.dataset.clPart !== undefined && el.type === 'checkbox') onCharLooksPart(el);   // Character looks: which parts
     if (el.dataset.clSlider !== undefined && el.type === 'range') onCharLooksSlider(el, true);   // Character looks: a body slider let go
     if (el.dataset.consQ !== undefined) { onConsCount(el, true); return; }   // a consumable's count (1.58.x), left: as typed, or back

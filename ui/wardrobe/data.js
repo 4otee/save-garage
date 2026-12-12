@@ -480,8 +480,11 @@ export function create(ctx = {}) {
     if (!c || c.problem) return [];
     const out = [];
     const kitsOf = list => (Array.isArray(list) ? list : []).map(k => [k?.id ?? k?.[0], k?.state ?? k?.[1]]);
+    // 1.60.0 (npcdress): an NPC look's face, hair and skin in the outfit worn (/api/outfit-editor's lookPieces) aren't
+    // clothes: Wearing now leaves them out, and Wear it now keeps them in the save
+    const look = new Set(Array.isArray(c.current?.lookPieces) ? c.current.lookPieces : []);
     if (c.current) out.push({id: 'save:current', who, source: 'save', name: 'Wearing now', game: false, tags: [],
-      outfit: outfitOf(who, kitsOf(c.current.kits), {slot: c.current.slot}), hd: null, thumb: null, current: true});
+      outfit: outfitOf(who, kitsOf(c.current.kits).filter(k => !look.has(k[0])), {slot: c.current.slot}), hd: null, thumb: null, current: true});
     (Array.isArray(c.slots) ? c.slots : []).forEach((s, i) => {
       if (!s || !HEX8.test(s.slot || '')) return;
       // the game's own name for the slot, unless it is the generic "Outfit" (then its number, as the Outfit editor says)

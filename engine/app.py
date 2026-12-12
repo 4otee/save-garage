@@ -5203,6 +5203,10 @@ def patch_edits(body):
         if not isinstance(body['charLooks'], dict):
             raise ValueError('charLooks must be an object')
         edits['charLooks'] = body['charLooks']
+    if body.get('npcDress'):                    # clothes worn now over an NPC look (npcdress.py, 1.60.0, experimental)
+        if not isinstance(body['npcDress'], dict):
+            raise ValueError('npcDress must be an object')
+        edits['npcDress'] = body['npcDress']
     if body.get('nails'):                       # the nail salon: keep one manicure/pedicure, or take them off (nails.py, experimental)
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')

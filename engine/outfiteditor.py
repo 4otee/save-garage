@@ -205,6 +205,7 @@ SEC = O.SEC
 WHO = ('lucia', 'jason')
 GENERIC = 0xcbe62f7c                                            # the game's "Outfit": the name of an outfit a player saves
 BASE = equip.BASE
+WORN_RECORD = 0x9d26590d                                         # the outfit an NPC look is worn in (charlooks.WORN)
 # the most garments one record may hold (pull request #115: 32 refused another editor's 48 and 49 garment presets). In
 # the game-written saves on hand the 11 outfit slots hold at most 19 garments; the game's own slots, the same record
 # shape in the same list, hold up to 56 in saves players sent and 64 in one third-party save (none holds 68). 60 stays
@@ -643,6 +644,11 @@ def read(b):
         c['current'] = {'slot': _hex(act), 'preferred': _hex(pref), 'kits': [ev.component(g, st) for g, st in kits],
                         'wornElsewhere': [_hex(i) for i, _, f in ev.rows if f and i not in {g for g, _ in kits}]}
         c['current']['takeOff'] = _take_off(t, ev, who, c['current']['wornElsewhere'])
+        # 1.60.0 (npcdress): an NPC look's pieces in the outfit worn (its face, hair and skin, npcdress.py): never clothes
+        # to copy into a saved outfit, and kept when the clothes are worn now over the look
+        if act == WORN_RECORD:
+            import npcdress
+            c['current']['lookPieces'] = [_hex(g) for g in dict.fromkeys(g for g, _ in kits) if npcdress.is_piece(who, _hex(g))]
         for slot in O.SLOTS:
             if slot not in O.OUTFIT_SLOTS:
                 continue
