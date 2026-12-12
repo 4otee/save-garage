@@ -17,7 +17,10 @@
      (the splitter sets --wdx-browse-w), and the stage never squeezed under 360 px */
   --wdx-rail-w: clamp(236px, 18cqi, 280px);
   --wdx-browse-w: clamp(360px, 46cqi, 760px);
-  --wdx-main-h: clamp(500px, calc(100dvh - 18rem), 1080px);   /* the Wearing strip and the footer fit under it */
+  /* 1.60.0 (polish): the stage row's height. Above it, when the editor is revealed, are the page's sticky section bar,
+     the preview switch and the editor's bar (about 15.5rem); under it the sticky footer (about 4rem) and the gaps. So
+     the stage ends above the footer in the first view instead of under it, and the Wearing strip follows below */
+  --wdx-main-h: clamp(440px, calc(100dvh - 21rem), 1080px);
   --wdx-dir: 1;
   position: relative; display: grid; gap: var(--wdx-gap);
   grid-template-columns: var(--wdx-rail-w) minmax(min(360px, 100%), 1fr) var(--wdx-browse-w);
@@ -80,7 +83,8 @@
 .wdx-chars-b:active { transform: scale(var(--sg-press)); }
 .wdx-exp-tag {
   display: inline-flex; align-items: center; gap: .3rem; flex: none; padding: .2rem .55rem .2rem .45rem; border-radius: var(--sg-radius-pill);
-  background: rgb(246 215 50 / .12); border: 1px solid rgb(246 215 50 / .4); color: var(--sg-sign-yellow-text); font: 600 var(--sg-text-label)/1.2 var(--sg-font-text);
+  background: color-mix(in srgb, var(--sg-sign-yellow) 12%, transparent); border: 1px solid color-mix(in srgb, var(--sg-sign-yellow) 40%, transparent);
+  color: var(--sg-sign-yellow-text); font: 600 var(--sg-text-label)/1.2 var(--sg-font-text);
 }
 .wdx-exp-tag .icon { inline-size: .9rem; block-size: .9rem; }
 .wdx-chars-card {
@@ -144,7 +148,10 @@
 .wdx-ch-state { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; font-size: var(--sg-text-small); color: var(--sg-sign-green-text); }
 .wdx-ch-state .icon { inline-size: 1rem; block-size: 1rem; }
 .wdx-ch-now { color: var(--sg-text-2); font-size: var(--sg-text-small); }
-.wdx-ch-warn { display: flex; gap: .6rem; align-items: flex-start; padding: .75rem .9rem; border-radius: var(--sg-radius-md); background: rgb(246 215 50 / .08); border: 1px solid rgb(246 215 50 / .35); }
+.wdx-ch-warn {
+  display: flex; gap: .6rem; align-items: flex-start; padding: .75rem .9rem; border-radius: var(--sg-radius-md);
+  background: color-mix(in srgb, var(--sg-sign-yellow) 8%, transparent); border: 1px solid color-mix(in srgb, var(--sg-sign-yellow) 35%, transparent);
+}
 .wdx-ch-warn > .icon { flex: none; inline-size: 1.2rem; block-size: 1.2rem; color: var(--sg-sign-yellow-text); margin-block-start: .1rem; }
 .wdx-ch-warn p { margin: 0; color: var(--sg-text-1); }
 .wdx-ch-off { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; padding: .65rem .9rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-2); border: 1px dashed var(--sg-line-control); }
@@ -200,6 +207,10 @@
 .wdx-browse:has(> .wdx-br) { overflow: hidden; scrollbar-gutter: auto; }   /* Browse scrolls its own parts (browse.css) */
 .wdx-shell[data-wdx-layout="tablet"] .wdx-browse > .wdx-br, .wdx-shell[data-wdx-full="true"] .wdx-browse > .wdx-br { block-size: 100%; }   /* the drawer's or the sheet's height */
 .wdx-shell[data-wdx-rail="icons"] { --wdx-rail-w: 76px; }
+/* 1.60.0 (polish): while the Looks rail shows a form (Save this look's name and tags, Randomise's options), it opens to
+   its full width for that time, so the form is never squeezed into the icons' 76 px */
+.wdx-shell[data-wdx-rail="icons"]:has(.wdx-lk-panel) { --wdx-rail-w: clamp(236px, 18cqi, 280px); }
+.wdx-shell[data-wdx-rail="icons"] .wdx-looks { scrollbar-gutter: auto; scrollbar-width: thin; }
 .wdx-shell[data-wdx-rail="icons"] .wdx-p-looks .wdx-ph { justify-content: center; padding-inline: 0; }
 .wdx-shell[data-wdx-rail="icons"] .wdx-p-looks .wdx-ph span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -247,8 +258,8 @@
 .wdx-st .icon { inline-size: .95rem; block-size: .95rem; }
 .wdx-st.wdx-st-safe { color: var(--sg-sign-green-text); }
 .wdx-st.wdx-st-added { color: var(--sg-text-projected); }
-.wdx-st.wdx-st-experimental { color: var(--sg-sign-yellow-text); border-color: rgb(246 215 50 / .3); }
-.wdx-st.wdx-st-refused { color: var(--sg-sign-red-text); border-color: rgb(243 65 60 / .45); }
+.wdx-st.wdx-st-experimental { color: var(--sg-sign-yellow-text); border-color: color-mix(in srgb, var(--sg-sign-yellow) 30%, transparent); }
+.wdx-st.wdx-st-refused { color: var(--sg-sign-red-text); border-color: color-mix(in srgb, var(--sg-sign-red) 45%, transparent); }
 .wdx-load { display: inline-flex; align-items: center; gap: .55rem; margin: 0; font: 600 var(--sg-text-label)/1 var(--sg-font-text); color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
 .wdx-load-bar { position: relative; inline-size: 4.5rem; block-size: 4px; border-radius: 2px; background: var(--sg-surface-3); overflow: hidden; }
 .wdx-load-bar > span { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 0; border-radius: inherit; background: var(--wdx-tube); box-shadow: 0 0 8px var(--wdx-tube); transition: inline-size var(--sg-dur-base) var(--sg-ease-out); }
@@ -267,12 +278,13 @@
 .wdx-snack .wdx-sb { inline-size: 36px; block-size: 36px; }
 @keyframes wdx-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-/* ---- dialogs: Write to save, keyboard shortcuts */
+/* ---- dialogs: Write to save, keyboard shortcuts. The page's own dialog (styles.css .dialog): its radius, shadow,
+   backdrop and title size, so the editor's sheets look like the rest of Save Garage's */
 .wdx-dlg {
   inline-size: min(34rem, 100% - 2rem); max-inline-size: none; max-block-size: calc(100% - 2rem); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
-  border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-xl); background: var(--sg-surface-1); color: var(--sg-text-1); box-shadow: var(--sg-elev-3);
+  border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-lg); background: var(--sg-surface-1); color: var(--sg-text-1); box-shadow: var(--sg-elev-3);
 }
-.wdx-dlg::backdrop { background: rgb(9 8 27 / .66); }
+.wdx-dlg::backdrop { background: rgb(9 8 27 / .62); }
 .wdx-dlg[open] { animation: wdx-rise var(--sg-dur-medium) var(--sg-ease-out); }
 .wdx-dlg-box { display: grid; gap: var(--sg-space-4); margin: 0; padding: var(--sg-space-5); }
 .wdx-dlg-box > * { margin: 0; min-inline-size: 0; }
@@ -308,6 +320,8 @@
 
 /* ---- tablet: rail as icons | stage, Browse a drawer over the stage's end side */
 .wdx-shell[data-wdx-layout="tablet"] { grid-template-columns: var(--wdx-rail-w) minmax(0, 1fr); grid-template-areas: "bar bar" "looks stage" "wear wear" "foot foot"; }
+/* the bar and the footer take two lines each at this width, so the stage leaves them about 6rem more */
+.wdx-shell[data-wdx-layout="tablet"] { --wdx-main-h: clamp(440px, calc(100dvh - 27rem), 1080px); }
 .wdx-shell[data-wdx-layout="tablet"] .wdx-drawer-b { display: inline-grid; }
 .wdx-shell[data-wdx-layout="tablet"] .wdx-p-browse {
   grid-area: stage; justify-self: end; z-index: 5; inline-size: min(420px, 62%); margin: .5rem; box-shadow: var(--sg-elev-3);

@@ -15,6 +15,8 @@ export const STYLE_TAGS = Object.freeze([['everyday', 'Everyday'], ['street', 'S
   ['dark', 'Dark'], ['bright', 'Bright'], ['story', 'Story']]);
 // the rail's sections: [key, English label]
 export const SOURCES = Object.freeze([['story', 'Story looks'], ['save', 'In this save'], ['mine', 'My looks'], ['favs', 'Favourites'], ['recent', 'Recent']]);
+// lane F's own: each section's icon, its title in the icons rail (looks.css, under 120 px)
+const SOURCE_ICONS = Object.freeze({story: 'flag', save: 'save', mine: 'hanger', favs: 'heart', recent: 'time'});
 export const RECENT_MAX = 30;
 export const FAVS_MAX = 500;                       // favourite pieces kept in this browser (ui/favpieces.js MAX)
 export const KEYS = Object.freeze({looks: 'sg-wdx-looks', favs: 'sg-wdx-favs', recent: 'sg-wdx-recent'});   // localStorage
@@ -701,7 +703,7 @@ export function create(ctx = {}) {
     if (n !== drawing || !body) return;
     body.innerHTML = `${actionsHtml()}${panelHtml()}<p class="wdx-lk-status" role="status" data-wdx-lk-status>${esc(view.status || '')}</p>
       ${SOURCES.map(([k, lb]) => `<section class="wdx-lk-sec" data-wdx-lk-sec="${k}">
-        <h3 class="wdx-lk-h"><button type="button" class="wdx-lk-head" data-wdx-lk-act="open" aria-expanded="${sec === k}" aria-controls="wdx-lk-${k}">${ICON(sec === k ? 'chevron-down' : 'chevron-right')}<span>${esc(lb)}</span>${counts[k] ? `<span class="wdx-lk-count">${counts[k]}</span>` : ''}</button></h3>
+        <h3 class="wdx-lk-h"><button type="button" class="wdx-lk-head" data-wdx-lk-act="open" aria-expanded="${sec === k}" aria-controls="wdx-lk-${k}">${ICON(sec === k ? 'chevron-down' : 'chevron-right')}<span class="wdx-lk-si">${ICON(SOURCE_ICONS[k] || 'list')}</span><span>${esc(lb)}</span>${counts[k] ? `<span class="wdx-lk-count">${counts[k]}</span>` : ''}</button></h3>
         <div class="wdx-lk-list" id="wdx-lk-${k}" ${sec === k ? '' : 'hidden'}>${sec === k ? inner : ''}</div>
       </section>`).join('')}`;
     if (keep) { const x = body.querySelector(keep); if (x) { x.focus({preventScroll: true}); if (x.matches('input[type="search"], input[type="text"]')) { const v = x.value.length; try { x.setSelectionRange(v, v); } catch { /* not a text box */ } } } }

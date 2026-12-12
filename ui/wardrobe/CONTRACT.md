@@ -682,6 +682,15 @@ breaks a caller.
   its own), and is emitted by builder (the heart on a Wearing chip and on the selected piece) and by looks (the rail's
   pieces, an import with `id` ''), so every heart and Browse's Favourites chip (the browse slice's `fav`) stay in step.
   Words: dev_scratch/i18n/delta_158_favpieces.py.
+- Contract 1, wdxpolish-160 (the look-and-feel pass, CSS and one span; no API, event or text changes): two class
+  names two lanes share are kept apart by scope: viewer.css's Preview mark is `.wdx-view > .wdx-pill` (Browse's tile
+  pills are `.wdx-pill` too) and builder.css's switch rows are `.wdx-exp .wdx-sw` (Browse's colour dots are `.wdx-sw`).
+  The stage row's height (`--wdx-main-h`) leaves room for the page's sticky section bar and the preview switch, so the
+  stage ends above the sticky footer in the first view. The icons rail (section 6, looks.js) is drawn: each section
+  head carries its icon (`.wdx-lk-si`, shown only under 120 px), the actions are round icon buttons, a section lists
+  pictures only; while a Looks form is open the shell gives the rail its full width. Dialogs (Write, shortcuts,
+  Characters, Share, Compare) use the page's dialog radius, backdrop and title size; tints of risk and accent colours
+  are mixed from the tokens so the colour-vision sets reach them.
 
 ## 16. Switch-over plan (later; not done in the preview)
 
