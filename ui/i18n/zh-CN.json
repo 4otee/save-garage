@@ -9794,5 +9794,6 @@
 "Saved edit": "已保存的编辑",
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "游戏没有给这个车型后备箱：和摩托车、船只、飞机一样，游戏文件里没有它的后备箱。在这里写入的后备箱在游戏中放不进任何东西。",
 "Turn on Experimental to write one anyway.": "如仍要写入，请开启“实验性”。",
-"No trunk added, the game gives these models none:": "未添加后备箱，游戏没有给这些车型后备箱："
+"No trunk added, the game gives these models none:": "未添加后备箱，游戏没有给这些车型后备箱：",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "勾选要移除的车库，然后选择页面底部的“保存编辑”。"
 }

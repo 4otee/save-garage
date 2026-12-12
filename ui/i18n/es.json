@@ -9791,5 +9791,6 @@
 "Saved edit": "Cambio guardado",
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "El juego no da maletero a este modelo: sus archivos no tienen ninguno para él, como pasa con motos, barcos y aeronaves. Un maletero escrito aquí no guarda nada en el juego.",
 "Turn on Experimental to write one anyway.": "Activa Experimental para escribir uno de todos modos.",
-"No trunk added, the game gives these models none:": "No se añadió maletero, el juego no da ninguno a estos modelos:"
+"No trunk added, the game gives these models none:": "No se añadió maletero, el juego no da ninguno a estos modelos:",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Marca los garajes que quieres quitar y luego elige Guardar cambios al final de la página."
 }

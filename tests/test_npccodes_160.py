@@ -120,6 +120,17 @@ class Data(unittest.TestCase):
         for k in N.CONFIRMED:
             self.assertIn(k, D.PIECES)
 
+    def test_not_shown_kept_out(self):
+        """GitHub #312 (Hasta187, PS5): the six other NPC codes of the biker gilet showed nothing on Jason. They are
+        recorded as such, are the same garment as the confirmed one, and never count as confirmed."""
+        six = {'4c172372', 'b709688d', '42450fce', '2ed148d2', '3da3521c', 'e22a2f81'}
+        self.assertEqual(set(N.NOT_SHOWN), six)
+        self.assertFalse(set(N.NOT_SHOWN) & set(N.CONFIRMED))
+        for k, v in N.NOT_SHOWN.items():
+            self.assertEqual(v, ('PS5', 'GitHub #312'))
+            self.assertEqual(D.PIECES[k][0], D.PIECES[GILET][0])
+            self.assertIsNone(N.info(k)['confirmed'])
+
     @unittest.skipUnless(os.path.exists(KITS) and all(os.path.isdir(v) for v in VARS), 'the generator inputs are not on this machine')
     def test_generator_reproduces(self):
         cmd = [sys.executable, '-I', str(ROOT / 'tools' / 'gen_npcpieces.py'), '--kits', KITS, '--check']

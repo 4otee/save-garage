@@ -9791,5 +9791,6 @@
 "Saved edit": "Сохранённое изменение",
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Игра не даёт этой модели багажника: в её файлах его нет, как у мотоциклов, лодок и самолётов. Багажник, записанный здесь, в игре ничего не вмещает.",
 "Turn on Experimental to write one anyway.": "Включите Экспериментально, чтобы всё равно записать его.",
-"No trunk added, the game gives these models none:": "Багажник не добавлен, игра не даёт его этим моделям:"
+"No trunk added, the game gives these models none:": "Багажник не добавлен, игра не даёт его этим моделям:",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Отметь гаражи, которые нужно удалить, затем выбери «Сохранить изменения» внизу страницы."
 }

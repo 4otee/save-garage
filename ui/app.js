@@ -22439,7 +22439,7 @@
       : `<div class="callout danger"><p>${esc(ERR['save_' + (res?.refused || '')] || 'Save Garage couldn’t check this removal.')}</p>${res?.detail ? `<p class="note" data-no-i18n>${esc(res.detail)}</p>` : ''}</div>`;
     return `<div class="ga-unown" id="ga-unown"><div class="section-head"><h4>Remove a garage</h4>${riskTag('experimental')}
         <p>Takes back a Vice City Real Estate garage that Save Garage gave, so it isn’t yours any more and you can buy it in the game. It removes exactly what giving it wrote: the garage’s records, one off the Properties owned count, and a $0 Vice City Real Estate entry in the bank history. Garages the story or an edition gives can’t be removed. Not tested on a PS5 yet.</p></div>
-      ${exp ? '' : '<p class="note">Turn on Experimental at the top of the Garage tab to remove a garage.</p>'}
+      ${exp ? '<p class="note">Tick the garages to remove, then select Save edits at the bottom of the page.</p>' : '<p class="note">Turn on Experimental at the top of the Garage tab to remove a garage.</p>'}
       <ul class="ga-prop-grid">${list.map(card).join('')}</ul>
       <p class="note">A garage you bought in the game stays, as does one the save can’t show Save Garage gave: the bank history doesn’t say which garage a purchase was for. No car is ever deleted: a garage with a car in it, or one a car belongs to, stays until you move the car out in the game.</p>
       <div class="row"><button type="button" class="btn small" data-act="ga-unown-preview" ${picked.length ? '' : 'disabled'}>${ic('search')}Preview what changes</button></div>

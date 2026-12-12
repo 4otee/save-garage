@@ -9791,5 +9791,6 @@
 "Saved edit": "تعديل محفوظ",
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "لا تعطي اللعبة هذا الطراز صندوق أمتعة: ملفاتها لا تحوي واحدًا له، كما في الدراجات النارية والقوارب والطائرات. صندوق الأمتعة المكتوب هنا لا يحمل شيئًا في اللعبة.",
 "Turn on Experimental to write one anyway.": "شغّل الوضع التجريبي لكتابته على أي حال.",
-"No trunk added, the game gives these models none:": "لم يُضف صندوق أمتعة، فاللعبة لا تعطي هذه الطرازات واحدًا:"
+"No trunk added, the game gives these models none:": "لم يُضف صندوق أمتعة، فاللعبة لا تعطي هذه الطرازات واحدًا:",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "حدّد المرائب التي تريد إزالتها، ثم اختر حفظ التعديلات أسفل الصفحة."
 }

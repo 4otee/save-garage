@@ -9791,5 +9791,6 @@
 "Saved edit": "Zapisana zmiana",
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Gra nie daje temu modelowi bagażnika: jej pliki nie mają go dla niego, tak jak dla motocykli, łodzi i samolotów. Bagażnik zapisany tutaj nic w grze nie pomieści.",
 "Turn on Experimental to write one anyway.": "Włącz Eksperymentalne, aby mimo to go zapisać.",
-"No trunk added, the game gives these models none:": "Nie dodano bagażnika, gra nie daje go tym modelom:"
+"No trunk added, the game gives these models none:": "Nie dodano bagażnika, gra nie daje go tym modelom:",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Zaznacz garaże do usunięcia, a potem wybierz Zapisz zmiany na dole strony."
 }

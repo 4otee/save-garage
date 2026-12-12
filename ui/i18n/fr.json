@@ -9791,5 +9791,6 @@
 "Saved edit": "Modification enregistrée",
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Le jeu ne donne pas de coffre à ce modèle : ses fichiers n’en ont aucun pour lui, comme pour les motos, les bateaux et les avions. Un coffre écrit ici ne contient rien dans le jeu.",
 "Turn on Experimental to write one anyway.": "Activez Expérimental pour en écrire un quand même.",
-"No trunk added, the game gives these models none:": "Aucun coffre ajouté, le jeu n’en donne pas à ces modèles :"
+"No trunk added, the game gives these models none:": "Aucun coffre ajouté, le jeu n’en donne pas à ces modèles :",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Coche les garages à retirer, puis choisis Enregistrer les modifications en bas de la page."
 }

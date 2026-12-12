@@ -9791,5 +9791,6 @@
 "Saved edit": "Kaydedilmiş düzenleme",
 "The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Oyun bu modele bagaj vermiyor: motosikletlerde, teknelerde ve uçaklarda olduğu gibi dosyalarında onun için bir bagaj yok. Buraya yazılan bir bagaj oyunda hiçbir şey almaz.",
 "Turn on Experimental to write one anyway.": "Yine de yazmak için Deneysel seçeneğini açın.",
-"No trunk added, the game gives these models none:": "Bagaj eklenmedi, oyun bu modellere bagaj vermiyor:"
+"No trunk added, the game gives these models none:": "Bagaj eklenmedi, oyun bu modellere bagaj vermiyor:",
+"Tick the garages to remove, then select Save edits at the bottom of the page.": "Kaldırılacak garajları işaretleyin, ardından sayfanın altındaki Düzenlemeleri kaydet’i seçin."
 }
