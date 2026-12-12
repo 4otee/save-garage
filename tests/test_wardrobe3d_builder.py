@@ -254,7 +254,8 @@ console.log(JSON.stringify(out));''')
         o = self.out
         self.assertEqual(o['noSlot'], {'ok': False, 'code': 'no_slot'})
         self.assertEqual(o['savedNow'], '22222222')
-        self.assertEqual(o['refused'], {'ok': False, 'code': 'unknown_state'})
+        self.assertEqual({k: o['refused'][k] for k in ('ok', 'code', 'ids', 'need')}, {'ok': False, 'code': 'unknown_state', 'ids': ['000000b3'], 'need': 'untested'})
+        self.assertEqual(o['refused']['names'], ['Piece 000000b3'], '1.60.0: the refusal names the pieces')
         self.assertEqual(o['ok'], {'ok': True, 'code': ''})
         who, slot, target, opts = o['staged']
         self.assertEqual((who, slot), ('lucia', '22222222'))

@@ -381,7 +381,7 @@ def _try(dst, edits, limit=None):
     refusal's code."""
     try:
         out, _ = savedit.apply(dst, edits)
-        if limit is not None and len(out) > limit:
+        if limit is not None and savedit.autosave_size(out) > limit:   # as app.patch_prepare counts it (1.60.0)
             return 'autosave_too_big'
         return None
     except money.SaveError as e:

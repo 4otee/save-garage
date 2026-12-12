@@ -2141,7 +2141,7 @@ def start_job(kind, fn, slots=None):
         if code == 'disk_full' and info:        # the bytes free on the data folder's drive, and what Save Garage asks for
             error.update({k: info[k] for k in ('free', 'need') if k in info})
         if code == 'save_autosave_too_big' and info:  # how big the Autosave would get, and its limit (patch_prepare)
-            error.update({k: info[k] for k in ('size', 'limit') if isinstance(info.get(k), int)})
+            error.update({k: info[k] for k in ('size', 'limit', 'before') if isinstance(info.get(k), int)})
         if code == 'data_path_missing' and info:  # the folder that wasn't there and how long its path was (path_fail)
             error.update({k: info[k] for k in PATH_INFO if k in info})
         if code == 'send_permission' and info and isinstance(info.get('refused'), dict):   # what the send tool was refused (#333)
@@ -5510,7 +5510,8 @@ def job_patch_many(items):
         raise Fail('no_change')
     if too_big:                                  # the others saved: done, the Autosave passed over (1.57.0)
         skipped = {'file': too_big.slot, 'code': too_big.code, 'detail': scrub(too_big.detail)[:300],
-                   'size': too_big.info.get('size'), 'limit': too_big.info.get('limit', savedit.AUTOSAVE_MAX)}
+                   'size': too_big.info.get('size'), 'limit': too_big.info.get('limit', savedit.AUTOSAVE_MAX),
+                   'before': too_big.info.get('before')}
         for f in done:
             log('Saved: %s' % f)
         log('Not saved: %s, %s (%s); its edits stay unsaved on the page, and it is sent without them'
@@ -5564,8 +5565,9 @@ def patch_prepare(slot_file, edits):
     need_room('saving the edits', EDIT_MIN_FREE)
     stage('patching')
     src = Path(slot['dir']) / slot['inner']
+    orig = src.read_bytes()
     try:
-        data, plog = savedit.apply(src.read_bytes(), edits)
+        data, plog = savedit.apply(orig, edits)
     except money.SaveError as e:                     # its detail, when it has one, names the item it was about; a
         # bad_request's names the part of the edit and the field (savedit.named), its part goes to the page too
         raise Fail('save_' + str(e), str(getattr(e, 'detail', '') or ''),
@@ -5578,9 +5580,17 @@ def patch_prepare(slot_file, edits):
     if not plog:
         raise Fail('no_change')
     if slot['file'] == savedit.AUTOSAVE_FILE and len(data) > savedit.AUTOSAVE_MAX:
-        # the Autosave goes back into a fixed 2 MiB chives.dat; past this it may not fit a re-pack without compression
-        raise Fail('save_autosave_too_big', '%d bytes, at most %d' % (len(data), savedit.AUTOSAVE_MAX), slot=slot['file'],
-                   info={'size': len(data), 'limit': savedit.AUTOSAVE_MAX})
+        # the Autosave goes back into a fixed 2 MiB chives.dat; past this it may not fit a re-pack without compression.
+        # 1.60.0: the zero bytes an edit that made it smaller kept from the original's length don't count, and aren't
+        # written (savedit.autosave_trim); 'before' is the Autosave's own size, which may be over the limit already
+        data = savedit.autosave_trim(data)
+        if len(data) > savedit.AUTOSAVE_MAX:
+            before = savedit.autosave_size(orig)
+            raise Fail('save_autosave_too_big', '%d bytes, at most %d' % (len(data), savedit.AUTOSAVE_MAX)
+                       + (' (already %d before the edits)' % before if before > savedit.AUTOSAVE_MAX else ''),
+                       slot=slot['file'], info={'size': len(data), 'limit': savedit.AUTOSAVE_MAX, 'before': before})
+        log('The Autosave is written %d bytes long: it ends where its data does, without the zero bytes kept from its '
+            'original length.' % len(data))
     if STATE.get('localEdit'):
         folder = sess / 'edited'
         folder.mkdir(exist_ok=True)

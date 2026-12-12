@@ -33,6 +33,25 @@ joaat = money.joaat
 AUTOSAVE_FILE, AUTOSAVE_MAX = 'sdimg_sce_sdmemory', 2080000
 
 
+# 1.60.0 (outfitsize-160; Discord 1581316013629382729, slowlyhurting: the Stuck story missions fix on an Autosave, then
+# removing outfits to make room, refused each time as "more bytes than the limit"): an edit keeps a save at least as long
+# as the file it started from (money._rebuild's min_len), with zero bytes where the JSON got shorter. So an Autosave
+# already over AUTOSAVE_MAX stayed over it whatever was taken out, and the limit counted those zero bytes. Only the JSON
+# and the zero bytes the game writes after it count now (money.repad), and the Autosave is written without the rest.
+def autosave_trim(b):
+    """b ending where its JSON does, with the zero bytes the game writes after it (money.repad); b itself when it can't
+    be read that way."""
+    try:
+        return money.repad(b)
+    except Exception:
+        return b
+
+
+def autosave_size(b):
+    """The bytes of a save the Autosave's limit counts (autosave_trim)."""
+    return len(autosave_trim(b))
+
+
 class SaveError(money.SaveError):
     pass
 

@@ -28137,7 +28137,8 @@
     }
     if (tooBig(code) && s.file === AUTOSAVE) {      // the Autosave alone: still an error, with its size and the same ways out (1.57.0)
       return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), title: 'The Autosave would get too big',
-        whyHtml: `<span>${esc(autoBigText(err.size, err.limit, false))}</span>`, fixHtml: autoUndoButton(true), steps: [AUTO_ROOM, 'Or pick fewer items or cars.']});
+        whyHtml: `<span>${esc(autoBigText(err.size, err.limit, false, err.before))}</span>`, fixHtml: autoUndoButton(true),
+        steps: err.before > (err.limit || 2080000) ? [AUTO_ROOM] : [AUTO_ROOM, 'Or pick fewer items or cars.']});
     }
     const oe = oeErrHtml({...err, slot: err?.slot || s.file});
     return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), whyHtml: oe, fixHtml: oe ? oeFixButton({...err, slot: err?.slot || s.file}) : ''});
@@ -28150,11 +28151,17 @@
   // edits, and the tip to edit a manual save. Show details lists each save of the job, saved or not and why.
   const AUTO_ROOM = 'Make a manual save in the game and edit that instead: manual saves have more room.';
   const autoSkipped = job => (job?.skipped || []).find(x => tooBig(x?.code)) || null;
-  function autoBigText(size, limit, others) {
-    const say = Number.isFinite(size) && size > 0
-      ? `Your edits to the Autosave weren’t saved: they would make it too big for the PS5 (${nf.format(size)} of at most ${nf.format(Number.isFinite(limit) && limit > 0 ? limit : 2080000)} bytes).`
+  // 1.60.0 (outfitsize-160; Discord, slowlyhurting: removing outfits from an Autosave was still "more bytes than the
+  // limit"): before, the Autosave's own size before the edits (the engine's error.before). Over the limit already, taking
+  // things out can't make it fit (or only once enough is gone), so the text says so and points to a manual save
+  const AUTO_OVER = 'This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone. The sure way: in the game, make a manual save (pause menu, Game, Save) in any slot, empty or not, download again, and make these edits on that manual save.';
+  function autoBigText(size, limit, others, before) {
+    const lim = Number.isFinite(limit) && limit > 0 ? limit : 2080000;
+    let say = Number.isFinite(size) && size > 0
+      ? `Your edits to the Autosave weren’t saved: they would make it too big for the PS5 (${nf.format(size)} of at most ${nf.format(lim)} bytes).`
       : 'Your edits to the Autosave weren’t saved: they would make it too big for the PS5.';
-    return others ? say + ' Your other saves are saved and ready to send.' : say;
+    if (others) say += ' Your other saves are saved and ready to send.';
+    return Number.isFinite(before) && before > lim ? say + ' ' + AUTO_OVER.replace('{0}', nf.format(before)) : say;
   }
   const autoUndoButton = primary => slotOf(AUTOSAVE) && dirtySlots(S.state).some(x => x.file === AUTOSAVE)
     ? `<button type="button" class="btn small${primary ? ' primary' : ''}" data-act="auto-undo-some">${ic('restore')}Undo some Autosave edits</button>` : '';
@@ -28167,7 +28174,7 @@
       '', ...(job.log || []).map(l => typeof l === 'string' ? l : l?.m || '')].join('\n');
     const send = xboxUI() ? '' : `<button type="button" class="btn small primary" data-act="go" data-view="send">${ic('send', 1)}Send without the Autosave</button>`;
     return problemCard({pb: true, code: sk.code, key: 'autosave_skipped', tone: 'warn', raw}, {compact: true, title: 'Saved, except the Autosave',
-      whyHtml: `<span>${esc(autoBigText(sk.size, sk.limit, true))}</span>`, fixHtml: send + autoUndoButton(false), steps: [AUTO_ROOM]});
+      whyHtml: `<span>${esc(autoBigText(sk.size, sk.limit, true, sk.before))}</span>`, fixHtml: send + autoUndoButton(false), steps: [AUTO_ROOM]});
   }
 
   // Save edits refused before any job ran (S.localError: the Outfit editor's check in oeGate, the request itself, such

@@ -92,6 +92,7 @@ export function create(ctx = {}) {
   let langWas = null;                             // the page language the strip was drawn in ("Style n" is put in it here)
   let el = null, timer = 0, rules = null, rulesFor = null, rulesRaw = null, loading = null, expWas = null, disposed = false;
   const seq = {lucia: 0, jason: 0};
+  const published = {lucia: 0, jason: 0};          // the newest check whose answer is in the strip
   const retries = {};                              // reads of the save's outfits asked again while they load, by file
   const eq = {lucia: new Map(), jason: new Map()};   // /api/equip answers by garment: {known, compatible, slot, state, owned} | null
   const names = {lucia: new Map(), jason: new Map()};
@@ -434,7 +435,11 @@ export function create(ctx = {}) {
     try { r = await host.api('/api/outfit-editor/check', body); } catch (e) { r = {refused: e?.code || 'request_failed', detail: e?.detail || null}; }
     if (disposed) return null;
     const res = {...(r && typeof r === 'object' ? r : {}), who: w, slot, probe: !o.slot};
-    if (n !== seq[w] || JSON.stringify(edit(w, slot)) !== sent) return res;   // changed again meanwhile: that one is checked
+    // changed again meanwhile: that one is checked. 1.60.0 (outfitsize-160): only a change to the edit drops a result;
+    // another check of the same edit started meanwhile (the one a change schedules, while Write to save's own check was
+    // on its way) answers the same, and dropping it left Write to save refusing from a check the strip never showed
+    if (JSON.stringify(edit(w, slot)) !== sent || (n !== seq[w] && published[w] > n)) return res;
+    published[w] = n;
     publish(w, res);
     render();
     return res;
@@ -567,6 +572,29 @@ export function create(ctx = {}) {
     return {kits, label: HEX8.test(o.label || '') ? o.label : rules ? rules.generic : '00000000', flag: kits.length ? o.flag || 0 : 0,
       ...(o.allowUnwritten && kits.length ? {allowUnwritten: true} : {})};
   }
+  // what stops Write to save, from a check of the draft (res: its answer; else the last one): [{code, ids, need}], the
+  // engine's refusal first, then each refused piece's code with the pieces that have it, then the outfit's name. need:
+  // the switch that lets them through (needs(): 'allow', 'untested', 'ack'), '' when none can
+  function blockers(who, res) {
+    const w = who_(who), o = now(w), det = ext().detail?.[w] || {}, out = [];
+    if (res === undefined) res = ext().checks?.[w] || null;
+    const add = (code, id, need) => {
+      let x = out.find(b => b.code === code);
+      if (!x) out.push(x = {code, ids: [], need: need || ''});
+      if (id && !x.ids.includes(id)) x.ids.push(id);
+    };
+    const has = id => o.pieces.some(p => p.id === id);
+    if (res?.refused && res.refused !== 'request_failed') {
+      const code = String(res.refused), g = String(res.detail || '').slice(0, 8);
+      add(code, HEX8.test(g) && has(g) ? g : null, ALLOWABLE.has(code) ? 'allow' : '');
+    }
+    for (const p of o.pieces) {
+      const d = det[p.id];
+      if (d?.s === 'refused' && d.code) add(d.code, p.id, needs(p.id, w, d));
+    }
+    if ((res?.problems?.[w]?.[res?.slot || o.slot] || []).includes('unknown_label') && !o.acknowledgeUnverified) add('unknown_label', null, 'ack');
+    return out;
+  }
   // Write to save: the draft into its outfit slot as an edit of this save (host.stageSlot, the Outfit editor's draft);
   // the page's Save edits writes it with the engine's checks. Answers {ok, code}.
   async function stage(who) {
@@ -578,10 +606,13 @@ export function create(ctx = {}) {
     await ensure();
     if (char(w)?.raw.current?.slot === o.slot) return done({ok: false, code: 'slot_worn'});
     const res = await check(w);
-    const bad = res?.refused && res.refused !== 'request_failed' ? String(res.refused)
-      : Object.values(ext().detail?.[w] || {}).find(d => d.s === 'refused')?.code
-        || ((res?.problems?.[w]?.[o.slot] || []).includes('unknown_label') && !o.acknowledgeUnverified ? 'unknown_label' : null);
-    if (bad) return done({ok: false, code: bad});
+    // 1.60.0 (outfitsize-160): what stops it comes from this check, with the pieces and the switch that lets them
+    // through, so the refusal can name them; "Problems and options" opens on them
+    const bad = blockers(w, res)[0];
+    if (bad) {
+      if (el && !moreOpen) { moreOpen = true; render(); }
+      return done({ok: false, code: bad.code, ids: bad.ids, names: bad.ids.filter(id => named(id, w)).map(id => nameOf(id, w)), need: bad.need});
+    }
     const opts = {allowUntested: !!o.allowUntested, acknowledgeUnverified: !!o.acknowledgeUnverified};
     try { host.stageSlot(w, o.slot, target(w), opts); } catch (e) { return done({ok: false, code: e?.code || 'stage_failed'}); }
     // the character's two options live in the page's draft too (app.js oeDraft): a page that doesn't take them yet says so
@@ -760,20 +791,27 @@ export function create(ctx = {}) {
       const k = d.s === 'refused' ? needs(p.id, w, d) : d.code === 'unwritten_garment' ? 'allow' : d.code === 'untested_state' ? 'untested' : d.s === 'experimental' && d.code === 'unknown_state' ? 'ack' : '';
       if (k) by[k].push(p.id);
     }
-    const wantAny = by.allow.length || by.untested.length || by.ack.length;
+    // the outfit's name when the game hasn't used it here (the check's unknown_label): the third switch saves it
+    const badName = !o.acknowledgeUnverified && (ext().checks?.[w]?.problems?.[w]?.[ext().checks?.[w]?.slot] || []).includes('unknown_label');
+    const wantAny = by.allow.length || by.untested.length || by.ack.length || badName;
     if (!engine() || !char(w) || !(exp || o.allowUnwritten || o.allowUntested || o.acknowledgeUnverified || wantAny)) return '';
-    const list = ids => ids.length ? `<p class="wdx-sw-for"><span>Needed for:</span> ${ids.map(id => `<span class="wdx-tag" data-no-i18n>${esc(nameOf(id, w))}</span>`).join(' ')}</p>`
-      : '<p class="wdx-sw-for">Nothing in this outfit needs this.</p>';
+    const tags = ids => ids.map(id => named(id, w) ? `<span class="wdx-tag" data-no-i18n>${esc(nameOf(id, w))}</span>` : `<span class="wdx-tag">${NONAME}</span>`).join(' ');
+    const list = (k, wrong) => by[k].length || (k === 'ack' && badName)
+      ? `<p class="wdx-sw-for"><span>Needed for:</span> ${tags(by[k])}${k === 'ack' && badName ? ' <span class="wdx-tag">The outfit’s name</span>' : ''}</p>`
+      : wrong ? '' : '<p class="wdx-sw-for">Nothing in this outfit needs this.</p>';
     const allowName = jason ? 'Allow pieces the game hasn’t given Jason (this outfit only)' : 'Allow pieces the game hasn’t given Lucia (this outfit only)';
-    const refusedBy = k => o.pieces.some(p => { const d = detailOf(p.id, w); return d.s === 'refused' && needs(p.id, w, d) === k; });
-    const sw = (k, on, label, help, enabled, wrong) => `<div class="wdx-sw${on ? ' wdx-is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" data-wdx-b="sw-${k}" ${on ? 'checked' : ''} ${enabled ? '' : 'disabled'}><span class="wdx-track" aria-hidden="true"></span> <span>${label}</span></label>
-      <p class="wdx-note">${help}</p>${list(by[k])}${wrong ? `<p class="wdx-sw-wrong">${ic('sign-caution')}<span>${wrong}</span></p>` : ''}</div>`;
+    const refusedIds = k => o.pieces.filter(p => { const d = detailOf(p.id, w); return d.s === 'refused' && needs(p.id, w, d) === k; }).map(p => p.id);
+    const refusedBy = k => refusedIds(k).length > 0;
+    // a switch that is on and covers nothing while another one is needed: which one, and for which pieces (GitHub #263;
+    // 1.60.0, outfitsize-160: without "Nothing in this outfit needs this" above it, which read as if nothing were needed)
+    const sw = (k, on, label, help, enabled, wrong, need) => `<div class="wdx-sw${on ? ' wdx-is-on' : ''}"><label class="toggle"><input type="checkbox" role="switch" data-wdx-b="sw-${k}" ${on ? 'checked' : ''} ${enabled ? '' : 'disabled'}><span class="wdx-track" aria-hidden="true"></span> <span>${label}</span></label>
+      <p class="wdx-note">${help}</p>${list(k, wrong)}${wrong ? `<p class="wdx-sw-wrong">${ic('sign-caution')}<span>${wrong}</span> ${tags(refusedIds(need))}</p>` : ''}</div>`;
     const untestedOff = !exp && !o.allowUntested, ackOff = !exp && !o.acknowledgeUnverified;
     return `<section class="wdx-exp" aria-labelledby="wdx-exp-h"><h4 id="wdx-exp-h">${ic('sign-caution')}<span>Experimental options for this outfit</span></h4>
       ${sw('allow', o.allowUnwritten, allowName, jason ? 'For pieces the game hasn’t given Jason, such as other characters’ clothes. This outfit only.' : 'For pieces the game hasn’t given Lucia, such as other characters’ clothes. This outfit only.',
-        o.pieces.length > 0, o.allowUnwritten && !by.allow.length && refusedBy('untested') ? 'The pieces that can’t be saved need “Allow pieces with an untested way of wearing” instead.' : '')}
+        o.pieces.length > 0, o.allowUnwritten && !by.allow.length && refusedBy('untested') ? 'The pieces that can’t be saved need “Allow pieces with an untested way of wearing” instead.' : '', 'untested')}
       ${sw('untested', o.allowUntested, 'Allow pieces with an untested way of wearing', jason ? 'For Jason’s own pieces marked Not tested yet: no outfit the game wrote shows how he wears them.' : 'For Lucia’s own pieces marked Not tested yet: no outfit the game wrote shows how she wears them.',
-        !untestedOff, o.allowUntested && !by.untested.length && refusedBy('allow') ? (jason ? 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Jason (this outfit only)” instead.' : 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Lucia (this outfit only)” instead.') : '')}
+        !untestedOff, o.allowUntested && !by.untested.length && refusedBy('allow') ? (jason ? 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Jason (this outfit only)” instead.' : 'The pieces that can’t be saved need “Allow pieces the game hasn’t given Lucia (this outfit only)” instead.') : '', 'allow')}
       ${sw('ack', o.acknowledgeUnverified, 'Also save untested ways of wearing a piece and untested names', 'For a way of wearing or a name the game hasn’t used here.', !ackOff, '')}
       ${untestedOff || ackOff ? '<p class="wdx-note">Turn on Experimental options at the top of Wardrobe and gear first.</p>' : ''}</section>`;
   }
@@ -968,5 +1006,5 @@ export function create(ctx = {}) {
     el?.querySelector?.('[data-wdx-wear]')?.remove?.();
     el = null;
   }
-  return {mount, apply, undo, redo, diff, target, status, check, stage, dispose};
+  return {mount, apply, undo, redo, diff, target, status, check, stage, blockers, dispose};
 }
