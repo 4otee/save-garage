@@ -23786,8 +23786,9 @@
   // ---- stuck story missions (engine/storyblock.py, 1.58.0; Discord, 1.57.0: Bird in the Hand's wardrobe showing only
   // Exit after all clothes were added, Gear Up's gun shop with nothing to sell after all guns were added). GET
   // /api/completion carries 'storyBlock'; picks go in draftOf(file).completion.storyBlock as {missions: [ids]} and change
-  // no 100% line. Only a mission the save hasn't finished, whose items the save already holds, is listed
-  const sbStuck = C => (C?.known ? C.missions || [] : []).filter(m => !m.done && ['lucia', 'jason'].some(w => m.owned?.[w]?.length));
+  // no 100% line. Only a mission the save hasn't finished, whose items the save already holds, is listed, or (1.60.0,
+  // storyblock.py A GARMENT MARKED GIVEN; Discord, .stype) one whose garments nobody owns but the save still marks given
+  const sbStuck = C => (C?.known ? C.missions || [] : []).filter(m => !m.done && ['lucia', 'jason'].some(w => m.owned?.[w]?.length || m.marked?.[w]?.length));
   const SB_WHAT = {guns: n => `Takes out ${nf.format(n)} of the guns this mission sells, each with its kits and parts, so the shop has one to sell again.`,
                    clothing: n => `Takes out ${nf.format(n)} of the clothes the story gives or sells for this mission, so the game can hand them out again.`};
   function storyBlockFix(s) {
@@ -23799,20 +23800,25 @@
     const card = m => {
       const owned = ['lucia', 'jason'].flatMap(w => (m.owned[w] || []).map(o => ({...o, w})));
       const take = owned.filter(o => !o.worn && !o.carried), keep = owned.filter(o => o.worn || o.carried);
+      const marked = ['lucia', 'jason'].flatMap(w => (m.marked?.[w] || []).map(o => ({...o, w}))), fix = take.length + marked.length;
       const list = xs => `<ul class="note" data-no-i18n>${xs.map(o => `<li>${esc(`${who(o.w)}: ${o.name}`)}</li>`).join('')}</ul>`;
-      const body = (take.length ? `<label class="toggle"><input type="checkbox" role="switch" data-act="sb-pick" data-mission="${esc(m.id)}" ${picked.has(m.id) ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Remove them</label>
-          <span class="note">${esc(SB_WHAT[m.kind === 'guns' ? 'guns' : 'clothing'](take.length))}</span>
-          <details class="sb-details"><summary>Show details</summary>${list(take)}</details>` : '')
+      const body = (fix ? `<label class="toggle"><input type="checkbox" role="switch" data-act="sb-pick" data-mission="${esc(m.id)}" ${picked.has(m.id) ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${take.length ? 'Remove them' : 'Fix it'}</label>
+          ${take.length ? `<span class="note">${esc(SB_WHAT[m.kind === 'guns' ? 'guns' : 'clothing'](take.length))}</span>` : ''}
+          ${marked.length ? `<span class="note">${esc(`Marks ${nf.format(marked.length)} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.`)}</span>` : ''}
+          <details class="sb-details"><summary>Show details</summary>${list([...take, ...marked])}</details>` : '')
         + (keep.length ? cp3Problem(esc(`${nf.format(keep.length)} of them stay: they are being worn or carried.`),
             esc('Take them off or put them away in the game, save, then download the save again.')) + list(keep) : '')
-        + (picked.has(m.id) ? '<span class="note">Will be removed. Save edits to apply it. Then play the mission again from its start.</span>' : '');
-      return `<div class="field"><div class="name"><span data-no-i18n>${esc(m.title)}</span>${take.length ? ` ${riskTag('experimental')}` : ''}<span class="help">${esc(`Chapter ${m.chapter}, not finished in this save.`)}</span></div>
+        + (picked.has(m.id) ? (take.length ? '<span class="note">Will be removed. Save edits to apply it. Then play the mission again from its start.</span>'
+            : '<span class="note">Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.</span>') : '');
+      return `<div class="field"><div class="name"><span data-no-i18n>${esc(m.title)}</span>${fix ? ` ${riskTag('experimental')}` : ''}<span class="help">${esc(`Chapter ${m.chapter}, not finished in this save.`)}</span></div>
           <div class="inputs">${body}</div></div>`;
     };
     const list = sbStuck(C);
+    // 1.60.0: a character whose inventory can't be read has nothing listed; say so rather than "nothing owned"
+    const unread = (C.unreadable || []).length ? `<p class="note"><span>${esc('This character’s inventory can’t be read, so its items aren’t checked here:')}</span> <span data-no-i18n>${esc(C.unreadable.map(who).join(', '))}</span></p>` : '';
     return `<div class="group"><div class="section-head"><h3>Stuck story missions</h3>${riskTag('experimental')}
         <p><span>For a story mission that can’t go on because the clothes or guns it gives or sells are already owned, usually after adding everything: Bird in the Hand’s wardrobe showing only Exit, or nothing left to buy in Gear Up’s gun shop.</span> <span>Only missions this save hasn’t finished are listed, each with the items of it the save already holds. Turn on the one you’re stuck on. Experimental: not tested on a PS5. Nothing else in the save changes. Keep a copy of this save.</span></p></div>
-        <div class="fields">${list.length ? list.map(card).join('') : '<p class="note">No story mission this save hasn’t finished has its items owned already.</p>'}</div></div>`;
+        <div class="fields">${unread}${list.length ? list.map(card).join('') : '<p class="note">No story mission this save hasn’t finished has its items owned already.</p>'}</div></div>`;
   }
 
   // ---- gang hideout watches (engine/hideoutwatches.py, issue #116): a hideout that keeps saying its key items aren't all

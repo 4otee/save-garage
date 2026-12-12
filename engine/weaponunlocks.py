@@ -223,6 +223,68 @@ def _plan(s):
     return have, todo, unlisted, lists
 
 
+def _write(b, s, todo, lists):
+    """Save s (read from b) with the states of todo ({id: (section index, position, old, new)}) rewritten in the lists'
+    text -> new bytes, checked: every changed section parses to the original with exactly those states changed, every
+    other section is byte for byte the same, and each id reads back at its new state."""
+    per = defaultdict(list)
+    for k, (n, pos, old, new) in todo.items():
+        per[n].append((pos, old, new))
+    expect = {}                                     # section index -> the parsed section it must become
+    for n, edits in per.items():                    # each list's states joined again, so a token may change width
+        txt = s.secs[n]
+        span, toks = lists[n]
+        if span is None:
+            raise fl.FeatureError('verify_failed')
+        toks = list(toks)
+        doc = json.loads(txt)
+        data = doc[fl.CODE][fl.key(s.ents[n][0])][K_STATES]['$data']
+        for pos, old, new in edits:
+            if toks[pos] != b'%d' % old or data[pos] != old:
+                raise fl.FeatureError('verify_failed')
+            toks[pos], data[pos] = b'%d' % new, new
+        s.secs[n] = txt[:span[0]] + b','.join(toks) + txt[span[1]:]
+        expect[n] = doc
+    out = s.build()
+    challenges._verify(b, out, expect)
+    found2, _ = _lists(fl.Save(out))
+    if any(found2.get(k, (None, None, None))[2] != new for k, (_, _, _, new) in todo.items()):
+        raise fl.FeatureError('verify_failed')
+    return out
+
+
+def garments_marked_given(s, ids):
+    """{garment id: state} of the garments of ids that no inventory of save s holds a row of, yet whose unlock state
+    has any of bits 0 to 3 set (marked handed out: 15, or 14 as the game moves some on), for storyblock.py (A GARMENT
+    MARKED GIVEN). {} when the unlock lists or an inventory can't be read."""
+    try:
+        found, _ = _lists(s)
+    except fl.FeatureError:
+        return {}
+    cand = {k: found[k][2] for k in ids if k in found and found[k][2] & OWNED}
+    if not cand:
+        return {}
+    rows = held(s)
+    if rows is None:
+        return {}
+    return {k: v for k, v in cand.items() if k not in rows}
+
+
+def lower_garments(b, ids):
+    """storyblock.py (1.60.0, A GARMENT MARKED GIVEN): each garment of ids that garments_marked_given finds goes back to
+    state & ~15 (0 from 15 or 14), the state the game-written saves hold it at before the story gives it -> (new
+    bytes, {id: (old, new)}); (b, {}) when there is nothing to lower or the lists or an inventory can't be read.
+    Checked as every write here (_write)."""
+    s = fl.Save(b)
+    marked = garments_marked_given(s, ids)
+    if not marked:
+        return b, {}
+    found, lists = _lists(s)
+    todo = {k: found[k][:2] + (v, v & ~OWNED) for k, v in marked.items()}
+    out = _write(b, s, todo, lists)
+    return out, {k: v[2:] for k, v in todo.items()}
+
+
 def status(b):
     """What the Wardrobe and gear section shows: {'count': owned variants not yet equippable, 'ids': [hex], 'owned':
     owned variants, 'unlisted': owned variants in neither list, 'garments': owned garments hidden at state 0,
@@ -260,32 +322,12 @@ def _apply(b, only_unheld=False):
         todo = {k: v for k, v in todo.items() if k in VARIANT_KITS and v[3] < v[2]}
     if not todo:
         return b, []
-    per = defaultdict(list)
-    for k, (n, pos, old, new) in todo.items():
-        per[n].append((pos, old, new))
-    expect = {}                                     # section index -> the parsed section it must become
-    for n, edits in per.items():                    # each list's states joined again, so a token may change width
-        txt = s.secs[n]
-        span, toks = lists[n]
-        if span is None:
-            raise fl.FeatureError('verify_failed')
-        toks = list(toks)
-        doc = json.loads(txt)
-        data = doc[fl.CODE][fl.key(s.ents[n][0])][K_STATES]['$data']
-        for pos, old, new in edits:
-            if toks[pos] != b'%d' % old or data[pos] != old:
-                raise fl.FeatureError('verify_failed')
-            toks[pos], data[pos] = b'%d' % new, new
-        s.secs[n] = txt[:span[0]] + b','.join(toks) + txt[span[1]:]
-        expect[n] = doc
-    out = s.build()
-    challenges._verify(b, out, expect)
-    s2 = fl.Save(out)                               # read back: each one at its new state, nothing left to raise
-    found2, _ = _lists(s2)
+    out = _write(b, s, todo, lists)
+    s2 = fl.Save(out)                               # read back: nothing left to raise
     _, todo2, _, _ = _plan(s2)
     if only_unheld:
         todo2 = {k: v for k, v in todo2.items() if k in VARIANT_KITS and v[3] < v[2]}
-    if todo2 or any(found2.get(k, (None, None, None))[2] != new for k, (_, _, _, new) in todo.items()):
+    if todo2:
         raise fl.FeatureError('verify_failed')
     log = []
     for label, part in ((LABEL, [k for k in todo if k in VARIANT_KITS and todo[k][3] > todo[k][2]]),

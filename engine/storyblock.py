@@ -67,6 +67,29 @@ THE WAY OUT (apply, the Completion tab's Experiments: "Stuck story missions"; ex
   Choice: {'missions': [mission ids]}. Refused (FeatureError, nothing written): bad_request, not_offered (unknown id),
   progress_unknown (the save's completion records can't be read), and the item removals' items_layout,
   inventory_damaged, verify_failed.
+
+A GARMENT MARKED GIVEN (1.60.0; Discord, .stype, 12 Dec 2026: the Bird in the Hand soft lock stayed after the clothes
+  were removed, and the card then found nothing to fix)
+  Owning a garment is two things in a save: its wardrobe row, and, for a garment the unlock lists hold, its state there
+  (weaponunlocks.py GARMENTS: Save Garage's add raises an owned garment from 0 to 15, as the game does when it hands one
+  out). Up to 1.59 this module looked at the rows only, and its fix (like Remove owned clothing) took the rows out and
+  left the states at 15. So after a fix, or any other way the rows went, the save still said "handed out" for every
+  listed Bird in the Hand garment while nobody owned one, and read() found nothing, as nothing was owned.
+  What the saves show for Bird in the Hand (the 76 distinct saves on the development machine that hold unlock lists, the
+  owner's playthroughs, the timestamped backups, the console sessions and players' saves; tools: the scans in
+  dev_scratch/research/birdhand-160.md): 16 of its 29 garments are in the lists (Lucia 9, Jason 7; the other 13 in
+  neither). Without the Bird in the Hand record, an unowned one is at 0 every time (263 of 263); with the record, every
+  one is owned, at 15 or 14 (910 of 910). So for this mission the state follows the grant exactly, and an unowned
+  garment marked 14 or 15 before the mission is a shape no game-written save holds, just like an owned one.
+  For the other clothing missions the states don't follow the grant (garments owned at 0 after the mission, one of Too
+  Much Baggage's garments unowned at 15 before it in console saves), so this is only for missions with 'marks' (Bird in
+  the Hand). read() lists such a garment under 'marked' (no row of it in any inventory, state with any of bits 0 to 3
+  set) and offers the fix for it; apply() takes out the rows as above, then puts each of the mission's garments nobody
+  holds a row of any more back to state & ~15 (0 from 15 or 14; weaponunlocks.lower_garments), the state of the saves
+  before the mission. A garment kept because it is worn keeps its state. Whether the game's wardrobe step reads the
+  state rather than the row isn't known (not tested on a PS5): the fix now leaves the save as the game has it before the
+  mission in both. 'unreadable' names a character whose inventory can't be read, so the page says why nothing is listed
+  for them instead of saying nothing is owned.
 """
 import featurelib as fl
 import garmentnames
@@ -75,6 +98,7 @@ import itemcatalog
 import items
 import money
 import tasks
+import weaponunlocks
 import weapontypes
 
 FEATURE = 'storyBlock'
@@ -133,6 +157,7 @@ MISSIONS = (
     {'id': 'freshevidence', 'title': 'Fresh Evidence', 'chapter': 4, 'done': (0x71431e6f,), 'how': 'gives',
      'kind': 'clothing', 'notes': ('Fresh Evidence gives',)},
     {'id': 'bird', 'title': 'Bird in the Hand', 'chapter': 5, 'done': (0x5f04e6e1,), 'how': 'gives', 'kind': 'clothing',
+     'marks': True,                             # its garments' unlock states follow the grant (A GARMENT MARKED GIVEN)
      'notes': ('Bird in the Hand (Chapter 5, first mission) gives',
                'Given at the end of Chapter 4 or the start of Chapter 5, just before Bird in the Hand')},
 )
@@ -210,23 +235,40 @@ def _holdings(b):
     return out
 
 
+def _marked(b, ms, hold):
+    """{garment hash: state} of the garments of the missions ms with 'marks' that nobody holds a row of yet whose unlock
+    state says handed out (A GARMENT MARKED GIVEN); {} when a character's inventory or the unlock lists can't be read."""
+    ids = {i for m in ms if m.get('marks') for w in CHARACTERS for i in ITEMS[m['id']][w]}
+    if not ids or any(hold[w] is None for w in CHARACTERS):
+        return {}
+    try:
+        return weaponunlocks.garments_marked_given(fl.Save(b), ids)
+    except (fl.FeatureError, money.SaveError, ValueError, KeyError, TypeError, IndexError):
+        return {}
+
+
 def read(b):
     """{'feature', 'known': False when the completion records can't be read (then nothing is pending), 'missions': [{'id',
     'title', 'chapter', 'how', 'kind', 'done', 'items': {who: [hex]}, 'owned': {who: [{'id', 'name', 'worn' or
-    'carried'}]} (only for a mission not done), 'canFix'}], 'pending': {who: [hex]} (every item of the missions not done),
-    'room': ROOM, 'roomCap': ITEM_MAX less ROOM, 'risk'}. Read only."""
+    'carried'}]} and 'marked': {who: [{'id', 'name', 'state'}]} (A GARMENT MARKED GIVEN; both only for a mission not
+    done), 'canFix'}], 'pending': {who: [hex]} (every item of the missions not done), 'unreadable': [who] (an inventory
+    that can't be read, so nothing of that character is listed), 'room': ROOM, 'roomCap': ITEM_MAX less ROOM, 'risk'}.
+    Read only."""
     done = _done(b)
     out = {'feature': FEATURE, 'known': done is not None, 'missions': [], 'pending': {w: [] for w in CHARACTERS},
-           'room': ROOM, 'roomCap': items.ITEM_MAX - ROOM, 'risk': 'experimental'}
+           'unreadable': [], 'room': ROOM, 'roomCap': items.ITEM_MAX - ROOM, 'risk': 'experimental'}
     if done is None:
         return out
     hold = _holdings(b)
+    out['unreadable'] = [w for w in CHARACTERS if hold[w] is None]
+    marked = _marked(b, [m for m in MISSIONS if not any(r in done for r in m['done'])], hold)
     pend = {w: set() for w in CHARACTERS}
     for m in MISSIONS:
         its = ITEMS[m['id']]
         is_done = any(r in done for r in m['done'])
         x = {'id': m['id'], 'title': m['title'], 'chapter': m['chapter'], 'how': m['how'], 'kind': m['kind'], 'done': is_done,
-             'items': {w: ['%08x' % h for h in its[w]] for w in CHARACTERS}, 'owned': {w: [] for w in CHARACTERS}, 'canFix': False}
+             'items': {w: ['%08x' % h for h in its[w]] for w in CHARACTERS}, 'owned': {w: [] for w in CHARACTERS},
+             'marked': {w: [] for w in CHARACTERS}, 'canFix': False}
         if not is_done:
             for w in CHARACTERS:
                 pend[w].update(its[w])
@@ -240,7 +282,10 @@ def read(b):
                             x['owned'][w].append({'id': '%08x' % i, 'name': _label(i), 'carried': carried[i]})
                     elif i in have:
                         x['owned'][w].append({'id': '%08x' % i, 'name': _label(i), 'worn': i in worn})
-            x['canFix'] = any(not (o.get('worn') or o.get('carried')) for w in CHARACTERS for o in x['owned'][w])
+                    elif m.get('marks') and i in marked:
+                        x['marked'][w].append({'id': '%08x' % i, 'name': _label(i), 'state': marked[i]})
+            x['canFix'] = any(not (o.get('worn') or o.get('carried')) for w in CHARACTERS for o in x['owned'][w]) \
+                or any(x['marked'][w] for w in CHARACTERS)
         out['missions'].append(x)
     out['pending'] = {w: sorted('%08x' % h for h in pend[w]) for w in CHARACTERS}
     return out
@@ -268,8 +313,9 @@ def _choice(choice):
 
 def apply(b, choice):
     """Take out of the save the items each chosen mission (not done yet) still has to give or sell that its character
-    owns: garments not worn, guns not carried (THE WAY OUT) -> (new bytes, log). A mission already done, or with
-    nothing to take, changes nothing."""
+    owns: garments not worn, guns not carried (THE WAY OUT), and for a mission with 'marks' put its garments nobody holds
+    any more back to unlock state 0 (A GARMENT MARKED GIVEN) -> (new bytes, log). A mission already done, or with
+    nothing to take or lower, changes nothing."""
     ids = _choice(choice)
     if not ids:
         return b, []
@@ -280,10 +326,13 @@ def apply(b, choice):
     clothes = {w: set() for w in CHARACTERS}
     gunsout = {w: set() for w in CHARACTERS}
     kept = {}
+    marks = []                                      # the missions not done whose garments' states are lowered after
     for mid in ids:
         m = BY_ID[mid]
         if any(r in done for r in m['done']):
             continue
+        if m.get('marks'):
+            marks.append(mid)
         for w in CHARACTERS:
             h = hold[w]
             if h is None:
@@ -298,7 +347,8 @@ def apply(b, choice):
                 elif i in have:
                     (kept.setdefault((mid, w), []).append(i) if i in worn else clothes[w].add(i))
     if not any(clothes.values()) and not any(gunsout.values()):
-        return b, [_kept_log(mid, w, hs) for (mid, w), hs in kept.items()]
+        out, log = _lower(b, marks, hold)
+        return out, log + [_kept_log(mid, w, hs) for (mid, w), hs in kept.items()]
     s = fl.Save(b)
     t = s.text(money.SEC_INV)
     removed_g, removed_w = {}, {}
@@ -321,8 +371,29 @@ def apply(b, choice):
                 log.append({'what': 'completion', 'label': 'Stuck mission fix: %s (%s)' % (BY_ID[mid]['title'], items.NAME[w]),
                             'from': '', 'to': len(gone), 'character': w, 'mission': mid,
                             'items': sorted(_name(h) for h in gone)})
-    log += [_kept_log(mid, w, hs) for (mid, w), hs in kept.items()]
-    return s.build(), log
+    out, low = _lower(s.build(), marks, hold)
+    log += low + [_kept_log(mid, w, hs) for (mid, w), hs in kept.items()]
+    return out, log
+
+
+def _lower(b, mids, hold):
+    """The garments of the missions mids nobody holds a row of, marked handed out, back to unlock state 0 (A GARMENT
+    MARKED GIVEN) -> (new bytes, log). Nothing when a character's inventory can't be read (it can't be told who holds
+    what) or the unlock lists aren't laid out as expected."""
+    if not mids or any(hold[w] is None for w in CHARACTERS):
+        return b, []
+    ids = {i for mid in mids for w in CHARACTERS for i in ITEMS[mid][w]}
+    out, lowered = weaponunlocks.lower_garments(b, ids)
+    log = []
+    for mid in mids:
+        for w in CHARACTERS:
+            mine = [h for h in ITEMS[mid][w] if h in lowered]
+            if mine:
+                log.append({'what': 'completion', 'label': 'Stuck mission fix: %s (%s), marked not given yet' % (BY_ID[mid]['title'], items.NAME[w]),
+                            'from': '', 'to': len(mine), 'character': w, 'mission': mid, 'marked': True,
+                            'items': sorted(_name(h) for h in mine),
+                            'states': {'%08x' % h: list(lowered[h]) for h in mine}})
+    return out, log
 
 
 def _kept_log(mid, w, hs):

@@ -9784,5 +9784,8 @@
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "Następnym razem zaznacz w Przenoszeniu danych tylko Dane użytkownika i zostaw Ustawienia konsoli niezaznaczone.",
 "No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Potem brak dźwięku w grze? Na PS5 otwórz Ustawienia, potem Dźwięk, potem Wyjście audio, i ustaw Wyjście do słuchawek na Cały dźwięk.",
 "Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Masz klucz Priorytetu? Nie wpisujesz go w Save Garage. Priorytet należy do konta GarlicSaves, więc wystarczy zalogować się tym kontem.",
-"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Elementy Ukończenia nie posuwają fabuły naprzód ani nie pomijają misji. Twój postęp fabuły zostaje tam, gdzie jest."
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Elementy Ukończenia nie posuwają fabuły naprzód ani nie pomijają misji. Twój postęp fabuły zostaje tam, gdzie jest.",
+"Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Oznacza {0} z ubrań tej misji jako jeszcze niewydane. Nikt ich nie ma, ale zapis wciąż mówi, że fabuła je wydała, jak po ich usunięciu.",
+"Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Zostanie oznaczone jako jeszcze niewydane. Zapisz zmiany, aby to zastosować. Potem zagraj misję od jej początku.",
+"This character’s inventory can’t be read, so its items aren’t checked here:": "Nie da się odczytać ekwipunku tej postaci, więc jej przedmioty nie są tu sprawdzane:"
 }

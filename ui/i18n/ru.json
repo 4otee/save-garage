@@ -9784,5 +9784,8 @@
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "В следующий раз отметь в «Переносе данных» только «Данные пользователя» и оставь «Настройки консоли» неотмеченными.",
 "No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Потом нет звука в игре? На PS5 открой «Настройки», затем «Звук», затем «Аудиовыход», и установи для «Вывод на наушники» значение «Весь звук».",
 "Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Есть ключ Приоритета? Вводить его в Save Garage не нужно. Приоритет привязан к аккаунту GarlicSaves, так что достаточно войти с этим аккаунтом.",
-"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Пункты прохождения не продвигают сюжет и не пропускают миссии. Прогресс сюжета остаётся там, где он есть."
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Пункты прохождения не продвигают сюжет и не пропускают миссии. Прогресс сюжета остаётся там, где он есть.",
+"Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Помечает {0} из одежды этой миссии как ещё не выданную. Ни у кого её нет, но сохранение всё ещё говорит, что сюжет её выдал, как бывает после её удаления.",
+"Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Будет помечено как ещё не выданное. Сохрани изменения, чтобы применить. Затем пройди миссию заново с её начала.",
+"This character’s inventory can’t be read, so its items aren’t checked here:": "Инвентарь этого персонажа не читается, поэтому его предметы здесь не проверяются:"
 }

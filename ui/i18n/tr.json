@@ -9784,5 +9784,8 @@
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "Bir dahaki sefere Veri Aktarımı’nda yalnızca Kullanıcı verileri’ni işaretleyin ve Konsol Ayarları’nı işaretsiz bırakın.",
 "No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Sonrasında oyunda ses yok mu? PS5’te Ayarlar’ı, sonra Ses’i, sonra Ses Çıkışı’nı açın ve Kulaklığa Çıkış’ı Tüm Sesler olarak ayarlayın.",
 "Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Öncelik anahtarınız mı var? Bunu Save Garage’a girmeniz gerekmez. Öncelik GarlicSaves hesabınızdadır, bu yüzden o hesapla oturum açmanız yeterlidir.",
-"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Tamamlanma öğeleri hikâyeyi ilerletmez ve görev atlatmaz. Hikâye ilerlemeniz olduğu yerde kalır."
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Tamamlanma öğeleri hikâyeyi ilerletmez ve görev atlatmaz. Hikâye ilerlemeniz olduğu yerde kalır.",
+"Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Bu görevin kıyafetlerinden {0} tanesini henüz verilmemiş olarak işaretler. Kimsede yoklar, ama kayıt hâlâ hikâyenin onları verdiğini söylüyor; kaldırıldıktan sonra böyle olur.",
+"Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Henüz verilmemiş olarak işaretlenecek. Uygulamak için düzenlemeleri kaydedin. Sonra görevi başından yeniden oynayın.",
+"This character’s inventory can’t be read, so its items aren’t checked here:": "Bu karakterin envanteri okunamıyor, bu yüzden eşyaları burada kontrol edilmiyor:"
 }
