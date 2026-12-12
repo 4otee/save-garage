@@ -18,9 +18,10 @@
   --wdx-rail-w: clamp(236px, 18cqi, 280px);
   --wdx-browse-w: clamp(360px, 46cqi, 760px);
   /* 1.60.0 (polish): the stage row's height. Above it, when the editor is revealed, are the page's sticky section bar,
-     the preview switch and the editor's bar (about 15.5rem); under it the sticky footer (about 4rem) and the gaps. So
-     the stage ends above the footer in the first view instead of under it, and the Wearing strip follows below */
-  --wdx-main-h: clamp(440px, calc(100dvh - 21rem), 1080px);
+     the preview switch and the editor's bar (about 15.5rem); under it the Wearing strip (about 7.4rem since wdxnext:
+     one low row of chips) and the sticky footer (about 4rem) with the gaps. So the first view holds the stage, the
+     strip and the footer, and nothing sits under the footer */
+  --wdx-main-h: clamp(340px, calc(100dvh - 28.5rem), 1080px);
   --wdx-dir: 1;
   position: relative; display: grid; gap: var(--wdx-gap);
   grid-template-columns: var(--wdx-rail-w) minmax(min(360px, 100%), 1fr) var(--wdx-browse-w);
@@ -238,10 +239,29 @@
 
 /* ---- the Wearing strip */
 .wdx-wearbox {
-  grid-area: wear; display: flex; align-items: center; gap: var(--sg-space-3); min-inline-size: 0; padding: .4rem .75rem;
+  grid-area: wear; display: flex; align-items: center; gap: var(--sg-space-3); min-inline-size: 0; padding: .35rem .75rem;
   border-radius: var(--sg-radius-lg); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1);
+  /* 1.60.0 (wdxnext): the strip sticks just above the sticky footer (index.js measures it into --wdx-foot-h), so the
+     footer never covers its chips while the page scrolls; a long details panel scrolls inside it */
+  position: sticky; inset-block-end: calc(var(--wdx-foot-h, 4.1rem) + var(--wdx-gap)); z-index: 3;
+  max-block-size: min(60dvh, 32rem); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: .5rem;
 }
 .wdx-wearing { flex: 1; min-inline-size: 0; min-block-size: 52px; }   /* the builder's strip: its head (title, count, Clear all) and chips */
+/* what the keyboard lands on never hides under the sticky strip and footer */
+.wdx-shell :is(.wdx-panel, .wdx-stage) :focus { scroll-margin-block-end: calc(var(--wdx-foot-h, 4.1rem) + 9rem); }
+
+/* ---- skip links (1.60.0): the first Tab stop of the editor, shown while one of them has focus */
+.wdx-skip {
+  position: absolute; inset-block-start: -.25rem; inset-inline-start: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+  padding: .35rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-2); border: 1px solid var(--sg-line-2); box-shadow: var(--sg-elev-3);
+  opacity: 0; pointer-events: none; translate: 0 -.4rem; transition: opacity var(--sg-dur-fast) var(--sg-ease-out), translate var(--sg-dur-fast) var(--sg-ease-out);
+}
+.wdx-skip:focus-within { opacity: 1; pointer-events: auto; translate: 0 0; }
+.wdx-skip-b {
+  min-block-size: 44px; padding: .2rem .9rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-control);
+  background: var(--sg-surface-1); color: var(--sg-text-1); font: 600 var(--sg-text-small)/1.2 var(--sg-font-text); cursor: pointer;
+}
+.wdx-skip-b:hover { background: var(--sg-surface-3); }
 
 /* ---- the footer: what the outfit is, HD progress, Share and Write to save (sticky) */
 .wdx-foot {
@@ -321,7 +341,7 @@
 /* ---- tablet: rail as icons | stage, Browse a drawer over the stage's end side */
 .wdx-shell[data-wdx-layout="tablet"] { grid-template-columns: var(--wdx-rail-w) minmax(0, 1fr); grid-template-areas: "bar bar" "looks stage" "wear wear" "foot foot"; }
 /* the bar and the footer take two lines each at this width, so the stage leaves them about 6rem more */
-.wdx-shell[data-wdx-layout="tablet"] { --wdx-main-h: clamp(440px, calc(100dvh - 27rem), 1080px); }
+.wdx-shell[data-wdx-layout="tablet"] { --wdx-main-h: clamp(380px, calc(100dvh - 34.5rem), 1080px); }
 .wdx-shell[data-wdx-layout="tablet"] .wdx-drawer-b { display: inline-grid; }
 .wdx-shell[data-wdx-layout="tablet"] .wdx-p-browse {
   grid-area: stage; justify-self: end; z-index: 5; inline-size: min(420px, 62%); margin: .5rem; box-shadow: var(--sg-elev-3);
@@ -383,6 +403,7 @@
 .wdx-shell[data-wdx-full="true"] .wdx-wearbox { display: none; }
 .wdx-shell[data-wdx-full="true"][data-wdx-panel="wearing"] .wdx-wearbox {
   display: block; grid-area: sheet; min-block-size: 0; overflow: auto; overscroll-behavior: contain; padding: .5rem .6rem;
+  position: relative; inset-block-end: auto; max-block-size: none;
   border-start-start-radius: 0; border-start-end-radius: 0; border-block-start: 0;
 }
 /* in the sheet the chips wrap in two columns (the sheet scrolls up and down, not sideways) */
@@ -401,6 +422,25 @@
 .wdx-grip > span { inline-size: 2.75rem; block-size: 5px; border-radius: 3px; background: var(--sg-line-control); }
 .wdx-grip:active { cursor: grabbing; }
 .wdx-shell[data-wdx-full="true"] .wdx-foot { position: static; box-shadow: none; }
+
+/* ---- Quick mode (1.60.0): no 3D view; Browse takes the stage's place. The bar's switch says it is on */
+.wdx-quick-b {
+  display: inline-flex; align-items: center; gap: .45rem; min-block-size: 40px; padding-inline: .8rem .95rem; cursor: pointer;
+  border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-2); background: var(--sg-surface-sunken); color: var(--sg-text-2);
+  font: 600 var(--sg-text-small)/1 var(--sg-font-text); transition: background-color var(--sg-dur-fast) var(--sg-ease-out), color var(--sg-dur-fast) var(--sg-ease-out);
+}
+.wdx-quick-b .icon { inline-size: 1rem; block-size: 1rem; }
+.wdx-quick-b:hover { color: var(--sg-text-1); background: var(--sg-surface-2); }
+.wdx-quick-b[aria-pressed="true"] { color: var(--sg-text-1); border-color: var(--wdx-tube); background: color-mix(in oklab, var(--wdx-tube) 18%, var(--sg-surface-sunken)); }
+.wdx-quick-b[aria-pressed="true"] .icon { color: var(--wdx-tube); }
+.wdx-classic-b { white-space: nowrap; }
+.wdx-shell[data-wdx-quick="true"] { grid-template-columns: var(--wdx-rail-w) minmax(0, 1fr); grid-template-areas: "bar bar" "looks browse" "wear wear" "foot foot"; }
+.wdx-shell[data-wdx-quick="true"] :is(.wdx-stage, .wdx-split, .wdx-drawer-b, .wdx-q, .wdx-skip-b[data-wdx-skip="stage"], .wdx-load) { display: none; }
+.wdx-shell[data-wdx-layout="tablet"][data-wdx-quick="true"] .wdx-p-browse {
+  grid-area: browse; justify-self: stretch; z-index: auto; inline-size: auto; margin: 0; box-shadow: none; translate: none; visibility: visible; transition: none;
+}
+.wdx-shell[data-wdx-layout="phone"][data-wdx-quick="true"] { grid-template-areas: "bar" "wear" "foot"; grid-template-rows: auto auto auto; }
+.wdx-shell[data-wdx-full="true"][data-wdx-quick="true"] { grid-template-areas: "bar" "grip" "sheet" "foot"; grid-template-rows: auto auto minmax(0, 1fr) auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .wdx-shell *, .wdx-shell *::before, .wdx-shell *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

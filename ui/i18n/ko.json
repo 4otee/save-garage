@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "이 프리셋은 더 이상 저장되어 있지 않아요. 다른 프리셋을 고르세요.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage가 데이터 폴더에 쓰지 못해서 프리셋이 저장되지 않았어요.",
 "Kodak’s chain, in the outfit he wears": "Kodak의 체인, 입고 있는 의상에",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "이 외형과 함께 Kodak의 체인도 착용할 수 있어요. 바꿀 부분에서 체크하세요. Jason이 입고 있는 의상에 들어가며, 그곳에 착용한 목걸이를 대신해요. 다른 옷은 그대로예요. 아직 PS5에서 테스트되지 않았어요."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "이 외형과 함께 Kodak의 체인도 착용할 수 있어요. 바꿀 부분에서 체크하세요. Jason이 입고 있는 의상에 들어가며, 그곳에 착용한 목걸이를 대신해요. 다른 옷은 그대로예요. 아직 PS5에서 테스트되지 않았어요.",
+"Piece (no name yet)": "아이템(아직 이름 없음)",
+"Kept when you randomise or clear": "랜덤이나 비우기에도 남아요",
+"Hidden in the 3D view": "3D 보기에서 숨김",
+"Skip to": "바로 가기",
+"Go to the next or previous area": "다음 또는 이전 영역으로 이동",
+"Move inside a group of buttons": "버튼 그룹 안에서 이동",
+"Take the piece off": "아이템 벗기",
+"Quick mode": "빠른 모드",
+"No 3D view: faster, like the classic editor": "3D 보기 없음: 기존 편집기처럼 더 빨라요",
+"Back to the classic editor": "기존 편집기로 돌아가기",
+"Quick mode on: the 3D view is off.": "빠른 모드 켜짐: 3D 보기가 꺼졌어요.",
+"Quick mode off: the 3D view is back.": "빠른 모드 꺼짐: 3D 보기가 돌아왔어요.",
+"Loading": "불러오는 중",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "아이템에 마우스를 올리거나 길게 눌러 미리 보세요. 클릭, 탭, Enter로 입거나 벗고, F로 즐겨찾기, [ 와 ] 로 색을 바꿔요."
 }

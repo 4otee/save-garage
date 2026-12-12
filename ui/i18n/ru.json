@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "Этот пресет больше не хранится. Выберите другой.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage не смог записать в свою папку данных, поэтому пресет не сохранён.",
 "Kodak’s chain, in the outfit he wears": "Цепь Kodak, в наряде, который на нём",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "С этой внешностью можно надеть и цепь Kodak: отметьте её в разделе «Что изменить». Она попадает в наряд, который на Jason, вместо цепочки, которую он там носит. Остальная одежда остаётся. Ещё не проверено на PS5."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "С этой внешностью можно надеть и цепь Kodak: отметьте её в разделе «Что изменить». Она попадает в наряд, который на Jason, вместо цепочки, которую он там носит. Остальная одежда остаётся. Ещё не проверено на PS5.",
+"Piece (no name yet)": "Вещь (пока без названия)",
+"Kept when you randomise or clear": "Остаётся при случайном выборе и очистке",
+"Hidden in the 3D view": "Скрыто в 3D-виде",
+"Skip to": "Перейти к",
+"Go to the next or previous area": "Перейти к следующей или предыдущей области",
+"Move inside a group of buttons": "Перемещаться внутри группы кнопок",
+"Take the piece off": "Снять вещь",
+"Quick mode": "Быстрый режим",
+"No 3D view: faster, like the classic editor": "Без 3D-вида: быстрее, как в классическом редакторе",
+"Back to the classic editor": "Вернуться к классическому редактору",
+"Quick mode on: the 3D view is off.": "Быстрый режим включён: 3D-вид выключен.",
+"Quick mode off: the 3D view is back.": "Быстрый режим выключен: 3D-вид вернулся.",
+"Loading": "Загрузка",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Наведи курсор или удерживай вещь для предпросмотра. Щелчок, касание или Enter надевает или снимает её, F добавляет в избранное, [ и ] меняют цвет."
 }

@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "このプリセットはもう保存されていません。別のものを選んでください。",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garageがデータフォルダーに書き込めなかったため、プリセットは保存されませんでした。",
 "Kodak’s chain, in the outfit he wears": "Kodak のチェーン（着ている衣装に）",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "この外観では Kodak のチェーンも付けられます。「変更する部分」でチェックしてください。Jason が着ている衣装に入り、そこで着けているネックレスと入れ替わります。ほかの服はそのままです。PS5ではまだテストされていません。"
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "この外観では Kodak のチェーンも付けられます。「変更する部分」でチェックしてください。Jason が着ている衣装に入り、そこで着けているネックレスと入れ替わります。ほかの服はそのままです。PS5ではまだテストされていません。",
+"Piece (no name yet)": "アイテム（名前はまだありません）",
+"Kept when you randomise or clear": "ランダムやクリアでも残ります",
+"Hidden in the 3D view": "3D表示で非表示",
+"Skip to": "移動先",
+"Go to the next or previous area": "次または前のエリアへ移動",
+"Move inside a group of buttons": "ボタンのグループ内で移動",
+"Take the piece off": "アイテムを外す",
+"Quick mode": "クイックモード",
+"No 3D view: faster, like the classic editor": "3D表示なし：クラシックエディターのように速い",
+"Back to the classic editor": "クラシックエディターに戻る",
+"Quick mode on: the 3D view is off.": "クイックモードがオン：3D表示はオフです。",
+"Quick mode off: the 3D view is back.": "クイックモードがオフ：3D表示が戻りました。",
+"Loading": "読み込み中",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "アイテムにカーソルを合わせるか長押しでプレビュー。クリック、タップ、Enterで着る・外す、Fでお気に入り、[ と ] で色を変えます。"
 }

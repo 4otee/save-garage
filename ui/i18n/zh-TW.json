@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "這個預設已不再儲存。請選擇另一個。",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage 無法寫入它的資料資料夾，所以預設沒有儲存。",
 "Kodak’s chain, in the outfit he wears": "Kodak 的鍊子（放進他身上穿的服裝）",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "這個造型可以同時戴上 Kodak 的鍊子：在「要更改的部分」中勾選它。它會放進 Jason 身上穿的服裝，取代他在那裡戴的項鍊。他的其他衣服維持不變。尚未在 PS5 上測試。"
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "這個造型可以同時戴上 Kodak 的鍊子：在「要更改的部分」中勾選它。它會放進 Jason 身上穿的服裝，取代他在那裡戴的項鍊。他的其他衣服維持不變。尚未在 PS5 上測試。",
+"Piece (no name yet)": "單品（暫無名稱）",
+"Kept when you randomise or clear": "隨機或清空時保留",
+"Hidden in the 3D view": "在 3D 檢視中隱藏",
+"Skip to": "跳到",
+"Go to the next or previous area": "移到下一個或上一個區域",
+"Move inside a group of buttons": "在一組按鈕內移動",
+"Take the piece off": "脫下這件單品",
+"Quick mode": "快速模式",
+"No 3D view: faster, like the classic editor": "無 3D 檢視：更快，和經典編輯器一樣",
+"Back to the classic editor": "返回經典編輯器",
+"Quick mode on: the 3D view is off.": "快速模式已開啟：3D 檢視已關閉。",
+"Quick mode off: the 3D view is back.": "快速模式已關閉：3D 檢視已恢復。",
+"Loading": "正在載入",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "懸停或長按單品即可預覽。點擊、輕觸或按 Enter 穿上或脫下，F 設為收藏，[ 和 ] 更換顏色。"
 }

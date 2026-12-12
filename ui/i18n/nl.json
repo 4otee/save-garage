@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "Deze preset is niet meer bewaard. Kies een andere.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage kon niet in zijn gegevensmap schrijven, dus de preset is niet bewaard.",
 "Kodak’s chain, in the outfit he wears": "Kodaks ketting, in de outfit die hij draagt",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Kodaks ketting kan mee met deze look: vink hem aan onder Wat je wilt veranderen. Hij gaat in de outfit die Jason draagt, in plaats van een ketting die hij daar draagt. Zijn andere kleding blijft. Nog niet getest op een PS5."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Kodaks ketting kan mee met deze look: vink hem aan onder Wat je wilt veranderen. Hij gaat in de outfit die Jason draagt, in plaats van een ketting die hij daar draagt. Zijn andere kleding blijft. Nog niet getest op een PS5.",
+"Piece (no name yet)": "Stuk (nog zonder naam)",
+"Kept when you randomise or clear": "Blijft staan bij willekeurig en wissen",
+"Hidden in the 3D view": "Verborgen in de 3D-weergave",
+"Skip to": "Ga naar",
+"Go to the next or previous area": "Naar het volgende of vorige deel",
+"Move inside a group of buttons": "Binnen een groep knoppen bewegen",
+"Take the piece off": "Het stuk uittrekken",
+"Quick mode": "Snelle modus",
+"No 3D view: faster, like the classic editor": "Geen 3D-weergave: sneller, zoals de klassieke editor",
+"Back to the classic editor": "Terug naar de klassieke editor",
+"Quick mode on: the 3D view is off.": "Snelle modus aan: de 3D-weergave staat uit.",
+"Quick mode off: the 3D view is back.": "Snelle modus uit: de 3D-weergave is terug.",
+"Loading": "Laden",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Ga over een stuk of houd het vast om het te bekijken. Een klik, een tik of Enter trekt het aan of uit, F bewaart het als favoriet, [ en ] veranderen de kleur."
 }

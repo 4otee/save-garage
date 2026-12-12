@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "Diese Vorlage ist nicht mehr gespeichert. Wähle eine andere.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage konnte nicht in seinen Datenordner schreiben, daher wurde die Vorlage nicht gespeichert.",
 "Kodak’s chain, in the outfit he wears": "Kodaks Kette, im Outfit, das er trägt",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Kodaks Kette kann mit diesem Look dazukommen: Hake sie unter „Was geändert wird“ an. Sie kommt in das Outfit, das Jason trägt, anstelle einer Halskette, die er dort trägt. Seine übrige Kleidung bleibt. Noch nicht auf einer PS5 getestet."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Kodaks Kette kann mit diesem Look dazukommen: Hake sie unter „Was geändert wird“ an. Sie kommt in das Outfit, das Jason trägt, anstelle einer Halskette, die er dort trägt. Seine übrige Kleidung bleibt. Noch nicht auf einer PS5 getestet.",
+"Piece (no name yet)": "Teil (noch ohne Namen)",
+"Kept when you randomise or clear": "Bleibt beim Zufallsmix und beim Leeren",
+"Hidden in the 3D view": "In der 3D-Ansicht ausgeblendet",
+"Skip to": "Springen zu",
+"Go to the next or previous area": "Zum nächsten oder vorigen Bereich",
+"Move inside a group of buttons": "Innerhalb einer Schaltflächengruppe wechseln",
+"Take the piece off": "Das Teil ausziehen",
+"Quick mode": "Schnellmodus",
+"No 3D view: faster, like the classic editor": "Ohne 3D-Ansicht: schneller, wie der klassische Editor",
+"Back to the classic editor": "Zurück zum klassischen Editor",
+"Quick mode on: the 3D view is off.": "Schnellmodus an: Die 3D-Ansicht ist aus.",
+"Quick mode off: the 3D view is back.": "Schnellmodus aus: Die 3D-Ansicht ist zurück.",
+"Loading": "Wird geladen",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Fahre über ein Teil oder halte es gedrückt, um es anzusehen. Ein Klick, ein Tippen oder Enter zieht es an oder aus, F merkt es als Favorit, [ und ] ändern die Farbe."
 }

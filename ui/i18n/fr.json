@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "Ce préréglage n’est plus enregistré. Choisissez-en un autre.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage n’a pas pu écrire dans son dossier de données, le préréglage n’a donc pas été enregistré.",
 "Kodak’s chain, in the outfit he wears": "La chaîne de Kodak, dans la tenue qu’il porte",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "La chaîne de Kodak peut aller avec ce look : coche-la sous « Ce qu’il faut changer ». Elle va dans la tenue que porte Jason, à la place d’un collier qu’il y porte. Ses autres vêtements restent. Pas encore testé sur une PS5."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "La chaîne de Kodak peut aller avec ce look : coche-la sous « Ce qu’il faut changer ». Elle va dans la tenue que porte Jason, à la place d’un collier qu’il y porte. Ses autres vêtements restent. Pas encore testé sur une PS5.",
+"Piece (no name yet)": "Pièce (pas encore de nom)",
+"Kept when you randomise or clear": "Gardée quand tu tires au hasard ou vides",
+"Hidden in the 3D view": "Masquée dans la vue 3D",
+"Skip to": "Aller à",
+"Go to the next or previous area": "Aller à la zone suivante ou précédente",
+"Move inside a group of buttons": "Se déplacer dans un groupe de boutons",
+"Take the piece off": "Retirer la pièce",
+"Quick mode": "Mode rapide",
+"No 3D view: faster, like the classic editor": "Sans vue 3D : plus rapide, comme l’éditeur classique",
+"Back to the classic editor": "Revenir à l’éditeur classique",
+"Quick mode on: the 3D view is off.": "Mode rapide activé : la vue 3D est coupée.",
+"Quick mode off: the 3D view is back.": "Mode rapide désactivé : la vue 3D est de retour.",
+"Loading": "Chargement",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Survole ou maintiens une pièce pour l’aperçu. Un clic, un toucher ou Entrée la met ou la retire, F la garde en favori, [ et ] changent sa couleur."
 }

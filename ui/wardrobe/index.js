@@ -30,7 +30,7 @@ export const BUDGETS = Object.freeze({
   longTaskMs: 50,                               // no main-thread task longer during a try-on
   firstFrameMs: {warm: 1000, cold: 2500},       // first lit frame after opening
   tryOnMs: {warm: 150, cold: 600},              // one piece on the model
-  previewDelayMs: 120,                          // hover or long-press before a preview
+  previewDelayMs: 350,                          // hover before a preview (1.60.0: was 120; passing over tiles no longer swaps pieces)
   hdParallel: 2,                                // HD fetches at a time
   domTiles: 60,                                 // Browse tiles in the DOM at once
   manifestGzipBytes: 400 * 1024,                // the per-character wardrobe manifest, over the wire
@@ -43,9 +43,12 @@ export const SHEETS = Object.freeze(['peek', 'half', 'full']);
 export const SHORTCUTS = Object.freeze([
   ['Ctrl+Z', 'Undo', ''], ['Ctrl+Shift+Z, Ctrl+Y', 'Redo', ''], ['/', 'Search the clothes', ''],
   ['?', 'Show the keyboard shortcuts', ''], ['Esc', 'Close a panel, a drawer or Photo mode', ''],
+  ['F6, Shift+F6', 'Go to the next or previous area', ''], ['←  →  ↑  ↓', 'Move inside a group of buttons', ''],
   ['←  →', 'Turn the character', 'stage'], ['+  -', 'Zoom in or out', 'stage'], ['1-7', 'Camera presets', 'stage'], ['R', 'Reset the camera', 'stage'],
   ['←  →  ↑  ↓', 'Move between tiles', 'browse'], ['Enter', 'Put it on', 'browse'], ['Space', 'Preview it on the model', 'browse'], ['F', 'Add to or remove from favourites', 'browse'],
-  ['[  ]', 'Change its colour', 'browse']]);
+  ['[  ]', 'Change its colour', 'browse'], ['Delete', 'Take the piece off', 'wearing']]);
+// the editor's main areas, in the order of the page (the skip links at the top of the editor, F6): [area, English name]
+export const AREAS = Object.freeze([['looks', 'Looks'], ['stage', '3D view'], ['browse', 'Browse'], ['wearing', 'Wearing']]);
 // the 3D quality choices: [value, English label]; 'hdp' is High with the HD+ tier (04-hdplus-contract.md), offered only
 // when the assets have it (host.models3d().manifest.hdplus)
 export const QUALITY_CHOICES = Object.freeze([['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High'], ['hdp', 'Highest (HD+)']]);
@@ -85,7 +88,8 @@ function shellHtml(who) {
       <span class="wdx-chars-faces" aria-hidden="true"><img src="art/lucia-avatar-256.webp" alt="" width="36" height="36" decoding="async"><img src="art/jason-avatar-256.webp" alt="" width="36" height="36" decoding="async"></span>
       <span class="wdx-chars-txt"><span class="wdx-chars-t">Play as another character</span><span class="wdx-chars-names" data-wdx-chars-names data-no-i18n></span></span>
       <span class="wdx-exp-tag">${icon('flask')}<span>Experimental</span></span></button>`;
-  return `<div class="wdx-shell" data-wdx-shell data-wdx-layout="desktop" data-wdx-who-now="${who}" data-wdx-sheet="half" data-wdx-panel="browse" data-wdx-rail="open" data-wdx-drawer="false" data-wdx-full="false" data-wdx-photo="false">
+  return `<div class="wdx-shell" data-wdx-shell data-wdx-quick="false" data-wdx-layout="desktop" data-wdx-who-now="${who}" data-wdx-sheet="half" data-wdx-panel="browse" data-wdx-rail="open" data-wdx-drawer="false" data-wdx-full="false" data-wdx-photo="false">
+    <nav class="wdx-skip" aria-label="Skip to">${AREAS.map(([k, label]) => `<button type="button" class="wdx-skip-b" data-wdx-skip="${k}">${label}</button>`).join('')}</nav>
     <header class="wdx-bar" data-wdx-region="bar">
       <button type="button" class="wdx-sb wdx-back" data-wdx-full-off aria-label="Back to the page">${icon('chevron-right')}</button>
       <button type="button" class="wdx-sb wdx-rail-b" data-wdx-rail-toggle aria-expanded="true" aria-controls="wdx-p-looks" aria-label="Looks">${icon('panel', true)}</button>
@@ -96,10 +100,12 @@ function shellHtml(who) {
           <button type="button" class="wdx-sb" data-wdx-undo aria-label="Undo" aria-keyshortcuts="Control+Z" disabled>${icon('undo', true)}</button>
           <button type="button" class="wdx-sb" data-wdx-redo aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Control+Y" disabled>${icon('redo', true)}</button>
         </div>
+        <button type="button" class="wdx-quick-b" data-wdx-quick aria-pressed="false" title="No 3D view: faster, like the classic editor">${icon('gauge')}<span>Quick mode</span></button>
         <label class="wdx-q">${icon('sparkles')}<select data-wdx-quality aria-label="3D quality"></select></label>
         <button type="button" class="wdx-sb wdx-drawer-b" data-wdx-drawer-toggle aria-expanded="false" aria-controls="wdx-p-browse" aria-label="Browse">${icon('search')}</button>
         <button type="button" class="wdx-sb wdx-full-b" data-wdx-full-on aria-label="Open the editor full screen">${icon('zoom')}</button>
         <button type="button" class="wdx-sb wdx-keys-b" data-wdx-keys aria-label="Keyboard shortcuts" aria-keyshortcuts="Shift+?">${icon('keyboard')}</button>
+        <button type="button" class="btn small quiet wdx-classic-b" data-wdx-classic>${icon('list')}<span>Back to the classic editor</span></button>
       </div>
     </header>
     ${panel('looks', 'Looks', 'sparkles', card).replace('<section ', '<section id="wdx-p-looks" ')}
@@ -175,6 +181,92 @@ function makeCtx(root, host, v, signal) {
 const shell = ctx => ctx.root.querySelector('[data-wdx-shell]');
 const q = (ctx, sel) => ctx.root.querySelector(sel);
 const qa = (ctx, sel) => [...ctx.root.querySelectorAll(sel)];
+
+// ---- moving around with the keyboard (1.60.0): one Tab stop per group of buttons, skip links and F6 between areas
+// A group is any element with data-wdx-rove (a module marks its own: the camera presets, the categories, a list of
+// looks). Its buttons keep one of them in the Tab order: the one last focused, else the pressed or current one, else the
+// first; the arrows (left and right mirrored right to left), Home and End move between them. A module's own keys come
+// first (a handler that calls preventDefault keeps the key). The Wearing strip and Browse's tiles do this themselves.
+const ROVE_ITEM = 'button:not([disabled])';
+// a button's key in its group (kept across drawings): its data-* attributes and its list row's, else its words
+const roveKey = b => [...b.attributes, ...(b.closest('li')?.attributes || [])].filter(a => a.name.startsWith('data-')).map(a => `${a.name}=${a.value}`).join('&') || (b.textContent || '').trim();
+function roveItems(g) {
+  return [...g.querySelectorAll(ROVE_ITEM)].filter(b => b.closest('[data-wdx-rove]') === g && !b.closest('form, [hidden]') && b.getClientRects().length);
+}
+function roveFix(me, g) {
+  const items = roveItems(g);
+  if (!items.length) return;
+  const kept = me.rove.get(g.dataset.wdxRove);
+  const on = items.find(b => kept && roveKey(b) === kept) || items.find(b => b.matches('[aria-pressed="true"], [aria-current]:not([aria-current="false"]), [aria-selected="true"], .wdx-is-on')) || items[0];
+  for (const b of g.querySelectorAll(ROVE_ITEM)) if (b.closest('[data-wdx-rove]') === g && !b.closest('form')) b.tabIndex = b === on ? 0 : -1;
+}
+function roveAll(me) {
+  me.roveT = 0;
+  for (const g of me.root.querySelectorAll('[data-wdx-rove]')) roveFix(me, g);
+}
+function roveSoon(me) {
+  if (me.roveT || typeof requestAnimationFrame !== 'function') return;
+  me.roveT = requestAnimationFrame(() => { if (current === me) roveAll(me); });
+}
+function roveKeys(me, e) {
+  const b = e.target.closest?.(ROVE_ITEM), g = b?.closest('[data-wdx-rove]');
+  if (!g || !me.root.contains(g) || e.ctrlKey || e.metaKey || e.altKey) return false;
+  const items = roveItems(g), i = items.indexOf(b);
+  if (i < 0) return false;
+  const rtl = getComputedStyle(g).direction === 'rtl';
+  const step = {ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1}[e.key];
+  const to = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : step ? (i + step + items.length) % items.length : -1;
+  if (to < 0) return false;
+  e.preventDefault();
+  me.rove.set(g.dataset.wdxRove, roveKey(items[to]));
+  for (const x of items) x.tabIndex = x === items[to] ? 0 : -1;
+  items[to].focus();
+  return true;
+}
+// the first place to land in an area: Browse's search, the Wearing strip's chip, the 3D view itself, Looks' first button
+function areaTarget(ctx, area) {
+  const tabbable = el => el && [...el.querySelectorAll('button, input, select, [tabindex]')].find(x => x.tabIndex >= 0 && !x.disabled && !x.closest('[hidden], [inert]') && x.getClientRects().length);
+  if (area === 'stage') return q(ctx, '[data-wdx-canvas]') || tabbable(ctx.region('stage'));
+  if (area === 'browse') return q(ctx, '[data-wdx-q]') || tabbable(ctx.region('browse'));
+  if (area === 'wearing') return q(ctx, '[data-wdx-region="wearing"] [data-wdx-b="select"][tabindex="0"]') || tabbable(ctx.region('wearing'));
+  return tabbable(q(ctx, '[data-wdx-panel-of="looks"]'));
+}
+// go to an area: open what holds it first (the tablet's drawer, the phone's sheet), then focus its first place
+function goArea(ctx, area) {
+  const me = current, sh = shell(ctx);
+  if (!me || !sh) return;
+  const L = sh.dataset.wdxLayout;
+  if (area === 'stage' && sh.dataset.wdxQuick === 'true') return;            // no 3D view in Quick mode
+  if (ctx.store.get().ui.photo && area !== 'stage') ctx.lighting.closePhoto?.();
+  if (area === 'browse' && L === 'tablet' && !me.ui.drawer) { me.ui.drawer = true; applyUi(ctx); }
+  if (L === 'phone' && area !== 'stage') { me.ui.full = true; openPanel(ctx, area); applyUi(ctx); }
+  const go = () => { const t = areaTarget(ctx, area); if (t) { t.focus({preventScroll: true}); t.scrollIntoView?.({block: 'nearest'}); } };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go); else go();
+}
+// the area the focus is in (null in the bar or the footer), for F6
+function areaOf(ctx, el) {
+  if (!el?.closest) return null;
+  if (el.closest('[data-wdx-panel-of="looks"]')) return 'looks';
+  if (el.closest('[data-wdx-region="stage"]')) return 'stage';
+  if (el.closest('[data-wdx-panel-of="browse"]')) return 'browse';
+  if (el.closest('[data-wdx-panel-of="wearing"]')) return 'wearing';
+  return null;
+}
+
+// Quick mode (1.60.0): the editor without its 3D view (the viewer pauses: no model, no loads), Browse in the stage's
+// place; kept per browser in ctx.prefs 'quick'. "Basic is one click away", as the classic editor is
+function setQuick(ctx, on, say = true) {
+  const sh = shell(ctx);
+  if (!sh) return;
+  on = !!on;
+  ctx.prefs.set('quick', on);
+  sh.dataset.wdxQuick = String(on);
+  for (const b of qa(ctx, 'button[data-wdx-quick]')) b.setAttribute('aria-pressed', String(on));
+  if (on && ctx.store?.get().ui.photo) ctx.lighting?.closePhoto?.();
+  applyUi(ctx);
+  try { ctx.viewer?.pause?.(on); } catch (e) { ctx.bus?.emit('error', {module: 'index', code: 'quick', detail: String(e?.message || e)}); }
+  if (say) ctx.announce(on ? 'Quick mode on: the 3D view is off.' : 'Quick mode off: the 3D view is back.');
+}
 
 function syncBar(ctx) {
   const {store} = ctx, who = store.get().who, sh = shell(ctx);
@@ -290,7 +382,8 @@ function applyUi(ctx) {
   if (grip) grip.setAttribute('aria-expanded', String(sh.dataset.wdxSheet !== 'peek'));
   if (ui.rail !== rail) ctx.store.set({ui: {...ui, rail}});            // the Looks module draws itself as the rail is
   // a panel out of sight is out of the tab order too (the phone's other panel, a closed drawer)
-  const hide = {looks: L === 'phone' && sh.dataset.wdxPanel !== 'looks', browse: (L === 'phone' && sh.dataset.wdxPanel !== 'browse') || (L === 'tablet' && !me.ui.drawer),
+  const quick = sh.dataset.wdxQuick === 'true';
+  const hide = {looks: L === 'phone' && sh.dataset.wdxPanel !== 'looks', browse: (L === 'phone' && sh.dataset.wdxPanel !== 'browse') || (L === 'tablet' && !me.ui.drawer && !quick),
     wearing: L === 'phone' && me.ui.full && sh.dataset.wdxPanel !== 'wearing'};
   for (const [k, off] of Object.entries(hide)) { const p = q(ctx, `[data-wdx-panel-of="${k}"]`); if (p) p.inert = off || !!ui.photo; }
 }
@@ -322,7 +415,7 @@ function openPanel(ctx, panel) {
 
 // ---- the write sheet: what changes, which outfit slot, the check's words, then the Outfit editor's path (builder.stage)
 function namesOf(ctx, ids, who) {
-  return ids.map(id => ({id, name: ctx.data?.item?.(id, who)?.name || `0x${id.toUpperCase()}`}));
+  return ids.map(id => ({id, name: ctx.data?.item?.(id, who)?.name || ''}));   // '': no name yet (1.60.0: no raw codes)
 }
 
 async function openWrite(ctx) {
@@ -345,7 +438,7 @@ async function openWrite(ctx) {
     if (!dlg.open || current !== me) return;
     const slots = (host.outfitSlots?.(who) || []).filter(s => s.listed !== false);
     const d = ctx.builder.diff(who), check = me.ui.check[who], counts = Object.fromEntries(statusCounts(o, check));
-    const row = (label, ids, cls) => ids.length ? `<div class="wdx-wdiff ${cls}"><h3>${label}</h3><ul>${namesOf(ctx, ids, who).map(x => `<li data-no-i18n>${E(x.name)}</li>`).join('')}</ul></div>` : '';
+    const row = (label, ids, cls) => ids.length ? `<div class="wdx-wdiff ${cls}"><h3>${label}</h3><ul>${namesOf(ctx, ids, who).map(x => (x.name ? `<li data-no-i18n>${E(x.name)}</li>` : '<li>Piece (no name yet)</li>')).join('')}</ul></div>` : '';
     const pick = o.slot && slots.some(s => s.slot === o.slot) ? o.slot : (slots.find(s => s.free) || slots[0] || {}).slot || '';
     const opt = s => `<option value="${E(s.slot)}"${s.slot === pick ? ' selected' : ''}>${E(ctx.t('Outfit {0}', s.number))}${s.name ? E(` · ${s.name}`) : ''}${s.empty ? E(` · ${ctx.t('Empty')}`) : ''}</option>`;
     const body = `${row('Comes on', d.added, 'wdx-wdiff-on')}${row('Comes off', d.removed, 'wdx-wdiff-off')}${row('Worn differently', d.changed.map(c => c.id), 'wdx-wdiff-changed')}
@@ -654,7 +747,7 @@ export async function mount(root, host = {}) {
   root.classList.add('wdx');
   root.innerHTML = shellHtml(who0);
   const ctx = makeCtx(root, host, v, abort.signal);
-  const me = current = {root, ctx, mods: {}, abort, offs: [], ui: {drawer: false, full: ctx.prefs.get('full', true) !== false, check: {}, touched: false}};
+  const me = current = {root, ctx, mods: {}, abort, offs: [], rove: new Map(), roveT: 0, ui: {drawer: false, full: ctx.prefs.get('full', true) !== false, check: {}, touched: false}};
   ctx.css('shell.css');
   const sh = shell(ctx);
   if (sh && typeof window !== 'undefined') sh.dataset.wdxLayout = layoutFor(window.innerWidth || 1280);
@@ -698,6 +791,10 @@ export async function mount(root, host = {}) {
     const t = e.target;
     const w = t.closest?.('[data-wdx-who]');
     if (w) { setWho(ctx, w.dataset.wdxWho); return; }
+    const sk = t.closest?.('[data-wdx-skip]');
+    if (sk) { goArea(ctx, sk.dataset.wdxSkip); return; }
+    if (t.closest?.('button[data-wdx-quick]')) { setQuick(ctx, sh.dataset.wdxQuick !== 'true'); return; }   // (the shell carries data-wdx-quick too)
+    if (t.closest?.('[data-wdx-classic]')) { host.close?.(); return; }
     if (t.closest?.('[data-wdx-undo]')) { ctx.builder.undo(); return; }
     if (t.closest?.('[data-wdx-redo]')) { ctx.builder.redo(); return; }
     if (t.closest?.('[data-wdx-snack-undo]')) { ctx.builder.undo(); q(ctx, '[data-wdx-snack]').hidden = true; return; }
@@ -740,6 +837,14 @@ export async function mount(root, host = {}) {
   // the editor's keys (CONTRACT.md "index.js"; SHORTCUTS): never while typing, never over a module's own handling
   const onKey = e => {
     const t = e.target, typing = t.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+    if (e.key === 'F6' && !e.ctrlKey && !e.metaKey && !e.altKey && !t.closest?.('dialog')) {   // the next or previous area
+      const list = AREAS.map(a => a[0]).filter(a => a !== 'stage' || sh.dataset.wdxQuick !== 'true'), at = list.indexOf(areaOf(ctx, t));   // goArea opens a phone's sheet or the drawer
+      const to = at < 0 ? (e.shiftKey ? list.length - 1 : 0) : (at + (e.shiftKey ? list.length - 1 : 1)) % list.length;
+      e.preventDefault();
+      goArea(ctx, list[to]);
+      return;
+    }
+    if (!e.defaultPrevented && !typing && roveKeys(me, e)) return;
     if (t.closest?.('[data-wdx-grip]') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
       const i = SHEETS.indexOf(ctx.store.get().ui.sheet) + (e.key === 'ArrowUp' ? 1 : -1);
@@ -782,10 +887,27 @@ export async function mount(root, host = {}) {
   if (split) me.offs.push(splitHandlers(ctx, split));
   const keptW = Number(ctx.prefs.get('browseW', null));
   if (keptW > 0) setSplit(ctx, keptW);
+  // the groups of buttons keep one Tab stop as the modules draw them again (roving tabindex, above)
+  if (typeof MutationObserver === 'function') {
+    const mo = new MutationObserver(() => roveSoon(me));
+    mo.observe(root, {childList: true, subtree: true});
+    const onFocusIn = e => { const g = e.target.closest?.('[data-wdx-rove]'); if (g && e.target.matches?.(ROVE_ITEM)) { me.rove.set(g.dataset.wdxRove, roveKey(e.target)); roveFix(me, g); } };
+    root.addEventListener('focusin', onFocusIn);
+    me.offs.push(() => mo.disconnect(), () => root.removeEventListener('focusin', onFocusIn), () => { if (me.roveT) cancelAnimationFrame(me.roveT); });
+    roveAll(me);
+  }
+  // the footer's height for the Wearing strip, which sticks just above it (shell.css --wdx-foot-h)
+  const foot = q(ctx, '.wdx-foot');
+  if (foot && sh && typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => sh.style.setProperty('--wdx-foot-h', `${Math.ceil(foot.getBoundingClientRect().height)}px`));
+    ro.observe(foot);
+    me.offs.push(() => ro.disconnect());
+  }
   if (typeof window !== 'undefined') {
     const onResize = () => { setLayout(ctx, window.innerWidth); const w = Number(ctx.prefs.get('browseW', null)); if (w > 0) setSplit(ctx, w); };
     window.addEventListener('resize', onResize, {signal: abort.signal});
   }
+  if (ctx.prefs.get('quick', false) === true) setQuick(ctx, true, false);   // Quick mode as this browser left it: no 3D load at all
   await setWho(ctx, ctx.store.get().who || who0);
   syncBar(ctx);
   drawFooter(ctx);

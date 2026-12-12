@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "Ten zestaw nie jest już przechowywany. Wybierz inny.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage nie mógł zapisać w swoim folderze danych, więc zestaw nie został zachowany.",
 "Kodak’s chain, in the outfit he wears": "Łańcuch Kodaka, w stroju, który nosi",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Łańcuch Kodaka może dojść z tym wyglądem: zaznacz go w sekcji Co zmienić. Trafia do stroju, który nosi Jason, w miejsce naszyjnika, który tam nosi. Reszta jego ubrań zostaje. Jeszcze nie przetestowano na PS5."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Łańcuch Kodaka może dojść z tym wyglądem: zaznacz go w sekcji Co zmienić. Trafia do stroju, który nosi Jason, w miejsce naszyjnika, który tam nosi. Reszta jego ubrań zostaje. Jeszcze nie przetestowano na PS5.",
+"Piece (no name yet)": "Rzecz (jeszcze bez nazwy)",
+"Kept when you randomise or clear": "Zostaje przy losowaniu i czyszczeniu",
+"Hidden in the 3D view": "Ukryta w widoku 3D",
+"Skip to": "Przejdź do",
+"Go to the next or previous area": "Przejdź do następnej lub poprzedniej części",
+"Move inside a group of buttons": "Poruszaj się w grupie przycisków",
+"Take the piece off": "Zdejmij rzecz",
+"Quick mode": "Tryb szybki",
+"No 3D view: faster, like the classic editor": "Bez widoku 3D: szybciej, jak w klasycznym edytorze",
+"Back to the classic editor": "Wróć do klasycznego edytora",
+"Quick mode on: the 3D view is off.": "Tryb szybki włączony: widok 3D jest wyłączony.",
+"Quick mode off: the 3D view is back.": "Tryb szybki wyłączony: widok 3D wrócił.",
+"Loading": "Wczytywanie",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Najedź na rzecz lub przytrzymaj ją, aby zobaczyć podgląd. Kliknięcie, dotknięcie lub Enter zakłada ją lub zdejmuje, F dodaje do ulubionych, [ i ] zmieniają kolor."
 }

@@ -33,6 +33,31 @@ const PART_ORDER = ['full', 'outer', 'top', 'bottom', 'feet', 'hair', 'hat', 'ma
 const abortErr = () => { try { return new DOMException('aborted', 'AbortError'); } catch { return Object.assign(new Error('aborted'), {name: 'AbortError'}); } };
 const isAbort = e => e?.name === 'AbortError';
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// how long pieces may load before the stage shows its small spinner (a quick change never flashes one)
+export const BUSY_DELAY = 300;
+// pieces fetched ahead (bytes only, into viewer3d.js's byte cache) for the tiles Browse shows, at most this many at once
+export const PREFETCH_MAX = 8;
+
+// 1.60.0 (wdxnext): what a dress() does, worked out from what is drawn, what is loading and what is wanted (pure, so
+// tests/test_wardrobe3d_viewer.py checks it): the hidden flags to change, the loads to stop, the pieces to take off when
+// the new ones are drawn, the pieces to load and the loads to wait for. drawn: [{id, hidden}], loading: [id], want:
+// [{id, hidden}], m3d: id -> whether it has a 3D file
+export function dressPlan(drawn, loading, want, m3d = () => true) {
+  const wantIds = new Set(want.map(p => p.id)), drawnIds = new Set(drawn.map(d => d.id)), load = new Set(loading);
+  return {
+    hide: drawn.filter(d => wantIds.has(d.id) && !!want.find(p => p.id === d.id).hidden !== !!d.hidden).map(d => [d.id, !!want.find(p => p.id === d.id).hidden]),
+    stop: loading.filter(id => !wantIds.has(id)),
+    gone: drawn.filter(d => !wantIds.has(d.id)).map(d => d.id),
+    add: want.filter(p => !drawnIds.has(p.id) && !load.has(p.id) && m3d(p.id)).map(p => p.id),
+    wait: want.filter(p => load.has(p.id)).map(p => p.id),
+  };
+}
+// the pieces a take-off may still remove: an older dress() takes off only what nobody wants now (a fast undo, or a
+// piece put back on while another loaded, stays on: the stale take-off bug of 1.59)
+export function stillGone(gone, want) {
+  const w = new Set(want.map(p => p.id));
+  return gone.filter(id => !w.has(id));
+}
 
 export function create(ctx = {}) {
   const bus = ctx.bus, store = ctx.store, host = ctx.host || {};
@@ -56,6 +81,8 @@ export function create(ctx = {}) {
   const fades = new Set();
   const perf = {draws: [], bytes: 0, bytesDirty: true};
   let waitModels = null, lostNote = '', progress = {loaded: 0, total: 0};
+  let paused = false;                            // Quick mode (1.60.0): no 3D view; dress() only keeps what is wanted
+  let busyTimer = 0, prefetchCtl = null;
   // the pose: the game's own idle (STANCES, heels when a heeled shoe is worn) or, picked, the bind pose (arms out, to
   // see sleeves and sides); the feet stand on the floor after every change of pose or shoes
   let armsOut = ctx.prefs?.get?.('armsOut', false) === true;
@@ -96,16 +123,17 @@ export function create(ctx = {}) {
       <div class="wdx-canvas" data-wdx-canvas tabindex="0" role="group" aria-roledescription="3D view" aria-label="3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset."></div>
       <div class="wdx-ghost" data-wdx-ghost aria-hidden="true"></div>
       <p class="wdx-pill" data-wdx-pill hidden>Preview</p>
+      <p class="wdx-busy" data-wdx-busy hidden><span class="wdx-busy-s" aria-hidden="true"></span><span class="vh">Loading</span></p>
       <p class="wdx-hd" data-wdx-hd hidden><span class="wdx-hd-dot" aria-hidden="true"></span><span data-wdx-hd-text></span></p>
       <div class="wdx-msg" data-wdx-msg hidden><p data-wdx-msg-text></p><button type="button" class="btn small" data-wdx-retry hidden>Show in 3D</button></div>
       <pre class="wdx-perf" data-wdx-perf data-no-i18n hidden></pre>
       <div class="wdx-cams" role="toolbar" aria-label="3D view controls">
-        <div class="wdx-cams-row">${CAMERAS.map(camBtn).join('')}</div>
-        <div class="wdx-cams-row wdx-cams-tools">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('user', 'Arms out, to check the fit', `data-wdx-arms aria-pressed="${armsOut}"`)}${ico('restore', 'Reset view', 'data-wdx-reset')}</div>
+        <div class="wdx-cams-row" data-wdx-rove="cams">${CAMERAS.map(camBtn).join('')}</div>
+        <div class="wdx-cams-row wdx-cams-tools" data-wdx-rove="cam-tools">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('user', 'Arms out, to check the fit', `data-wdx-arms aria-pressed="${armsOut}"`)}${ico('restore', 'Reset view', 'data-wdx-reset')}</div>
       </div>
     </div>`);
     const $ = s => el.querySelector(s);
-    dom = {view: $('[data-wdx-view]'), canvas: $('[data-wdx-canvas]'), ghost: $('[data-wdx-ghost]'), pill: $('[data-wdx-pill]'), hd: $('[data-wdx-hd]'),
+    dom = {view: $('[data-wdx-view]'), canvas: $('[data-wdx-canvas]'), ghost: $('[data-wdx-ghost]'), pill: $('[data-wdx-pill]'), hd: $('[data-wdx-hd]'), busy: $('[data-wdx-busy]'),
       hdText: $('[data-wdx-hd-text]'), msg: $('[data-wdx-msg]'), msgText: $('[data-wdx-msg-text]'), retry: $('[data-wdx-retry]'), perf: $('[data-wdx-perf]')};
     const s0 = store?.get?.().camera;
     if (s0?.preset && CAMERAS.includes(s0.preset)) cam.preset = s0.preset;
@@ -138,7 +166,9 @@ export function create(ctx = {}) {
     if (bus) {
       offs.push(bus.on('outfit:change', d => { if (d?.who === who) dress(d.outfit?.pieces || []); }));
       offs.push(bus.on('item:preview', d => { if (!d?.who || d.who === who) preview(d.id); }));
-      offs.push(bus.on('item:preview-end', () => endPreview()));
+      // the end of a preview waits a moment: a try-on of the same piece (item:try right after) hands the preview over
+      // to the piece instead, so the old piece never shows for a frame in between
+      offs.push(bus.on('item:preview-end', () => { const p = pv; if (!p) return; clearTimeout(p.endTimer); p.endTimer = setTimeout(() => { if (pv === p && !p.handoff) endPreview(); }, 0); }));
       offs.push(bus.on('item:select', d => highlight(d?.id || null)));
       offs.push(bus.on('quality:change', d => setQuality(d?.quality, {hdplus: d?.hdplus})));
       offs.push(bus.on('light:change', () => view?.render()));
@@ -406,7 +436,7 @@ export function create(ctx = {}) {
     const same = w === who && sh === shape && base && view?.renderer;
     who = w; shape = sh;
     if (same) { emit('viewer:ready', {who}); return; }
-    if (!el) return;
+    if (!el || paused) return;
     C = charOf(w);
     if (!C) {
       if (!host.models3d?.() && host.loadModels3d) { waitModels = w; note(t('Loading the 3D model…')); try { host.loadModels3d(); } catch { /* the page says why */ } }
@@ -530,47 +560,106 @@ export function create(ctx = {}) {
   const loading = new Map();                     // id -> {ctl, promise}: web loads of pieces being put on
   async function dressNow(list, job) {
     const v = view;
-    const wantIds = new Set(list.map(p => p.id));
+    const drawnList = [...slots.values()].map(x => ({id: x.id, hidden: !!x.hidden}));
+    const plan = dressPlan(drawnList, [...loading.keys()], list, id => !!itemOf(id)?.m3d?.web);
     let changed = false;
-    for (const [k, s] of slots) if (wantIds.has(s.id)) { const p = list.find(x => x.id === s.id); if (!!p.hidden !== !!s.hidden) { s.hidden = !!p.hidden; v.setHidden(k, s.hidden, false); changed = true; } }
+    for (const [id, hidden] of plan.hide) { const sl = slots.get(id); if (sl) { sl.hidden = hidden; v.setHidden(id, hidden, false); changed = true; } }
     // a piece taken off before it arrived: its load stops (the fetch too, when nothing else wants the file)
-    for (const [id, l] of loading) if (!wantIds.has(id)) { l.ctl.abort(); loading.delete(id); changed = true; }
-    const gone = [...slots.entries()].filter(([, s]) => !wantIds.has(s.id));
-    const adds = list.filter(p => !slots.has(p.id) && !loading.has(p.id)).map(p => ({...p, item: itemOf(p.id)})).filter(p => p.item?.m3d?.web);
-    const waits = list.filter(p => loading.has(p.id)).map(p => loading.get(p.id).promise);
-    if (!gone.length && !adds.length && !waits.length) { if (changed) afterChange(); return; }
+    for (const id of plan.stop) { loading.get(id)?.ctl.abort(); loading.delete(id); changed = true; }
+    const gone = plan.gone.map(id => [id, slots.get(id)]);
+    const adds = plan.add.map(id => ({...list.find(p => p.id === id), item: itemOf(id)}));
+    const waits = plan.wait.map(id => loading.get(id).promise);
+    // a previewed piece being put on: the preview stays until the piece itself is drawn (no frame of the old piece)
+    if (pv && adds.some(p => p.id === pv.id)) { pv.handoff = true; clearTimeout(pv.endTimer); }
+    if (!gone.length && !adds.length && !waits.length) { if (changed) afterChange(); handoffDone(); busy(); return; }
     adds.sort((a, b) => partRank(a.item.part) - partRank(b.item.part));
-    progress = {loaded: 0, total: adds.length + waits.length};
+    const prog = progress = {loaded: 0, total: adds.length + waits.length};
     emitProgress();
+    busy();
     const takeOff = () => {
-      for (const [k, s] of gone) { if (slots.get(k) !== s) continue; v.removeSlot(k, false); slots.delete(k); unpin(s.key); if (lit === s.id) lit = null; }
+      // only what nobody wants now: a newer dress() may want a piece this one was replacing (stillGone)
+      const off = new Set(stillGone(gone.map(([id]) => id), want));
+      for (const [k, sl] of gone) { if (!off.has(k) || slots.get(k) !== sl) continue; v.removeSlot(k, false); slots.delete(k); unpin(sl.key); if (lit === sl.id) lit = null; }
       gone.length = 0;
+      handoffDone();
       afterChange();
     };
-    if (!adds.length && !waits.length) { takeOff(); if (job === dressJob) startHd(); return; }
+    if (!adds.length && !waits.length) { takeOff(); if (job === dressJob) startHd(); busy(); return; }
     // what comes off goes when the new pieces are drawn, or after a moment at the latest
     const late = setTimeout(takeOff, 1200);
     let done = () => {};
     try { done = (await host.guard?.('wardrobe')) || done; } catch { /* never in the way */ }
     const fresh = adds.map((p, i) => {
       const ctl = new AbortController();
-      const promise = putOn(p, i, ctl.signal).finally(() => { if (loading.get(p.id)?.ctl === ctl) loading.delete(p.id); progress.loaded++; emitProgress(); });
+      const promise = putOn(p, i, ctl.signal).finally(() => { if (loading.get(p.id)?.ctl === ctl) loading.delete(p.id); });
       loading.set(p.id, {ctl, promise});
       return promise;
     });
+    // this dress()'s own count: a newer one starts its own, and an older one's loads never move it
+    for (const pr of [...fresh, ...waits]) pr.catch(() => {}).finally(() => { if (progress === prog) { prog.loaded++; emitProgress(); } busy(); });
     await Promise.all([...fresh, ...waits].map(x => x.catch(() => {})));
     clearTimeout(late);
     if (v !== view) { done(); return; }
     if (job === dressJob) takeOff();
     requestAnimationFrame(() => requestAnimationFrame(() => done()));
     if (job === dressJob) startHd();
+    busy();
+  }
+  // the preview handed over to the piece now drawn: it goes (quietly, the piece is there)
+  function handoffDone() { if (pv?.handoff && [...slots.values()].some(x => x.id === pv.id)) endPreview(true); }
+  // the stage's small spinner while pieces load (after BUSY_DELAY, so a quick change never flashes it); the view keeps
+  // the outfit as it was until the new pieces are drawn
+  function busy() {
+    const on = loading.size > 0 && !paused;
+    if (!on) {
+      clearTimeout(busyTimer); busyTimer = 0; if (dom.busy) dom.busy.hidden = true;
+      if (prefetchIds && base) { const ids = prefetchIds; prefetchIds = null; queueMicrotask(() => prefetch(ids)); }
+      return;
+    }
+    if (prefetchCtl) { prefetchCtl.abort(); prefetchCtl = null; prefetchIds = prefetchLast; }   // a piece is wanted now: the rest after it
+    if (busyTimer || (dom.busy && !dom.busy.hidden)) return;
+    busyTimer = setTimeout(() => { busyTimer = 0; if (dom.busy) dom.busy.hidden = !(loading.size > 0 && !paused); }, BUSY_DELAY);
+  }
+  // the bytes of the pieces Browse shows, fetched ahead one at a time at the lowest priority, and only while nothing is
+  // loading (a new list stops the last one's), so putting one on only parses it and the outfit's own loads never wait
+  // behind them. Not on Simple quality, in Quick mode or with the data saver on
+  let prefetchIds = null, prefetchLast = null;
+  function prefetch(ids = []) {
+    prefetchCtl?.abort(); prefetchCtl = null; prefetchIds = null; prefetchLast = ids;
+    if (paused || !queue || !M || quality === 'simple' || (typeof navigator !== 'undefined' && navigator.connection?.saveData)) return 0;
+    const srcs = [];
+    for (const id of ids) {
+      if (srcs.length >= PREFETCH_MAX) break;
+      if (!HEX8.test(id || '') || slots.has(id) || loading.has(id)) continue;
+      const it = itemOf(id), src = it?.m3d?.web ? M.S.tiersFor(srcOf(it.m3d), 'web')[0]?.src : null;
+      if (src?.url) srcs.push(src);
+    }
+    if (!srcs.length) return 0;
+    if (loading.size || !base) { prefetchIds = ids; return srcs.length; }   // after the outfit's own loads (busy() starts it)
+    const ctl = prefetchCtl = new AbortController();
+    (async () => {
+      for (const src of srcs) {
+        if (ctl.signal.aborted || loading.size) return;
+        try { await queue.get(src, {tier: 'web', priority: 1000, signal: ctl.signal}); } catch { /* stopped or missing: never in the way */ }
+      }
+    })();
+    return srcs.length;
+  }
+  // Quick mode (1.60.0): the 3D view goes (its memory, its loads) and dress() keeps only the list; off again, the view
+  // is made again wearing what is wanted
+  async function pause(on) {
+    on = !!on;
+    if (on === paused) return;
+    paused = on;
+    if (on) { prefetchCtl?.abort(); teardown(); ghost(false); note(''); pill(false); busy(); return; }
+    if (who) { const w = who; who = ''; await setCharacter(w, {shape}); }
   }
   // one piece's web file onto the body
   async function putOn(p, i, signal) {
     const v = view, {THREE, S, L} = M;
     try {
       const e = await template(S.tiersFor(srcOf(p.item.m3d), 'web')[0].src, 'web', {signal, priority: i});
-      if (signal.aborted || v !== view || !want.some(x => x.id === p.id) || slots.has(p.id)) return;
+        if (signal.aborted || v !== view || !want.some(x => x.id === p.id) || slots.has(p.id)) return;   // a stale load never lands
       const U = L.pieceUniforms(THREE), obj = instance(e, U);
       v.putSlot(p.id, obj, {tint: p.item.m3d.tint ?? null, layer: p.item.m3d.layer || '', hides: p.item.m3d.hides || [], defer: true});
       const hidden = !!want.find(x => x.id === p.id)?.hidden;
@@ -1159,7 +1248,7 @@ export function create(ctx = {}) {
   }
   // Browse has waited its hover or long-press delay already (CONTRACT.md 6): the preview starts at once
   function preview(id, {delay = 0} = {}) {
-    if (!HEX8.test(id || '')) return Promise.resolve();
+    if (!HEX8.test(id || '') || paused) return Promise.resolve();
     if (pv?.id === id) return Promise.resolve();
     endPreview(true);
     const ctl = new AbortController();
@@ -1172,7 +1261,7 @@ export function create(ctx = {}) {
     const p = pv;
     if (!p) return;
     pv = null;
-    clearTimeout(p.timer);
+    clearTimeout(p.timer); clearTimeout(p.endTimer);
     p.ctl?.abort();
     if (view) {
       if (p.worn) { const s = slots.get(p.id); if (s) setRim(s.uniforms, lit === p.id ? ACCENT : null); }
@@ -1377,6 +1466,7 @@ export function create(ctx = {}) {
   }
   // the view made again (quality in or out of Simple, after a lost context): every piece loads on the new one
   async function rebuild() {
+    if (paused) return;
     teardown();
     if (who) await setCharacter(who, {shape});
   }
@@ -1384,6 +1474,7 @@ export function create(ctx = {}) {
     dressCtl?.abort(); cancelHd();
     for (const l of loading.values()) l.ctl.abort();
     loading.clear();
+    clearTimeout(busyTimer); busyTimer = 0; if (dom.busy) dom.busy.hidden = true;
     endPreview(true);
     queue?.cancel();
     fades.clear(); cam.tween = null;
@@ -1476,7 +1567,10 @@ export function create(ctx = {}) {
     return {fps: perf.draws.filter(x => performance.now() - x < 1000).length, frameMs: f.ms || 0, drawCalls: f.calls || 0, triangles: f.triangles || 0,
       gpuBytes: view ? perf.bytes : 0, hd: {...hd}, tier: tiers.size > 1 ? 'mixed' : [...tiers][0] || 'web', quality, cache: cache ? {bytes: cache.bytes, entries: cache.size} : null,
       queue: queue?.stats() || null, slicer: slicer?.stats() || null, hdJobs: [...hdJobs.values()].map(j => `${j.key}:${j.tier}:${j.state}`),
-      still: still.obj ? {passes: still.obj.count, of: still.obj.max} : null, pose: armsOut ? 'bind' : stance.key || 'bind'};
+      still: still.obj ? {passes: still.obj.count, of: still.obj.max} : null, pose: armsOut ? 'bind' : stance.key || 'bind',
+      // 1.60.0: what is drawn and loading, and the camera (the QA probe checks a piece change never moves it)
+      pieces: [...slots.values()].map(x => ({id: x.id, hidden: !!x.hidden})), loading: [...loading.keys()], paused,
+      camera: view?.camera ? {preset: cam.preset, moved: !!cam.moved, at: view.camera.position.toArray().map(x => Math.round(x * 1000) / 1000)} : null};
   }
 
   // ---- extras around the contract: view events by name, and one piece shown (view only, the outfit untouched)
@@ -1491,5 +1585,5 @@ export function create(ctx = {}) {
     el?.querySelector?.('[data-wdx-view]')?.remove?.();
     el = null; dom = {}; stage = null;
   }
-  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, showLook, on, wear, dispose};
+  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, showLook, on, wear, prefetch, pause, dispose};
 }

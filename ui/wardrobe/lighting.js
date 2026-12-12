@@ -349,7 +349,7 @@ export function create(ctx = {}) {
   const PANELS = {mood: 'Lighting mood', backdrop: 'Backdrop', lights: 'Extra lights'};
   function barHtml() {
     const b = (kind, ic, text, extra = '') => `<button type="button" class="wdx-lt-btn" data-wdx-lt-open="${kind}" aria-expanded="false" aria-controls="wdx-lt-pop" title="${text}"${extra}>${ic}<span class="vh">${text}</span></button>`;
-    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Lighting and backdrop" aria-orientation="vertical">
+    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Lighting and backdrop" aria-orientation="vertical" data-wdx-rove="light">
       ${b('mood', `<span class="wdx-lt-dot" data-wdx-lt-dot aria-hidden="true" style="${moodDot(cur().mood)}"></span>`, 'Lighting mood')}
       ${b('backdrop', icon('image'), 'Backdrop')}
       ${b('lights', icon('sliders'), 'Extra lights')}

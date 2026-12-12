@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "لم يعد هذا الإعداد محفوظًا. اختر إعدادًا آخر.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "لم يتمكن Save Garage من الكتابة في مجلد بياناته، لذا لم يُحفظ الإعداد.",
 "Kodak’s chain, in the outfit he wears": "سلسلة Kodak، في الزي الذي يرتديه",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "يمكن أن تُضاف سلسلة Kodak مع هذا المظهر: حدّدها تحت «ما الذي تريد تغييره». تدخل في الزي الذي يرتديه Jason، مكان أي قلادة يرتديها فيه. تبقى ملابسه الأخرى. لم تُختبر على PS5 بعد."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "يمكن أن تُضاف سلسلة Kodak مع هذا المظهر: حدّدها تحت «ما الذي تريد تغييره». تدخل في الزي الذي يرتديه Jason، مكان أي قلادة يرتديها فيه. تبقى ملابسه الأخرى. لم تُختبر على PS5 بعد.",
+"Piece (no name yet)": "قطعة (بلا اسم بعد)",
+"Kept when you randomise or clear": "تبقى عند الاختيار العشوائي أو المسح",
+"Hidden in the 3D view": "مخفية في العرض ثلاثي الأبعاد",
+"Skip to": "انتقل إلى",
+"Go to the next or previous area": "الانتقال إلى المنطقة التالية أو السابقة",
+"Move inside a group of buttons": "التنقل داخل مجموعة أزرار",
+"Take the piece off": "خلع القطعة",
+"Quick mode": "الوضع السريع",
+"No 3D view: faster, like the classic editor": "بلا عرض ثلاثي الأبعاد: أسرع، مثل المحرر الكلاسيكي",
+"Back to the classic editor": "العودة إلى المحرر الكلاسيكي",
+"Quick mode on: the 3D view is off.": "الوضع السريع مفعّل: العرض ثلاثي الأبعاد متوقف.",
+"Quick mode off: the 3D view is back.": "الوضع السريع متوقف: عاد العرض ثلاثي الأبعاد.",
+"Loading": "جارٍ التحميل",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "مرّر المؤشر أو اضغط مطولًا على قطعة لمعاينتها. نقرة أو لمسة أو Enter ترتديها أو تخلعها، وF تحفظها في المفضلة، و[ و] تغيّران لونها."
 }

@@ -9601,5 +9601,19 @@
 "This preset isn’t kept any more. Pick another one.": "Bu ön ayar artık tutulmuyor. Başka birini seçin.",
 "Save Garage couldn’t write its data folder, so the preset wasn’t kept.": "Save Garage veri klasörüne yazamadı, bu yüzden ön ayar tutulmadı.",
 "Kodak’s chain, in the outfit he wears": "Kodak’ın zinciri, giydiği kıyafette",
-"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Kodak’ın zinciri bu görünümle birlikte takılabilir: Değiştirilecekler altında işaretleyin. Jason’ın giydiği kıyafete, orada taktığı kolyenin yerine girer. Diğer kıyafetleri kalır. Henüz bir PS5’te denenmedi."
+"Kodak’s chain can go on with this look: tick it under What to change. It goes into the outfit Jason has on, in place of a necklace he wears there. His other clothes stay. Not tested on a PS5 yet.": "Kodak’ın zinciri bu görünümle birlikte takılabilir: Değiştirilecekler altında işaretleyin. Jason’ın giydiği kıyafete, orada taktığı kolyenin yerine girer. Diğer kıyafetleri kalır. Henüz bir PS5’te denenmedi.",
+"Piece (no name yet)": "Parça (henüz adı yok)",
+"Kept when you randomise or clear": "Rastgele seçimde ve temizlemede kalır",
+"Hidden in the 3D view": "3B görünümde gizli",
+"Skip to": "Şuraya geç",
+"Go to the next or previous area": "Sonraki ya da önceki bölüme geç",
+"Move inside a group of buttons": "Bir düğme grubunda gezin",
+"Take the piece off": "Parçayı çıkar",
+"Quick mode": "Hızlı mod",
+"No 3D view: faster, like the classic editor": "3B görünüm yok: klasik düzenleyici gibi daha hızlı",
+"Back to the classic editor": "Klasik düzenleyiciye dön",
+"Quick mode on: the 3D view is off.": "Hızlı mod açık: 3B görünüm kapalı.",
+"Quick mode off: the 3D view is back.": "Hızlı mod kapalı: 3B görünüm geri geldi.",
+"Loading": "Yükleniyor",
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Önizlemek için bir parçanın üzerine gel ya da basılı tut. Tıklama, dokunma ya da Enter onu giydirir ya da çıkarır, F favorilere ekler, [ ve ] rengini değiştirir."
 }
