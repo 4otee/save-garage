@@ -9841,5 +9841,12 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "これは高品質スタジオのコードです。高品質3Dモデルのある車でインポートしてください：上部の「3Dモデルをインポート」を使い、「高品質モデルを使う」をオンにします。",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "プリセットコードではありません。プリセットコードは SGP か SGT で始まります。",
 "not in this car’s lists": "この車のリストにないもの",
-"in lists this car can’t leave empty": "この車で空にできないリストのもの"
+"in lists this car can’t leave empty": "この車で空にできないリストのもの",
+"Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.": "Save GarageがPS5に使う接続を、ほかのプログラムが使っています。まだ動いている以前のSave Garageの送信か、ほかのセーブツールか、もう1つのSave Garageかもしれません。PS5と通信できるのは一度に1つだけです。",
+"Still there? Restart this computer. That ends anything left from an earlier send.": "まだ解決しない場合は、このコンピューターを再起動してください。以前の送信から残っているものがすべて終了します。",
+"An earlier Save Garage send is still running": "以前のSave Garageの送信がまだ動いています",
+"A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Save Garageが以前に始めた送信がこのコンピューターでまだ動いていて、PS5との接続を使っています。今回は何も送信されていません。",
+"Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "「終了してもう一度試す」を選んでください。Save Garageが終了するのは自分の以前の送信だけで、ほかのプログラムを終了することはありません。",
+"End it and try again": "終了してもう一度試す",
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garageは以前の送信を終了できませんでした。このコンピューターを再起動してから、もう一度お試しください。"
 }

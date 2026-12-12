@@ -13,6 +13,7 @@ import poolrouting
 import winpath
 import saveline
 import winfirewall
+import sendtool
 import models3d
 import pagecheck
 import assetgrant
@@ -1778,6 +1779,49 @@ def send_denied(line):
     return out
 
 
+# portleft-160: a listener of the send tool whose port is in use says so on its SETUP_TAG line (bind, errno EADDRINUSE:
+# 98 on Linux, 48 on a Mac, WSAEADDRINUSE 10048 on Windows). Only that, or an address-in-use error outside a connection's
+# end, is port_in_use: "[data] connection ended: ... [WinError 10048]" is a connection the tool made (to the key relay)
+ADDR_IN_USE = {errno.EADDRINUSE, 98, 48, 10048}
+SESSION_ENDS = ('[data] connection ended', '[data] session ended', '[cmd] session ended')
+
+
+def setup_busy(line):
+    """What a SETUP_TAG line of the send tool says was in use ({'op', 'role', 'proto', 'port'}), or None."""
+    line = DT_PROMPT.sub('', line.strip())
+    if not line.startswith(DT_SETUP):
+        return None
+    try:
+        got = json.loads(line[len(DT_SETUP):])
+    except ValueError:
+        return None
+    if not isinstance(got, dict) or not (got.get('errno') in ADDR_IN_USE or got.get('winerror') == 10048):
+        return None
+    out = {k: got[k] for k in ('op', 'role', 'proto') if isinstance(got.get(k), str)}
+    if isinstance(got.get('port'), int):
+        out['port'] = got['port']
+    return out
+
+
+def port_words(d):
+    return ('port %s %d (%s)' % (d.get('proto', 'tcp').upper(), d['port'], DT_ROLES.get(d.get('role'), d.get('role') or 'a port'))
+            if isinstance(d.get('port'), int) else DT_ROLES.get(d.get('role'), 'a port it needs'))
+
+
+def port_in_use_fail(line, busy=None):
+    """port_in_use for the send tool, with what was in use and, when it is Save Garage's own send tool left over from an
+    earlier send-back (leftover_send_tools), its process: the card then offers to end it and try again."""
+    info = {}
+    if busy and isinstance(busy.get('port'), int):
+        info['port'] = busy['port']
+    left = leftover_send_tools()
+    if left:
+        info['ownTool'] = {'pid': left[0].pid}
+        log('The PS5 connection is held by a send tool Save Garage started for an earlier send-back (process %d), still '
+            'running.' % left[0].pid)
+    return Fail('port_in_use', line, info=info)
+
+
 def denied_words(d):
     """A send_denied record in words, for the job's log and the error's detail."""
     what = ('port %s %d (%s)' % (d.get('proto', 'tcp').upper(), d['port'], DT_ROLES.get(d.get('role'), d.get('role') or 'a port'))
@@ -2179,6 +2223,11 @@ def start_job(kind, fn, slots=None):
             error.update({k: info[k] for k in ('size', 'limit', 'before') if isinstance(info.get(k), int)})
         if code == 'data_path_missing' and info:  # the folder that wasn't there and how long its path was (path_fail)
             error.update({k: info[k] for k in PATH_INFO if k in info})
+        if code == 'port_in_use' and info:     # portleft-160: the port, and Save Garage's own left-over send tool
+            if isinstance(info.get('port'), int):
+                error['port'] = info['port']
+            if isinstance(info.get('ownTool'), dict) and isinstance(info['ownTool'].get('pid'), int):
+                error['ownTool'] = {'pid': info['ownTool']['pid']}
         if code == 'send_permission' and info and isinstance(info.get('refused'), dict):   # what the send tool was refused (#333)
             error['refused'] = {k: v for k, v in info['refused'].items() if k in ('kind', 'op', 'port', 'proto', 'role', 'path', 'errno', 'winerror')}
         if slot:                                # the save the refusal is about (Fail.slot)
@@ -2382,12 +2431,73 @@ def job_estimate(job, now):
 
 
 def kill_proc():
+    """End the running tool (Cancel, a job's end, quitting). portleft-160 (Discord, Windows, 1.59.5: the next send-back
+    ended with port_in_use): a taskkill that failed (missing, refused) left the send tool running with the PS5's ports,
+    and nothing waited for it to go. Now Python ends it itself when taskkill didn't, and this returns once it is gone
+    (at most sendtool.END_WAIT s), so the next send-back finds TCP 1004/1005 and UDP 1006 free."""
     p = PROC['p']; PROC['p'] = None
-    if p and p.poll() is None:
+    if not p:
+        return
+    if p.poll() is None:
+        if os.name == 'nt':
+            try:
+                subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], stdin=subprocess.DEVNULL, capture_output=True,
+                               creationflags=NOWIN, timeout=15)
+            except Exception:
+                pass
         try:
-            subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], stdin=subprocess.DEVNULL, capture_output=True, creationflags=NOWIN) if os.name == 'nt' else p.kill()
+            if p.poll() is None:
+                p.kill()
         except Exception:
             pass
+        sendtool.wait_gone(p)
+    sendtool.forget(DATA, getattr(p, 'pid', None))
+
+
+# portleft-160: Save Garage's own send tool left running by an earlier send-back (engine/sendtool.py): found by the
+# ports it holds or this data folder's record, checked to be this engine's program, command line and data folder and
+# started by nothing alive but this engine, and ended by its PID only. Never another program, never by name.
+def send_tool_owner():
+    return sendtool.Owner((PY, sys.executable, FW_PROGRAM), None if FROZEN else ROOT / 'engine' / 'main.py', DATA)
+
+
+def send_ports():
+    return {'tcp': [DT_PORTS['command'], DT_PORTS['data']], 'udp': [DT_PORTS['discovery']]}
+
+
+def current_tool_pids():
+    p = PROC['p']
+    return {p.pid} if p is not None and isinstance(getattr(p, 'pid', None), int) else set()
+
+
+def leftover_send_tools():
+    """Save Garage's own send tools left over from earlier send-backs: [psutil.Process]; none in process-free mode."""
+    if INPROC:
+        return []
+    try:
+        return sendtool.leftovers(send_tool_owner(), send_ports(), current_tool_pids())
+    except Exception:
+        return []
+
+
+def end_leftover_send_tools(procs=None):
+    """End Save Garage's own send tools left over from earlier send-backs (leftover_send_tools, or procs). Returns the
+    PIDs that were ended."""
+    procs = leftover_send_tools() if procs is None else procs
+    if not procs:
+        return []
+    try:
+        gone = sendtool.end(procs, send_tool_owner(), current_tool_pids())
+    except Exception:
+        gone = []
+    for pid in gone:
+        log('A send tool Save Garage started for an earlier send-back was still running (process %d) and held the PS5 '
+            'connection. Save Garage ended it.' % pid)
+    for p in procs:
+        if p.pid not in gone:
+            log('A send tool Save Garage started for an earlier send-back is still running (process %d) and could not '
+                'be ended.' % p.pid)
+    return gone
 
 
 def spawn(args, env=None, stdin_text=None):
@@ -7037,6 +7147,8 @@ UPLOAD_RECEIPT_WAIT = 120
 # files stream it allows for 14.40's slowest send-backs (#126: about 10 KB/s, a chunk line every 2 MiB).
 UPLOAD_STALL = 900
 UPLOAD_STALL_FILES = 1800
+# portleft-160: once every file has arrived whole, how long the send waits at most for the PS5's finish and close
+UPLOAD_SETTLE = 120
 # 1.57.0 (Discord, a Mac on 1.56.0: the send waited on with its switches greyed out): a send-back that has heard nothing
 # from the PS5 for this long while it waits for one (no control or data connection, nothing on either; its searches
 # don't count) ends with upload_no_ps5, so a forgotten or stuck send never keeps every other task waiting.
@@ -7513,6 +7625,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
            'DT_ORACLE_HOST': '127.0.0.1', 'DT_ORACLE_PORT': str(relay().port), 'DT_SYSTEM_VERSION': c['firmware']}
     if sys.platform.startswith('linux'):    # linuxsend-160: the PS5 the search listener's report is about (no answer to it)
         env['DT_CONSOLE_HOST'] = c['host']
+    if not INPROC:      # portleft-160: the tool ends when its standard input does, so it never outlives this engine
+        env['DT_EXIT_ON_EOF'] = '1'
     if DT_ANNOUNCE:     # a Mac on Wi-Fi often misses the console's search broadcast, so the source announces itself
         env['DT_CONSOLE_IP'] = c['host']
     elif reach_out_after():     # Windows, when switched on: the same, when no search has come (#333)
@@ -7548,7 +7662,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     line_reserve('upload')                     # the Save Garage line (off by default): a transfer turn first
     t0 = time.monotonic()
     slotreuse.invalidate_group(console_dir() / 'sessions')
+    end_leftover_send_tools()                  # portleft-160: an earlier send's own tool still holding the PS5's ports
     p = spawn(['poc.dt_source'], env=env)
+    if not INPROC:
+        sendtool.remember(DATA, p)             # so a later start can find it, if it is ever left over
     stage('waiting_console')
     files = 0; finished = False
     closed = False
@@ -7581,8 +7698,22 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     def gave_up_due():
         return idle_at + KEYS_GAVE_UP if keyless() else None
 
+    # portleft-160 (Discord, Windows, 1.59.5: "PS5 connected, keep this page open" 13 minutes after the PS5 took the save
+    # and restarted): once every file of the save has arrived whole, the send no longer waits on the long stall limits
+    # for the PS5's finish (0xB3) and close (0x94). A PS5 that restarts after the last file sends nothing more, and its
+    # reconnect after the restart kept the job "running" (every other task "busy") for up to UPLOAD_STALL_FILES.
+    # all_at: when an attempt of this send first had every file; it stays set if the PS5 then starts a new attempt
+    all_at = None
+
+    def settle_due():
+        if all_at is None or (closed and finished and files == total):
+            return None
+        if files != total and streaming:
+            return None                 # a new attempt is sending files again: its own limits apply
+        return max(all_at, progress_at or 0.0) + UPLOAD_SETTLE
+
     def deadline():
-        times = [t for t in (drain_until, stall_at(), idle_due(), gave_up_due()) if t is not None]
+        times = [t for t in (drain_until, stall_at(), idle_due(), gave_up_due(), settle_due()) if t is not None]
         return min(times) if times else None
     fell_back = False               # the automatic IPv4 fallback switched this send to IPv4 (upload_fallback_event)
     v4_answered = False             # the PS5 got an answer with the IPv4 data address
@@ -7616,6 +7747,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     stat_seen = False
     transfer_logged = False
     denied = None                   # what the send tool said it was refused (send_denied, #333), the most specific
+    bind_busy = None                # portleft-160: a listener of the tool found its port in use ([setup] line, setup_busy)
     in_traceback = False            # in a traceback of the tool: its frames go into the log too (#333)
     for line in upload_lines(p.stdout, deadline):
         line = line.rstrip(); low = line.lower()
@@ -7630,6 +7762,11 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             denied = refused
             log('The send tool on this computer was refused: %s' % denied_words(refused))
         if refused and DT_PROMPT.sub('', low).startswith(DT_SETUP):
+            continue
+        busy_port = setup_busy(line)
+        if busy_port:
+            bind_busy = busy_port
+            log('The send tool could not open %s: it is already in use on this computer.' % port_words(busy_port))
             continue
         if seen is None and SEARCH_LINE.match(low):
             seen = 'search'
@@ -7786,6 +7923,12 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                 stage('waiting_console', hint={'code': 'ipv6_data_unreached', 'platform': sys.platform})
                 log('The console reconnected without opening the IPv6 data connection (TCP 1005).')
         if '[tcp] connection from' in low:
+            if files == total and finished:
+                # portleft-160: the PS5 came back after it had every file and finished (it restarts then): the send is
+                # not back at "PS5 connected", it waits UPLOAD_SETTLE at most for the close
+                log('The PS5 connected again after every file had arrived and it had finished the transfer (it most '
+                    'likely restarted).')
+                continue
             # A new control connection starts a fresh attempt. Never pool receipts across attempts.
             if (files or finished or closed) and not (finished and files == total):
                 completed.clear()
@@ -7825,6 +7968,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                 completed.add(key)
                 files = len(completed)
                 streaming = True
+                if files == total and all_at is None:
+                    all_at = time.monotonic()
                 if closed and not (finished and files == total):
                     if drain_until is None:     # the first file since a close with none: that close's hint goes
                         stage('waiting_receipts', hint=None)
@@ -7867,7 +8012,13 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                 unsupported = False             # it was this close's: a later attempt starts without it
                 progress_at = None              # the PS5 closed: the page waits for the player, not for the PS5
         elif 'address already in use' in low or 'winerror 10048' in low:
-            raise Fail('port_in_use', line)
+            if bind_busy or not DT_PROMPT.sub('', low).startswith(SESSION_ENDS):
+                raise port_in_use_fail(line, bind_busy)
+            # portleft-160 (Discord, Windows, 1.59.5): "[data] connection ended: OSError: [WinError 10048]" is one
+            # connection of the PS5 that ended, not a listener: the tool's own connection to Save Garage's key relay on
+            # this computer was refused a local port. The send-back goes on: the PS5 can try that connection again.
+            log('One connection of the PS5 ended because this computer refused the send tool a local connection to '
+                'Save Garage\'s key relay (%s). The listeners are fine; the PS5 can try again.' % line.strip()[-120:])
         elif 'traceback' in low or 'error' in low:
             log(line)
         if closed and finished and files == total:
@@ -7882,6 +8033,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     if denied and not files:
         # #333: the send tool was refused a port or a file before any file went: that, not the network, ended the send
         raise Fail('send_permission', denied_words(denied), info={'refused': denied})
+    if bind_busy and not files:
+        raise port_in_use_fail('%s already in use' % port_words(bind_busy), bind_busy)
     gave_up = gave_up_due()
     if gave_up is not None and time.monotonic() >= gave_up and files != total:
         # 1.60.0: every key request of this send came to nothing and the PS5 stopped trying: it gave up on its keys
@@ -7903,6 +8056,20 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         detail = stall_detail(limit // 60, files, total, echo_done, got_catalogue)
         log('Stopped waiting: %s.' % detail)
         raise Fail('upload_stalled', detail)
+    settled = settle_due()
+    if settled is not None and time.monotonic() >= settled and not CANCEL.is_set():
+        waited = int(time.monotonic() - all_at)
+        if files == total and finished:
+            # every file whole and the PS5's finish: only its close is missing, as when it restarts at once
+            log('Every file arrived whole and the PS5 finished the transfer (0xB3), but it did not close the session '
+                '(0x94) within %d s: it most likely restarted to finish. Counted as sent.' % waited)
+            closed = True
+        elif files != total:
+            log('Stopped waiting: every file had arrived %d s ago, then the PS5 started over without sending more.' % waited)
+            raise Fail('upload_unconfirmed', '%d of %d files arrived in an earlier try; the PS5 didn\'t finish the transfer'
+                       % (total, total))
+        else:
+            log('Stopped waiting: every file arrived whole %d s ago, and the PS5 did not finish the transfer.' % waited)
     if files and (files != total or not finished or not closed):
         # Every file arrived whole (each receipt is checked against the manifest) but the PS5 never sent its finish or
         # close: GitHub issue #125's save was in the game with every edit. Say that, not "only part of the save".
@@ -9821,6 +9988,16 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/cancel':
                 CANCEL.set(); kill_proc()
                 return self._send(200, {'ok': True})
+            if path == '/api/send-tool/end':           # portleft-160: {"pid": n}, the port_in_use card's End it and try again
+                pid = body.get('pid') if isinstance(body, dict) else None
+                if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+                    raise Fail('bad_request')
+                with LOCK:
+                    if JOB['status'] == 'running':
+                        raise Fail('busy')
+                left = [p for p in leftover_send_tools() if p.pid == pid]     # only one checked to be ours and left over
+                gone = end_leftover_send_tools(left) if left else []
+                return self._send(200, {'found': bool(left), 'ended': pid in gone})
             if path == '/api/quit':
                 if JOB['status'] == 'running' and JOB['stage'] in ('console_connected', 'transferring', 'waiting_receipts'):
                     raise Fail('busy')

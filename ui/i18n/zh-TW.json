@@ -9841,5 +9841,12 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "這是高品質工作室的代碼。請在有高品質 3D 模型的車輛上匯入：使用頂端的「匯入 3D 模型」，然後開啟「使用高品質模型」。",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "這不是預設代碼。預設代碼以 SGP 或 SGT 開頭。",
 "not in this car’s lists": "不在這輛車的清單中",
-"in lists this car can’t leave empty": "在這輛車不能留空的清單中"
+"in lists this car can’t leave empty": "在這輛車不能留空的清單中",
+"Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.": "另一個程序正在使用 Save Garage 連接 PS5 所需的連接。可能是仍在執行的一次較早的 Save Garage 傳送、另一個存檔工具，或第二個 Save Garage。同一時間只能有一個和 PS5 通信。",
+"Still there? Restart this computer. That ends anything left from an earlier send.": "還是這樣？請重新啟動這台電腦。這會結束之前傳送遺留的所有內容。",
+"An earlier Save Garage send is still running": "一次較早的 Save Garage 傳送仍在執行",
+"A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Save Garage 之前開始的一次傳送仍在這台電腦上執行，並佔用著 PS5 連接。這次沒有傳送任何內容。",
+"Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "請選擇「結束它並重試」。Save Garage 只會結束它自己之前的傳送，絕不會結束其他程序。",
+"End it and try again": "結束它並重試",
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage 無法結束它之前的傳送。請重新啟動這台電腦，然後重試。"
 }

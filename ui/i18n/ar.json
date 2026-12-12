@@ -9841,5 +9841,12 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "هذا رمز من الاستوديو عالي الجودة. استورده على سيارة لها نماذج ثلاثية الأبعاد عالية الجودة: «استيراد النماذج ثلاثية الأبعاد» في الأعلى، ثم فعّل «استخدام النماذج عالية الجودة».",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "هذا ليس رمز إعداد. رموز الإعدادات تبدأ بـ SGP أو SGT.",
 "not in this car’s lists": "ليست في قوائم هذه السيارة",
-"in lists this car can’t leave empty": "في قوائم لا يمكن لهذه السيارة تركها فارغة"
+"in lists this car can’t leave empty": "في قوائم لا يمكن لهذه السيارة تركها فارغة",
+"Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.": "برنامج آخر يستخدم الاتصال الذي يحتاجه Save Garage لجهاز PS5. قد يكون إرسالًا سابقًا من Save Garage لا يزال يعمل، أو أداة حفظ أخرى، أو نسخة ثانية من Save Garage. يمكن لواحدة فقط التواصل مع جهاز PS5 في كل مرة.",
+"Still there? Restart this computer. That ends anything left from an earlier send.": "هل ما زالت المشكلة قائمة؟ أعد تشغيل هذا الحاسوب. هذا ينهي أي شيء متبقٍّ من إرسال سابق.",
+"An earlier Save Garage send is still running": "إرسال سابق من Save Garage لا يزال يعمل",
+"A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "إرسال بدأه Save Garage سابقًا لا يزال يعمل على هذا الحاسوب ويشغل الاتصال بجهاز PS5. لم يُرسَل شيء هذه المرة.",
+"Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "اختر «إنهاؤه والمحاولة مرة أخرى». ينهي Save Garage إرساله السابق فقط، ولا ينهي أي برنامج آخر أبدًا.",
+"End it and try again": "إنهاؤه والمحاولة مرة أخرى",
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "لم يتمكن Save Garage من إنهاء إرساله السابق. أعد تشغيل هذا الحاسوب، ثم حاول مرة أخرى."
 }

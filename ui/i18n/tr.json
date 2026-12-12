@@ -9841,5 +9841,12 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "Bu, yüksek kaliteli stüdyonun kodu. Yüksek kaliteli 3B modelleri olan bir arabada içe aktarın: üstteki 3B modelleri içe aktar, ardından Yüksek kaliteli modelleri kullan seçeneğini açın.",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "Bu bir ön ayar kodu değil. Ön ayar kodları SGP ya da SGT ile başlar.",
 "not in this car’s lists": "bu arabanın listelerinde yok",
-"in lists this car can’t leave empty": "bu arabanın boş bırakamayacağı listelerde"
+"in lists this car can’t leave empty": "bu arabanın boş bırakamayacağı listelerde",
+"Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.": "Save Garage’ın PS5 için kullandığı bağlantıyı başka bir program kullanıyor. Bu, hâlâ çalışan önceki bir Save Garage gönderimi, başka bir kayıt aracı veya Save Garage’ın ikinci bir kopyası olabilir. PS5 ile aynı anda yalnızca biri konuşabilir.",
+"Still there? Restart this computer. That ends anything left from an earlier send.": "Hâlâ öyle mi? Bu bilgisayarı yeniden başlatın. Bu, önceki bir gönderimden kalan her şeyi sonlandırır.",
+"An earlier Save Garage send is still running": "Önceki bir Save Garage gönderimi hâlâ çalışıyor",
+"A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Save Garage’ın daha önce başlattığı bir gönderim bu bilgisayarda hâlâ çalışıyor ve PS5 bağlantısını tutuyor. Bu sefer hiçbir şey gönderilmedi.",
+"Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "“Sonlandır ve yeniden dene”yi seçin. Save Garage yalnızca kendi önceki gönderimini sonlandırır, asla başka bir programı değil.",
+"End it and try again": "Sonlandır ve yeniden dene",
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage önceki gönderimini sonlandıramadı. Bu bilgisayarı yeniden başlatın, sonra yeniden deneyin."
 }
