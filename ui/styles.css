@@ -2306,6 +2306,16 @@ button.w3e-wpic { cursor: pointer; }
 .ga-part-pill { display: inline-flex; align-items: center; min-height: 1.4rem; padding: .08rem .52rem; border-radius: var(--sg-radius-pill);
   background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); color: var(--sg-text-2); font-size: .75rem; font-weight: 500; }
 .ga-picks .ga-plate-err { grid-column: 1 / -1; }
+.ga-picks .ga-bulletproof { grid-column: 1 / -1; }
+.ga-ed .ga-bulletproof { flex-basis: 100%; }
+.ga-bulletproof .ga-mod-sec-head { justify-content: flex-start; gap: .4rem .8rem; }
+.ga-bp-option { display: inline-flex; align-items: center; gap: .5rem; min-height: 2rem; cursor: pointer; }
+.ga-bp-option:has(:disabled) { cursor: default; }
+.ga-bulletproof .ga-part-pill { gap: .35rem; }
+.ga-bulletproof .icon { width: .9rem; height: .9rem; }
+.ga-bulletproof .is-fitted .icon { color: var(--sg-lagoon); }
+.ga-bp-change { color: var(--sg-text-projected); }
+.ga-bulletproof .note { margin: .3rem 0 0; }
 /* VEHICLE STATS (1.57.0): the estimated bars (stock, and the gain the upgrades add on top), in the Garage and the studio */
 .vs-card { display: grid; gap: .35rem; }
 .vs-r { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) 3.2rem; align-items: center; gap: .55rem; font-size: .78rem; }

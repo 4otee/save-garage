@@ -345,7 +345,7 @@ def _garage(dst, choice, skipped):
     # Keep the opt-in for experimental edition cars and added-car customizations that survive the copy.
     if choice.get('experimental') is True and any(
             (a.get('edition') and hexid(a['model']) in exp_editions)
-            or a.get('mods') or a.get('siren') or a.get('owner') for a in adds):
+            or a.get('mods') or a.get('siren') or a.get('owner') or 'bulletproof' in a for a in adds):
         out['experimental'] = True
     # 1.54.0 (GAME VARIANTS, POLICE SPEC): a car with only a game data record, a police look new in 1.54.0 and the police
     # spec of a model no PS5 has shown it on keep the opt-in they were made with

@@ -1,0 +1,222 @@
+# Save Garage - GNU GPL v3 with the additional terms in NOTICE. See LICENSE.
+"""Garage #370. Synthetic vehicle records and the inline Make Bulletproof control."""
+import itertools
+import pathlib
+import shutil
+import sys
+import unittest
+import zlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tests'))
+
+import nodescript
+from test_garage_trunks_add_157 import base_save
+import copyedits
+import featurelib as fl
+import garage as g
+
+GLASS, TYRES, BODY = 0xb8f23806, 0x701436fd, 0xf9951ee2
+OLD_TYRES, OLD_BODY = 0x814a5969, 0x06f8b9a9
+OTHER = (0x11111111, 0xc34221e6, 0x859bdb84, 0x22222222)
+FURIA = fl.hexid(g.J('furia'))
+
+
+def car(*parts, **kw):
+    return base_save([dict(model='furia', key=0x1001, spot=0, words=OTHER + parts, **kw)])
+
+
+def change(data, on, key='00001001', **extra):
+    return g.apply(data, dict(experimental=True, bulletproof=[dict(key=key, on=on)], **extra))
+
+
+def record(data, key=0x1001):
+    records = fl.payload(fl.Save(data).text(g.SEC_VEH), g.SEC_VEH)[g.K_RECORDS]
+    rec, = [r for r in records if r[g.K_REC_ID] & g.M32 == key]
+    raw = g._record_raw(rec)
+    assert zlib.crc32(raw) == rec[g.K_REC_CRC] & g.M32
+    return raw
+
+
+class Bulletproof(unittest.TestCase):
+    def test_all_combinations_keep_existing_grades(self):
+        for glass, tyres, body in itertools.product((None, GLASS), (None, TYRES, OLD_TYRES), (None, BODY, OLD_BODY)):
+            with self.subTest(glass=glass, tyres=tyres, body=body):
+                present = tuple(w for w in (glass, tyres, body) if w)
+                missing = tuple(w for have, w in zip((glass, tyres, body), (GLASS, TYRES, BODY)) if not have)
+                src = car(*present, signed_crc=True)
+                before = record(src)
+                view, = g.read(src)['vehicles']
+                self.assertEqual(view['protection'], [k for k, w in zip(('glass', 'tyres', 'body'), (glass, tyres, body)) if w])
+                self.assertTrue(view['protectionEdit'])
+                after, log = change(src, True)
+                raw = record(after)
+                self.assertEqual(g.record_words(raw), OTHER + present + missing)
+                self.assertEqual(bool(log), bool(missing))
+                self.assertEqual(before[4:26], raw[4:26])
+                self.assertEqual(before[42 + 4 * len(OTHER + present):], raw[42 + 4 * (len(OTHER) + 3):])
+                self.assertEqual(fl.Save(src).text(g.SEC_INV), fl.Save(after).text(g.SEC_INV))
+                self.assertEqual(change(after, True), (after, []))
+                removed, _ = change(after, False)
+                self.assertEqual(record(removed), record(car()))
+                self.assertEqual(change(removed, False), (removed, []))
+
+    def test_add_and_edit_are_equivalent(self):
+        for model in ('furia', 'thrax', 'patriot3', 'landstalker2', 'azure'):
+            with self.subTest(model=model):
+                add = dict(model=fl.hexid(g.J(model)), spot='72254fb4:0', record='donor', plate='LAB 123')
+                src = base_save()
+                plain, _ = g.apply(src, dict(experimental=True, add=[add]))
+                v, = g.read(plain)['vehicles']
+                for on in (True, False):
+                    edited, _ = change(plain, on, v['key'])
+                    queued, _ = g.apply(src, dict(experimental=True, add=[dict(add, bulletproof=on)]))
+                    self.assertEqual(fl.Save(queued).secs, fl.Save(edited).secs)
+                    got, = g.read(queued)['vehicles']
+                    self.assertEqual(got['protection'], ['glass', 'tyres', 'body'] if on else [])
+                    self.assertEqual(got['plate'], v['plate'])
+                self.assertEqual(g.apply(src, dict(experimental=True, add=[add]))[0], plain)
+
+    def test_mixed_edit_and_copy(self):
+        src = car(OLD_TYRES, street=True)
+        add = dict(model=fl.hexid(g.J('thrax')), record='donor', spot='72254fb4:1', bulletproof=True)
+        out, _ = change(src, True, add=[add], owners=[dict(key='00001001', owner='lucia')],
+                        mmSwaps=[dict(key='00001001', put=['beef1234'])])
+        self.assertEqual(g.record_words(record(out)), OTHER + (OLD_TYRES, 0xbeef1234, GLASS, BODY))
+        cars = g.read(out)['vehicles']
+        self.assertEqual(len(cars), 2)
+        self.assertEqual(next(v['owner'] for v in cars if v['key'] == '00001001'), 'lucia')
+        self.assertTrue(all(len(v['protection']) == 3 for v in cars))
+        copied = copyedits._garage(base_save(), dict(add=[add], experimental=True,
+                                                     bulletproof=[dict(key='00001001', on=True)]), [])
+        self.assertNotIn('bulletproof', copied)
+        self.assertTrue(copied['experimental'])
+        self.assertTrue(copied['add'][0]['bulletproof'])
+        self.assertEqual(len(g.read(g.apply(base_save(), copied)[0])['vehicles'][0]['protection']), 3)
+
+    def test_refusals(self):
+        src = car()
+        entry = dict(key='00001001', on=True)
+        for bad in ([entry, entry], [dict(entry, on=1)], [dict(entry, on='yes')], [dict(entry, key=0)],
+                    [dict(entry, key='badbad00')], [dict(entry, put=['ffffffff'])], None, {}):
+            with self.subTest(bad=bad), self.assertRaises(fl.FeatureError):
+                g.apply(src, dict(experimental=True, bulletproof=bad))
+        with self.assertRaisesRegex(fl.FeatureError, 'experimental_only'):
+            g.apply(src, {'bulletproof': [entry]})
+        for args in (dict(record='none', bulletproof=True), dict(bulletproof=1), dict(bulletproof={}),
+                     dict(bulletproof=True, mmswap=dict(put=['06f8b9a9']))):
+            with self.subTest(args=args), self.assertRaises(fl.FeatureError):
+                g.apply(base_save(), dict(experimental=True, add=[dict(model=FURIA, **args)]))
+        with self.assertRaisesRegex(fl.FeatureError, 'experimental_only'):
+            g.apply(base_save(), dict(add=[dict(model=FURIA, bulletproof=True)]))
+        for args in (dict(mmSwaps=[dict(key=entry['key'], drop=['701436fd'])]),
+                     dict(mods=[dict(key=entry['key'], set={'bumper_f': 'b8f23806'}, force=True)])):
+            with self.assertRaisesRegex(fl.FeatureError, 'mod_slot_locked'):
+                change(src, True, **args)
+        for parts in [(GLASS, GLASS), (TYRES, OLD_TYRES), (OLD_BODY, BODY)]:
+            dup = car(*parts)
+            self.assertFalse(g.read(dup)['vehicles'][0]['protectionEdit'])
+            with self.assertRaises(fl.FeatureError):
+                change(dup, True)
+
+    def catalogue_builds(self):
+        for mh in g.MODELS:
+            d = g._donor(mh, False)
+            if d and mh not in g.HELD_BACK:
+                yield mh, 'stock', d
+        for (mh, preset), recipe in g.standout.offered():
+            try:
+                d = g._standout_build(mh, preset, recipe)
+            except fl.FeatureError:  # read() omits unavailable builds
+                continue
+            yield mh, preset, d
+        for mh in g.police_models():
+            yield mh, 'police', g._police_build(mh)
+        for key, variant in g.gpv.BY_KEY.items():
+            mh = variant['model']
+            yield mh, key, g._police_build(mh, key)
+        for mh, edition in g.EDITIONS.items():
+            if edition['donor']:
+                yield mh, 'edition', edition['donor']
+
+    def test_catalogue(self):
+        groups = ((GLASS,), (TYRES, OLD_TYRES), (BODY, OLD_BODY))
+        for mh, build, d in self.catalogue_builds():
+            with self.subTest(model=fl.hexid(mh), build=build):
+                original = g._record_raw_bytes(d, key=1234)
+                before = g.record_words(original[0])
+                self.assertEqual(g._build_protection(d).get('protection', []), g._protection(before))
+                extra = tuple(group[0] for group in groups if not set(group).intersection(before))
+                bare = tuple(w for w in before if not any(w in group for group in groups))
+                for on, expected in ((True, before + extra), (False, bare)):
+                    raw, crc = g._record_raw_bytes(dict(d, bulletproof=on), key=1234)
+                    self.assertEqual(zlib.crc32(raw), crc & g.M32)
+                    self.assertEqual(g.record_words(raw), expected)
+                self.assertEqual(g._record_raw_bytes(d, key=1234), original)
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node is needed for the Garage page')
+class BulletproofPage(unittest.TestCase):
+    def test_mixed_full_reset_and_restore(self):
+        script = r"""
+const assert = require('node:assert/strict'), js = require('fs').readFileSync(process.argv[1], 'utf8');
+const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b, js.indexOf(a)));
+const v = {key: '00001001', guid: 'old', protectionEdit: true};
+const S = {ga: {}, drafts: {}, garage: {f: {vehicles: [v]}}}, draftOf = f => S.drafts[f] ||= {};
+const esc = String, T = String, ic = String, geModsOk = () => null;
+const gaIndex = () => ({byId: new Map([['3e3d1f59', {donor: {protection: ['tyres']}}]])});
+let exp = true;
+const gaExpOn = () => exp;
+eval(take('  const gaDraft =', '  // a plate as read()') +
+     take('  const GA_PROTECTION =', '  function gaLooseMore') + `
+const g = gaDraft('f'), draw = () => gaBulletproofCtl('f', v);
+for (let mask = 0; mask < 8; mask++) {
+  v.protection = ['glass', 'tyres', 'body'].filter((k, i) => mask & (1 << i));
+  assert.equal((draw().match(/type="checkbox"/g) || []).length, 1);
+  for (const label of ['Bulletproof windows', 'Run-flat tyres', 'Body armour']) assert.ok(draw().includes(label));
+  assert.equal(draw().includes(' checked'), mask === 7);
+  assert.equal(draw().includes(' data-partial'), mask > 0 && mask < 7);
+  for (const on of [true, false]) {
+    gaBulletproofPick('f', 'car-old', on);
+    const edit = gaEdit(g);
+    if (mask === (on ? 7 : 0)) assert.equal(edit, null);
+    else {
+      assert.deepEqual(edit, {bulletproof: [{key: v.key, on}], experimental: true});
+      const same = {}, other = {};
+      gaMerge(same, edit, true);
+      gaMerge(other, edit, false);
+      assert.deepEqual(gaEdit(same.garage), edit);
+      assert.equal(gaEdit(other.garage), null);
+    }
+    gaBulletproofPick('f', 'car-old', null);
+    assert.equal(gaEdit(g), null);
+  }
+}
+const box = {};
+gaBulletproofMount({querySelectorAll: () => [box]});
+assert.equal(box.indeterminate, true);
+v.protectionEdit = false;
+assert.ok(draw().includes(' disabled'));
+gaBulletproofPick('f', 'car-old', false);
+assert.equal(gaEdit(g), null);
+const a = gaPut(g, {model: '3e3d1f59', record: 'donor'});
+assert.ok(gaBulletproofCtl('f', null, a).includes(' data-partial'));
+for (const on of [true, false]) {
+  gaBulletproofPick('f', 'add-' + a.uid, on);
+  const edit = gaEdit(g), d = {};
+  assert.equal(edit.add[0].bulletproof, on);
+  assert.equal(edit.experimental, true);
+  gaMerge(d, edit, true);
+  assert.deepEqual(gaEdit(d.garage), edit);
+}
+gaBulletproofPick('f', 'add-' + a.uid, null);
+assert.ok(!('bulletproof' in gaEdit(g).add[0]));
+a.record = 'none';
+assert.ok(gaBulletproofCtl('f', null, a).includes(' disabled'));
+exp = false;
+assert.equal(draw(), '');
+assert.equal(gaBulletproofCtl('f', null, a), '');
+`);
+"""
+        result = nodescript.run(['node', '-e', script, str(ROOT / 'ui/app.js')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
