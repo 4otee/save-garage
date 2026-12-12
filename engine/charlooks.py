@@ -891,7 +891,8 @@ def reskin(who, kits, preset, parts):
 # weight of the butt, muscle of the biceps ...) one kit per amount, on a control layer of its own (bodysliders.json:
 # 'sliders' [{id: the layer, name, opts: [[amount, kit]]}], 'layers' {kit: layer} for every body-shape kit of the kit
 # catalogue). A slider pick is {layer: kit, or '' to take that control's kit out}: in every look record the kits of
-# the picked layers go and the picked kits go in after the record's last body-shape kit, in layer order. The rest of
+# the picked layers go and the picked kits go in after the record's last body-shape kit, in layer order (1.60.0: but
+# never after the hair and beard the barber wrote, GROOM_FIRST below). The rest of
 # the body stays (the build, the other controls, skin, hands and feet), so the amounts add to the build's own.
 # A pick can come with a look (written onto that look's body) or alone. Putting the own look back takes them out with
 # the rest of the body. A pick alone may carry 'size' (the length of the file the own look's copy was kept from): taking
@@ -920,8 +921,23 @@ def _sliders(who, c):
     return dict(c)
 
 
+# 1.60.0 (slidebeard, GitHub #202, MartinXJason, PS5, 1.59.5): after a sliders edit Jason's long beard was gone in the
+# game while the barber still showed it, and picking another beard and then his again brought it back. The edit kept
+# every kit (the beard's too, byte for byte) but put the slider kits after the record's last body-shape kit, and in
+# many game-written saves the game's own build kit (layer 1e047664) sits after the hair and beard the barber appended
+# (saves/SARC0002, SARC0005 ...), so the sliders went in after the beard. The game's barber appends what it writes at
+# the end, after the sliders: that is the order the workaround leaves, and the one the community saves with body kits
+# have (body first, then hair). So the slider kits never go after the first of the record's barber kits
+# (GROOM_FIRST: hairstyle, hair colour, beard, beard colour and its shades), and a slider kit an earlier version put
+# after them moves ahead of them with the next sliders edit. Nothing else moves; taking the sliders out still gives the
+# record back as it was.
+GROOM_FIRST = frozenset(('style', 'colour', 'beard', 'beardColour', 'shade'))
+SLIDER_LAYERS = frozenset(s['id'] for s in SLIDERS)
+
+
 def body_shape(who, kits, pick):
-    """A record's kits with a slider pick put in (BODY SLIDERS)."""
+    """A record's kits with a slider pick put in (BODY SLIDERS): after the last body-shape kit, but before the first
+    hair or facial hair kit the barber writes (GROOM_FIRST)."""
     if not pick:
         return kits
     new = [(k, BASE) for _layer, k in sorted(pick.items()) if k]
@@ -934,7 +950,12 @@ def body_shape(who, kits, pick):
         if not body:
             return kits
         at = body[-1] + 1
-    return [x for i, x in rest if i < at] + new + [x for i, x in rest if i >= at]
+    groom = next((i for i, (k, _) in enumerate(kits) if _bkind(who, k) in GROOM_FIRST), None)
+    if groom is not None and groom < at:           # never after the hair and beard (slidebeard, GitHub #202)
+        at = groom
+    late = {i for i, (k, _) in rest if i >= at and SHAPE_LAYER.get(k) in SLIDER_LAYERS}   # an earlier version's, after them
+    return ([x for i, x in rest if i < at] + [x for i, x in rest if i in late] + new
+            + [x for i, x in rest if i >= at and i not in late])
 
 
 def shape_now(who, recs):
