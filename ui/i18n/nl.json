@@ -8954,7 +8954,7 @@
 "random parts": "willekeurige onderdelen",
 "click a part to put it on your car": "klik op een onderdeel om het op je auto te zetten",
 "Basic model while wheels from another vehicle are on, so they show": "Eenvoudig model zolang er wielen van een ander voertuig op zitten, zodat ze te zien zijn",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "Zoek in alle onderdelen van alle voertuigen: schedel, sleephaak, imperiaal…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "Zoek in alle onderdelen van alle voertuigen (Engelse woorden): skull, tow hook, roof rack…",
 "Search every part of every vehicle": "Zoek in alle onderdelen van alle voertuigen",
 "Explanations in full": "Uitleg volledig",
 "Explanations: one line each, or in full. A click on one opens just that one.": "Uitleg: elk één regel, of volledig. Een klik op een uitleg opent alleen die.",
@@ -9782,5 +9782,7 @@
 "Set Output to Headphones to All Audio.": "Zet Uitvoer naar hoofdtelefoon op Alle audio.",
 "With Chat Audio, the headset plays only party chat.": "Met Chataudio speelt de headset alleen de partychat af.",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "Vink de volgende keer bij Dataoverdracht alleen Gebruikersgegevens aan en laat Console-instellingen uitgevinkt.",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Daarna geen geluid in de game? Open op de PS5 Instellingen, dan Geluid, dan Audio-uitvoer, en zet Uitvoer naar hoofdtelefoon op Alle audio."
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Daarna geen geluid in de game? Open op de PS5 Instellingen, dan Geluid, dan Audio-uitvoer, en zet Uitvoer naar hoofdtelefoon op Alle audio.",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Heb je een sleutel voor Prioriteit? Die voer je niet in Save Garage in. Prioriteit hoort bij je GarlicSaves-account, dus aanmelden met dat account is genoeg.",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Voltooiingsonderdelen brengen het verhaal niet verder en slaan geen missies over. Je verhaalvoortgang blijft waar hij is."
 }

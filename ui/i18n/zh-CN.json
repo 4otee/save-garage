@@ -8957,7 +8957,7 @@
 "random parts": "随机部件",
 "click a part to put it on your car": "点击部件即可装到你的车上",
 "Basic model while wheels from another vehicle are on, so they show": "装着其他载具的车轮时使用基础模型，以便显示车轮",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "搜索所有载具的所有部件：骷髅、拖钩、车顶架…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "搜索所有载具的所有部件（用英文单词）：skull、tow hook、roof rack…",
 "Search every part of every vehicle": "搜索所有载具的所有部件",
 "Explanations in full": "完整说明",
 "Explanations: one line each, or in full. A click on one opens just that one.": "说明：每条一行，或完整显示。点击某一条只会展开那一条。",
@@ -9785,5 +9785,7 @@
 "Set Output to Headphones to All Audio.": "把“输出到耳机”设为“所有音频”。",
 "With Chat Audio, the headset plays only party chat.": "设为“聊天音频”时，耳机里只有派对聊天。",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "下次在数据传输中只勾选用户数据，不要勾选主机设置。",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "之后游戏没有声音？在 PS5 上打开 设定 → 声音 → 音频输出，把“输出到耳机”设为“所有音频”。"
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "之后游戏没有声音？在 PS5 上打开 设定 → 声音 → 音频输出，把“输出到耳机”设为“所有音频”。",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "有优先资格密钥？无需在 Save Garage 里输入。优先资格在你的 GarlicSaves 账号上，用该账号登录即可。",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "完成度项目不会推进剧情，也不会跳过任务。你的剧情进度保持不变。"
 }

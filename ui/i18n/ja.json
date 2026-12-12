@@ -8954,7 +8954,7 @@
 "random parts": "ランダムなパーツ",
 "click a part to put it on your car": "パーツをクリックすると自分の車に付けられます",
 "Basic model while wheels from another vehicle are on, so they show": "他の車両のホイールを付けている間は、それが表示されるよう基本モデルで表示しています",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "すべての車両のすべてのパーツを検索：スカル、牽引フック、ルーフラック…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "すべての車両のすべてのパーツを検索（英語の単語で）：skull、tow hook、roof rack…",
 "Search every part of every vehicle": "すべての車両のすべてのパーツを検索",
 "Explanations in full": "説明をすべて表示",
 "Explanations: one line each, or in full. A click on one opens just that one.": "説明：それぞれ1行で、またはすべて表示。1つをクリックするとそれだけが開きます。",
@@ -9782,5 +9782,7 @@
 "Set Output to Headphones to All Audio.": "ヘッドホンへの出力 を すべての音声 にします。",
 "With Chat Audio, the headset plays only party chat.": "チャット音声 では、ヘッドセットからパーティーチャットしか聞こえません。",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "次回は、データ転送でユーザーデータだけにチェックを入れ、本体設定はチェックしないでください。",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "その後ゲームの音が出ない場合は、PS5で 設定 → サウンド → 音声出力 を開き、ヘッドホンへの出力 を すべての音声 にしてください。"
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "その後ゲームの音が出ない場合は、PS5で 設定 → サウンド → 音声出力 を開き、ヘッドホンへの出力 を すべての音声 にしてください。",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Priorityキーをお持ちですか？Save Garageに入力する必要はありません。PriorityはGarlicSavesアカウントに付いているので、そのアカウントでサインインするだけで使えます。",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "達成率の項目でストーリーが進んだり、ミッションが飛ばされたりはしません。ストーリー進行はそのままです。"
 }

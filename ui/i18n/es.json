@@ -8954,7 +8954,7 @@
 "random parts": "piezas al azar",
 "click a part to put it on your car": "haz clic en una pieza para ponerla en tu coche",
 "Basic model while wheels from another vehicle are on, so they show": "Modelo básico mientras lleve ruedas de otro vehículo, para que se vean",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "Busca cualquier pieza de cualquier vehículo: calavera, gancho de remolque, baca…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "Busca cualquier pieza de cualquier vehículo (palabras en inglés): skull, tow hook, roof rack…",
 "Search every part of every vehicle": "Buscar en todas las piezas de todos los vehículos",
 "Explanations in full": "Explicaciones completas",
 "Explanations: one line each, or in full. A click on one opens just that one.": "Explicaciones: una línea cada una o completas. Un clic en una abre solo esa.",
@@ -9782,5 +9782,7 @@
 "Set Output to Headphones to All Audio.": "Pon Salida a los auriculares en Todo el audio.",
 "With Chat Audio, the headset plays only party chat.": "Con Audio del chat, los auriculares solo reproducen el chat de grupo.",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "La próxima vez, marca solo Datos de usuario en Transferencia de datos y deja sin marcar Ajustes de la consola.",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "¿No hay sonido en el juego después? En la PS5, abre Ajustes, luego Sonido, luego Salida de audio, y pon Salida a los auriculares en Todo el audio."
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "¿No hay sonido en el juego después? En la PS5, abre Ajustes, luego Sonido, luego Salida de audio, y pon Salida a los auriculares en Todo el audio.",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "¿Tienes una clave de Prioridad? No se introduce en Save Garage. La Prioridad va con tu cuenta de GarlicSaves, así que basta con iniciar sesión con esa cuenta.",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Los elementos de Completado no hacen avanzar la historia ni saltan misiones. Tu progreso de la historia se queda donde está."
 }

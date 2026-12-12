@@ -3389,6 +3389,11 @@ class FailoverGarlic:
     #     time, every CLOSED_EVERY seconds, and every UNKNOWN_EVERY when the stats can't be read;
     #   * the first good result is used, as in every race; the wait ends with FreeWaitOver (garlic_queue_cap) only once
     #     the queue-wait setting is used up (counted from when the job started), never earlier.
+    # 1.60.0 (enc_cow_failed, 27 times on 1.59.3 to 1.59.5 for one Priority account): GarlicSaves' worker failed the job's
+    # last step (WORKER_FAILED), the backup was busy four times and the job failed there and then. Such a job now waits for
+    # the backup the same way ("worker"): the backup again BACKUP_EVERY seconds after each busy answer, GarlicSaves not
+    # asked again (its worker failed the job, not its queue), and once the queue-wait setting is used up GarlicSaves' own
+    # error ends the job (enc_cow_failed), as it did before.
     BACKUP_EVERY = 30
     LIMIT_GAP = RATE_WINDOW
     CLOSED_EVERY = 300
@@ -3621,9 +3626,13 @@ class FailoverGarlic:
                 pass
         self.primary.set_queue_busy(True)
 
+    def _worker_failed(self, e):
+        """Whether e is a job GarlicSaves' worker failed in a way about its own console (WORKER_FAILED)."""
+        return isinstance(e, JobFailed) and any(t in str(e) for t in self.WORKER_FAILED)
+
     def _failover_error(self, e):
         """Whether GarlicSaves' error e may send the job to the backup."""
-        return isinstance(e, self.RETRYABLE) or (isinstance(e, JobFailed) and any(t in str(e) for t in self.WORKER_FAILED))
+        return isinstance(e, self.RETRYABLE) or self._worker_failed(e)
 
     # ---- without GarlicSaves' job details (a primary that isn't a Garlic): one try, then the fallback once
     def _run_simple(self, op, args, kw):
@@ -3793,7 +3802,8 @@ class FailoverGarlic:
     @staticmethod
     def _report(progress, service, info, backup=False, back=False, wait=None):
         """progress hears which service has the job; wait (1.59.4), during a free wait: {'why': 'closed' or 'limited',
-        'waiting': the free queue's count or None}."""
+        'waiting': the free queue's count or None} (1.60.0: 'worker' while only the backup is waited for, which the page
+        shows as the backup having the job)."""
         try:
             progress(dict({'service': service, 'status': (info or {}).get('status'), 'position': (info or {}).get('position'),
                            'eta': (info or {}).get('eta'), 'waited': (info or {}).get('waited'), 'backup': backup},
@@ -4012,9 +4022,12 @@ class FailoverGarlic:
         # ---- 1.59.4: the free wait (FailoverGarlic.BACKUP_EVERY)
         def held_why(e, fq):
             """Why GarlicSaves' try (that ended with e, or None while it waits on a 429) can't take the job now in a way
-            worth waiting for: 'closed' (its free queue, for an account without Priority), 'limited', or None."""
+            worth waiting for: 'closed' (its free queue, for an account without Priority), 'limited', 'worker' (1.60.0:
+            its worker failed the job's last step, so only the backup is waited for), or None."""
             if not hold or isinstance(e, (ResultPending, JobTimedOut)):
                 return None
+            if self._worker_failed(e):
+                return 'worker'
             if e is not None and not isinstance(e, (RateLimited, Unavailable, NetworkError)):
                 return None
             if fq is not None and fq['closed'] and not self._has_priority():
@@ -4033,6 +4046,8 @@ class FailoverGarlic:
             if why == 'closed':
                 n = fq.get('waiting') if fq else None
                 return "GarlicSaves' free queue to reopen" + (', %d waiting in it' % n if n is not None else '')
+            if why == 'worker':
+                return "the backup service to be free, as GarlicSaves' worker couldn't finish this %s" % op
             return "GarlicSaves' limit to pass"
 
         def wait_words(why, fq):
@@ -4049,6 +4064,11 @@ class FailoverGarlic:
                                 'waiting': (fq or {}).get('waiting')}
                 until = ('until you cancel (the queue-wait setting has no limit)' if math.isinf(limit) else
                          'for up to %d min in all (the queue-wait setting)' % max(1, round(limit / 60)))
+                if why == 'worker':
+                    return self._tell(op, 'wait', FreeWait(
+                        "GarlicSaves' worker couldn't finish this %s (its last step) and Save Garage's backup service is "
+                        "busy, so this %s keeps waiting for the backup service %s, trying it every %d s"
+                        % (op, op, until, self.BACKUP_EVERY)))
                 self._tell(op, 'wait', FreeWait(
                     "%s and Save Garage's backup service is busy too, so this %s keeps waiting and Save Garage tries both "
                     "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service every "
@@ -4182,13 +4202,19 @@ class FailoverGarlic:
                     b_on = backup is not None and backup.outcome is None
                     with lock:
                         st = race['progress'].get('status')
-                    fq = self.free_queue()
+                    fq = self.free_queue() if wait['why'] != 'worker' else None
                     if fq is not None:
                         if fq['closed'] and not self._has_priority():
                             wait['why'] = 'closed'
                         elif self._limited() or wait['why'] == 'closed':
                             wait['why'] = 'limited'     # open again: what is left to wait for is its limit, or the next try
                         wait['waiting'] = fq['waiting']
+                    if now >= deadline and wait['why'] == 'worker':
+                        # the queue-wait setting is used up: GarlicSaves' own error names the trouble (enc_cow_failed)
+                        self._tell(op, 'waitover', FreeWait(
+                            "waited %d min for Save Garage's backup service, which stayed busy, the most Save Garage is "
+                            "set to wait" % max(1, round(limit / 60))))
+                        raise failure(primary)
                     if now >= deadline and not (p_on and st in ('queued', 'pending', 'running')):
                         # the queue-wait setting is used up (a job GarlicSaves has in its queue ends by its own wait)
                         over = FreeWaitOver(limit, wait['why'])
@@ -4207,7 +4233,7 @@ class FailoverGarlic:
                         if not b_on and now >= wait['backup_next'] and self._can_failover() and gate(False):
                             start_backup(FreeWait('still waiting for %s' % waited_for(wait['why'], fq or wait)), early=False)
                             backup = runners.get('backup')
-                        if not p_on:
+                        if not p_on and wait['why'] != 'worker':     # 1.60.0: its worker failed it: the backup alone
                             again = self._garlic_again(now, race['primary_end'], fq)
                             if again is not None:
                                 text = AGAIN_WHY[again]
@@ -4239,10 +4265,11 @@ class FailoverGarlic:
                 if progress is not None:
                     b_on = backup is not None and backup.outcome is None
                     p_on = primary is not None and primary.outcome is None
-                    service = 'both' if b_on and p_on else 'backup' if b_on else 'garlic'
+                    w = race['wait']
+                    # 1.60.0: waiting for the backup alone after GarlicSaves' worker failed the job: the backup has it
+                    service = 'both' if b_on and p_on else 'backup' if b_on or (w and w['why'] == 'worker') else 'garlic'
                     with lock:
                         info = dict(race['progress'])
-                    w = race['wait']
                     # a free wait shows as one, unless GarlicSaves has taken the job into its queue meanwhile
                     w = {'why': w['why'], 'waiting': w.get('waiting')} if w is not None and not (
                         p_on and info.get('status') in ('queued', 'pending', 'running')) else None

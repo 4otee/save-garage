@@ -6850,9 +6850,9 @@
 "Off unless you turn it on. With it on, Save Garage writes the part you pick into this car even when this model has no slot or option for it. The game can crash, revert the car, or just not show the part. Offline only. Keep a backup of your save.": "Siz açmadıkça kapalı. Açıkken Save Garage, bu modelin onun için yuvası veya seçeneği olmasa bile seçtiğiniz parçayı bu arabaya yazar. Oyun çökebilir, arabayı geri alabilir veya parçayı hiç göstermeyebilir. Yalnızca çevrimdışı. Kaydınızın bir yedeğini saklayın.",
 "Cars": "Arabalar",
 "Lights, siren and extras (police, tow, work cars)": "Işıklar, siren ve ekstralar (polis, çekici, iş arabaları)",
-"Nothing found. Try another word, like tow hook, light bar, wheels, bull bar or a car’s name.": "Hiçbir şey bulunamadı. Çekici kancası, ışık çubuğu, tekerlekler, koruma demiri gibi başka bir sözcük veya bir arabanın adını deneyin.",
+"Nothing found. Try another word, like tow hook, light bar, wheels, bull bar or a car’s name.": "Hiçbir şey bulunamadı. tow hook, light bar, wheels, bull bar gibi başka bir İngilizce sözcük veya bir arabanın adını deneyin.",
 "Pick a car to take parts from (type in the search box above to find one):": "Parça alınacak bir araba seçin (birini bulmak için yukarıdaki arama kutusuna yazın):",
-"Search cars and parts: tow hook, light bar, wheels, Buffalo…": "Araba ve parça ara: çekici kancası, ışık çubuğu, tekerlekler, Buffalo…",
+"Search cars and parts: tow hook, light bar, wheels, Buffalo…": "Araba ve parça ara (İngilizce kelimelerle): tow hook, light bar, wheels, Buffalo…",
 "Import a car someone shared, or share one of your own.": "Paylaşılan bir arabayı içe aktarın veya kendi arabalarınızdan birini paylaşın.",
 "Paste a code or open a vehicle file": "Bir kod yapıştırın veya bir araç dosyası açın",
 "Pick where it goes": "Nereye gideceğini seçin",
@@ -8954,7 +8954,7 @@
 "random parts": "rastgele parça",
 "click a part to put it on your car": "arabanıza takmak için bir parçaya tıklayın",
 "Basic model while wheels from another vehicle are on, so they show": "Başka bir aracın tekerlekleri takılıyken temel model, böylece görünürler",
-"Search every part of every vehicle: skull, tow hook, roof rack…": "Tüm araçların tüm parçalarında ara: kafatası, çeki kancası, tavan rafı…",
+"Search every part of every vehicle: skull, tow hook, roof rack…": "Tüm araçların tüm parçalarında ara (İngilizce kelimelerle): skull, tow hook, roof rack…",
 "Search every part of every vehicle": "Tüm araçların tüm parçalarında ara",
 "Explanations in full": "Açıklamalar tam olarak",
 "Explanations: one line each, or in full. A click on one opens just that one.": "Açıklamalar: her biri tek satır ya da tam olarak. Birine tıklamak yalnızca onu açar.",
@@ -9782,5 +9782,7 @@
 "Set Output to Headphones to All Audio.": "Kulaklığa Çıkış’ı Tüm Sesler olarak ayarlayın.",
 "With Chat Audio, the headset plays only party chat.": "Sohbet Sesi seçiliyken kulaklık yalnızca parti sohbetini çalar.",
 "Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "Bir dahaki sefere Veri Aktarımı’nda yalnızca Kullanıcı verileri’ni işaretleyin ve Konsol Ayarları’nı işaretsiz bırakın.",
-"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Sonrasında oyunda ses yok mu? PS5’te Ayarlar’ı, sonra Ses’i, sonra Ses Çıkışı’nı açın ve Kulaklığa Çıkış’ı Tüm Sesler olarak ayarlayın."
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Sonrasında oyunda ses yok mu? PS5’te Ayarlar’ı, sonra Ses’i, sonra Ses Çıkışı’nı açın ve Kulaklığa Çıkış’ı Tüm Sesler olarak ayarlayın.",
+"Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.": "Öncelik anahtarınız mı var? Bunu Save Garage’a girmeniz gerekmez. Öncelik GarlicSaves hesabınızdadır, bu yüzden o hesapla oturum açmanız yeterlidir.",
+"Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Tamamlanma öğeleri hikâyeyi ilerletmez ve görev atlatmaz. Hikâye ilerlemeniz olduğu yerde kalır."
 }

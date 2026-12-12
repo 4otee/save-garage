@@ -3710,6 +3710,7 @@
           <li><strong>Open the GarlicSaves page, sign in and enter the code.</strong><span class="path">You can open it on this computer or on your phone.</span></li>
           <li><strong>Come back here.</strong><span class="path">Save Garage carries on by itself once you have approved the sign-in.</span></li>
         </ol></div>
+        <p class="note">Have a Priority key? You don’t enter it in Save Garage. Priority is on your GarlicSaves account, so signing in with that account is all it takes.</p>
         ${st3Trap('Keep this page open while you sign in.')}
         <div class="row st3-go"><button class="btn primary" data-act="signin" ${s.retryIn ? 'disabled' : ''}>${ic('sign-in', 1)}Sign in to GarlicSaves</button></div>
         ${s.retryIn ? '<p class="note" data-signin-retry></p>' : ''}`}
@@ -24128,7 +24129,8 @@
     const ev = C.missedEvents?.events || [], evOk = ev.filter(e => e.canReoffer ?? (e.kind === 'post' && e.present)).length;
     const ch = C.cheats && !C.cheats.problem ? C.cheats : null, chPick = cheatPick(d.cheats, C.cheats).some(Boolean);
     return `<div class="section-head"><h2>Completion</h2>${testedBadge('completion')}
-        <p>The game’s own 100% checklist for this save. Complete everything safe at once, or one part at a time, and see the new figure before you save.</p></div>
+        <p>The game’s own 100% checklist for this save. Complete everything safe at once, or one part at a time, and see the new figure before you save.</p>
+        <p>Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.</p></div>
       ${compExpBar(s.file)}
       ${compSummary(s)}
       ${missing.length ? cp3Problem(`<span>Some parts can’t be read in this save yet:</span> <span data-no-i18n>${missing.map(esc).join(', ')}</span>. <span>Everything else works.</span>`, esc(CP3_EARLY)) : ''}
