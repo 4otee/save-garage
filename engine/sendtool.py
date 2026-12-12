@@ -153,26 +153,48 @@ def ours(proc, owner, record=None):
         return False
 
 
+def _gone(e):
+    """Whether a psutil error says the process is gone (not: the system won't say)."""
+    return type(e).__name__ in ('NoSuchProcess', 'ZombieProcess')
+
+
 def _engine(proc, owner):
-    """Whether proc is a Save Garage engine (this program, not a send tool, main.py from source)."""
+    """Whether proc may be a Save Garage engine: not a send tool, and this program (its executable, or its command
+    line's program or main.py where the executable can't be read). review2-160: a process that can't be checked counts
+    as one, and so does this program running main.py by another path (`.venv/bin/python engine/main.py` from another
+    folder, a short Windows path): before, such a running copy's send tool was taken for an orphan and ended."""
     try:
-        cmd = proc.cmdline()
-        if is_tool_cmd(cmd) or not owner.program(proc.exe()):
-            return False
-        return owner.script is None or any(_same(a, owner.script) for a in cmd if a.endswith('.py'))
-    except Exception:
+        cmd = list(proc.cmdline())
+    except Exception as e:
+        return not _gone(e)
+    if is_tool_cmd(cmd):
         return False
+    try:
+        exe = proc.exe()
+    except Exception as e:
+        if _gone(e):
+            return False
+        exe = None
+    if exe and owner.program(exe):
+        return True
+    if not exe and (not cmd or owner.program(cmd[0])):
+        return True
+    name = os.path.basename(str(owner.script)) if owner.script is not None else None
+    return bool(name) and any(os.path.basename(a) == name for a in cmd[1:] if a.endswith('.py'))
+
+
+UNKNOWN = object()      # what started a tool, when the system won't say (review2-160): never taken for gone
 
 
 def _top(proc):
     """The outermost send-tool process of proc's chain (a venv launcher above the Python that listens), and what
-    started it (None when gone)."""
+    started it (None when gone, UNKNOWN when the system won't say)."""
     top, parent = proc, None
     for _ in range(8):
         try:
             parent = top.parent()
-        except Exception:
-            parent = None
+        except Exception as e:
+            return top, (None if _gone(e) else UNKNOWN)
         if parent is None:
             return top, None
         try:
@@ -181,7 +203,7 @@ def _top(proc):
         except Exception:
             return top, parent
         top = parent
-    return top, parent
+    return top, UNKNOWN
 
 
 def left_over(proc, owner, current=()):
@@ -192,6 +214,8 @@ def left_over(proc, owner, current=()):
         return False
     if parent is None:
         return True
+    if parent is UNKNOWN:
+        return False
     if parent.pid == owner.engine:
         return True                             # this engine's, from a job that ended without ending it
     return not _engine(parent, owner)           # an orphan the system adopted (init, a subreaper), not another copy's

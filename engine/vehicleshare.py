@@ -1058,6 +1058,9 @@ def share(b, keys, edits=None):
             state = 'applied'
         except fl.FeatureError as e:
             state = str(e)
+        except (KeyError, ValueError, TypeError, IndexError, g.money.SaveError) as e:
+            # review2-160: what Save turns into bad_request (savedit._step) never stops Share: the cars as saved
+            state = str(e) if isinstance(e, g.money.SaveError) and str(e) else 'bad_request'
     cars = []
     for k in keys:
         try:

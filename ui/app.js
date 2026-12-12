@@ -26443,6 +26443,9 @@
   // checks as any send-back)
   function sendUnchangedCard(st) {
     if (!st.hasSession || st.localEdit || st.readyToUpload || !(st.slots || []).length) return '';   // job_restore needs a save listed
+    // review2-160: never with edits saved (a download sent back earlier keeps them, readyToUpload false): job_restore
+    // would delete them without the Undo all edits question
+    if (st.slots.some(x => x.modified)) return '';
     return `<div class="callout kept-send" role="note" data-send-unchanged>
       <strong>Already deleted the GTA VI save on your PS5?</strong>
       <p>Send this download back unchanged: the PS5 gets your saves as they were when you downloaded them. Or edit a save first, then send it.</p>
@@ -29047,7 +29050,7 @@
       return;
     }
     if (a === 'send-unchanged') {                // sendUnchangedCard: the originals in place, nothing to undo, then Send as usual
-      if (running() || !S.state?.hasSession) return;
+      if (running() || !S.state?.hasSession || (S.state.slots || []).some(x => x.modified)) return;   // review2-160
       S.manualView = 'send';
       act('/api/restore', {selectionId: S.state.selectionId});
       return;
