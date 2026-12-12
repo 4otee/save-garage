@@ -9621,5 +9621,17 @@
 "Quick mode on: the 3D view is off.": "Schnellmodus an: Die 3D-Ansicht ist aus.",
 "Quick mode off: the 3D view is back.": "Schnellmodus aus: Die 3D-Ansicht ist zurück.",
 "Loading": "Wird geladen",
-"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Fahre über ein Teil oder halte es gedrückt, um es anzusehen. Ein Klick, ein Tippen oder Enter zieht es an oder aus, F merkt es als Favorit, [ und ] ändern die Farbe."
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Fahre über ein Teil oder halte es gedrückt, um es anzusehen. Ein Klick, ein Tippen oder Enter zieht es an oder aus, F merkt es als Favorit, [ und ] ändern die Farbe.",
+"1 course will change.": "1 Parcours wird geändert.",
+"{0} courses will change.": "{0} Parcours werden geändert.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "Wähle für jeden Parcours die Medaille. Eine Medaille bringt dem Parcours seine Freischaltung und einen Abschluss; die Parcours, die du lässt, behalten, was du gespielt hast, und die Medaillenzähler werden aus allen Parcours neu gezählt.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "Bronze, Silber, Keine und eine niedrigere Medaille, als ein Parcours hat, sind experimentell.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Eine niedrigere Medaille senkt auch die Medaillenzähler, aber die Karte kann weiter die Medaille zeigen, die das Spiel gespeichert hat.",
+"Turn on Experimental at the top of this tab to pick them.": "Schalte Experimentell oben in diesem Tab ein, um sie zu wählen.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Gold von hier bringt die Belohnung der Schießanlage nicht; das Spiel gibt sie, wenn du den letzten Parcours im Spiel gewinnst.",
+"After this edit: {0} of {1}.": "Nach dieser Änderung: {0} von {1}.",
+"Courses at gold": "Parcours mit Gold",
+"Set": "Setzen",
+"Set all to gold": "Überall Gold",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronze, Silber, Keine und eine niedrigere Medaille auf der Schießanlage sind experimentell: Schalte zuerst Experimentell oben im Tab Komplettierung ein."
 }

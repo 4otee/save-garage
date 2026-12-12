@@ -53,6 +53,25 @@ WHAT IT WRITES ({'experimental': True, 'give': 'all'})
   again changes nothing. Checked after: every changed section parses to exactly the planned lists and AwardIds, every
   other section is byte for byte the same.
 
+THE HILLINGER M306 TMR (1.60.0 research, Discord 1581154859669786636, xorj2: "gold on all ranges via the editor does
+  not unlock the TMR reward", the Black Eagle Import TMR in hand but nothing to customise it with). Not written.
+  * Its award, 7ca7119e (catalog_awards_sp), has the shape of the twelve above: no item, only unlocks, UF_VISIBLE,
+    UF_UNLOCKED and UF_PURCHASABLE on the TMR itself (weaponspec_tacrifle_marksman_adv cf339c0d), its standard kit
+    (weaponkit_tacrifle_marksman_adv_001 14212680) and its ammo (7bcb8955). That is what the weapon workshop needs to
+    offer the TMR's parts, which fits the report.
+  * In the 37 distinct decrypted saves here it is in exactly the game-written all-gold ones (VIC and its two copies,
+    saves/SARC0001), each time beside all twelve rewards, under Jason; 14212680 is listed (at 15) in those alone. None
+    of the seven saves at 42 gold without the twelve rewards (golds Save Garage wrote) has it, nor any save below gold.
+  * Against it: those are the only two independent saves at that point, both late in the story, so the story could
+    give it as well (the 1.57.0 reading: the scripts stuntpromoterlaunchpartyintro and introplaneshepherdintro). AwardIds
+    is kept in hash order, not the order the awards came, so it doesn't tell. The game's text has "Get gold in all
+    ranges" (0x9d096ffc) next to the Griffin and Rodgers Ranch ones, but no catalogue links a text to an award, and the
+    range script (story000 shootingrange) is not readable here.
+  So which event the game gives it for isn't in the data the repo has, and it isn't guessed. What would settle it: a
+  game-written save just before and just after winning the last course at gold (7ca7119e in AwardIds and 14212680 at
+  15 after, not before), or a late-story save with the ranges not all gold (if it holds 7ca7119e, it's the story's).
+  The page says on the shooting ranges that gold written here doesn't hand out the range reward.
+
 REFUSED (FeatureError): bad_request, experimental_off, range_not_gold (rewards missing and a course below gold),
   range_character (the save doesn't say who it was made as), range_rewards_layout (an inventory without AwardIds, or
   unlock lists not in blocks 0 and 1), unlock_layout, guns_layout, verify_failed.

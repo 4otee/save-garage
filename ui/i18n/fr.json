@@ -9621,5 +9621,17 @@
 "Quick mode on: the 3D view is off.": "Mode rapide activé : la vue 3D est coupée.",
 "Quick mode off: the 3D view is back.": "Mode rapide désactivé : la vue 3D est de retour.",
 "Loading": "Chargement",
-"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Survole ou maintiens une pièce pour l’aperçu. Un clic, un toucher ou Entrée la met ou la retire, F la garde en favori, [ et ] changent sa couleur."
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Survole ou maintiens une pièce pour l’aperçu. Un clic, un toucher ou Entrée la met ou la retire, F la garde en favori, [ et ] changent sa couleur.",
+"1 course will change.": "1 parcours va changer.",
+"{0} courses will change.": "{0} parcours vont changer.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "Choisis la médaille de chaque parcours. Une médaille donne au parcours son déblocage et une réussite ; les parcours que tu laisses gardent ce que tu as joué, et les compteurs de médailles sont recomptés à partir de tous les parcours.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "Bronze, argent, Aucune et une médaille plus basse que celle d’un parcours sont expérimentaux.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Une médaille plus basse baisse aussi les compteurs de médailles, mais la carte peut encore montrer la médaille que le jeu a enregistrée.",
+"Turn on Experimental at the top of this tab to pick them.": "Active Expérimental en haut de cet onglet pour les choisir.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "L’or mis ici ne donne pas la récompense du stand de tir ; le jeu la donne quand tu gagnes le dernier parcours en jeu.",
+"After this edit: {0} of {1}.": "Après cette modification : {0} sur {1}.",
+"Courses at gold": "Parcours en or",
+"Set": "Appliquer",
+"Set all to gold": "Or partout",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronze, argent, Aucune et une médaille de stand de tir plus basse sont expérimentaux : active d’abord Expérimental en haut de l’onglet Complétion."
 }

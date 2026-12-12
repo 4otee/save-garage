@@ -9621,5 +9621,17 @@
 "Quick mode on: the 3D view is off.": "Modo rápido activado: la vista 3D está apagada.",
 "Quick mode off: the 3D view is back.": "Modo rápido desactivado: la vista 3D ha vuelto.",
 "Loading": "Cargando",
-"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Pasa el cursor o mantén pulsada una prenda para verla. Un clic, un toque o Intro la pone o la quita, F la guarda como favorita, [ y ] cambian su color."
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Pasa el cursor o mantén pulsada una prenda para verla. Un clic, un toque o Intro la pone o la quita, F la guarda como favorita, [ y ] cambian su color.",
+"1 course will change.": "Cambiará 1 recorrido.",
+"{0} courses will change.": "Cambiarán {0} recorridos.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "Elige la medalla de cada recorrido. Una medalla le da al recorrido su desbloqueo y una vez completado; los recorridos que dejes conservan lo que jugaste, y los contadores de medallas se vuelven a contar a partir de todos los recorridos.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "Bronce, plata, Ninguna y una medalla más baja que la que tiene un recorrido son experimentales.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Una medalla más baja también baja los contadores de medallas, pero el mapa puede seguir mostrando la medalla que guardó el juego.",
+"Turn on Experimental at the top of this tab to pick them.": "Activa Experimental arriba en esta pestaña para elegirlas.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "El oro de aquí no da la recompensa del campo de tiro; el juego la da cuando ganas el último recorrido en el juego.",
+"After this edit: {0} of {1}.": "Tras esta edición: {0} de {1}.",
+"Courses at gold": "Recorridos con oro",
+"Set": "Fijar",
+"Set all to gold": "Oro en todos",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Bronce, plata, Ninguna y una medalla más baja en el campo de tiro son experimentales: activa primero Experimental arriba en la pestaña Completado."
 }

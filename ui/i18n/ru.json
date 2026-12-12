@@ -9621,5 +9621,17 @@
 "Quick mode on: the 3D view is off.": "Быстрый режим включён: 3D-вид выключен.",
 "Quick mode off: the 3D view is back.": "Быстрый режим выключен: 3D-вид вернулся.",
 "Loading": "Загрузка",
-"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Наведи курсор или удерживай вещь для предпросмотра. Щелчок, касание или Enter надевает или снимает её, F добавляет в избранное, [ и ] меняют цвет."
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "Наведи курсор или удерживай вещь для предпросмотра. Щелчок, касание или Enter надевает или снимает её, F добавляет в избранное, [ и ] меняют цвет.",
+"1 course will change.": "Изменится 1 упражнение.",
+"{0} courses will change.": "Упражнений, которые изменятся: {0}.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "Выбери медаль для каждого упражнения. Медаль даёт упражнению открытие и одно прохождение; упражнения, которые ты не трогаешь, остаются как сыграны, а счётчики медалей пересчитываются по всем упражнениям.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "Бронза, серебро, «Нет» и медаль ниже той, что у упражнения есть, экспериментальны.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Более низкая медаль снижает и счётчики медалей, но карта может по-прежнему показывать медаль, которую записала игра.",
+"Turn on Experimental at the top of this tab to pick them.": "Включи «Экспериментально» вверху этой вкладки, чтобы их выбрать.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Золото отсюда не даёт награду стрельбища; игра выдаёт её, когда ты выигрываешь последнее упражнение в игре.",
+"After this edit: {0} of {1}.": "После этой правки: {0} из {1}.",
+"Courses at gold": "Упражнения с золотом",
+"Set": "Задать",
+"Set all to gold": "Золото везде",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "Бронза, серебро, «Нет» и более низкая медаль стрельбища экспериментальны: сначала включи «Экспериментально» вверху вкладки «Прохождение»."
 }

@@ -9621,5 +9621,17 @@
 "Quick mode on: the 3D view is off.": "빠른 모드 켜짐: 3D 보기가 꺼졌어요.",
 "Quick mode off: the 3D view is back.": "빠른 모드 꺼짐: 3D 보기가 돌아왔어요.",
 "Loading": "불러오는 중",
-"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "아이템에 마우스를 올리거나 길게 눌러 미리 보세요. 클릭, 탭, Enter로 입거나 벗고, F로 즐겨찾기, [ 와 ] 로 색을 바꿔요."
+"Hover or hold a piece to preview it. A click, a tap or Enter puts it on or takes it off, F keeps it as a favourite, [ and ] change its colour.": "아이템에 마우스를 올리거나 길게 눌러 미리 보세요. 클릭, 탭, Enter로 입거나 벗고, F로 즐겨찾기, [ 와 ] 로 색을 바꿔요.",
+"1 course will change.": "코스 1개가 바뀌어요.",
+"{0} courses will change.": "코스 {0}개가 바뀌어요.",
+"Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.": "코스마다 메달을 고르세요. 메달을 주면 그 코스는 해금되고 한 번 완료한 것으로 기록돼요. 그대로 둔 코스는 플레이한 기록이 유지되고, 메달 카운터는 모든 코스에서 다시 세요.",
+"Bronze, silver, None and a lower medal than a course has are experimental.": "브론즈, 실버, 없음, 그리고 코스가 가진 것보다 낮은 메달은 실험적이에요.",
+"A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "낮은 메달은 메달 카운터도 낮추지만, 지도에는 게임이 기록한 메달이 계속 보일 수 있어요.",
+"Turn on Experimental at the top of this tab to pick them.": "고르려면 이 탭 맨 위에서 실험적을 켜세요.",
+"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "여기서 골드를 받아도 사격장 보상은 주어지지 않아요. 보상은 게임에서 마지막 코스를 이기면 게임이 줘요.",
+"After this edit: {0} of {1}.": "이 편집 후: {1} 중 {0}.",
+"Courses at gold": "골드 코스",
+"Set": "설정",
+"Set all to gold": "모두 골드로",
+"Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.": "브론즈, 실버, 없음, 그리고 더 낮은 사격장 메달은 실험적이에요. 먼저 달성도 탭 맨 위에서 실험적을 켜세요."
 }
