@@ -27340,7 +27340,8 @@
       <button class="btn small quiet" type="button" data-act="support" aria-haspopup="dialog">${ic('heart')}Support</button>
       <button class="btn small quiet support-nudge-x" type="button" data-act="support-nudge-dismiss" aria-label="Dismiss">${ic('x')}</button></div>` : '';
   // the dialog's content: 'panel', the tip choices (from the pill, the footer and Help), or 'ask', the once-per-version
-  // question after a send-back, whose Support Save Garage turns it into the panel. data-first: where the keyboard starts
+  // question after a send-back, whose Support Save Garage turns it into the panel and whose Get VIP opens
+  // savegarage.dev/vip in the browser (and closes it, as a tip link does). data-first: where the keyboard starts
   // ("Not now" when it asks, so a stray Enter only closes it)
   function supportBody(mode) {
     const head = `<div class="support-head">${heartMark}<h2 id="support-title" tabindex="-1"${mode === 'panel' ? ' data-first' : ''}>Support Save Garage</h2></div>
@@ -27348,6 +27349,7 @@
     if (mode === 'ask') return `<div class="dialog-box">
         <p class="support-done">${ic('check-circle')}<span>Your save is back on the PS5</span></p>${head}
         <div class="dialog-actions"><button class="btn primary" type="button" data-act="support-open">${ic('heart')}Support Save Garage</button>
+          <a class="btn" href="${VIP_URL}" ${LINK_OUT} data-act="vip">${ic('gem')}Get VIP</a>
           <button class="btn" type="button" data-act="support-later" data-first>Not now</button></div></div>`;
     return `<div class="dialog-box">${head}${tipChoices('tip-label-dialog')}${vipChoice('vip-label-dialog')}
         <div class="dialog-actions"><button class="btn" type="button" data-act="support-close">Close</button></div></div>`;
