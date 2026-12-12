@@ -37,6 +37,10 @@ Microsoft for Windows' own firewall whatever its name), a product whose program 
 registration, a name with Windows or Microsoft in it is Windows' own, and a failed add is 'refused', never blamed on
 another firewall. The products left out are in thirdPartyIgnored, with why.
 
+1.60.0 (Discord: the PS5 never listed Save Garage, even on a phone hotspot, until the player turned "sharing" on):
+status() also reads each rule's Group, the same in every language, so evaluate() can tell whether Windows' Network
+discovery and File and printer sharing are on for private networks (sharing_off), for the Pair step to say so.
+
 All take run= (a function like subprocess.run) so the tests can mock Windows."""
 import base64
 import json
@@ -69,7 +73,7 @@ $o.rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True | ForEach-Obje
   $p = $ports[$_.InstanceID]; $a = $apps[$_.InstanceID]
   [ordered]@{name = [string]$_.DisplayName; action = [string]$_.Action; profile = [string]$_.Profile;
              protocol = [string]$p.Protocol; port = (@($p.LocalPort) -join ','); program = [string]$a.Program;
-             id = [string]$_.Name; group = [string]$_.DisplayGroup; source = [string]$_.PolicyStoreSource;
+             id = [string]$_.Name; group = [string]$_.DisplayGroup; grp = [string]$_.Group; source = [string]$_.PolicyStoreSource;
              sourceType = [string]$_.PolicyStoreSourceType} })
 $o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object {
   $x = [Environment]::ExpandEnvironmentVariables([string]$_.pathToSignedProductExe)
@@ -188,6 +192,15 @@ def _ours_elsewhere(rule, program):
     return name.startswith('Save Garage PS5') or base in OUR_PROGRAMS
 
 
+# 1.60.0 (Discord, a PS5 that never listed Save Garage, even on a phone hotspot, until the player turned "sharing" on):
+# Windows' Network discovery and File and printer sharing switches (Settings, Network & internet, Advanced network
+# settings, Advanced sharing settings) turn these built-in inbound rule groups on or off for a network profile. Their
+# Group is the same resource string in every language (DisplayGroup is translated). File and printer sharing has a
+# "Restrictive" group on newer Windows too, which counts as on.
+DISCOVERY_GROUPS = ('@firewallapi.dll,-32752',)
+SHARING_GROUPS = ('@firewallapi.dll,-28502', '@firewallapi.dll,-28672')
+BUILTIN_GROUP = '@firewallapi.dll,'
+
 # the profile each kind of network uses (Get-NetConnectionProfile's NetworkCategory)
 CATEGORY = {'public': 'Public', 'private': 'Private', 'domainauthenticated': 'Domain'}
 
@@ -287,11 +300,28 @@ def _is(rule, action):
     return str(rule.get('action', '')).lower() == action
 
 
+def sharing_off(rules, in_use, private_on, managed):
+    """1.60.0: which of Windows' Network discovery ('discovery') and File and printer sharing ('sharing') are off for
+    private networks: no enabled inbound allow rule of their group covers the Private profile. Said only when it can be
+    told for sure, else []: a network in use is Private or Public (a Public one is to be made Private, the page's
+    firewall_public card), Windows Firewall is on for private networks, no administrator's policy is in charge of the
+    rules (managed), and the rules came with their Group (some built-in group is among them, so a status without it
+    never reads as off). Read only, from the rules status() already reads: no administrator rights, nothing to run."""
+    if managed or not private_on or not in_use & {'Private', 'Public'}:
+        return []
+    grp = lambda r: str(r.get('grp') or '').strip().lower()
+    if not any(grp(r).startswith(BUILTIN_GROUP) for r in rules):
+        return []
+    on = lambda groups: any(grp(r) in groups and _is(r, 'allow') and _profile_ok(r.get('profile'), 'Private') for r in rules)
+    return [name for name, groups in (('discovery', DISCOVERY_GROUPS), ('sharing', SHARING_GROUPS)) if not on(groups)]
+
+
 def evaluate(raw, program):
     """The page's view of status()'s raw JSON: what is missing, which rules block, and what to tell the player.
     missing: ports with no allow rule on the Private profile. blocked: ports a block rule covers on the Private profile or
     on a profile a network uses now (a block rule wins over any allow rule). blockRules: those rules, by name.
-    publicMissing: when a network is Public, the ports with no allow rule on the Public profile."""
+    publicMissing: when a network is Public, the ports with no allow rule on the Public profile. sharingOff (1.60.0):
+    Network discovery and File and printer sharing, those of the two that are off for private networks (sharing_off)."""
     rules = [r for r in _as_list(raw.get('rules')) if isinstance(r, dict)]
     fw = {str(f.get('name', '')).lower(): str(f.get('enabled', '')) for f in _as_list(raw.get('firewall')) if isinstance(f, dict)}
     on = lambda prof: fw.get(prof.lower(), 'True').lower() != 'false'   # NotConfigured means the default, which is on
@@ -344,9 +374,10 @@ def evaluate(raw, program):
     service = str(raw.get('service') or '')
     # Save Garage's rules (and python.exe rules) for another program path: they don't count, and the page says so
     elsewhere = sorted({str(r.get('program')).strip().strip('"') for r in rules if _ours_elsewhere(r, program)})
-    return {'supported': True, 'checked': True, 'firewallOn': firewall_on, 'program': str(program),
+    local_off = local.get('private', '').lower() == 'false'
+    return {'sharingOff': sharing_off(rules, in_use, firewall_on, local_off),'supported': True, 'checked': True, 'firewallOn': firewall_on, 'program': str(program),
             'needed': ['%s %d' % x for x in NEEDED], 'elsewhere': elsewhere,
-            'localRulesOff': local.get('private', '').lower() == 'false',
+            'localRulesOff': local_off,
             'serviceOff': bool(service) and service.lower() != 'running',
             'missing': missing, 'blocked': blocked, 'blockRules': listed,
             'needsRules': bool(missing or blocked),

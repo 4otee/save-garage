@@ -233,6 +233,7 @@
   const GA_ED_MISSING_NOTE = 'This car comes with an add-on that this save shows no sign of: none of its edition cars and not its garage. Save Garage can’t see what your account owns, so either the add-on isn’t on this account or the game hasn’t given it out in this save yet. Save Garage adds the car anyway only with Experimental on. That isn’t tested: the game may not show a car from an add-on the account doesn’t have.';
   const ERR = {
     garlic_unreachable: 'Save Garage can’t reach GarlicSaves. Either this computer is offline, or GarlicSaves is down. Your saves are safe on this computer.',
+    garlic_redirected: 'Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.',
     cancelled: 'You cancelled this task.',
     not_paired: 'This PS5 isn’t paired yet. Pair it first.',
     power_timeout: 'Go back to the PS5 home screen and try again. The power-button wait timed out.',
@@ -636,6 +637,7 @@
     unavailable: 'GarlicSaves couldn’t handle the sign-in just now (HTTP {0}). Try again in a few minutes.',
     bad_answer: 'GarlicSaves sent an answer Save Garage doesn’t understand (HTTP {0}). Try again later. If it keeps happening, Save Garage may need an update.',
     bad_link: 'GarlicSaves sent a sign-in link that isn’t a web address, so Save Garage won’t open it. Try again later. If it keeps happening, Save Garage may need an update.',
+    redirected: 'Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). Save Garage didn’t follow it, so nothing was sent there.',
     not_saved: 'Save Garage couldn’t save the sign-in in its data folder. Check that the folder can be written to, then sign in again.',
     internal: 'Something went wrong while signing in. Try again.'};
   const signinError = s => (SIGNIN_ERR[s.error] || SIGNIN_ERR.internal).replace('{0}', Number.isInteger(s.http) ? s.http : '?');
@@ -723,6 +725,17 @@
     win: ['Let Save Garage through Windows Firewall.', 'Below on this step: Allow Save Garage through Windows Firewall. Set your home network to Private too.'],
     mac: ['Let Save Garage through the Mac’s firewall, and allow Local Network.', 'System Settings, then Network, then Firewall, then Options: allow Save Garage (or Python). Then Privacy & Security, then Local Network: turn on Save Garage (or Terminal, if you start it from the zip).'],
     linux: ['Let the PS5 through this computer’s firewall.', 'Allow TCP ports 1004 and 1005 and UDP port 1006 from your home network, in ufw or firewalld if you use one.']};
+  // 1.60.0 (Discord: a PS5 never listed Save Garage, even on a phone hotspot, until the player turned sharing on): Windows'
+  // Network discovery and File and printer sharing, and where to turn them on, in clicks (never a command, GitHub #345).
+  // Windows only: problemOf leaves the step out of a failed pairing's card on any other system
+  const WIN_SHARING_HOW = 'Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. Turn both on under Private networks. On Windows 10, it is in Control Panel, then Network and Sharing Center, then Change advanced sharing settings.';
+  const PAIR_SHARING = ['Turn on Network discovery and File and printer sharing for this network.', WIN_SHARING_HOW];
+  // 1.60.0 (Discord, signin_bad_answer with HTTP 303 on 1.59.5): a redirect answered for GarlicSaves (garlic.Redirected),
+  // from a captive portal, a VPN or proxy, a security suite's web protection or a DNS filter. Save Garage never follows it
+  const PB_REDIRECT_STEPS = ['On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.',
+    'Turn off any VPN or proxy on this computer, including the “TUN” and “system proxy” modes of proxy apps.',
+    'Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.',
+    'Or connect this computer to your phone’s hotspot, then try again.'];
   const PB = {
     // finding and reaching the PS5
     console_not_found: {title: 'Your PS5 didn’t answer', why: 'Save Garage looked for your PS5, but nothing answered.',
@@ -784,6 +797,8 @@
     signin_rate_limited: {tone: 'warn', title: 'GarlicSaves is limiting sign-ins from your network', why: null,
       steps: ['Wait a few minutes, then press Sign in once.', 'Pressing it again resets the wait.']},
     signin_bad_answer: {title: 'GarlicSaves sent an answer Save Garage doesn’t understand', why: null, steps: ['Try again later.', 'If it keeps happening, update Save Garage.'], fix: {act: 'signin', label: 'Sign in again'}},
+    signin_redirected: {title: 'Something on your network redirected the sign-in', why: null, steps: PB_REDIRECT_STEPS, fix: {act: 'signin', label: 'Sign in again'}},
+    garlic_redirected: {title: 'Something on your network redirected GarlicSaves', why: null, steps: PB_REDIRECT_STEPS, fix: {retry: true}},
     signin_bad_link: {title: 'GarlicSaves sent a broken sign-in link', why: null, steps: ['Try again later.', 'If it keeps happening, update Save Garage.'], fix: {act: 'signin', label: 'Sign in again'}},
     signin_not_saved: {title: 'Save Garage couldn’t keep your sign-in', why: null, steps: ['Check that Save Garage’s folder can be written to. Don’t run it from inside a zip.', 'Sign in again.'], fix: {act: 'signin', label: 'Sign in again'}},
     signin_internal: {title: 'Signing in didn’t work', why: 'Something went wrong while signing in.', steps: ['Try again.', PB_SUPPORT], fix: {act: 'signin', label: 'Sign in again'}},
@@ -793,7 +808,7 @@
     // (PAIR_FIREWALL by ctx.os: a Mac was shown the Windows steps); the details say how far the PS5 got (vendor/poc/dt_pair.py)
     pair_failed: {title: 'Pairing didn’t finish', why: 'Your PS5 didn’t pair with Save Garage in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.',
       steps: [['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “Save Garage Pairing”.', `${PS5_TRANSFER}. If the PS5 already shows CE-112025-1, go back and open Data Transfer again.`],
-        PAIR_FIREWALL[''],
+        PAIR_FIREWALL[''], PAIR_SHARING,
         ['Use your home network, not guest, school, college or hotel Wi-Fi.', 'Those keep devices apart (client isolation). Quick test: connect the PS5 and this computer to your phone’s hotspot and pair there.'],
         ['Still not working? Restart the PS5 and Save Garage, then pair again.', 'If this step shows Forget pairing, choose it first.']], fix: {retry: true}, help: ['connect', 'ce-112025']},
     console_rejected: {title: 'Your PS5 said no', why: 'The PS5 turned down the request. Most often the pairing belongs to another PS5 user.',
@@ -1250,7 +1265,7 @@
     }
     // pairing: the firewall step for this computer's system, and what the details say about how far the PS5 got
     if (code === 'pair_failed') {
-      p.steps = p.steps.map(s => s === PAIR_FIREWALL[''] ? PAIR_FIREWALL[ctx.os] || s : s);
+      p.steps = p.steps.map(s => s === PAIR_FIREWALL[''] ? PAIR_FIREWALL[ctx.os] || s : s).filter(s => s !== PAIR_SHARING || ctx.os === 'win');
       if (/no search from the PS5 reached this computer/.test(e.detail || '')) p.why = 'The PS5’s search for Save Garage never reached this computer. A firewall on this computer, or a network that keeps devices apart, stops it.';
       else if (/the PS5's search reached this computer/.test(e.detail || '')) p.why = 'The PS5 found Save Garage, but its connection didn’t get through. A firewall on this computer, or a security suite, is the most common cause.';
     }
@@ -3695,7 +3710,8 @@
   function viewPair() {
     const st = S.state, prev = st.pairingStatus === 'previous', keep = st.rememberPairing !== false;
     const ready = ['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'];
-    if (IS_WIN) ready.push('Windows calls this network Private, not Public.');
+    if (IS_WIN) ready.push('Windows calls this network Private, not Public.',
+      `Network discovery and File and printer sharing are on for this network.<span class="path">${esc(WIN_SHARING_HOW)}</span>`);
     if (IS_MAC) ready.push('The Mac’s firewall lets Save Garage in, and Local Network is on for it.');
     return `
       <section class="title-card st3-head">${stepChip('pair', st)}<h1>Pair your PS5</h1>
@@ -3878,6 +3894,15 @@
         why: 'Windows Firewall treats a Public network as untrusted, so rules for private networks don’t apply to it.',
         steps: ['If this is your home network, open Settings, then Network & internet.', 'Choose Wi-Fi or Ethernet, then pick your network.', 'Set Network profile type to Private.', 'Start pairing again.'],
         raw: 'Public networks: ' + f.public.join(', ')}, {level: 3, fixHtml: fwPublicHTML(f)}));
+    // 1.60.0 (Discord: the PS5 never listed Save Garage until the player turned sharing on): Network discovery off for
+    // private networks (winfirewall.sharing_off, from the rules the check reads anyway: no administrator rights, nothing
+    // to run). File and printer sharing off alone gets no card, only its step on the card and in the details
+    const off = f.sharingOff || [];
+    if (off.includes('discovery')) out.push(problemCard({pb: true, code: 'firewall_sharing', tone: 'warn', title: 'Network discovery is off for private networks',
+        why: 'Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding Save Garage, even when the firewall rules are in place.',
+        steps: [PAIR_SHARING, 'Come back and choose Check again.', 'Start pairing again.'], help: ['connect', 'ce-112025'],
+        raw: 'Off for private networks: ' + off.map(x => ({discovery: 'Network discovery', sharing: 'File and printer sharing'})[x] || x).join(', ')},
+      {level: 3, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`}));
     const left = (f.thirdPartyIgnored || []).map(x => `${x.name} (${x.why})`);
     if (third.length) out.push(problemCard({pb: true, code: 'firewall_third_party', tone: 'warn', title: 'Another firewall is installed',
         why: 'Security suites such as Avast or Norton have their own firewall, which Windows Firewall rules don’t change.',
@@ -26190,11 +26215,13 @@
         'When Windows Firewall asks about Python, allow it on private networks.')],
       ['not-listed', 'The PS5 doesn’t list Save Garage Pairing',
         para('Check that the PS5 and this computer are on the same network, and that your firewall allows TCP ports 1004 and 1005 and UDP port 1006 from the PS5.',
+          'On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network &amp; internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed Save Garage only after that.',
           'Still not listed on Windows? Turn on Internet Connection Sharing: press Win + R, open ncpa.cpl, open the Properties of the adapter that has internet, then Sharing, and tick Allow other network users to connect. A player’s pairing worked after that.')],
       ['ce-112025', 'The PS5 says it can’t find the other console (CE-112025-1) when pairing',
         para('The PS5 looked for Save Garage on the network and didn’t find it. These helped other players, in this order:')
         + howList([['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes.', 'The PS5 only finds Save Garage while the Pair step waits for it. If the PS5 already shows the error, go back and open Data Transfer again.'],
           ['Let Save Garage through this computer’s firewall.', 'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
+          ['On Windows, turn on Network discovery and File and printer sharing.', esc(WIN_SHARING_HOW)],
           ['Use your home network, not guest, school, college or hotel Wi-Fi.', 'Those networks, and routers with client isolation or AP isolation on, keep devices apart, so the PS5 can’t see this computer. Turn off any VPN on this computer too.'],
           ['Test with your phone’s hotspot.', 'Connect the PS5 and this computer to it and pair there. If that works, the router or the network is the cause. Pairing only has to work once.'],
           ['Pair again from the start.', 'If the Pair step shows Forget pairing, choose it. Restart the PS5 and Save Garage, then click Start pairing.']])],

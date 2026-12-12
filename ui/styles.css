@@ -4659,6 +4659,7 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 .st3-ready ul { display: grid; gap: var(--sg-space-3); margin: 0; padding: 0; list-style: none; }
 .st3-ready li { display: flex; align-items: flex-start; gap: .7rem; font-size: 1.0625rem; line-height: 1.45; }
 .st3-ready li > .icon { width: 1.4rem; height: 1.4rem; margin-top: .05rem; color: var(--sg-ok); }
+.st3-ready li .path { display: block; margin-top: .15rem; color: var(--sg-text-2); font-size: var(--sg-text-small); }   /* where to check it, in clicks (1.60.0) */
 .sgxb-about.st3-ready li { padding-inline-start: 2.1rem; position: relative; font-size: var(--sg-text-body); }
 .sgxb-about.st3-ready li::before { content: ""; position: absolute; inset-inline-start: .35rem; top: .3rem; width: .55rem; height: .9rem; border: solid var(--sg-ok); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 

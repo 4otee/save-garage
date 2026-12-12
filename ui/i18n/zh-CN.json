@@ -9746,5 +9746,19 @@
 "NPC piece": "NPC 部件",
 "Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. A player got one to show in the game by mixing it into an outfit with the character’s own clothes, but an outfit made only of NPC pieces comes out empty. The Outfit editor adds one by its code when you turn on its experimental “Allow pieces the game hasn’t given”.": "其他角色服装部件的代码现在也有名称，并显示谁在穿以及适合谁的身体。有玩家把一件 NPC 部件和角色自己的衣服混搭进服装，在游戏中显示了出来，但只由 NPC 部件组成的服装会是空的。打开服装编辑器的实验性选项“允许游戏未给予的物品”后，可以通过代码添加。",
 "Turn on “Allow pieces the game hasn’t given” under Advanced options to add it to this slot.": "要把它添加到这个槽位，请打开高级选项中的“允许游戏未给予的物品”。",
-"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "要把它添加到这个槽位，请先在“衣柜和装备”顶部打开实验性选项，再打开高级选项中的“允许游戏未给予的物品”。"
+"Turn on Experimental options at the top of Wardrobe and gear, then “Allow pieces the game hasn’t given” under Advanced options, to add it to this slot.": "要把它添加到这个槽位，请先在“衣柜和装备”顶部打开实验性选项，再打开高级选项中的“允许游戏未给予的物品”。",
+"Network discovery and File and printer sharing are on for this network.": "这个网络的“网络发现”和“文件和打印机共享”已打开。",
+"Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. Turn both on under Private networks. On Windows {0}, it is in Control Panel, then Network and Sharing Center, then Change advanced sharing settings.": "设置，然后“网络和 Internet”，然后“高级网络设置”，然后“高级共享设置”。在“专用网络”下把两项都打开。在 Windows {0} 上，它在控制面板，然后“网络和共享中心”，然后“更改高级共享设置”。",
+"Turn on Network discovery and File and printer sharing for this network.": "为这个网络打开“网络发现”和“文件和打印机共享”。",
+"On Windows, turn on Network discovery and File and printer sharing.": "在 Windows 上，打开“网络发现”和“文件和打印机共享”。",
+"On Windows, also turn on Network discovery and File and printer sharing under Private networks: Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. A player’s PS5 listed Save Garage only after that.": "在 Windows 上，还要在“专用网络”下打开“网络发现”和“文件和打印机共享”：设置，然后“网络和 Internet”，然后“高级网络设置”，然后“高级共享设置”。有位玩家的 PS5 在这之后才列出 Save Garage。",
+"Network discovery is off for private networks": "专用网络的网络发现已关闭",
+"Windows has Network discovery turned off for private networks, so it can keep the PS5 from finding Save Garage, even when the firewall rules are in place.": "Windows 关闭了专用网络的“网络发现”，所以即使防火墙规则已经就位，它也可能让 PS5 找不到 Save Garage。",
+"Something on your network redirected the sign-in": "你网络上的某个东西重定向了登录",
+"Something on your network redirected GarlicSaves": "你网络上的某个东西重定向了 GarlicSaves",
+"Something on your network sent GarlicSaves’ sign-in somewhere else (HTTP {0}). Save Garage didn’t follow it, so nothing was sent there.": "你网络上的某个东西把 GarlicSaves 的登录送到了别处（HTTP {0}）。Save Garage 没有跟过去，所以没有向那里发送任何东西。",
+"Something on your network sent Save Garage’s requests to GarlicSaves somewhere else, so they never reached it. Save Garage didn’t follow them, so nothing was sent there. Your saves are safe on this computer.": "你网络上的某个东西把 Save Garage 发给 GarlicSaves 的请求送到了别处，所以它们没有到达 GarlicSaves。Save Garage 没有跟过去，所以没有向那里发送任何东西。你的存档在这台电脑上是安全的。",
+"On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.": "在有登录页面的 Wi-Fi 上，比如酒店、学校或咖啡馆，先打开网页浏览器并登录。",
+"Pause your antivirus’s web protection or HTTPS scanning, and any DNS or parental filter.": "暂停杀毒软件的网页防护或 HTTPS 扫描，以及任何 DNS 过滤或家长控制过滤。",
+"Or connect this computer to your phone’s hotspot, then try again.": "或者把这台电脑连到手机热点，然后再试一次。"
 }
