@@ -24783,7 +24783,7 @@
     return `<details class="sr" data-keep="srCourses" ${S.keep.srCourses ? 'open' : ''}><summary>Pick courses${n ? ` <span class="wd-tag ga-tag--picked">${esc(`${nf.format(n)} picked`)}</span>` : ''}</summary>
       <p class="note"><span>Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.</span> <span>${esc(RC_WITH)}</span></p>
       ${expNote}
-      <p class="note"><span>Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.</span></p>
+      <p class="note"><span>Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.</span> <span>Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.</span></p>
       <p class="sr-tally"><span>${esc(`Courses with gold: ${gold} of ${total}.`)}</span>${n ? ` <span>${esc(`After this edit: ${after} of ${total}.`)}</span>` : ''}</p>
       <div class="row sr-acts"><label class="sr-count"><span>Courses at gold</span> <input type="number" inputmode="numeric" min="${gold}" max="${total}" value="${after}" data-sr-count ${gold >= total ? 'disabled' : ''}></label><button class="btn small" data-act="sr-count" ${gold >= total ? 'disabled' : ''}>Set</button>
         <button class="btn small" data-act="sr-all" ${after < total ? '' : 'disabled'}>Set all to gold</button><button class="btn small quiet" data-act="sr-none" ${n ? '' : 'disabled'}>Clear</button></div>

@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "銅牌、銀牌、無，以及低於關卡現有獎牌的獎牌都是實驗性的。",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "較低的獎牌也會降低獎牌計數，但地圖可能仍顯示遊戲記錄的獎牌。",
 "Turn on Experimental at the top of this tab to pick them.": "在本分頁頂部開啟「實驗性」即可選擇它們。",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "在這裡拿到金牌不會發放射擊場獎勵；遊戲會在你於遊戲中贏下最後一個關卡時發放。",
 "After this edit: {0} of {1}.": "本次編輯後：{0}/{1}。",
 "Courses at gold": "金牌關卡",
 "Set": "設定",
@@ -9878,5 +9877,7 @@
 "The game keeps one at most, and none beside hair the barber doesn't sell.": "遊戲最多保留一行，在理髮店不賣的頭髮旁邊則一行都不保留。",
 "Putting her own look back doesn't return them; the barber sells them again.": "恢復她原來的外觀不會把它們放回；理髮店會再次出售。",
 "Putting his own look back doesn't return them; the barber sells them again.": "恢復他原來的外觀不會把它們放回；理髮店會再次出售。",
-"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}：理髮店髮型行（{1}）沒有放回，因為 {2} 外觀的保存副本中的頭髮是理髮店不賣的，遊戲不會在它旁邊保留行（玩家看到有這樣一行時，馬尾和穿孔會回來）。"
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}：理髮店髮型行（{1}）沒有放回，因為 {2} 外觀的保存副本中的頭髮是理髮店不賣的，遊戲不會在它旁邊保留行（玩家看到有這樣一行時，馬尾和穿孔會回來）。",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "每條路線都拿到金牌後，下次在遊戲中結束射擊場挑戰時（失敗也可以），就會獲得 Hillinger M306 TMR。",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "請選擇整列射擊場，而不是單個關卡：在每條路線都是金牌之前，單個關卡只會改變進度選單讀取的獎牌，不會改變地圖上的獎牌。"
 }

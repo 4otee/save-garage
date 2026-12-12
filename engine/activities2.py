@@ -242,10 +242,9 @@ COURSE MEDALS (1.60.0, Discord FR 1581187025015414844, johnnycagejc3: "set the s
   rewards     no reward is written here. The Hillinger M306 TMR (Discord 1581154859669786636, xorj2: gold from the editor
               didn't unlock it, "got Black Eagle import TMR but cannot customise") has its own award 7ca7119e in the
               award catalogue: it unlocks the TMR (weaponspec cf339c0d), its standard kit 14212680 and ammo 7bcb8955,
-              the shape of the twelve range rewards. In the saves here it is only in the game-written all-gold saves
-              (VIC and its copies, saves/SARC0001), never in the Save Garage-gold ones; but those two are also late
-              in the story, and rangerewards.py takes it for a story award. Nothing here says which event the game
-              gives it for, so it isn't written (rangerewards.py THE HILLINGER M306 TMR).
+              the shape of the twelve range rewards. It is a range reward (GitHub #378, howard929, Xbox): once every
+              course reads gold with its records, the game gives it when a range challenge ends, even a failed one,
+              so it isn't written (rangerewards.py THE HILLINGER M306 TMR).
 
 RANGE CHEATS (1.60.0, GitHub #366: Save Garage's gold wrote the medals but not the three range cheats, and replaying a
   course that already reads gold wins no new medal, so the game never checks them again)

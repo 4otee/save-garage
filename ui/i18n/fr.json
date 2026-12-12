@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "Bronze, argent, Aucune et une médaille plus basse que celle d’un parcours sont expérimentaux.",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Une médaille plus basse baisse aussi les compteurs de médailles, mais la carte peut encore montrer la médaille que le jeu a enregistrée.",
 "Turn on Experimental at the top of this tab to pick them.": "Active Expérimental en haut de cet onglet pour les choisir.",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "L’or mis ici ne donne pas la récompense du stand de tir ; le jeu la donne quand tu gagnes le dernier parcours en jeu.",
 "After this edit: {0} of {1}.": "Après cette modification : {0} sur {1}.",
 "Courses at gold": "Parcours en or",
 "Set": "Appliquer",
@@ -9878,5 +9877,7 @@
 "The game keeps one at most, and none beside hair the barber doesn't sell.": "Le jeu en garde une au plus, et aucune à côté de cheveux que le barbier ne vend pas.",
 "Putting her own look back doesn't return them; the barber sells them again.": "Remettre son look d’origine ne les rend pas ; le barbier les vend de nouveau.",
 "Putting his own look back doesn't return them; the barber sells them again.": "Remettre son look d’origine ne les rend pas ; le barbier les vend de nouveau.",
-"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0} : la ligne de coiffure du barbier ({1}) a été laissée de côté, car les cheveux de la copie gardée du look de {2} sont des cheveux que le barbier ne vend pas, et le jeu ne garde aucune ligne à côté (des joueurs ont vu une queue de cheval et des piercings revenir avec une ligne là)."
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0} : la ligne de coiffure du barbier ({1}) a été laissée de côté, car les cheveux de la copie gardée du look de {2} sont des cheveux que le barbier ne vend pas, et le jeu ne garde aucune ligne à côté (des joueurs ont vu une queue de cheval et des piercings revenir avec une ligne là).",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "Une fois tous les parcours en or, le Hillinger M306 TMR arrive la prochaine fois qu’un défi de stand de tir se termine dans le jeu, même si vous le ratez.",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "Choisissez toute la ligne des stands de tir, pas des parcours un par un : tant que tous les parcours ne sont pas en or, les parcours choisis un par un ne changent que les médailles que lit le menu de progression, pas celles de la carte."
 }

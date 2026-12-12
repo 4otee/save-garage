@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "البرونزية والفضية و«لا شيء» وميدالية أقل مما في المسار ميزات تجريبية.",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "الميدالية الأقل تخفّض عدّادات الميداليات أيضًا، لكن قد تُظهر الخريطة الميدالية التي سجّلتها اللعبة.",
 "Turn on Experimental at the top of this tab to pick them.": "فعّل «تجريبي» أعلى هذا التبويب لاختيارها.",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "الحصول على الذهبية هنا لا يمنح مكافأة الميدان؛ تمنحها اللعبة عندما تفوز بآخر مسار داخل اللعبة.",
 "After this edit: {0} of {1}.": "بعد هذا التعديل: {0} من {1}.",
 "Courses at gold": "مسارات بالذهبية",
 "Set": "تعيين",
@@ -9878,5 +9877,7 @@
 "The game keeps one at most, and none beside hair the barber doesn't sell.": "تحتفظ اللعبة بصف واحد على الأكثر، ولا تحتفظ بأي صف بجانب شعر لا يبيعه الحلاق.",
 "Putting her own look back doesn't return them; the barber sells them again.": "إعادة إطلالتها الأصلية لا تعيدها؛ الحلاق يبيعها من جديد.",
 "Putting his own look back doesn't return them; the barber sells them again.": "إعادة إطلالته الأصلية لا تعيدها؛ الحلاق يبيعها من جديد.",
-"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: تُرك صف تسريحة الحلاق ({1}) خارجًا، لأن الشعر في النسخة المحفوظة من إطلالة {2} شعر لا يبيعه الحلاق، واللعبة لا تحتفظ بأي صف بجانبه (رأى اللاعبون عودة ذيل حصان وثقوب مع وجود صف هناك)."
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: تُرك صف تسريحة الحلاق ({1}) خارجًا، لأن الشعر في النسخة المحفوظة من إطلالة {2} شعر لا يبيعه الحلاق، واللعبة لا تحتفظ بأي صف بجانبه (رأى اللاعبون عودة ذيل حصان وثقوب مع وجود صف هناك).",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "بعد أن يصبح كل مسار ذهبيًا، تحصل على Hillinger M306 TMR في المرة التالية التي ينتهي فيها تحدٍّ في ميدان رماية داخل اللعبة، حتى لو فشلت فيه.",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "اختر سطر ميادين الرماية كاملًا، لا مسارات منفردة: إلى أن يصبح كل مسار ذهبيًا، لا تغيّر المسارات المنفردة إلا الميداليات التي تقرؤها قائمة التقدّم، لا ميداليات الخريطة."
 }

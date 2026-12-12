@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "Bronz, gümüş, Yok ve bir parkurun sahip olduğundan düşük bir madalya deneyseldir.",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Daha düşük bir madalya madalya sayaçlarını da düşürür, ancak harita oyunun kaydettiği madalyayı göstermeye devam edebilir.",
 "Turn on Experimental at the top of this tab to pick them.": "Bunları seçmek için bu sekmenin üstünde Deneysel’i açın.",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Buradan verilen altın, atış poligonunun ödülünü vermez; oyun ödülü, son parkuru oyunda kazandığınızda verir.",
 "After this edit: {0} of {1}.": "Bu düzenlemeden sonra: {0} / {1}.",
 "Courses at gold": "Altın alınan parkurlar",
 "Set": "Ayarla",
@@ -9878,5 +9877,7 @@
 "The game keeps one at most, and none beside hair the barber doesn't sell.": "Oyun en fazla bir tane tutar, berberin satmadığı bir saçın yanında ise hiç tutmaz.",
 "Putting her own look back doesn't return them; the barber sells them again.": "Kendi görünümünü geri koymak bunları geri getirmez; berber bunları yeniden satar.",
 "Putting his own look back doesn't return them; the barber sells them again.": "Kendi görünümünü geri koymak bunları geri getirmez; berber bunları yeniden satar.",
-"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: berber saç modeli satırı ({1}) dışarıda bırakıldı, çünkü {2} görünümünün saklanan kopyasındaki saç berberin satmadığı bir saç ve oyun yanında satır tutmaz (oyuncular orada bir satır varken at kuyruğu ve piercinglerin geri geldiğini gördü)."
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: berber saç modeli satırı ({1}) dışarıda bırakıldı, çünkü {2} görünümünün saklanan kopyasındaki saç berberin satmadığı bir saç ve oyun yanında satır tutmaz (oyuncular orada bir satır varken at kuyruğu ve piercinglerin geri geldiğini gördü).",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "Her parkur altın olduğunda, Hillinger M306 TMR oyunda bir sonraki atış poligonu meydan okuması bittiğinde, başarısız olsanız bile gelir.",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "Tek tek parkurları değil, atış poligonlarının satırının tamamını seçin: her parkur altın olana kadar tek tek parkurlar yalnızca ilerleme menüsünün okuduğu madalyaları değiştirir, haritadakileri değil."
 }

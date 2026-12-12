@@ -7,8 +7,8 @@ activities2.apply's choice['medals'] {course: 'none' | 'bronze' | 'silver' | 'go
 gold is the line's tested write; bronze, silver, none and a lowered medal need 'experimental'. The medal counters are
 recounted from every course: raised and never lowered by gold, lowered by what a lowered medal takes away, never below
 the recount. The course records in ContentPools only when every course reads gold after the pick. The TMR's award
-(7ca7119e) is not written: which event gives it isn't in the data (rangerewards.py THE HILLINGER M306 TMR). Synthetic
-saves; the game-written 100% save when it is on this computer."""
+(7ca7119e) is not written: the game gives it at a range challenge's end once every course is gold (GitHub #378,
+rangerewards.py THE HILLINGER M306 TMR). Synthetic saves; the game-written 100% save when it is on this computer."""
 import json
 import os
 import pathlib
@@ -172,13 +172,14 @@ class Records(unittest.TestCase):
 
 
 class TheTMR(unittest.TestCase):
-    """xorj2's TMR: its award is in the catalogue, but which event gives it isn't known, so it is never written."""
+    """xorj2's TMR: its award is in the catalogue, and the game gives it itself when a range challenge ends once every
+    course is gold (GitHub #378, howard929), so it is never written."""
 
     def test_not_written(self):
         self.assertNotIn(0x7ca7119e, RR.AWARDS)
         self.assertNotIn('0x7ca7119e', (ROOT / 'engine' / 'activities2.py').read_text('utf-8'))
         self.assertIn('THE HILLINGER M306 TMR', RR.__doc__)
-        self.assertIn('What would settle it', RR.__doc__)
+        self.assertIn('Settled on an Xbox (GitHub #378, howard929', RR.__doc__)
         self.assertIn('COURSE MEDALS', A.__doc__)
 
     def test_all_gold_gives_no_tmr(self):
@@ -207,7 +208,8 @@ class Page(unittest.TestCase):
           'Bronze, silver, None and a lower medal than a course has are experimental.',
           'A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.',
           'Turn on Experimental at the top of this tab to pick them.',
-          'Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.',
+          'Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.',
+          'Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.',
           'After this edit: {0} of {1}.', 'Courses at gold', 'Set', 'Set all to gold',
           'Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.']
 
@@ -221,7 +223,9 @@ class Page(unittest.TestCase):
         self.assertIn("riskTag('experimental')", fn)           # Experimental, not tested on a PS5 yet
         self.assertIn('Courses with gold: ${gold} of ${total}.', fn)
         self.assertIn('After this edit: ${after} of ${total}.', fn)
-        self.assertIn('Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.', fn)
+        self.assertIn('Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.', fn)
+        self.assertIn('Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.', fn)
+        self.assertNotIn('the last course in game', JS)    # GitHub #378: a challenge end gives it, not the last win
         # not gold, and not the medal a course has: only with Experimental on
         self.assertIn("k !== now && k !== 'gold' && !exp ? 'disabled' : ''", fn)
         self.assertIn("{medals: t, experimental: true}", JS)
@@ -238,7 +242,7 @@ class Page(unittest.TestCase):
         self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 14)
 
     def test_strings_on_the_page(self):
-        for k in self.EN[2:7] + self.EN[8:]:
+        for k in self.EN[2:8] + self.EN[9:]:
             self.assertIn(k, JS, k[:40])
         self.assertNotIn('—', '\n'.join(self.EN))
 

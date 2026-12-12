@@ -9628,7 +9628,6 @@
 "Bronze, silver, None and a lower medal than a course has are experimental.": "Brąz, srebro, Brak i medal niższy niż ten, który ma tor, są eksperymentalne.",
 "A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.": "Niższy medal obniża też liczniki medali, ale mapa może dalej pokazywać medal zapisany przez grę.",
 "Turn on Experimental at the top of this tab to pick them.": "Włącz Eksperymentalne na górze tej karty, żeby je wybrać.",
-"Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.": "Złoto ustawione tutaj nie daje nagrody strzelnicy; gra daje ją, gdy wygrasz ostatni tor w grze.",
 "After this edit: {0} of {1}.": "Po tej zmianie: {0} z {1}.",
 "Courses at gold": "Tory ze złotem",
 "Set": "Ustaw",
@@ -9878,5 +9877,7 @@
 "The game keeps one at most, and none beside hair the barber doesn't sell.": "Gra trzyma najwyżej jeden, a obok włosów, których fryzjer nie sprzedaje, żadnego.",
 "Putting her own look back doesn't return them; the barber sells them again.": "Przywrócenie jej własnego wyglądu ich nie przywraca; fryzjer sprzedaje je ponownie.",
 "Putting his own look back doesn't return them; the barber sells them again.": "Przywrócenie jego własnego wyglądu ich nie przywraca; fryzjer sprzedaje je ponownie.",
-"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: wiersz fryzury od fryzjera ({1}) został pominięty, bo włosy w zachowanej kopii wyglądu postaci {2} to włosy, których fryzjer nie sprzedaje, a gra nie trzyma obok nich żadnego wiersza (gracze widzieli, jak z takim wierszem wracał kucyk i kolczyki)."
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: wiersz fryzury od fryzjera ({1}) został pominięty, bo włosy w zachowanej kopii wyglądu postaci {2} to włosy, których fryzjer nie sprzedaje, a gra nie trzyma obok nich żadnego wiersza (gracze widzieli, jak z takim wierszem wracał kucyk i kolczyki).",
+"Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.": "Gdy każdy tor ma złoto, Hillinger M306 TMR przychodzi przy następnym zakończeniu wyzwania na strzelnicy w grze, nawet nieudanego.",
+"Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.": "Wybierz całą linię strzelnic, nie pojedyncze tory: dopóki każdy tor nie ma złota, pojedyncze tory zmieniają tylko medale, które czyta menu postępu, a nie te na mapie."
 }
