@@ -9727,5 +9727,19 @@
 "That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "Cette sauvegarde du téléchargement n’est pas encore déchiffrée. Save Garage la déchiffre en ce moment. Ton fichier et ses modifications restent tels quels.",
 "That save is still being decrypted": "Cette sauvegarde est encore en cours de déchiffrement",
 "Wait until the save shows its mission name.": "Attends que la sauvegarde affiche le nom de sa mission.",
-"Choose Use your file in this save again.": "Choisis de nouveau Utiliser ton fichier dans cette sauvegarde."
+"Choose Use your file in this save again.": "Choisis de nouveau Utiliser ton fichier dans cette sauvegarde.",
+"NPC piece: works when worn; won’t stay in a saved outfit slot.": "Pièce de PNJ : fonctionne quand elle est portée ; ne reste pas dans un emplacement de tenue enregistrée.",
+"Experimental: only a few NPC pieces are confirmed on a PS5.": "Expérimental : seules quelques pièces de PNJ sont confirmées sur PS5.",
+"Only a few NPC pieces are confirmed on a PS5.": "Seules quelques pièces de PNJ sont confirmées sur PS5.",
+"Confirmed by a player on a {0} ({1}).": "Confirmé par un joueur sur {0} ({1}).",
+"Suits Jason: {0} has the same body.": "Va à Jason : {0} a le même corps.",
+"Suits Lucia: {0} has the same body.": "Va à Lucia : {0} a le même corps.",
+"Made for Jason’s body, so it won’t fit Lucia. Pick Jason above.": "Faite pour le corps de Jason, elle n’ira donc pas à Lucia. Choisis Jason plus haut.",
+"Made for Lucia’s body, so it won’t fit Jason. Pick Lucia above.": "Faite pour le corps de Lucia, elle n’ira donc pas à Jason. Choisis Lucia plus haut.",
+"This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "Cette pièce de PNJ est faite pour le corps de Jason, elle n’ira donc pas à Lucia. Ajoute-la plutôt à une tenue de Jason.",
+"This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "Cette pièce de PNJ est faite pour le corps de Lucia, elle n’ira donc pas à Jason. Ajoute-la plutôt à une tenue de Lucia.",
+"Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "Faite pour un autre corps, ni celui de Lucia ni celui de Jason, elle n’ira donc à aucun des deux.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "Ce n’est pas un article de garde-robe : elle ne peut pas aller dans la garde-robe, et Save Garage ne la propose pas pour une tenue enregistrée.",
+"NPC piece": "Pièce de PNJ",
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "Les codes des pièces de tenue d’autres personnages ont aussi un nom, avec qui les porte et à quel corps elles vont. Une pièce de PNJ fonctionne quand elle est portée, mais ne reste pas dans un emplacement de tenue enregistrée, donc Save Garage ne la propose pas pour un emplacement."
 }

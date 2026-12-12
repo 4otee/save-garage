@@ -9727,5 +9727,19 @@
 "That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "Die save van de download is nog niet ontsleuteld. Save Garage ontsleutelt hem nu. Je bestand en de bewerkingen blijven zoals ze zijn.",
 "That save is still being decrypted": "Die save wordt nog ontsleuteld",
 "Wait until the save shows its mission name.": "Wacht tot de save de naam van zijn missie toont.",
-"Choose Use your file in this save again.": "Kies opnieuw Je bestand in deze savegame gebruiken."
+"Choose Use your file in this save again.": "Kies opnieuw Je bestand in deze savegame gebruiken.",
+"NPC piece: works when worn; won’t stay in a saved outfit slot.": "NPC-stuk: werkt als je het draagt; blijft niet in een opgeslagen outfitslot.",
+"Experimental: only a few NPC pieces are confirmed on a PS5.": "Experimenteel: maar een paar NPC-stukken zijn bevestigd op een PS5.",
+"Only a few NPC pieces are confirmed on a PS5.": "Maar een paar NPC-stukken zijn bevestigd op een PS5.",
+"Confirmed by a player on a {0} ({1}).": "Bevestigd door een speler op een {0} ({1}).",
+"Suits Jason: {0} has the same body.": "Past bij Jason: {0} heeft hetzelfde lichaam.",
+"Suits Lucia: {0} has the same body.": "Past bij Lucia: {0} heeft hetzelfde lichaam.",
+"Made for Jason’s body, so it won’t fit Lucia. Pick Jason above.": "Gemaakt voor het lichaam van Jason, dus het past Lucia niet. Kies hierboven Jason.",
+"Made for Lucia’s body, so it won’t fit Jason. Pick Lucia above.": "Gemaakt voor het lichaam van Lucia, dus het past Jason niet. Kies hierboven Lucia.",
+"This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "Dit NPC-stuk is gemaakt voor het lichaam van Jason, dus het past Lucia niet. Voeg het toe aan een van Jasons outfits.",
+"This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "Dit NPC-stuk is gemaakt voor het lichaam van Lucia, dus het past Jason niet. Voeg het toe aan een van Lucia’s outfits.",
+"Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "Gemaakt voor een ander lichaam, niet dat van Lucia of Jason, dus het past geen van beiden.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "Het is geen garderobe-item, dus het kan niet in de garderobe, en Save Garage biedt het niet aan voor een opgeslagen outfit.",
+"NPC piece": "NPC-stuk",
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "Codes van outfitstukken van andere personages krijgen ook een naam, met wie ze draagt en bij wiens lichaam ze passen. Een NPC-stuk werkt als je het draagt, maar blijft niet in een opgeslagen outfitslot, dus Save Garage biedt het daarvoor niet aan."
 }

@@ -9727,5 +9727,19 @@
 "That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "İndirmedeki o kaydın şifresi henüz çözülmedi. Save Garage şu anda şifresini çözüyor. Dosyanız ve düzenlemeleri olduğu gibi kalır.",
 "That save is still being decrypted": "O kaydın şifresi hâlâ çözülüyor",
 "Wait until the save shows its mission name.": "Kayıt görev adını gösterene kadar bekleyin.",
-"Choose Use your file in this save again.": "Dosyanızı bu kayıtta kullan seçeneğini yeniden seçin."
+"Choose Use your file in this save again.": "Dosyanızı bu kayıtta kullan seçeneğini yeniden seçin.",
+"NPC piece: works when worn; won’t stay in a saved outfit slot.": "NPC parçası: giyildiğinde çalışır; kayıtlı bir kıyafet yuvasında kalmaz.",
+"Experimental: only a few NPC pieces are confirmed on a PS5.": "Deneysel: PS5’te doğrulanan NPC parçası yalnızca birkaç tane.",
+"Only a few NPC pieces are confirmed on a PS5.": "PS5’te doğrulanan NPC parçası yalnızca birkaç tane.",
+"Confirmed by a player on a {0} ({1}).": "Bir oyuncu tarafından {0} üzerinde doğrulandı ({1}).",
+"Suits Jason: {0} has the same body.": "Jason’a uyar: {0} aynı vücuda sahip.",
+"Suits Lucia: {0} has the same body.": "Lucia’ya uyar: {0} aynı vücuda sahip.",
+"Made for Jason’s body, so it won’t fit Lucia. Pick Jason above.": "Jason’ın vücudu için yapıldı, bu yüzden Lucia’ya uymaz. Yukarıdan Jason’ı seçin.",
+"Made for Lucia’s body, so it won’t fit Jason. Pick Lucia above.": "Lucia’nın vücudu için yapıldı, bu yüzden Jason’a uymaz. Yukarıdan Lucia’yı seçin.",
+"This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "Bu NPC parçası Jason’ın vücudu için yapıldı, bu yüzden Lucia’ya uymaz. Bunun yerine Jason’ın kıyafetlerinden birine ekleyin.",
+"This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "Bu NPC parçası Lucia’nın vücudu için yapıldı, bu yüzden Jason’a uymaz. Bunun yerine Lucia’nın kıyafetlerinden birine ekleyin.",
+"Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "Başka bir vücut için yapıldı, Lucia’nınki ya da Jason’ınki değil, bu yüzden ikisine de uymaz.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "Bir gardırop öğesi değil, bu yüzden gardıroba eklenemez ve Save Garage onu kayıtlı bir kıyafet için önermez.",
+"NPC piece": "NPC parçası",
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "Diğer karakterlerin kıyafet parçalarının kodları da adlandırılır; kimin giydiği ve hangi vücuda uyduğu da gösterilir. Bir NPC parçası giyildiğinde çalışır ama kayıtlı bir kıyafet yuvasında kalmaz, bu yüzden Save Garage onu bir yuva için önermez."
 }

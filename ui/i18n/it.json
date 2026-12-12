@@ -9727,5 +9727,19 @@
 "That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "Quel salvataggio del download non è ancora decifrato. Save Garage lo sta decifrando ora. Il tuo file e le sue modifiche restano come sono.",
 "That save is still being decrypted": "Quel salvataggio è ancora in decifratura",
 "Wait until the save shows its mission name.": "Aspetta che il salvataggio mostri il nome della sua missione.",
-"Choose Use your file in this save again.": "Scegli di nuovo Usa il tuo file in questo salvataggio."
+"Choose Use your file in this save again.": "Scegli di nuovo Usa il tuo file in questo salvataggio.",
+"NPC piece: works when worn; won’t stay in a saved outfit slot.": "Pezzo di NPC: funziona se indossato; non resta in uno slot outfit salvato.",
+"Experimental: only a few NPC pieces are confirmed on a PS5.": "Sperimentale: solo pochi pezzi di NPC sono confermati su PS5.",
+"Only a few NPC pieces are confirmed on a PS5.": "Solo pochi pezzi di NPC sono confermati su PS5.",
+"Confirmed by a player on a {0} ({1}).": "Confermato da un giocatore su {0} ({1}).",
+"Suits Jason: {0} has the same body.": "Va bene per Jason: {0} ha lo stesso corpo.",
+"Suits Lucia: {0} has the same body.": "Va bene per Lucia: {0} ha lo stesso corpo.",
+"Made for Jason’s body, so it won’t fit Lucia. Pick Jason above.": "Fatto per il corpo di Jason, quindi non andrà bene per Lucia. Scegli Jason qui sopra.",
+"Made for Lucia’s body, so it won’t fit Jason. Pick Lucia above.": "Fatto per il corpo di Lucia, quindi non andrà bene per Jason. Scegli Lucia qui sopra.",
+"This NPC piece is made for Jason’s body, so it won’t fit Lucia. Add it to one of Jason’s outfits instead.": "Questo pezzo di NPC è fatto per il corpo di Jason, quindi non andrà bene per Lucia. Aggiungilo invece a uno degli outfit di Jason.",
+"This NPC piece is made for Lucia’s body, so it won’t fit Jason. Add it to one of Lucia’s outfits instead.": "Questo pezzo di NPC è fatto per il corpo di Lucia, quindi non andrà bene per Jason. Aggiungilo invece a uno degli outfit di Lucia.",
+"Made for another body, not Lucia’s or Jason’s, so it won’t fit either of them.": "Fatto per un altro corpo, non quello di Lucia o di Jason, quindi non andrà bene a nessuno dei due.",
+"It isn’t a wardrobe item, so it can’t go into the wardrobe, and Save Garage doesn’t offer it for a saved outfit.": "Non è un articolo del guardaroba, quindi non può andare nel guardaroba, e Save Garage non lo offre per un outfit salvato.",
+"NPC piece": "Pezzo di NPC",
+"Codes of other characters’ outfit pieces are named too, with who wears them and whose body they suit. An NPC piece works when worn but won’t stay in a saved outfit slot, so Save Garage doesn’t offer it for one.": "Anche i codici dei pezzi degli outfit di altri personaggi hanno un nome, con chi li indossa e a quale corpo vanno bene. Un pezzo di NPC funziona se indossato, ma non resta in uno slot outfit salvato, quindi Save Garage non lo offre per uno slot."
 }
