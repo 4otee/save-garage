@@ -211,6 +211,24 @@ LOOKS FROM COMMUNITY SAVES (1.59.1, nikonicole; COMMUNITY below)
     also wears and caches Jason's own eye caps, teeth and a hair colour (SG-style entries): left out, as his own.
   No player has confirmed the save in the game (Discord, 11 Dec 2026 21:44-21:52Z: reposts and requests only).
 
+KODAK'S CHAIN (1.60.0, kodakchain; Discord: players use the Kodak look on Jason, it works, but he keeps his own clothes
+  and Kodak's chain doesn't show; threads 1581155119725289502 and earlier)
+  A generated look (Kodak among them) writes the face, hair and body only: its outfit was never written into the worn
+  record ('outfit' was a CW look's part), and its "Add the outfit to a free slot" is off since npcslot (every piece of
+  Kodak's outfit is his own ped data). So Jason keeps the clothes the worn record holds: the game overrides nothing.
+  Kodak's chain is the kit 958612ae (drawable necklacependant_mr1_069_large_ws03_full, state base, kit layer 4a2f7f1d,
+  the neck layer of two of Jason's own catalogue chains): a garment, not a prop, in all four of cs_tal_kb's listed
+  outfits, and drawn by no other ped. No item database catalogue holds it (catalog_sp, catalog_shop_sp, the awards and
+  unlocks catalogues; not items.ITEMS), so it is NPC-only: no wardrobe item, no saved-outfit slot (slot_wearable). The
+  three Kodak community saves (research/swapsaves-159: Kodak + Mandy, Kodak dreads + Andy twice) wear it in Jason's
+  worn record 9d26590d with a render-cache entry, and that entry is the one tools/gen_charlookscache.py builds from the
+  game's data, byte for byte (the other pieces of his outfit aren't: two carry a runtime field, four differ from the
+  rule). So a look may name pieces of its own outfit (LOOK_PIECES) that its 'outfit' part wears the working saves' way:
+  in the worn record after the look's drawn pieces, each with its built cache entry (past entry 22), and both outfit
+  pointers. A catalogue piece of the player's on the same slot (Jason's necklaces, a94cdcc3) comes out of the worn
+  record with it; his other clothes stay. Any other look, the look without 'outfit', 'own' and a restore take the
+  piece back out (WORN_KITS); the kept copy puts his necklace back. Not tested on a console: the page says so.
+
 WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhair and lookrepair)
   Every record of the character that holds a head (a kit with the role 'head' or 'eyes' in OWN or ROLES): her base look
   3db5f65a and the other looks the game keeps with her face (2750d0b2, 13cbed55, a714bf1a in 16 of 27 game-written
@@ -239,10 +257,11 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
 WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit']} |
                   {'restore': {'records': {...}, 'size': n, 'worn': {'active', 'last'}}}, 'jason': {...}})
   The kit lists of the records above and, for every look but a story disguise (and to take one off), the worn record
-  9d26590d, the render cache and the two outfit pointers; nothing else. 'outfit' is a confirmed look's part only;
-  without 'parts' a confirmed look writes all four. Checked before writing: the section parses to the old one with
-  exactly the planned kit lists, every other section is byte for byte the same, and the same edit again changes
-  nothing. A save whose records already hold the chosen look is left as it is.
+  9d26590d, the render cache and the two outfit pointers; nothing else. 'outfit' is a confirmed look's part, or a
+  look's with LOOK_PIECES (1.60.0: Kodak's chain); without 'parts' a confirmed look writes all four. Checked before
+  writing: the section parses to the old one with exactly the planned kit lists, every other section is byte for
+  byte the same, and the same edit again changes nothing. A save whose records already hold the chosen look is left
+  as it is.
 
 REFUSED (FeatureError, nothing written)
   experimental_off (the edit doesn't carry 'experimental': true), bad_request, not_offered (an unknown preset, or one
@@ -408,6 +427,18 @@ SAVE_LOOKS = {
     ('jason', 'kyle_monster'): {'face': ['f859b0c3', '01cf8d8c', '647fada3', 'bf43d9dd', '36b6a071', 'e7a02faa'],
                                 'hair': ['44c7c716'], 'body': ['fb235731', '47c590ab', '17438c7f', '3ad03430']},
 }
+# 1.60.0 (kodakchain): pieces of a look's own outfit that its 'outfit' part wears in the worn record, with the cache
+# entry built from the game's data (module docstring, KODAK'S CHAIN): {(who, id): {'kits': [(kit, state)], 'slots':
+# the player's catalogue slots the pieces take the place of, 'label': the part's name on the page, 'note': the look's
+# row}}. Only pieces whose built entry matches a save that wears them; NPC-only, so never a wardrobe item or a slot.
+LOOK_PIECES = {
+    ('jason', 'tal_kb'): {'kits': [('958612ae', BASE)], 'slots': ('a94cdcc3',),
+                          'label': 'Kodak’s chain, in the outfit he wears',
+                          'note': 'Kodak’s chain can go on with this look: tick it under What to change. It goes '
+                                  'into the outfit Jason has on, in place of a necklace he wears there. His other '
+                                  'clothes stay. Not tested on a PS5 yet.'},
+}
+PIECE_KITS = frozenset(k for d in LOOK_PIECES.values() for k, _ in d['kits'])
 GEN_CACHE = {k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
 # JASON, tools/gen_charlooksworn.py --jason): no rule of the built ones gives the Hulk save's head, brows or body decal
@@ -489,6 +520,9 @@ def _presets():
         if fix:                                            # as a working community save holds it (1.59.0)
             p.update({g: [[k, BASE] for k in fix[g]] for g in GROUPS}, save=True)
         p['worn'], p['faceOnly'] = worn_of(p), face_only(p)
+        pc = LOOK_PIECES.get((p['who'], p['id']))
+        if pc:                                             # pieces of its outfit its 'outfit' part wears (1.60.0)
+            p['pieces'] = [list(x) for x in pc['kits']]
         out.setdefault((p['who'], p['id']), p)
     for who in WHO:
         out[(who, 'own')] = {'id': 'own', 'who': who, 'name': P.NAME[who], 'model': ('player_story000_00' if who == 'lucia'
@@ -506,7 +540,8 @@ for _p in PRESETS.values():
 # every kit a look puts into the worn record that isn't the character's own: what a restore without the kept copy
 # takes back out of it, and what tells the page the worn record isn't her own any more
 WORN_KITS = CW_LOOK | {k for p in PRESETS.values() if not p.get('cw') for k, _ in p.get('worn') or []} | {
-    k for p in PRESETS.values() if p.get('community') for g in GROUPS for k, _ in p[g] if k not in C.OWN[p['who']]}
+    k for p in PRESETS.values() if p.get('community') for g in GROUPS for k, _ in p[g] if k not in C.OWN[p['who']]} | (
+    PIECE_KITS)                                            # 1.60.0 (kodakchain): a look's own pieces, Kodak's chain
 _ZRANK, _ARANK = {}, {}                                   # a CW kit's place in the cache: zone 12-21 or past 22
 for _d in CW.LOOKS.values():
     for _i, _k in enumerate(_d['zone']):
@@ -827,8 +862,9 @@ def _choice(who, c):
         other = next((w for w in WHO if (w, pid) in PRESETS), None)
         raise fl.FeatureError('not_offered', other)
     p = PRESETS[(who, pid)]
-    parts = [g for g in PARTS if g in parts and p.get(g) and (g != 'outfit' or p.get('cw'))]
-    if not parts:                     # a story face has no body: her own stays; the outfit part is a CW look's only
+    parts = [g for g in PARTS if g in parts and p.get(g) and (g != 'outfit' or p.get('cw') or p.get('pieces'))]
+    if not parts:                     # a story face has no body: her own stays; the outfit part is a CW look's (or
+        # a look's with LOOK_PIECES, 1.60.0) only
         raise fl.FeatureError('bad_request', who)
     return ('preset', (p, parts), None, None, shape)
 
@@ -924,6 +960,23 @@ def _cache_seq(entries, zone, after, src):
     return entries[:CACHE_A] + zb + [entries[CACHE_A + CACHE_B]] + seq[CACHE_B:]
 
 
+def look_pieces(p, parts):
+    """The pieces of a look's own outfit (LOOK_PIECES, 1.60.0 kodakchain) this write wears: with its 'outfit' part."""
+    return [tuple(x) for x in p.get('pieces') or []] if 'outfit' in parts else []
+
+
+def pieces_out(who, kits, p, on):
+    """The worn record's kits less every look's pieces (PIECE_KITS: a look puts its own back in at the end) and, when
+    this look wears its pieces (on), the player's own catalogue pieces on the slots they take (Jason's necklaces)."""
+    slots = set(LOOK_PIECES.get((who, p.get('id')), {}).get('slots', ())) if on else set()
+    code = items.WHO_CODE[who]
+
+    def theirs(k):
+        e = items.ITEMS.get(int(k, 16)) if slots and HEX.match(k or '') else None
+        return bool(e and e.get('s') in slots and code in e.get('c', ''))
+    return [(k, s) for k, s in kits if k not in PIECE_KITS and not theirs(k)]
+
+
 def worn_for(who, kits, choice):
     """The worn record's new kits for a choice (module docstring), or None when it doesn't change."""
     kind, arg, _size = choice[:3]
@@ -936,12 +989,14 @@ def worn_for(who, kits, choice):
     if not p.get('cw'):
         mine = {k: g for g in GROUPS for k, _ in p[g]}
         worn = [tuple(x) for x in p.get('worn') or [] if mine.get(x[0]) in groups]
+        pieces = look_pieces(p, parts)                  # 1.60.0 (kodakchain): after the drawn pieces, as they are
         if any(is_head(who, k) and k not in WORN_KITS for k, _ in kits):
             # her own face worn there (6 of the 137 game-written saves on hand): as a look record, with the drawn pieces
             # moved to the end in the worn order, so that the same edit again (the path below) changes nothing
             # (1.58.0, looksfix: playaswrite left them in place and the read-back refused it, verify_failed)
             ks = {k for k, _ in worn}
-            return [x for x in reskin(who, kits, p, groups) if x[0] not in ks] + worn
+            rest = pieces_out(who, reskin(who, kits, p, groups), p, bool(pieces))
+            return [x for x in rest if x[0] not in ks] + worn + pieces
         # another look's pieces of these groups come out (its drawn pieces, and what a look record held of it there);
         # this look's own pieces held that way stay where they are, its drawn pieces go to the end in the worn order
         ks = {k for k, _ in worn}
@@ -950,8 +1005,8 @@ def worn_for(who, kits, choice):
         if 'face' in groups and p['id'] != 'own':   # the player's own facial hair goes with the face (GitHub #312)
             new = own_grooming_out(who, new, p)
         have = {k for k, _ in new}
-        return new + [x for x in worn if x[0] not in have]
-    drop = {k for k, _ in kits if look_group(who, k, p) in groups}
+        return pieces_out(who, new, p, bool(pieces)) + [x for x in worn if x[0] not in have] + pieces
+    drop = {k for k, _ in kits if look_group(who, k, p) in groups} | (PIECE_KITS & {k for k, _ in kits})
     if 'outfit' in parts:
         drop |= {k for k, _ in kits if look_group(who, k, p) is None}    # her clothes there: the look's outfit instead
     new = [(k, s) for k, s in kits if k not in drop]
@@ -1141,7 +1196,18 @@ def _short(p):
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
             'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES),
-            'npcOnly': len(npc_only(p['who'], kits))}
+            'npcOnly': len(npc_only(p['who'], kits)), **pieces_entry(p)}
+
+
+def pieces_entry(p):
+    """read()'s 'pieces' of a look with LOOK_PIECES (1.60.0, kodakchain): {'kits': 'item item.state', 'label', 'note'},
+    and 'outfit' among its 'parts'; {} for every other look."""
+    d = LOOK_PIECES.get((p['who'], p['id'])) if p.get('pieces') else None
+    if not d:
+        return {}
+    return {'parts': [g for g in PARTS if p.get(g)],
+            'pieces': {'kits': ' '.join(k if st == BASE else '%s.%s' % (k, st) for k, st in d['kits']),
+                       'label': d['label'], 'note': d['note']}}
 
 
 _GEN = None
@@ -1205,7 +1271,7 @@ def read(b, lazy=False):
                                     'parts': [g for g in PARTS if p.get(g)],
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
                                     'faceOnly': bool(p.get('faceOnly')),
-                                    **({'fromSave': True} if p.get('community') else {})}, p))
+                                    **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p)}, p))
     try:
         t = fl.Save(b).text(LOOKS)
     except Exception:
@@ -1336,6 +1402,8 @@ def apply(b, choice):
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),
                     'tested': bool(kind == 'preset' and proven(arg[0])),
                     'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
+        if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too
+            log[-1]['pieces'] = [k for k, _ in look_pieces(arg[0], arg[1])]
         if row_done:                                  # the barber hairstyle row (Jason 1.59.0, Lucia 1.60.0)
             log[-1]['styleRow'] = row_done
             log[-1]['styleItem'] = (row_kept or ch[4])['item']

@@ -303,7 +303,7 @@ class Page(unittest.TestCase):
         self.assertIn("p.src === 'community' ? 'From a community save'", APP)
         self.assertIn("if (p.src === 'community') notes.push(`<li>${esc('%s')}</li>`);" % WORDS[1], APP)
         self.assertIn("const clCw = p => !!(p?.confirmed || p?.fromSave);", APP)
-        self.assertIn("(g !== 'outfit' || clCw(p))", APP)
+        self.assertIn("(g !== 'outfit' || clCw(p) || clPieces(p))", APP)   # 1.60.0: or a look's pieces (Kodak's chain)
         self.assertIn("'%s'" % WORDS[2], APP)
         self.assertIn("(c.parts || []).includes('outfit') && c.confirmed !== false ? 'With her clothes'", APP)
         for code in LANGS:

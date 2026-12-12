@@ -26,6 +26,8 @@ WHICH KITS (charlooks.worn_candidates)
   hair, eye caps, teeth, skin overlays, make-up, tattoos; since 1.59.0 Jason's brows and beards and body decals too)
   that aren't the player's own, of every look except the
   working saves' (they have the game's own bytes, charlooksworn.py) and the story disguises (the player's own pieces).
+  1.60.0 (kodakchain): and the pieces of a look's own outfit its 'outfit' part wears (charlooks.LOOK_PIECES: Kodak's
+  chain 958612ae, whose built entry is the one the three Kodak community saves hold, byte for byte).
 
 THE RULE (dev_scratch/research/npcreskin/04-render-cache.md, corrected here)
   An entry is the kit's record merged with its TemplateName chain (kit first):
@@ -216,8 +218,8 @@ def entry(recs, kit):
 
 def build(recs):
     import charlooks as L
-    kits = sorted({k for p in L.PRESETS.values() for k, _ in L.worn_candidates(p)} - set(L.CW_CACHE) - set(L.SAVE_CACHE)
-                  - set(getattr(L, 'COMMUNITY_CACHE', {})))
+    kits = sorted(({k for p in L.PRESETS.values() for k, _ in L.worn_candidates(p)} | set(getattr(L, 'PIECE_KITS', ())))
+                  - set(L.CW_CACHE) - set(L.SAVE_CACHE) - set(getattr(L, 'COMMUNITY_CACHE', {})))
     ents, skipped = {}, {}
     for k in kits:
         e, why = entry(recs, int(k, 16))

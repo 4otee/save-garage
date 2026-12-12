@@ -9176,6 +9176,9 @@
   // Niko Bellic on Jason) is written the way that save holds it, clothes included, like a confirmed look, and stays
   // "Not tested yet"; Jason's clothes part has his own words
   const clCw = p => !!(p?.confirmed || p?.fromSave);
+  // 1.60.0 (kodakchain): a look whose 'outfit' part wears pieces of its own outfit (the engine's 'pieces': charlooks.
+  // LOOK_PIECES, Kodak's chain), the part named by the engine's 'label'; not tested on a console
+  const clPieces = p => !!(p?.pieces && typeof p.pieces.kits === 'string' && p.pieces.kits);
   const clPartName = (who, g) => (g === 'outfit' && who === 'jason' ? 'His clothes, in the outfit he wears' : CL_PART_NAME[g]);
   // 1.59.0 (testedbadge, GitHub #331): a look proven on a console (the engine's 'tested': charlooks.PROVEN, Mandy, Vicki,
   // Sexyy Red and Valentina on Lucia). Every other look, every Jason look among them, says "Not tested yet" wherever it
@@ -9189,7 +9192,7 @@
     untested: () => riskTag('caution')};
   const clStatus = p => (clProven(p) ? 'proven' : clPlayers(p) ? 'players' : 'untested');
   // the parts a pick sends: 'outfit' only for a confirmed look; null when nothing would be left to change
-  const clPartsFor = (p, parts) => { const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || clCw(p))); return x.length ? x : null; };
+  const clPartsFor = (p, parts) => { const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || clCw(p) || clPieces(p))); return x.length ? x : null; };
   // 1.59.0 (jasonlook): every creator of a working swap save says to load the manual save again (2 to 8 times), and that
   // the Autosave can switch the characters back
   const CL_LOAD = 'Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.';
@@ -9258,6 +9261,7 @@
     if (p.src === 'story') notes.push(`<li>${esc(who === 'jason' ? 'The game’s own disguise for Jason in a story look, made only of his own pieces.' : 'The game’s own disguise for Lucia in a story look, made only of her own pieces.')}</li>`);
     // 1.58.0 (npcall): looks generated from the game's ped data for the game's other people, never tried in the game
     if (p.gen) notes.push(`<li>${esc('Made from the game’s data for this character. Nobody has tried this look in the game yet.')}</li>`);
+    if (clPieces(p) && p.pieces.note) notes.push(`<li class="cl-pieces">${esc(p.pieces.note)}</li>`);   // 1.60.0 (kodakchain): Kodak's chain
     // 1.58.0 (playaswrite): a story character whose skin in the game's data is the player's own: head, face and hair only
     if (p.faceOnly && p.kind !== 'people') notes.push(`<li>${esc(who === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.')}</li>`);
     if (p.kind === 'people') notes.push(`<li>${esc(who === 'jason' ? 'One face of this kind of person, face and hair only: Jason’s own body and skin stay.' : 'One face of this kind of person, face and hair only: Lucia’s own body and skin stay.')}</li>`);
@@ -9330,12 +9334,15 @@
   // and NPC swap: the boxes onCharLooksPart reads (data-cl-part)
   function clPartsHtml(who, list, pick, on) {
     const parts = S.wd.clParts?.[who] || pick?.parts || CL_PARTS;
-    const offered = list.some(clCw) ? CL_PARTS : CL_LOOK;   // the clothes: only where a confirmed look (or a community save's, 1.59.1) is offered
-    const plain = pick?.preset && !clCw(list.find(p => p.id === pick.preset));   // a pick that isn't one: no clothes part
+    const offered = list.some(p => clCw(p) || clPieces(p)) ? CL_PARTS : CL_LOOK;   // the clothes: only where a confirmed look (or a community save's, 1.59.1, or one with pieces, 1.60.0) is offered
+    const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null;
+    const plain = pick?.preset && !clCw(picked) && !clPieces(picked);   // a pick that isn't one: no clothes part
+    // 1.60.0 (kodakchain): for a look with pieces of its own outfit, the part is those pieces (the engine's label)
+    const partName = g => (g === 'outfit' && clPieces(picked) && picked.pieces.label ? picked.pieces.label : clPartName(who, g));
     // 1.60.0 (hairfix): her looks with Hair take her barber hairstyle row out (charlooks.cuts_style), as saves where
     // she wears hair the barber doesn't sell hold none; said under the boxes while Hair is ticked
     const hairNote = who === 'lucia' && parts.includes('hair') ? `<p class="note cl-hair-note">${esc(CL_HAIR_NOTE)}</p>` : '';
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on && !(p === 'outfit' && plain) ? '' : 'disabled'}><span>${esc(clPartName(who, p))}</span></label>`).join('')}${hairNote}</fieldset>`;
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) ? 'checked' : ''} ${on && !(p === 'outfit' && plain) ? '' : 'disabled'}><span>${esc(partName(p))}</span></label>`).join('')}${hairNote}</fieldset>`;
   }
   const CL_HAIR_NOTE = 'With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell. Putting her own look back returns it. Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.';
   // "Put back the own look": the kept copy of it (cl-restore), else the look the game gives the character (cl-own), or
