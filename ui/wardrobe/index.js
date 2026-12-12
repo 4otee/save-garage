@@ -105,7 +105,7 @@ function shellHtml(who) {
         <button type="button" class="wdx-sb wdx-drawer-b" data-wdx-drawer-toggle aria-expanded="false" aria-controls="wdx-p-browse" aria-label="Browse">${icon('search')}</button>
         <button type="button" class="wdx-sb wdx-full-b" data-wdx-full-on aria-label="Open the editor full screen">${icon('zoom')}</button>
         <button type="button" class="wdx-sb wdx-keys-b" data-wdx-keys aria-label="Keyboard shortcuts" aria-keyshortcuts="Shift+?">${icon('keyboard')}</button>
-        <button type="button" class="btn small quiet wdx-classic-b" data-wdx-classic>${icon('list')}<span>Back to the classic editor</span></button>
+        <button type="button" class="btn small quiet wdx-classic-b wdx-classic-bar" data-wdx-classic title="Back to the classic editor">${icon('list')}<span>Back to the classic editor</span></button>
       </div>
     </header>
     ${panel('looks', 'Looks', 'sparkles', card).replace('<section ', '<section id="wdx-p-looks" ')}
@@ -119,6 +119,7 @@ function shellHtml(who) {
       <p class="wdx-load" data-wdx-load hidden><span class="wdx-load-t" data-wdx-load-t></span><span class="wdx-load-bar" aria-hidden="true"><span data-wdx-load-fill></span></span></p>
       <p class="wdx-fnote" data-wdx-fnote hidden></p>
       <div class="wdx-acts">
+        <button type="button" class="btn small quiet wdx-classic-b" data-wdx-classic>${icon('list')}<span>Back to the classic editor</span></button>
         <button type="button" class="btn quiet" data-wdx-share>${icon('share')}<span>Share</span></button>
         <button type="button" class="btn primary" data-wdx-write aria-haspopup="dialog">${icon('save')}<span data-wdx-write-t>Write to save</span></button>
       </div>

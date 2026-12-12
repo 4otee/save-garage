@@ -408,7 +408,7 @@
 }
 /* in the sheet the chips wrap in two columns (the sheet scrolls up and down, not sideways) */
 .wdx-shell[data-wdx-full="true"] .wdx-wearbox .wdx-chips { flex-wrap: wrap; overflow-x: visible; }
-.wdx-shell[data-wdx-full="true"] .wdx-wearbox .wdx-chip { inline-size: calc(50% - .25rem); }
+.wdx-shell[data-wdx-full="true"] .wdx-wearbox .wdx-chip { inline-size: 100%; max-inline-size: none; }   /* one piece a row: whole names */
 .wdx-shell[data-wdx-full="true"] .wdx-back { display: inline-grid; }
 .wdx-shell[data-wdx-full="true"] .wdx-full-b, .wdx-shell[data-wdx-full="true"] .wdx-sum { display: none; }
 .wdx-shell[data-wdx-full="true"] .wdx-panel { display: grid; grid-area: sheet; border-start-start-radius: 0; border-start-end-radius: 0; border-block-start: 0; box-shadow: none; }
@@ -433,7 +433,15 @@
 .wdx-quick-b:hover { color: var(--sg-text-1); background: var(--sg-surface-2); }
 .wdx-quick-b[aria-pressed="true"] { color: var(--sg-text-1); border-color: var(--wdx-tube); background: color-mix(in oklab, var(--wdx-tube) 18%, var(--sg-surface-sunken)); }
 .wdx-quick-b[aria-pressed="true"] .icon { color: var(--wdx-tube); }
-.wdx-classic-b { white-space: nowrap; }
+.wdx-classic-b { white-space: nowrap; color: var(--sg-text-2); }
+/* "Back to the classic editor": in the footer beside Share, and in the bar on a phone (whose footer is the tab bar) */
+.wdx-classic-bar { display: none; }
+.wdx-shell[data-wdx-layout="phone"] .wdx-classic-bar { display: inline-grid; place-items: center; inline-size: 44px; padding: 0; }
+/* a phone's bar has room for its icon only; the words stay for screen readers (and as its tooltip) */
+.wdx-shell[data-wdx-layout="phone"] .wdx-classic-bar > span { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wdx-quick-b { white-space: nowrap; }
+.wdx-shell[data-wdx-layout="phone"] :is(.wdx-quick-b, .wdx-classic-b) { min-block-size: 44px; }
+@media (pointer: coarse) { .wdx :is(.wdx-quick-b, .wdx-classic-b) { min-block-size: 44px; } }
 .wdx-shell[data-wdx-quick="true"] { grid-template-columns: var(--wdx-rail-w) minmax(0, 1fr); grid-template-areas: "bar bar" "looks browse" "wear wear" "foot foot"; }
 .wdx-shell[data-wdx-quick="true"] :is(.wdx-stage, .wdx-split, .wdx-drawer-b, .wdx-q, .wdx-skip-b[data-wdx-skip="stage"], .wdx-load) { display: none; }
 .wdx-shell[data-wdx-layout="tablet"][data-wdx-quick="true"] .wdx-p-browse {
