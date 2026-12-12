@@ -13,7 +13,8 @@ module.
 What it does as curl does: TLS certificates and host names are always checked (no -k, ever); a proxy given with -x is
 used, else the environment's (http_proxy, https_proxy, no_proxy), as curl does; the worker key and a request body come
 on standard input with -K -, never on the command line; redirects are followed only with -L, within --max-redirs and
---proto-redir; -f fails an HTTP error with exit 22; -m, --connect-timeout, --speed-time and --max-filesize hold.
+--proto-redir; -f fails an HTTP error with exit 22; -m, --connect-timeout, --speed-time (with --speed-limit above 1 a floor
+in bytes a second, as curl's) and --max-filesize hold.
 Exit codes and the first words on standard error are curl's for the same failure (6 no such host, 7 no connection,
 28 timeout, 35 TLS, 60 certificate, 63 too large, 22 HTTP error), so Show details reads the same.
 
@@ -364,13 +365,22 @@ def perform(o, out, err, stop=None):
             _proxy_handler(o['proxy']), urllib.request.HTTPSHandler(context=tls_context()), _AnyStatus(o['location']),
             _Redirects(o['location'], o['max_redirs'], _allowed_schemes(o['proto_redir'])))
         deadline = started + o['max_time'] if o['max_time'] else None
+        got, length = 0, None                   # the body's bytes so far and its Content-Length, for -m's words
+
+        def timed_out():
+            took = '%d milliseconds' % ((time.monotonic() - started) * 1000)
+            if not got and length is None:
+                return CurlFailed(28, 'Operation timed out after %s' % took)
+            if length is None:
+                return CurlFailed(28, 'Operation timed out after %s with %d bytes received' % (took, got))
+            return CurlFailed(28, 'Operation timed out after %s with %d out of %d bytes received' % (took, got, length))
 
         def left(default):
             if deadline is None:
                 return default
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise CurlFailed(28, 'Operation timed out after %d milliseconds' % ((time.monotonic() - started) * 1000))
+                raise timed_out()
             return min(default, remaining) if default else remaining
 
         timeout = left(o['connect_timeout'] or 300)
@@ -382,6 +392,13 @@ def perform(o, out, err, stop=None):
             status = resp.status
             # how long a read may wait for its next bytes: the stall limit (--speed-time), within -m
             read_wait = o['speed_time'] or (o['max_time'] or 300)
+            # GitHub #389: --speed-limit above 1 is a floor in bytes a second, as curl's: a body that brings fewer than
+            # speed_limit x speed_time bytes in any speed_time seconds is too slow. At 1 (every other caller) it stays
+            # what it was: no byte for speed_time seconds.
+            floor = o['speed_limit'] if o['speed_time'] and (o['speed_limit'] or 0) > 1 else None
+            window = [time.monotonic(), 0]      # since when the floor is measured, and the bytes since then
+            too_slow = 'Operation too slow. Less than %d bytes/sec transferred the last %d seconds' % (
+                o['speed_limit'] or 1, read_wait)
             try:
                 resp.fp.raw._sock.settimeout(left(read_wait))
             except AttributeError:
@@ -392,20 +409,24 @@ def perform(o, out, err, stop=None):
                 out.write((head + '\r\n').encode('latin-1', 'replace'))
             if o['fail'] and status >= 400:
                 raise CurlFailed(22, 'The requested URL returned error: %d' % status)
-            length = resp.headers.get('Content-Length')
-            if o['max_filesize'] and length and length.isdigit() and int(length) > o['max_filesize']:
+            given = resp.headers.get('Content-Length')
+            length = int(given) if given and given.isdigit() else None
+            if o['max_filesize'] and length is not None and length > o['max_filesize']:
                 raise CurlFailed(63, 'Maximum file size exceeded')
             sink = open(o['output'], 'wb') if o['output'] and o['output'] != '-' else None
-            got = 0
+            # read1: whatever one read of the connection brings (up to 64 KiB), so a slow body is measured as it comes
+            # rather than once 64 KiB of it have come
+            read = getattr(resp, 'read1', None) or resp.read
             try:
                 while True:
                     if stop is not None and stop.is_set():
                         raise CurlFailed(42, 'Callback aborted')
                     try:
-                        chunk = resp.read(1 << 16)
+                        chunk = read(1 << 16)
                     except (socket.timeout, TimeoutError):
-                        raise CurlFailed(28, 'Operation too slow. Less than %d bytes/sec transferred the last %d seconds'
-                                         % (o['speed_limit'] or 1, read_wait)) from None
+                        if deadline is not None and time.monotonic() >= deadline - 0.05:
+                            raise timed_out() from None
+                        raise CurlFailed(28, too_slow) from None
                     except (OSError, ValueError) as e:
                         raise _failure(e, o, host) from None
                     if not chunk:
@@ -414,6 +435,13 @@ def perform(o, out, err, stop=None):
                     if o['max_filesize'] and got > o['max_filesize']:
                         raise CurlFailed(63, 'Maximum file size exceeded')
                     (sink or out).write(chunk)
+                    if floor is not None:
+                        window[1] += len(chunk)
+                        now = time.monotonic()
+                        if now - window[0] >= o['speed_time']:
+                            if window[1] < floor * (now - window[0]):
+                                raise CurlFailed(28, too_slow)
+                            window[:] = [now, 0]
                     try:
                         resp.fp.raw._sock.settimeout(left(read_wait))
                     except AttributeError:
@@ -500,14 +528,19 @@ class _PipeOut:
 
 
 class Popen:
-    """subprocess.Popen for a curl command line, binary pipes only (what updater.Fetcher uses): stdout and stderr are
-    real pipes fed by a thread, kill() stops the transfer."""
+    """subprocess.Popen for a curl command line, binary pipes only (what updater.Fetcher and garlic.Garlic's result
+    download use): stdout and stderr are real pipes fed by a thread, kill() stops the transfer. With stdin=PIPE the
+    run waits for communicate(input), whose bytes are curl's standard input (-K -: the worker key, as with run());
+    communicate() takes a timeout, as subprocess's does, and may be called again after one."""
     def __init__(self, cmd, stdin=None, stdout=None, stderr=None, **kw):
         self.args, self.returncode, self.pid = cmd, None, -1
         self._stop = threading.Event()
-        opts = parse(list(cmd[1:]), b'')
+        self._held = stdin == _subprocess.PIPE      # started by communicate(input), with input as curl's stdin
+        self._started, self._readers, self._got = False, None, {}
+        opts = None if self._held else parse(list(cmd[1:]), b'')
         r_out, w_out = os.pipe()
         r_err, w_err = os.pipe()
+        self._w = (w_out, w_err)
         self.stdout = os.fdopen(r_out, 'rb') if stdout == _subprocess.PIPE else None
         self.stderr = os.fdopen(r_err, 'rb') if stderr == _subprocess.PIPE else None
         self.stdin = None
@@ -516,11 +549,23 @@ class Popen:
         if self.stderr is None:
             os.close(r_err)
         self._done = threading.Event()
+        if not self._held:
+            self._start(opts)
+
+    def _start(self, opts, stdin_bytes=b''):
+        self._started = True
+        w_out, w_err = self._w
 
         def go():
             out, err = _PipeOut(w_out), _PipeOut(w_err)
             try:
-                code = perform(opts, out, err, self._stop)
+                code = perform(opts if opts is not None else parse(list(self.args[1:]), stdin_bytes), out, err, self._stop)
+            except CurlFailed as e:     # a command line it can't do (held: parsed here, with its stdin)
+                try:
+                    err.write(('curl: (%d) %s\n' % (e.code, e.message)).encode())
+                except OSError:
+                    pass
+                code = e.code
             except (BrokenPipeError, OSError):
                 code = 23
             except Exception as e:
@@ -549,14 +594,37 @@ class Popen:
 
     def kill(self):
         self._stop.set()
+        if self._held and not self._started:   # never started: nothing to stop but the pipes
+            for fd in self._w:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+            self._started, self.returncode = True, -9
+            self._done.set()
 
     terminate = kill
 
     def communicate(self, input=None, timeout=None):
-        o = self.stdout.read() if self.stdout else None
-        e = self.stderr.read() if self.stderr else None
+        if not self._started:
+            self._start(None, input.encode('utf-8') if isinstance(input, str) else bytes(input or b''))
+        if self._readers is None:               # the pipes are read meanwhile, so curl never waits on a full one
+            def drain(name, f):
+                self._got[name] = f.read()
+            self._readers = [threading.Thread(target=drain, args=(n, f), daemon=True)
+                             for n, f in (('out', self.stdout), ('err', self.stderr)) if f is not None]
+            for t in self._readers:
+                t.start()
+        end = None if timeout is None else time.monotonic() + timeout
         self.wait(timeout)
-        return o, e
+        for t in self._readers:
+            t.join(None if end is None else max(0, end - time.monotonic()))
+            if t.is_alive():
+                raise _subprocess.TimeoutExpired(self.args, timeout)
+        for f in (self.stdout, self.stderr):   # read to the end: closed, as subprocess's communicate() leaves them
+            if f is not None:
+                f.close()
+        return self._got.get('out') if self.stdout else None, self._got.get('err') if self.stderr else None
 
     def __enter__(self):
         return self

@@ -471,7 +471,7 @@ class Research(unittest.TestCase):
         deletes = []
         gs = FakeGarlicSaves(checks=['queued'] * 100000)
 
-        def curl(args, timeout=320, key=True, data=None, stall=None):
+        def curl(args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
             if args[:2] == ['-X', 'DELETE']:
                 deletes.append(args[2])
                 return 404, {}, b''
@@ -498,7 +498,7 @@ class Research(unittest.TestCase):
         deletes = []
         gs = FakeGarlicSaves(checks=['queued'] * 30)
 
-        def curl(args, timeout=320, key=True, data=None, stall=None):
+        def curl(args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
             if args[:2] == ['-X', 'DELETE']:
                 deletes.append(args[2])
                 return 204, {}, b''
@@ -618,7 +618,7 @@ class FakeGarlicSaves:
         self.lock = threading.Lock()
         self.order = []
 
-    def __call__(self, args, timeout=320, key=True, data=None, stall=None):
+    def __call__(self, args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
         url = next(a for a in reversed(args) if a.startswith('http'))
         h = {'content-type': 'application/json'}
         with self.lock:

@@ -1318,8 +1318,12 @@ error carries `"kept": true` for `garlic_unavailable`, `garlic_unreachable`, `ga
 `garlic_result_pending`; the next try of the same save (Try again) checks that job first and downloads its result,
 sending no new job (a job GarlicSaves no longer has, or that failed, is forgotten and the save is sent again). A job is
 cancelled at GarlicSaves only when the backup service's result was used instead. A finished job's download is tried 6
-times, about a minute in all; when none comes through the job ends with `garlic_result_pending` ("GarlicSaves finished,
-but the result didn't come through"), and Try again fetches it. The job log names each job ID and its last status.
+times, with about a minute of waits between the tries; when none comes through the job ends with `garlic_result_pending`
+("GarlicSaves finished, but the result didn't come through"), and Try again fetches it. The job log names each job ID and
+its last status. Since GitHub #389, a download has no fixed time while it moves (before, 320 s cut a slow one, every
+try); it is given up when it stalls, under 1 KB/s for 60 s, and its tries together stop after 30 minutes. Its error then
+says so and how much came, for example `the download stalled (under 1 KB/s for 60 s) with 2,932,377 of 8,388,768 bytes
+received`. Each try downloads the whole result (GarlicSaves' result endpoint isn't known to take a Range request).
 The other codes are `not_paired`, `not_signed_in`, `garlic_unreachable`, `console_rejected`, `download_failed`, `no_gta_save` and
 `no_story_slot`.
 

@@ -224,6 +224,9 @@ class Sim:
         if 'STALL_TIME' in vars(garlic.Garlic):
             g.STALL_TIME = 1                     # curl's --speed-time is whole seconds
             g.SEND_TIMEOUT = 20
+        if 'RESULT_STALL_TIME' in vars(garlic.Garlic):  # garlicdl-160: a result's download has a stall rule of its own
+            g.RESULT_STALL_TIME = 1
+            g.RESULT_TIMEOUT = 20
             g.DOWN_WAITS = tuple(w / K for w in garlic.Garlic.DOWN_WAITS)
         self.stop = g.stop = threading.Event()
         crypto = relayworker.RelayCrypto(url=relay_url, token=TOKEN, version='sim', sleep=lambda s: time.sleep(s / K))

@@ -618,6 +618,16 @@ class JobGone(GarlicError):
     was called off or expired): the save is sent as a new job. Never leaves Garlic."""
 
 
+def _rate_text(per_second):
+    """Bytes a second as Show details says them: '1 KB/s' for 1024, '300 bytes/s' under 1 KB/s."""
+    return '%g KB/s' % round(per_second / 1024, 1) if per_second >= 1024 else '%d bytes/s' % per_second
+
+
+def _span_text(seconds):
+    """Seconds as Show details says them: '30 min' for 1800, '90 s' under 2 minutes."""
+    return '%g min' % round(seconds / 60, 1) if seconds >= 120 else '%g s' % round(seconds)
+
+
 def job_text(job_id):
     """A job ID as the log shows it: letters, digits and . _ - only, 64 at most."""
     return re.sub(r'[^A-Za-z0-9._-]', '', str(job_id or ''))[:64] or '?'
@@ -1490,7 +1500,7 @@ class Garlic:
         src = next((n for n in (scheme + '_proxy', scheme.upper() + '_PROXY') if os.environ.get(n)), scheme + '_proxy') if v else None
         return (v, src) if with_source else v
 
-    def _curl(self, args, timeout=320, key=True, data=None, stall=None, cwd=None):
+    def _curl(self, args, timeout=320, key=True, data=None, stall=None, cwd=None, floor=1, stop=None):
         """Run curl. Returns (HTTP status, headers, body), the headers a dict with lower-case names. curl prints each
         response's headers (-D -; a proxy's CONNECT answer or a 100 Continue comes before the real one), then the body
         unless -o sends it to a file; the status is the last header block's (parse_response; never -w, GitHub #309).
@@ -1499,7 +1509,12 @@ class Garlic:
         standard input (-K -), never on its command line, which other users of the computer can read; -q keeps a
         ~/.curlrc out. Without a key NotSignedIn is raised before anything is sent. A curl failure raises
         NetworkError('network: ...'); a redirect (any 3xx but 304) raises Redirected, never followed. stall: seconds with no byte moving before curl gives up (save jobs), with a
-        CONNECT_TIMEOUT to connect. cwd: the folder curl runs in (curl_file), given only when there is one."""
+        CONNECT_TIMEOUT to connect. cwd: the folder curl runs in (curl_file), given only when there is one.
+        floor: with stall, the bytes a second below which those stall seconds count (curl --speed-limit; 1, nothing
+        moving, unless a caller asks for more: a result's download, RESULT_FLOOR). stop: events (Garlic.stop, a job's
+        own) that end curl at once when set, raising Cancelled, for a request that may run for many minutes (a result's
+        download): curl then runs with Popen, checked every CANCEL_TICK seconds. A failed run's NetworkError also
+        carries .headers, the answer's headers curl had printed before it failed ({} when none)."""
         conf, k = [], None
         if key:
             k = self.key
@@ -1513,13 +1528,19 @@ class Garlic:
         cmd = [self.curl, '-q', '-sS'] + revoke_args(self.curl) + ['-m', str(timeout if stall else timeout - 10)] + list(
                ANSWER_ARGS) + ['-K', '-', '-A', self.user_agent, '-H', self.client_header()]
         if stall:
-            cmd += ['--connect-timeout', str(min(self.CONNECT_TIMEOUT, timeout)), '--speed-limit', '1', '--speed-time', str(int(stall))]
+            cmd += ['--connect-timeout', str(min(self.CONNECT_TIMEOUT, timeout)), '--speed-limit', str(max(1, int(floor))),
+                    '--speed-time', str(int(stall))]
         if self.proxy:
             cmd += ['-x', self.proxy]
         cmd += args
+        given = ''.join(c + '\n' for c in conf).encode('utf-8')
+        kw = dict(env=curl_env(), creationflags=NOWIN, **({'cwd': cwd} if cwd else {}))
+        stop = tuple(ev for ev in (stop or ()) if ev is not None)
         try:
-            r = subprocess.run(cmd, input=''.join(c + '\n' for c in conf).encode('utf-8'), capture_output=True,
-                               timeout=timeout + 5, env=curl_env(), creationflags=NOWIN, **({'cwd': cwd} if cwd else {}))
+            if stop:
+                r = self._run_stoppable(cmd, given, timeout + 5, stop, kw)
+            else:
+                r = subprocess.run(cmd, input=given, capture_output=True, timeout=timeout + 5, **kw)
         except subprocess.TimeoutExpired:
             raise NetworkError('network: no answer in %g s' % timeout, stderr='no answer in %g s' % timeout) from None
         rc = curl_exit(r.returncode, r.stdout, cmd, cwd)
@@ -1530,11 +1551,38 @@ class Garlic:
         if rc != 0:
             err = r.stderr.decode('utf-8', 'replace').strip()
             err = (err.replace(k, '<worker key>') if k else err)[:400]
-            raise NetworkError('network: ' + err[:200], rc, err)
+            e = NetworkError('network: ' + err[:200], rc, err)
+            e.headers = parse_response(r.stdout or b'')[1]
+            raise e
         status, headers, body = parse_response(r.stdout)
         if redirected(status):                  # 1.60.0: never followed (no -L), so the key stays with GarlicSaves
             raise Redirected(status, redirect_target(headers.get('location')))
         return status, headers, body
+
+    CANCEL_TICK = 0.5               # seconds between looks at Cancel while a stoppable curl runs (_run_stoppable)
+
+    def _run_stoppable(self, cmd, given, timeout, stop, kw):
+        """subprocess.run(cmd, input=given, capture_output=True, timeout=timeout, **kw), but curl is ended at once
+        (killed, and Cancelled raised) when one of the stop events is set: a result's download may run for many minutes
+        (RESULT_TIMEOUT), and Cancel must not wait for it."""
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kw)
+        end, feed = time.monotonic() + timeout, given
+        while True:
+            try:
+                out, err = p.communicate(feed, timeout=max(0.01, min(self.CANCEL_TICK, end - time.monotonic())))
+                return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+            except subprocess.TimeoutExpired:
+                feed = None                     # sent with the first call; never again
+            cancelled = any(ev.is_set() for ev in stop)
+            if cancelled or time.monotonic() >= end:
+                p.kill()
+                try:
+                    p.communicate(timeout=10)   # curl is gone (and has let go of its -o file) before this returns
+                except Exception:
+                    pass
+                if cancelled:
+                    raise Cancelled()
+                raise subprocess.TimeoutExpired(cmd, timeout)
 
     def _refusal(self, status, headers, body):
         """Raise the GarlicRefused an answer stands for: RateLimited (429, which also starts limited()), KeyDisabled (401,
@@ -1647,8 +1695,17 @@ class Garlic:
     # given up after 15 s (30 before), so a GarlicSaves that hangs hands the job to the backup sooner.
     CONNECT_TIMEOUT = 10        # seconds to connect
     POLL_TIMEOUT = 10           # seconds for a status check in all
-    SEND_TIMEOUT = 320          # seconds for sending a save (the job's request) or downloading a result in all
+    SEND_TIMEOUT = 320          # seconds for sending a save (the job's request) in all
     STALL_TIME = 15             # seconds with nothing moving before a request is given up
+    # GitHub #389 (1.59.5): a finished job's result coming down at about 9 KB/s was cut at SEND_TIMEOUT with 2.9 of its
+    # 8.4 MB received, every try, and each try started from zero. A result's download has no fixed time of its own: it
+    # goes on while it moves, and is given up only when it stalls, slower than RESULT_FLOOR bytes a second for
+    # RESULT_STALL_TIME seconds (curl --speed-limit/--speed-time), or once its tries together have taken RESULT_TIMEOUT
+    # seconds, so it can't hang for ever. Not resumed from where a try stopped: GarlicSaves' result endpoint isn't known
+    # to answer a Range request, so each try downloads the whole result.
+    RESULT_TIMEOUT = 30 * 60    # seconds a result's download may take in all, its tries together
+    RESULT_FLOOR = 1024         # bytes a second: slower than this ...
+    RESULT_STALL_TIME = 60      # ... for this many seconds, and the download has stalled
     DOWN_WAITS = (3, 6, 9)      # seconds between the tries after a 5xx or no answer (DOWN_TRIES tries in all)
 
     def check_every(self, waited, running=False):
@@ -2040,38 +2097,60 @@ class Garlic:
 
     def _result(self, job_id, path, stop=None, on_status=None):
         """Download a finished job's result to path. A 5xx or no answer at all is tried again, up to RESULT_TRIES tries in
-        all; then, or at any other HTTP error, it raises (a refusal as its GarlicRefused, a 5xx as Unavailable, no answer
-        as NetworkError) and leaves no file. on_status (or _fetch's) hears each try again."""
+        all, within RESULT_TIMEOUT for the tries together; then, or at any other HTTP error, it raises (a refusal as its
+        GarlicRefused, a 5xx as Unavailable, no answer or a stalled download as NetworkError) and leaves no file. Cancel
+        (self.stop or stop) ends a download at once. on_status (or _fetch's) hears each try again."""
         on_status = on_status or getattr(_RESULT_NOTES, 'on_status', None)
+        end = time.monotonic() + self.RESULT_TIMEOUT
         for attempt in range(1, self.RESULT_TRIES + 1):
             self._stopped(stop)
             try:
-                return self._fetch_result(job_id, path)
+                return self._fetch_result(job_id, path, max(1, int(end - time.monotonic())), stop)
             except (Unavailable, NetworkError) as e:
                 if attempt == self.RESULT_TRIES:
                     raise
                 wait = self.RESULT_WAITS[min(attempt, len(self.RESULT_WAITS)) - 1]
+                if end - time.monotonic() - wait < self.RESULT_STALL_TIME:
+                    raise                       # no time left for a try that could come through: RESULT_TIMEOUT
                 if on_status:
                     on_status("GarlicSaves finished job %s, but its result didn't come through (%s), downloading it again "
                               "in %g s (try %d of %d)" % (job_text(job_id), _short_error(e), wait, attempt + 1, self.RESULT_TRIES))
                 self._pause(wait, stop)
 
-    def _fetch_result(self, job_id, path):
-        """One try of _result. The folder it goes in is made first: curl -o doesn't make one (1.57.0)."""
+    def _fetch_result(self, job_id, path, timeout=None, stop=None):
+        """One try of _result, given timeout seconds in all (RESULT_TIMEOUT when None). The folder it goes in is made
+        first: curl -o doesn't make one (1.57.0). A download slower than RESULT_FLOOR for RESULT_STALL_TIME seconds is
+        given up, with the bytes that came in its error (stalled_error); anything else that moves goes on."""
+        timeout = self.RESULT_TIMEOUT if timeout is None else timeout
         folder = os.path.dirname(os.path.abspath(path))
         if folder:
             os.makedirs(winpath.long_path(folder), exist_ok=True)
         given, cwd = curl_file(path)
+        t0 = time.monotonic()
         try:
             status, headers, _ = self._curl([self.server + '/api/v1/jobs/%s/result' % job_id, '-o', given],
-                                            timeout=self.SEND_TIMEOUT, stall=self.STALL_TIME, **({'cwd': cwd} if cwd else {}))
+                                            timeout=timeout, stall=self.RESULT_STALL_TIME, floor=self.RESULT_FLOOR,
+                                            stop=(self.stop, stop), **({'cwd': cwd} if cwd else {}))
         except NetworkError as e:
+            try:
+                got = os.path.getsize(path)     # what came in before it stopped
+            except OSError:
+                got = 0
             try:
                 os.remove(path)                 # a part of the file curl had written
             except OSError:
                 pass
             if e.exit == 23:                    # curl couldn't write it: this computer's folder, not GarlicSaves
                 raise LocalFileError(23, os.fspath(path), e.stderr) from None
+            late = self.stalled_error(e, got, time.monotonic() - t0, timeout)
+            if late is not None:
+                raise late from None
+            raise
+        except BaseException:                   # Cancel: curl is gone, and so is the part it had written
+            try:
+                os.remove(path)
+            except OSError:
+                pass
             raise
         if 200 <= status < 300:
             self.refused_key = None
@@ -2089,6 +2168,26 @@ class Garlic:
         if 500 <= status <= 599:
             raise Unavailable(status)
         raise GarlicError('result: HTTP %d' % status)
+
+    def stalled_error(self, e, got, took, timeout):
+        """For a result's download that curl gave up on as too slow (exit 28 "Operation too slow": under RESULT_FLOOR
+        for RESULT_STALL_TIME seconds) or for running out of its time (exit 28 at timeout, or no end at all), a
+        NetworkError that says so and how much came in ('network: the download stalled (under 1 KB/s for 60 s) with
+        2,932,377 of 8,388,768 bytes received'), keeping curl's exit code and words; None for any other failure. got:
+        the bytes written; took: the seconds the try ran; the size is the answer's Content-Length, when curl printed it."""
+        words = (e.stderr or '').lower()
+        if e.exit == 28 and 'too slow' in words:
+            what = 'the download stalled (under %s for %g s)' % (_rate_text(self.RESULT_FLOOR), self.RESULT_STALL_TIME)
+        elif (e.exit == 28 or e.exit is None) and took >= timeout - 1:
+            what = 'the download ran out of time after %s (%s at most for a result, its tries together)' % (
+                _span_text(took), _span_text(self.RESULT_TIMEOUT))
+        else:
+            return None
+        size = str(getattr(e, 'headers', {}).get('content-length', '')).strip()
+        of = ' of {:,}'.format(int(size)) if size.isdigit() else ''
+        late = NetworkError('network: %s with %s%s bytes received' % (what, '{:,}'.format(got), of), e.exit, e.stderr)
+        late.headers = getattr(e, 'headers', {})
+        return late
 
     def _job(self, fields, src, filename, on_status, stop, on_progress, on_trouble, hold_left=None):
         """Send one save job and wait for it to finish; its job ID. With the Save Garage line on (self.line, and only

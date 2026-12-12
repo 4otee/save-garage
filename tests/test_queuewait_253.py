@@ -56,7 +56,7 @@ class FakeGarlicSaves:
         self.made, self.sent, self.checked, self.results = 0, 0, [], 0
         self.lock = threading.Lock()
 
-    def __call__(self, args, timeout=320, key=True, data=None, stall=None):
+    def __call__(self, args, timeout=320, key=True, data=None, stall=None, floor=1, stop=None):
         url = next(a for a in reversed(args) if a.startswith('http'))
         with self.lock:
             if args[:2] == ['-X', 'POST']:
