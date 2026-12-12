@@ -9881,7 +9881,7 @@
     'Weight: upper arm': 'Makes the upper arms thinner (−1.0) or thicker (+1.0).',
   };
   const CL_SL_CONTROL = 'A body control the game doesn’t name; try small steps and check in game.';
-  const CL_SL_SCALE = '0 leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from 0 to 1.0.';
+  const CL_SL_SCALE = '0 leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; Muscle goes from 0 to 1.0.';
   const clSlHelp = x => Object.hasOwn(CL_SL_HELP, x.name) ? CL_SL_HELP[x.name] : /: control [0-9a-f]{8}$/.test(x.name) ? CL_SL_CONTROL : '';
   const CL_SL_STATUS = 'Experimental, tested on PS5 by players';
   const CL_SL_TESTED = 'Tested on a PS5 by players: the body changed in the game with no problems. Not tested on an Xbox yet. Keep a backup of your save.';

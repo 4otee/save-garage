@@ -28,7 +28,7 @@ AUDIT = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(AUDIT)
 
 CONTROL = 'A body control the game doesn’t name; try small steps and check in game.'
-SCALE = ('0 leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; '
+SCALE = ('0 leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; '
          'Muscle goes from 0 to 1.0.')
 EXTREME = ('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out '
            'of the save or put the own look back.')
@@ -83,6 +83,12 @@ class Table(unittest.TestCase):
         self.assertIn("const CL_SL_SCALE = '%s';" % SCALE, APP)
         for t in (CONTROL, SCALE):
             self.assertNotIn('—', t)
+        # latereview-160: the scale line is all a phone shows (the row lines are hidden there), and the Height and
+        # Lift sliders move a part lower or higher, not smaller or bigger, so the line says that too
+        self.assertIn('lower', SCALE)
+        self.assertIn('higher', SCALE)
+        for name in ('Chest: height', 'Hip: height', 'Chest: lift'):
+            self.assertIn(name, HELP)
 
 
 PAGE_JS = r"""
@@ -171,7 +177,7 @@ class Languages(unittest.TestCase):
         keys = self.keys()
         self.assertEqual(len(set(keys)), 34)
         self.assertIn('Makes the stomach slimmer (−{0}) or rounder ({1}).', keys)
-        self.assertIn('{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.', keys)
+        self.assertIn('{0} leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; Muscle goes from {1} to {2}.', keys)
         for code, d in LANGS.items():
             for k in keys:
                 v = d.get(k)

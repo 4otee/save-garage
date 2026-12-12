@@ -9941,7 +9941,7 @@
 "Makes the thighs thinner (−{0}) or thicker ({1}).": "Uylukları daha ince (−{0}) veya daha kalın ({1}) yapar.",
 "Makes the upper arms thinner (−{0}) or thicker ({1}).": "Üst kolları daha ince (−{0}) veya daha kalın ({1}) yapar.",
 "A body control the game doesn’t name; try small steps and check in game.": "Oyunun adını vermediği bir vücut ayarı; küçük adımlarla deneyin ve oyunda kontrol edin.",
-"{0} leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from {1} to {2}.": "{0} o bölümü vücut zaten nasılsa öyle bırakır; eksi onu küçültür veya inceltir, artı büyütür veya dolgunlaştırır; Kas {1} ile {2} arasındadır.",
+"{0} leaves that part as the body already is; minus makes it smaller, thinner or lower, plus bigger, fuller or higher; Muscle goes from {1} to {2}.": "{0} o bölümü vücut zaten nasılsa öyle bırakır; eksi onu küçültür, inceltir veya alçaltır, artı büyütür, dolgunlaştırır veya yükseltir; Kas {1} ile {2} arasındadır.",
 "Or get VIP": "Veya VIP alın",
 "VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.": "Save Garage Discord’unda VIP: kendi simgesiyle VIP rolü, sohbette GIF’ler ve özel bir VIP sohbeti. £15, tek seferlik ödeme.",
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garage’ı desteklemenin bir yoludur: şifre çözmeyi hızlandırmaz ve hiçbir kuyruğu değiştirmez.",
