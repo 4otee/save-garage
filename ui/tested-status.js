@@ -49,6 +49,10 @@
     policeLambo: 'crashes',     // Police Lamborghini / Sovereign 107 police / police riot: crash on spawn (zpd3, rolm)
     scooterAircraft: 'crashes', // LAZER, Buzzard, jets, heli, APC under ScooterBrothers: crash on call (flag 4)
     pulsebike: 'crashes',       // PR #192, crash on spawn, PR paused (xey1337 8 Dec)
+    // feature-level tested flags, shown on a card of their own
+    bodySliders: 'ps5',         // Body sliders (PR #332, Character looks and NPC swap): Hasta187 (GitHub #312) and
+                                // MartinXJason (GitHub #202, Jason's back and arms much bigger, no problems) on PS5.
+                                // Still Experimental on the card; not tested on an Xbox yet
   };
   function sign(kind) { return '<svg aria-hidden="true"><use href="#i-sign-' + kind + '"/></svg>'; }
   // the badge for a status, in the same markup and styles as ui/app.js riskTag()

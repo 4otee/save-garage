@@ -886,7 +886,8 @@ def reskin(who, kits, preset, parts):
     return out
 
 
-# BODY SLIDERS (from expcodes' fork, PR #332, experimental, not tested on a console yet): the game's body-shape table gives every body control (chest volume,
+# BODY SLIDERS (from expcodes' fork, PR #332, experimental; tested on PS5 by Hasta187, GitHub #312, and MartinXJason,
+# GitHub #202, not on an Xbox yet): the game's body-shape table gives every body control (chest volume,
 # weight of the butt, muscle of the biceps ...) one kit per amount, on a control layer of its own (bodysliders.json:
 # 'sliders' [{id: the layer, name, opts: [[amount, kit]]}], 'layers' {kit: layer} for every body-shape kit of the kit
 # catalogue). A slider pick is {layer: kit, or '' to take that control's kit out}: in every look record the kits of
