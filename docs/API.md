@@ -100,7 +100,7 @@ it. From 1.51.0 a job is a race of at most two tries (`garlic.FailoverGarlic`): 
 says the job is number 3 or later in its queue or 45 s or more from starting (when it gives those numbers; its worker
 API gave neither as of 1.51.0), or has kept it queued 15 seconds, still being sent after 45, or on a worker for 120,
 while the relay's `GET /relay/status` says it is idle. A relay that can't say (no such endpoint, no answer) gets the
-hedge after 60 seconds queued; one that says it is busy, has a queue, is down or off gets none. Whichever finishes first
+hedge after 60 seconds queued; one that says it is busy, has a queue, is down or off gets none. From 1.60.0 the status may also carry `"donor": {"active", "slots", "running", "until"}` (the relay running its jobs on a lane with several slots before its one console); while that lane is active with `running` below `slots` (and `until`, when given, still to come) the relay counts as idle whatever `crypt` says of its console, except `off`. A relay without `donor` is read as before. Whichever finishes first
 with a result that passes the app's check (a PFS image of whole 64 KiB blocks for an encrypt) is used, and only it:
 each try writes to a path of its own and only the winner's is moved into place; the other is called off (GarlicSaves'
 job is left in its queue, as there is no way to call it back, and its result is never downloaded; the relay request is
