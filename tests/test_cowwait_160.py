@@ -139,6 +139,24 @@ class CowWait(gd.Folder):
         self.assertEqual(len(backup.calls), 1)
         self.assertNotIn('wait', self.phases())
 
+    def test_backup_switched_off_during_the_job_ends_it_with_garlicsaves_error(self):
+        # review-160: the backup allowed when the job starts, switched off before GarlicSaves' worker fails it: the race
+        # read the backup's outcome with no backup try and threw UnboundLocalError (save_unexpected on the page)
+        backup = fw.BusyBackup()
+        gs, r = self.setup_race(backup)
+        asked = []
+
+        def allowed():
+            asked.append(1)
+            return len(asked) == 1
+        r.allowed = allowed
+        with self.assertRaises(garlic.JobFailed) as got:
+            self.run_encrypt(r)
+        self.assertIn(COW, str(got.exception))
+        self.assertEqual(app.job_failed_code(got.exception), 'enc_cow_failed')
+        self.assertEqual(backup.calls, [])
+        self.assertEqual(len(gs.posts), 1)
+
 
 if __name__ == '__main__':
     unittest.main()
