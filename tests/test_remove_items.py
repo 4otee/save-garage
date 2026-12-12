@@ -38,7 +38,9 @@ class Remove(unittest.TestCase):
         self.hair = _kind_ids('hair', 'L', 3)
         self.makeup = _kind_ids('makeup', 'L', 1)
         self.added = self.hair + self.makeup
-        self.with_cos = savedit.apply(self.b, {'items': {'add': [{'owner': 'lucia', 'item': i} for i in self.added]}})[0]
+        # several hair rows, as an older Add everything left them (1.60.0: the Wardrobe's own adds no longer put a second
+        # hair row in, items.py ONE HAIR ROW, so the fixture is written with items.apply itself)
+        self.with_cos = items.apply(self.b, {'add': [{'owner': 'lucia', 'item': i} for i in self.added]})[0]
 
     def test_removable_status_lists_only_shop_cosmetics(self):
         st = items.removable_status(self.with_cos)

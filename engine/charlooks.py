@@ -172,6 +172,12 @@ THE BARBER'S HAIRSTYLE ROW (1.59.0, jasonlook)
   put back exactly as Jason's. Not tested on a console yet; the page says so under the parts. A save written before
   keeps its row: writing the look (or the story style) again takes it out. A copy kept before 1.60.0 has no row in
   it, so "Put back" with it leaves the row out.
+  1.60.0 (piercings; the same report again, thread 1581357668646256793: piercings and a ponytail after NPC swaps and
+  hairstyle changes): several rows come out together now (barber.py SEVERAL HAIRSTYLE ROWS), and "Put back" no longer
+  puts the kept row back beside hair the barber doesn't sell (wears_row): a copy kept from a save that already held
+  the bad shape (the base save of the confirmed looks, a Story hairstyles write of Chapter 2 waves beside its row
+  1b4dbfc8) gives the records back without the row, and the log says so ('styleRow' 'left'). A copy whose hair is the
+  row's style (every game-written save's) still comes back byte for byte.
 
 A LOOK WRITTEN WITHOUT ITS RENDER-CACHE ENTRIES (1.59.0; GitHub #328)
   1.58.0's looksfix writes the look without its cache entries where the cache can't be changed safely (CACHE_SKIP),
@@ -286,6 +292,19 @@ THE SKIN OF A LOOK NOBODY HAS CONFIRMED (1.60.0, npcskin; Discord thread 1581189
   where they are (keeps_own); where a record holds none of a role (another look took them out), the ones of the look
   the game gives the player (OWN_LOOK) go in after the group (reskin). The head, eyes, make-up, hair, build and body
   shape are the look's. Not tested on a console.
+  1.60.0 (piercings; vitherenegade, Discord thread 1581357668646256793: "burnt sunburn skin on various NPC swap
+  characters") checked again, nothing changed: no skin value of a look is out of range or stronger than the game's own.
+  The save holds kit ids only (no opacity, no blend, no tone index); every complexion a look writes is the NPC's own,
+  a row of skin_tones; every overlay kit is the NPC's at the 100 its grooming set gives it (as about 34,100 of the
+  game's 34,500 overlay kits are). What differs from the NPC in the game: its set-level overlays are missing (no save
+  can hold them), Lucia's 11 overlay kits stay under the look's (12 to 21 in all; the most a working save shows is 15:
+  monalisa 18, yolanda 21, cecilia_richardson 16, cellerica_lauren 16 pass it), and 24 of the 45 complexions lie outside
+  the working saves' range (redder: bianca_celestino 9e6f2398, andrea cd7a3a1d, camila_fuentes 31cf8880,
+  party_exassist 3cfc11e5, jess b0f71b86; darker: zaria_luckett eee0e7c8, yolanda 2f315a46, 1fa4f56f). Of the ~45
+  overlay ids the generated looks write, only four were ever seen in a working save. The suspects are those overlays
+  and the redder tones; neither is proven. All 82 such looks are skin_unsure, so the note shows and "Keep Lucia's own
+  skin" takes every one of those kits out (complexion, overlays, hands and feet). A PS5 test that would tell: Kat
+  (Mandy's complexion, hands and feet, plus overlays 27bedf25 and 1d8aeb5c) with and without those two overlays.
 
 WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhair and lookrepair)
   Every record of the character that holds a head (a kit with the role 'head' or 'eyes' in OWN or ROLES): her base look
@@ -1527,6 +1546,21 @@ def cuts_style(who, p, parts):
             and any(ROLES.get(k) == 'hair' and k not in C.OWN[who] for k, _ in p.get('hair') or []))
 
 
+def wears_row(who, recs, item):
+    """(1.60.0, piercings) Whether the kept copy's records ({slot: [(kit, state)]}) can have the kept hairstyle row back
+    beside them: they wear its style, or no hairstyle at all. A copy kept from a save that already held the row beside
+    hair the barber doesn't sell (a story style or another character's hair, written before 1.60.0) gets its records
+    back without the row (module docstring, THE BARBER'S HAIRSTYLE ROW)."""
+    styles = {k for kits in recs.values() for k, _ in kits
+              if (ROLES.get(k) or C.OWN[who].get(k)) == 'hair' or SH.is_style(int(k, 16))}
+    return not styles or item in styles
+
+
+ROW_LEFT = ('%s: the barber hairstyle row (%s) was left out, because the hair in the kept copy of %s\'s look is one the '
+            'barber doesn\'t sell, and the game keeps no row beside it (players saw a ponytail and piercings come back '
+            'with one there).')
+
+
 # the row functions live in barber.py since 1.60.0 (hairfix: the Barber's and Story hairstyles' story styles take the
 # row out too); the names stay here for the callers and tests that use them
 _inv_spans, style_row, cut_style, put_style, _same_outside = (BB._inv_spans, BB.style_row, BB.cut_style, BB.put_style,
@@ -1868,8 +1902,25 @@ def read(b, lazy=False):
                         c['own']['whole'] = whole
         except fl.FeatureError as e:
             c['problem'], c['detail'] = str(e), getattr(e, 'detail', None)
+        n = shop_piercings(b, who)                    # 1.60.0 (piercings): the page warns past PIERCINGS_MAX
+        if n:
+            c['piercingRows'] = n
         out['characters'][who] = c
     return out
+
+
+# 1.60.0 (piercings): the shop's face piercings the character owns (barber.py PIERCINGS_MAX has why the page counts them)
+PIERCINGS_MAX = BB.PIERCINGS_MAX
+
+
+def shop_piercings(b, who):
+    """How many of the catalogue's face piercings (main-list rows, items.py's Remove takes them) the character owns; 0
+    where the inventory can't be read."""
+    try:
+        _, invs = guns._inventories(fl.Save(b).text(money.SEC_INV))
+        return BB.piercing_rows(BB._state(invs, who))
+    except (fl.FeatureError, money.SaveError, KeyError, ValueError, IndexError, TypeError):
+        return 0
 
 
 def apply(b, choice):
@@ -1909,6 +1960,8 @@ def apply(b, choice):
                     row_done = 'out'
                     if cut_style(new_inv, who, keep)[1] is not None:      # the same edit again changes nothing
                         raise fl.FeatureError('verify_failed')
+            elif not wears_row(who, ch[1], ch[4]['item']):
+                new_inv, row_why = inv2, 'mismatch'     # 1.60.0 (piercings): not beside hair the barber doesn't sell
             else:
                 new_inv = put_style(inv2, who, ch[4])
                 if new_inv != inv2:
@@ -1994,6 +2047,12 @@ def apply(b, choice):
         if row_done:                                  # the barber hairstyle row (Jason 1.59.0, Lucia 1.60.0)
             log[-1]['styleRow'] = row_done
             log[-1]['styleItem'] = (row_kept or ch[4])['item']
+            if row_kept and row_kept.get('several'):  # 1.60.0 (piercings): several rows, all of them out
+                log[-1]['styleItems'] = row_kept['items']
+                log[-1]['note'] = BB.several_note(label, who, row_kept)
+        elif row_why == 'mismatch':                    # 1.60.0 (piercings): Put back leaves the row out
+            log[-1]['styleRow'], log[-1]['styleItem'] = 'left', ch[4]['item']
+            log[-1]['note'] = ROW_LEFT % (label, BB.name(ch[4]['item']) or ch[4]['item'], P.NAME[who])
         elif row_why in ('several', 'kids', 'layout'):
             log[-1]['styleRow'] = 'kept'
             log[-1]['note'] = ('%s: the barber hairstyle row was left as it is, because %s.' % (label, {

@@ -9863,5 +9863,20 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "保存した編集内容はまだPS5に送られていません。",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "PS5のGTA VIのセーブデータをもう削除しましたか？ダウンロードしないでください。PS5にはもう渡せるセーブデータがありません。送り返すのステップから編集内容を送ってください。",
 "Go to Send back": "送り返すへ移動",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "保存した編集内容はまだPS5に送られていません。PS5のGTA VIのセーブデータをもう削除した場合は、ダウンロードしないでください。送り返すのステップから編集内容を送ってください。それでもダウンロードしますか？"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "保存した編集内容はまだPS5に送られていません。PS5のGTA VIのセーブデータをもう削除した場合は、ダウンロードしないでください。送り返すのステップから編集内容を送ってください。それでもダウンロードしますか？",
+"Lucia owns {0} face piercings from the shop, more than a player buys: an older Add everything put them in.": "Luciaはショップの顔ピアスを{0}個持っています。プレイヤーが買う数より多く、以前の「すべて追加」が入れたものです。",
+"Players saw them all come on her face after a hair change.": "プレイヤーからは、髪を変えたあとにそれがすべて顔に付いたと報告されています。",
+"Take them out first with “Remove Lucia’s hair, make-up and tattoos” under Tools & hair.": "先に「ツールと髪型」の「Luciaの髪、メイク、タトゥーを削除」で外してください。",
+"A hairstyle or hair colour isn’t added when Lucia already has one, nor a hairstyle while she wears hair the barber doesn’t sell: the save is left as it is for those.": "Luciaがすでに持っている場合、髪型や髪色は追加されません。理髪店で売っていない髪をしている間は髪型も追加されません。それらについてセーブデータはそのままです。",
+"Use the Barber, which puts it on her looks too.": "理髪店を使ってください。彼女の外観にも反映されます。",
+"A hairstyle or hair colour isn’t added when Jason already has one, nor a hairstyle while he wears hair the barber doesn’t sell: the save is left as it is for those.": "Jasonがすでに持っている場合、髪型や髪色は追加されません。理髪店で売っていない髪をしている間は髪型も追加されません。それらについてセーブデータはそのままです。",
+"Use the Barber, which puts it on his looks too.": "理髪店を使ってください。彼の外観にも反映されます。",
+"Hair left out (Lucia), pick it in the Barber, which puts it on her looks too: {0}": "追加しなかった髪（Lucia）、理髪店で選ぶと彼女の外観にも反映されます: {0}",
+"Hair left out (Jason), pick it in the Barber, which puts it on his looks too: {0}": "追加しなかった髪（Jason）、理髪店で選ぶと彼の外観にも反映されます: {0}",
+"{0} barber hairstyle rows came out of her inventory ({1}).": "理髪店の髪型の行{0}件を彼女のインベントリから外しました（{1}）。",
+"{0} barber hairstyle rows came out of his inventory ({1}).": "理髪店の髪型の行{0}件を彼のインベントリから外しました（{1}）。",
+"The game keeps one at most, and none beside hair the barber doesn't sell.": "ゲームが保持するのは最大1つで、理髪店で売っていない髪の横には1つも保持しません。",
+"Putting her own look back doesn't return them; the barber sells them again.": "本人の外観に戻しても、それらは戻りません。理髪店でまた買えます。",
+"Putting his own look back doesn't return them; the barber sells them again.": "本人の外観に戻しても、それらは戻りません。理髪店でまた買えます。",
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: 理髪店の髪型の行（{1}）は戻しませんでした。{2}の外観の保存済みコピーの髪は理髪店で売っていない髪で、ゲームはその横に行を保持しないためです（行があるとポニーテールとピアスが戻ったとプレイヤーから報告されています）。"
 }

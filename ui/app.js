@@ -9096,7 +9096,9 @@
         <div class="row"><button type="button" class="btn${resetOn ? ' quiet' : ''}" data-act="bb-reset" aria-pressed="${resetOn}" ${on ? '' : 'disabled'}>${ic(resetOn ? 'restore' : 'wrench')}${esc(resetOn ? 'Keep his beard as it is' : 'Reset his beard')}</button></div>
         <details class="sh-details"><summary>Show details</summary><pre data-no-i18n>${esc([...(bs.looks || []).map(r => `two beards: record ${r}`), ...Object.entries(bs.rows || {}).map(([k, n]) => `${n} rows: ${k}`)].join('\n'))}</pre></details></div>`;
     const story = who === 'lucia' && draftOf(s.file).storyHair?.lucia?.style ? `<p class="note">${esc('A story hairstyle is picked under Tools & hair. Picking a hairstyle or hair colour here replaces that pick.')}</p>` : '';
-    return intro + how + head + beardFix + several + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('')
+    // 1.60.0 (piercings): more of the shop's face piercings than a player buys can come on her face with a hair change
+    const pierce = who === 'lucia' ? clPierceHtml(c) : '';
+    return intro + how + head + beardFix + several + pierce + skipped + doubled + story + BB_KINDS[who].map(k => bbSection(s, who, k, R, c, on)).join('')
       + `<p class="note">${esc('After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works.')}</p>`
       + `<div class="nl-stage">${wdNailsStage(s, who)}</div>`;
   }
@@ -9734,7 +9736,7 @@
         <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
   // which parts a pick changes (face, hair, body, and her clothes where a confirmed look is offered), in Character looks
   // and NPC swap: the boxes onCharLooksPart reads (data-cl-part)
-  function clPartsHtml(who, list, pick, on) {
+  function clPartsHtml(who, list, pick, on, c) {
     const parts = S.wd.clParts?.[who] || pick?.parts || CL_PARTS;
     const offered = list.some(p => clCw(p) || clPieces(p)) ? CL_PARTS : CL_LOOK;   // the clothes: only where a confirmed look (or a community save's, 1.59.1, or one with pieces, 1.60.0) is offered
     const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null;
@@ -9744,7 +9746,7 @@
     const partName = g => (g === 'outfit' && clPieces(picked) && picked.pieces.label ? picked.pieces.label : clPartName(who, g));
     // 1.60.0 (hairfix): her looks with Hair take her barber hairstyle row out (charlooks.cuts_style), as saves where
     // she wears hair the barber doesn't sell hold none; said under the boxes while Hair is ticked
-    const hairNote = who === 'lucia' && parts.includes('hair') ? `<p class="note cl-hair-note">${esc(CL_HAIR_NOTE)}</p>` : '';
+    const hairNote = who === 'lucia' && parts.includes('hair') ? `<p class="note cl-hair-note">${esc(CL_HAIR_NOTE)}</p>` + clPierceHtml(c) : '';
     const wholeNote = whole ? `<p class="note cl-whole-note">${esc(CL_WHOLE_NOTE)}</p>` : '';
     // 1.60.0 (kodakoutfit; Discord, 1.59.5 PS5: "the only thing greyed out you can't choose is the outfit"): the clothes
     // part says why it is off for a look without that option (CL_OUTFIT_WHY), or, for a look with pieces of its own
@@ -9780,6 +9782,13 @@
     return `<label class="check cl-ownskin"><input type="checkbox" data-cl-ownskin data-who="${who}" ${clOwnSkinOn(who, pick) && !off ? 'checked' : ''} ${on && !off ? '' : 'disabled'} aria-describedby="cl-ownskin-n-${who}"><span>${esc(CL_OWNSKIN[who])}</span></label>
       <p class="note cl-ownskin-note" id="cl-ownskin-n-${who}">${esc(CL_OWNSKIN_NOTE[who])}</p>`;
   }
+  // 1.60.0 (piercings; vitherenegade, Discord: full face piercings and a ponytail after NPC swaps and hairstyle changes):
+  // more of the shop's face piercings than a player buys (the engine's 'piercingRows', past charlooks.PIERCINGS_MAX: an
+  // older Add everything put all 28 in) can come on her face with a hair change; said under the parts while Hair is
+  // ticked, with the way to take them out
+  const CL_PIERCE_MAX = 5;
+  const CL_PIERCE = n => `Lucia owns ${n} face piercings from the shop, more than a player buys: an older Add everything put them in. Players saw them all come on her face after a hair change. Take them out first with “Remove Lucia’s hair, make-up and tattoos” under Tools & hair.`;
+  const clPierceHtml = c => (c?.piercingRows || 0) > CL_PIERCE_MAX ? `<p class="note warn cl-pierce-note">${esc(CL_PIERCE(c.piercingRows))}</p>` : '';
   const CL_HAIR_NOTE = 'With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell. Putting her own look back returns it. Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.';
   // "Put back the own look": the kept copy of it (cl-restore), else the look the game gives the character (cl-own), or
   // what is staged with Remove pick. pre: the actions' prefix, 'cl' (Character looks) or 'ns' (NPC swap, which hands
@@ -9814,7 +9823,7 @@
     const now = (!cw ? `<p class="bb-now note">${esc('Reading this save…')}</p>` : named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][cw.now] ? `<p class="bb-now note">${esc(CL_NOW[who][cw.now])}</p>` : '')
       + (clPending(s, who) ? `<p class="bb-now note cl-wait">${esc(CL_WAIT)}</p>` : '')
       + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
-    const partsHtml = clPartsHtml(who, list, pick, on), back = clBackHtml(s, who, c, pick, on, 'cl');
+    const partsHtml = clPartsHtml(who, list, pick, on, c), back = clBackHtml(s, who, c, pick, on, 'cl');
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
     return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + clSliders(s, who, R, c, pick, on)
       + (list.length ? clList(s, who, list, pick, on, room) : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
@@ -10389,7 +10398,7 @@
     const pick = clEdit(draftOf(s.file).charLooks)[who], list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     const back = clBackHtml(s, who, c, pick, on || !!pick, 'ns');
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
-        ${back}${clPartsHtml(who, list, pick, on || !!pick)}
+        ${back}${clPartsHtml(who, list, pick, on || !!pick, c)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
         <p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too
@@ -10442,6 +10451,11 @@
     return `<div class="callout info"><div>These are clothes other characters wear in the story that ${who === 'jason' ? 'Jason' : 'Lucia'} can own: the same items the game’s shops sell, added like any other garment. “Same garment as” means the same piece in the colours the shops sell, not the exact colour the character wears.</div>
         <div>The rest of their clothes aren’t here: the game has no shop item for them, so it takes them off when the save loads. Clothes made for another body (children, larger builds) can’t go on ${who === 'jason' ? 'Jason' : 'Lucia'} at all.</div></div>`;
   }
+  // 1.60.0 (piercings; engine items.py ONE HAIR ROW): a hairstyle or hair colour isn't added beside the one the character
+  // has (two rows stop the salon), nor a hairstyle while their looks wear hair the barber doesn't sell (players saw a
+  // ponytail and piercings come back with a row there); the Barber swaps it in the looks too
+  const WD_HAIR_ROW = {lucia: 'A hairstyle or hair colour isn’t added when Lucia already has one, nor a hairstyle while she wears hair the barber doesn’t sell: the save is left as it is for those. Use the Barber, which puts it on her looks too.',
+    jason: 'A hairstyle or hair colour isn’t added when Jason already has one, nor a hairstyle while he wears hair the barber doesn’t sell: the save is left as it is for those. Use the Barber, which puts it on his looks too.'};
   function wdSalonWarn(cat, who) {
     if (!WD_SALON.has(cat)) return '';
     const multi = cat !== 'hair' ? '' : `<div>Only one hairstyle per character is picked in one edit: a new pick replaces the earlier one.</div>
@@ -10451,6 +10465,7 @@
         <div>For Lucia’s story hairstyles, use Story hairstyles (Lucia) under Tools &amp; hair.</div>
         ${cat !== 'hair' ? '' : who === 'jason' ? '<div>A hairstyle added here only goes into Jason’s inventory: he doesn’t wear it yet. Pick it at a barber in the game to wear it.</div><div>Beards and beard colours aren’t added here: Jason always has one, and a second one stops the barber changing his beard. Use the Barber.</div>'
           : '<div>A hairstyle added here only goes into Lucia’s inventory: she doesn’t wear it yet. Pick it at a salon in the game to wear it, or use Story hairstyles (Lucia) for a story style.</div>'}
+        ${cat !== 'hair' ? '' : `<div>${esc(WD_HAIR_ROW[who === 'jason' ? 'jason' : 'lucia'])}</div>`}
         <div>${who === 'jason' ? 'If a shop has stopped working, use “Remove Jason’s hair, make-up and tattoos” under Tools &amp; hair.' : 'If a shop has stopped working, use “Remove Lucia’s hair, make-up and tattoos” under Tools &amp; hair.'}</div>
         ${cat === 'hair' ? '<div>To change the hair a character wears, use the Barber.</div>' : ''}
         <div class="row">${cat === 'hair' ? `<button type="button" class="btn small quiet" data-act="wd-sub" data-sub="barber">${ic('scissors')}Barber</button>` : ''}<button type="button" class="btn small quiet" data-act="wd-sub" data-sub="tools">${ic('wrench')}Tools &amp; hair</button></div>${multi}</div>`;

@@ -250,8 +250,11 @@ class Community(unittest.TestCase):
             self.assertTrue(want, pid)
             for x in want:
                 self.assertEqual(co.get(x[P.K_KIT]['$data'][2:]), x, (pid, x[P.K_KIT]['$data']))
-            back, _ = L.apply(out, {'experimental': True, 'lucia': {'restore': L.read(self.base)['characters']['lucia']['own']}})
-            self.assertEqual(back, self.base, pid)
+            back, blog = L.apply(out, {'experimental': True, 'lucia': {'restore': L.read(self.base)['characters']['lucia']['own']}})
+            # 1.60.0 (piercings): this base wears Chapter 2 waves beside its barber row 1b4dbfc8, so Put back gives the
+            # look records back and leaves the row out (test_piercings_160)
+            self.assertEqual(fl.Save(back).text(L.LOOKS), fl.Save(self.base).text(L.LOOKS), pid)
+            self.assertEqual((blog[0]['styleRow'], blog[0]['styleItem']), ('left', '1b4dbfc8'), pid)
 
     def test_shared_kits_take_the_working_saves_bytes(self):
         """Generated looks that share a piece with a working save (Mandy's and Sexyy Red's hands and feet, Mandy's

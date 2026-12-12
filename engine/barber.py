@@ -98,9 +98,26 @@ STORY STYLES AND THE HAIRSTYLE ROW (1.60.0, hairfix; charlooks.py THE BARBER'S H
   game taking the row out when the story gave her Chapter 2 waves. So a story or other characters' hairstyle picked
   for Lucia (here or in Story hairstyles, storyhair.py) also takes her one hairstyle row out (cut_style: items.py's
   Remove write and its checks), once every look with hair holds the style; the log says 'styleRow' 'out' and which
-  item. The colour row stays (the working saves keep theirs). Several rows, or one with rows under it, are left; the
-  log says so. Picking a barber style afterwards puts a row back, as buying one does. Not tested on a console yet.
-  Jason's story styles keep his row (no save on hand shows what the game does there).
+  item. The colour row stays (the working saves keep theirs). A row with rows under it is left; the log says so (and
+  several rows, until 1.60.0: SEVERAL HAIRSTYLE ROWS below). Picking a barber style afterwards puts a row back, as
+  buying one does. Not tested on a console yet. Jason's story styles keep his row (no save on hand shows what the game
+  does there).
+
+SEVERAL HAIRSTYLE ROWS (1.60.0, piercings; vitherenegade, Discord thread 1581357668646256793, about 1.59.x on a PS5:
+  "full face piercings during NPC swaps as well as a ponytail", and the same "during hairstyle changes to Lucia in Save
+  Garage"; the same player's earlier report was the piercings an older "Add everything" leaves, lookrepair.py SHOP
+  PIERCINGS; no save of theirs is on hand)
+  Until 1.60.0 a look with Hair and a story style left the hairstyle rows as they were when there was more than one
+  (the log said so and pointed at the Remove button), so a save with an older "Add everything" (6 hairstyle rows in
+  saves/SARC0000 (2)), or a second row the Wardrobe's Hair category added (items.py ONE HAIR ROW), kept rows naming
+  hair she doesn't wear beside the look's hair: the shape the fix above takes out, left in exactly the saves most
+  likely to show it. Every game-written save holds one row at most (items.py's 69-save count), so cut_style now takes
+  them all out together (items.py's Remove write, one edit for every row, checked the same way), but the first row
+  naming a hairstyle the look writes. The log names them ('styleItems' and a note). They have no copy to put back:
+  Put back leaves them out, and the barber sells them again. A barber style picked with several rows is still refused
+  (several_rows): which of them the game would keep isn't known. Over the 77 distinct saves on the development machine
+  (12 Dec 2026, read only), a look with Hair, a Story hairstyle and a Barber story style now leave no row beside hair
+  the barber doesn't sell in any of them; before, the one save with several rows kept all six each time.
 
 OTHER CHARACTERS' HAIR (1.57.0, Discord: "is there a hash code for the long straight NPC hair to use on Lucia?")
   Lucia's hairstyles also list storyhair.NPC_STYLES, long straight hair other characters on her body wear (source
@@ -450,6 +467,9 @@ def read(b):
                         c['rows'][kind] = ['%08x' % r['item'] for r in _rows(st, SLOT[kind])]
                 if who == 'jason':
                     c['rows']['chest'] = ['%08x' % r['item'] for r in _rows(st, CHEST_SLOT)]
+                n = piercing_rows(st)                  # 1.60.0 (piercings): the page warns past PIERCINGS_MAX
+                if n:
+                    c['piercingRows'] = n
             except fl.FeatureError as e:
                 c['rowsProblem'] = str(e)
         if who == 'jason':                             # 1.58.0: what keeps the game's barber from changing his beard
@@ -457,6 +477,22 @@ def read(b):
             looks = [x['record'] for x in c['doubled'] if x['kind'] == 'beard']
             c['beardStuck'] = {'rows': rows, 'looks': looks} if rows or looks else None
     return out
+
+
+# 1.60.0 (piercings; vitherenegade, Discord thread 1581357668646256793: full face piercings on Lucia after NPC swaps and
+# hairstyle changes): the face piercings the shop sells are main-list rows of hers (lookrepair.py SHOP PIERCINGS). The
+# game-written saves on hand hold 0 to 5; an older "Add everything", or the Piercings category's Add all, put all 28 in,
+# and every save with stray face piercings in her looks holds all 28. Players see them come on with a hair change, so
+# the Barber and the look parts (while Hair is ticked) say how many she owns past this many and point to the Remove
+# button.
+PIERCINGS_MAX = 5
+
+
+def piercing_rows(st):
+    """How many of the catalogue's face piercings (main-list rows under the wardrobe, items.py's Remove takes them) an
+    inventory state (_state) holds."""
+    return sum(1 for r in st.view['rows'] if r['list'] == 1 and r['parent_guid'] == st.wardrobe
+               and (items.ITEMS.get(r['item']) or {}).get('k') == 'piercing')
 
 
 # ---------------------------------------------------------------- the request
@@ -899,7 +935,7 @@ def _apply_picks(b, picks):
         it, notes = _write_rows(it0, invs, rows)
     # 3. (1.60.0, hairfix) a story or other characters' hairstyle for Lucia takes her barber hairstyle row out: the game
     # keeps none beside hair the barber doesn't sell (STORY STYLES AND THE HAIRSTYLE ROW)
-    cut = {}
+    cut, several = {}, {}
     for who, kind, o in picks:
         if who in STORY_CUT and kind == 'style' and not o['row']:
             it2, kept, why = cut_style(it, who, {o['wears']})
@@ -907,6 +943,8 @@ def _apply_picks(b, picks):
                 if cut_style(it2, who)[1] is not None:            # the same edit again changes nothing
                     raise fl.FeatureError('verify_failed')
                 it, cut[who] = it2, kept['item']
+                if kept.get('several'):                           # 1.60.0 (piercings): all of them came out
+                    several[who] = kept
             elif why in ('several', 'kids', 'layout'):
                 cut[who] = why
     if lt == lt0 and it == it0:
@@ -950,6 +988,9 @@ def _apply_picks(b, picks):
             if kind == 'style' and who in cut:              # her barber hairstyle row (1.60.0)
                 if HEX8.match(cut[who]):
                     log[-1]['styleRow'], log[-1]['styleItem'] = 'out', cut[who]
+                    if who in several:
+                        log[-1]['styleItems'] = several[who]['items']
+                        log[-1]['note'] = several_note(log[-1]['label'], who, several[who])
                 else:
                     log[-1]['styleRow'] = 'kept'
                     log[-1]['note'] = ROW_KEPT % (log[-1]['label'], P.NAME[who], ROW_WHY[cut[who]])
@@ -967,6 +1008,15 @@ ROW_TOKEN = re.compile(r'^(-?\d+|true|false)$')
 HEX8 = re.compile(r'^[0-9a-f]{8}$')
 STORY_CUT = ('lucia',)            # whose story styles take the hairstyle row out (Lucia's saves are the evidence)
 ROW_KEPT = '%s: the barber hairstyle row was left as it is, because %s %s.'
+# 1.60.0 (piercings): several rows come out together (cut_style), so 'several' is no longer a reason to keep them
+ROW_SEVERAL = ('%s: %d barber hairstyle rows came out of %s inventory (%s). The game keeps one at most, and none beside '
+               'hair the barber doesn\'t sell. Putting %s own look back doesn\'t return them; the barber sells them again.')
+
+
+def several_note(label, who, kept):
+    """The log note for several hairstyle rows taken out together (cut_style's copy with 'several')."""
+    her = 'her' if who == 'lucia' else 'his'
+    return ROW_SEVERAL % (label, len(kept['items']), her, ', '.join(name(x) or x for x in kept['items']), her)
 ROW_WHY = {'several': "has more than one (Tools & hair's Remove button clears them)", 'kids': 'has rows under it',
            'layout': "has one laid out differently from the game's rows, or an inventory Save Garage can't read"}
 
@@ -1022,20 +1072,48 @@ def _same_outside(t0, t1, who):
     return len(invs0) == len(invs1) and all(a == z for i, (a, z) in enumerate(zip(invs0, invs1)) if i != guns.NTH[who])
 
 
+def _several(t, who, keep):
+    """(1.60.0, piercings) The main-list positions and items of the character's hairstyle rows to take out when there are
+    several: every one, but the first naming a kept hairstyle. (None, why) when one has rows under it ('kids') or the
+    inventory can't be read ('layout')."""
+    try:
+        top, invs = guns._inventories(t)
+        st = _state(invs, who)
+    except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError):
+        return None, 'layout'
+    rows = _rows(st, STYLE_SLOT)
+    if any(st.kids.get(r['guid']) for r in rows):
+        return None, 'kids'
+    stay = next((r['guid'] for r in rows if '%08x' % r['item'] in keep), None)
+    out = [(r['pos'], '%08x' % r['item']) for r in rows if r['guid'] != stay]
+    return (out, None) if out else (None, 'same')
+
+
 def cut_style(t, who, keep=()):
     """(the inventory text without the character's hairstyle row, the copy of it) or (t, None, why): items.py's Remove
-    write, checked the same way. keep: hairstyles whose row stays (the row already names the hair the look writes)."""
+    write, checked the same way. keep: hairstyles whose row stays (the row already names the hair the look writes).
+    1.60.0 (piercings, module docstring SEVERAL HAIRSTYLE ROWS): several rows all come out (the first naming a kept
+    hairstyle stays); the copy is then {'several': True, 'item': the first taken out, 'items': all of them}, which
+    can't put them back (Put back leaves them out)."""
     copy, why = style_row(t, who)
-    if copy is None:
+    if copy is None and why == 'several':
+        cut, why = _several(t, who, keep)
+        if cut is None:
+            return t, None, why
+        pos = [p for p, _ in cut]
+        copy = {'several': True, 'item': cut[0][1], 'items': [x for _, x in cut]}
+    elif copy is None:
         return t, None, why
-    if copy['item'] in keep:
+    elif copy['item'] in keep:
         return t, None, 'same'
+    else:
+        pos = [copy['pos']]
     top, invs = guns._inventories(t)
     inv = invs[guns.NTH[who]]
-    t2 = items._remove_edit(t, guns.NTH[who], inv, [copy['pos']])
+    t2 = items._remove_edit(t, guns.NTH[who], inv, pos)
     if not _same_outside(t, t2, who):
         raise fl.FeatureError('verify_failed')
-    items._remove_verify(inv, guns._inventories(t2)[1][guns.NTH[who]], who, [copy['pos']])
+    items._remove_verify(inv, guns._inventories(t2)[1][guns.NTH[who]], who, pos)
     return t2, copy, None
 
 

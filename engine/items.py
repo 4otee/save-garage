@@ -115,6 +115,17 @@ WORN NOW (1.58.0; olireed on Discord, PS5, 1.57.0: after "add all clothes" the g
   ('worn_piece', 'leftOut'), and the save keeps the shape the game wrote. Once the character wears something else in
   the game, the same add gives it. removeclothes.py's 'wornFix' takes out such a row an earlier add wrote.
 
+ONE HAIR ROW (1.60.0, piercings; vitherenegade on Discord: full face piercings and a ponytail on Lucia after hairstyle
+  changes in Save Garage and NPC swaps)
+  A hairstyle picked in the Wardrobe's Hair category or by item code went in as a second row beside the one the
+  character has, and her looks kept the hair they had, so the save held a row naming hair she doesn't wear (the shape
+  barber.py STORY STYLES AND THE HAIRSTYLE ROW takes out: players saw the ponytail and piercings come back with it) and
+  two rows (the state that sticks the barber). So the Wardrobe's adds (worn_guard) leave a hairstyle or hair colour
+  out ('barber_slot', 'hairLeft') when the character holds a row at that slot or the same edit adds one, and a
+  hairstyle also when no row is held and the character's looks wear other hair (a story style, another character's
+  hair: the game keeps no row beside it). The Barber swaps the row and the hair in every look instead.
+  A hairstyle the looks wear, added where no row is, still goes in (the game's own shape). Not tested on a console.
+
 ONE BEARD ROW (1.58.0; olireed again: after adding a beard to Jason, the beard couldn't be changed in the game)
   Every game-written save holds exactly one row at each barber slot (SHOP_SLOTS below); more than one is the state that
   sticks the barber (players' PS5 reports, fixed by the Remove button). A beard or beard colour picked in the Hair
@@ -203,6 +214,9 @@ PHONE_KINDS = ('phone_case', 'phone_tint', 'phone_wallpaper', 'phone_ringtone')
 ORDER = {'weapon': 0, 'weapon_kit': 1, 'attachment': 2, 'camo': 2, 'finish': 2}
 # Jason's facial hair, its colour and his chest hair: the barber's slots where he holds one row each (ONE BEARD ROW)
 BEARD_SLOTS = frozenset({0x1eeeb258, 0x104ddb0a, 0xda736954})
+# 1.60.0 (piercings): the hairstyle and hair colour slots, where each character holds one row (ONE HAIR ROW)
+HAIR_STYLE_SLOT, HAIR_COLOUR_SLOT = 0x68146fbf, 0xc428c925
+HAIR_SLOTS = frozenset({HAIR_STYLE_SLOT, HAIR_COLOUR_SLOT})
 
 
 def _h(x):
@@ -490,6 +504,8 @@ class _Plan:
         self.worn = frozenset()                                  # garments the outfit the character has on holds (WORN NOW)
         self.worn_left = []                                      # garments left out for that (WORN NOW)
         self.beard_left = []                                     # facial hair items left out (ONE BEARD ROW)
+        self.styles = None                                       # the hairstyles the looks wear (Wardrobe adds only)
+        self.hair_left = []                                      # hairstyles and hair colours left out (ONE HAIR ROW)
 
     def add(self, li, item, slot, parent, qty=1, eq=False, extra=None):
         self.rows.append({'list': li, 'item': item, 'slot': slot, 'parent': parent, 'qty': qty, 'eq': eq, 'extra': extra or {}})
@@ -601,6 +617,11 @@ class _Plan:
                 slot in self.held_slots() or any(r['list'] == 1 and r['slot'] == slot for r in self.rows)):
             self.beard_left.append(x)                            # ONE BEARD ROW: never a second row at a barber slot of his
             return 'barber_slot'
+        if self.styles is not None and c['l'] == 1 and slot in HAIR_SLOTS and (
+                slot in self.held_slots() or any(r['list'] == 1 and r['slot'] == slot for r in self.rows)
+                or (slot == HAIR_STYLE_SLOT and self.styles and '%08x' % x not in self.styles)):
+            self.hair_left.append(x)                             # ONE HAIR ROW: the Barber swaps it instead
+            return 'barber_slot'
         parent = st.phone if c['k'] in PHONE_KINDS else st.wardrobe
         if parent is None:
             raise fl.FeatureError('items_layout')
@@ -634,9 +655,39 @@ def worn_kits(b):
     return out
 
 
-def _plans(t, entries, strict=True, worn=None):
+HAIR_LEFT = {'lucia': 'Hair left out (Lucia), pick it in the Barber, which puts it on her looks too: %s',
+             'jason': 'Hair left out (Jason), pick it in the Barber, which puts it on his looks too: %s'}
+
+
+def _hair_rows(entries):
+    """Whether an add holds a catalogue item at a hairstyle or hair colour slot (ONE HAIR ROW)."""
+    return any(ITEMS[x]['l'] == 1 and _h(ITEMS[x]['s']) in HAIR_SLOTS for _, x, _ in entries if x in ITEMS)
+
+
+def look_styles(b):
+    """{who: the hairstyle kits (8 hex) the character's looks wear} (ONE HAIR ROW): charlooks.look_styles' test over
+    every record that holds a head; an empty set where the looks can't be read."""
+    import charlooks as L
+    import charlooksdata as C
+    import storyhair as SH
+    try:
+        t = fl.Save(b).text(L.LOOKS)
+    except Exception:
+        return {}
+    out = {}
+    for who in NTH:
+        try:
+            out[who] = {k for _, _, kits in L.records(t, who) for k, _ in (kits or [])
+                        if (L.ROLES.get(k) or C.OWN[who].get(k)) == 'hair' or SH.is_style(int(k, 16))}
+        except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError):
+            out[who] = set()
+    return out
+
+
+def _plans(t, entries, strict=True, worn=None, styles=None):
     """{who: _Plan} and, per entry, what happens to it: 'add', 'has' or a refusal code (raised when strict). worn: {who:
-    the kits of the outfit the character has on} (WORN NOW), or None to add those garments too."""
+    the kits of the outfit the character has on} (WORN NOW), or None to add those garments too. styles: {who: the
+    hairstyles the character's looks wear} (ONE HAIR ROW), or None to add hair rows as before."""
     _, invs = guns._inventories(t)
     order = sorted(range(len(entries)), key=lambda i: (ORDER.get(ITEMS[entries[i][1]]['k'], 3), i))
     plans, results = {}, {}
@@ -646,6 +697,8 @@ def _plans(t, entries, strict=True, worn=None):
             plans[who] = _Plan(who, _State(invs[NTH[who]], who))
             if worn:
                 plans[who].worn = worn.get(who) or frozenset()
+            if styles is not None:
+                plans[who].styles = frozenset(styles.get(who) or ())
         p = plans[who]
         try:
             r = p.entry(item, gun)
@@ -835,7 +888,8 @@ def apply(b, choice, worn_guard=False):
     s = fl.Save(b)
     t = s.text(SEC)
     top, invs = guns._inventories(t)
-    plans, _ = _plans(t, entries, worn=worn_kits(b) if worn_guard else None)
+    plans, _ = _plans(t, entries, worn=worn_kits(b) if worn_guard else None,
+                      styles=look_styles(b) if worn_guard and _hair_rows(entries) else None)
     left_log = _left_out_log(plans)                              # parts with no standard kit to go under: noted, not written
     plans = {w: p for w, p in plans.items() if p.rows}
     if not plans:
@@ -1079,6 +1133,10 @@ def _left_out_log(plans):
                         % (NAME[who], 'she' if who == 'lucia' else 'he', ', '.join(_item_name(x) for x in p.worn_left)),
                         'from': '', 'to': len(p.worn_left), 'character': who, 'step': 'worn_piece',
                         'leftOut': len(p.worn_left), 'items': ['%08x' % x for x in p.worn_left]})
+        if p.hair_left:                                         # ONE HAIR ROW
+            out.append({'what': 'items', 'label': HAIR_LEFT[who] % ', '.join(_item_name(x) for x in p.hair_left),
+                        'from': '', 'to': len(p.hair_left), 'character': who, 'step': 'barber_slot',
+                        'leftOut': len(p.hair_left), 'items': ['%08x' % x for x in p.hair_left]})
         if p.beard_left:
             out.append({'what': 'items', 'label': 'Facial hair left out (%s), he has one already, pick it in the Barber: %s'
                         % (NAME[who], ', '.join(_item_name(x) for x in p.beard_left)),

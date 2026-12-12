@@ -9863,5 +9863,20 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "你儲存的修改還沒有傳回 PS5。",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "已經刪除了 PS5 上的 GTA VI 存檔？不要下載：PS5 上已經沒有存檔可給了。請在「傳回」步驟傳回你的修改。",
 "Go to Send back": "前往「傳回」",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "你儲存的修改還沒有傳回 PS5。如果你已經刪除了 PS5 上的 GTA VI 存檔，請不要下載：請在「傳回」步驟傳回你的修改。仍要下載嗎？"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "你儲存的修改還沒有傳回 PS5。如果你已經刪除了 PS5 上的 GTA VI 存檔，請不要下載：請在「傳回」步驟傳回你的修改。仍要下載嗎？",
+"Lucia owns {0} face piercings from the shop, more than a player buys: an older Add everything put them in.": "Lucia 擁有 {0} 個商店的臉部穿孔，比玩家通常購買的多：這是舊版「全部新增」放進去的。",
+"Players saw them all come on her face after a hair change.": "玩家看到在更換髮型後，這些穿孔全部出現在她臉上。",
+"Take them out first with “Remove Lucia’s hair, make-up and tattoos” under Tools & hair.": "請先用「工具與髮型」中的「移除 Lucia 的髮型、妝容和紋身」把它們移除。",
+"A hairstyle or hair colour isn’t added when Lucia already has one, nor a hairstyle while she wears hair the barber doesn’t sell: the save is left as it is for those.": "當 Lucia 已經有一個時，不會新增髮型或髮色；當她的頭髮是理髮店不賣的髮型時，也不會新增髮型：這些情況下存檔保持不變。",
+"Use the Barber, which puts it on her looks too.": "請使用理髮店，它也會把髮型用到她的外觀上。",
+"A hairstyle or hair colour isn’t added when Jason already has one, nor a hairstyle while he wears hair the barber doesn’t sell: the save is left as it is for those.": "當 Jason 已經有一個時，不會新增髮型或髮色；當他的頭髮是理髮店不賣的髮型時，也不會新增髮型：這些情況下存檔保持不變。",
+"Use the Barber, which puts it on his looks too.": "請使用理髮店，它也會把髮型用到他的外觀上。",
+"Hair left out (Lucia), pick it in the Barber, which puts it on her looks too: {0}": "未新增的頭髮（Lucia），請在理髮店選擇，它也會用到她的外觀上：{0}",
+"Hair left out (Jason), pick it in the Barber, which puts it on his looks too: {0}": "未新增的頭髮（Jason），請在理髮店選擇，它也會用到他的外觀上：{0}",
+"{0} barber hairstyle rows came out of her inventory ({1}).": "已從她的庫存中移除 {0} 行理髮店髮型（{1}）。",
+"{0} barber hairstyle rows came out of his inventory ({1}).": "已從他的庫存中移除 {0} 行理髮店髮型（{1}）。",
+"The game keeps one at most, and none beside hair the barber doesn't sell.": "遊戲最多保留一行，在理髮店不賣的頭髮旁邊則一行都不保留。",
+"Putting her own look back doesn't return them; the barber sells them again.": "恢復她原來的外觀不會把它們放回；理髮店會再次出售。",
+"Putting his own look back doesn't return them; the barber sells them again.": "恢復他原來的外觀不會把它們放回；理髮店會再次出售。",
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}：理髮店髮型行（{1}）沒有放回，因為 {2} 外觀的保存副本中的頭髮是理髮店不賣的，遊戲不會在它旁邊保留行（玩家看到有這樣一行時，馬尾和穿孔會回來）。"
 }
