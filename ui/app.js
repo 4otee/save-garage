@@ -9841,6 +9841,48 @@
   // holds; the pick is d.charLooks[who].shape = {layer: kit, or '' to take the save's kit out}, with a look or alone.
   // A slider nobody touched leaves that control as it is.
   const clAmt = a => (a > 0 ? '+' : '') + a.toFixed(1);
+  // 1.60.0 (slidehelp, Discord aevyre_ "explain what each slider affects"): what each named slider changes in the game
+  // and what its ends mean, from its name and its amounts in bodysliders.json (Weight −1.0 to +1.0, Muscle 0 to 1.0,
+  // Butt: shape 0.1 to 1.0, Thigh: upper width 0 to 1.0). The game doesn't name the "Other: control ..." ones, so they
+  // get CL_SL_CONTROL, no guessed effect. Shown under each row (wider screens), and as the label's and the slider's
+  // title and the slider's aria-describedby everywhere.
+  const CL_SL_HELP = {
+    'Butt: shape': 'Changes the shape of the butt, from a light change (0.1) to the strongest (1.0).',
+    'Chest: height': 'Sets the chest lower (−1.0) or higher (+1.0) on the body.',
+    'Chest: lift': 'Makes the chest sag more (−1.0) or sit more lifted (+1.0).',
+    'Chest: volume': 'Makes the chest smaller (−1.0) or bigger (+1.0).',
+    'Hip: height': 'Sets the hips lower (−1.0) or higher (+1.0) on the body.',
+    'Muscle: back': '0 is the base look, 1.0 the most muscle on the back.',
+    'Muscle: belly': '0 is the base look, 1.0 the most muscle on the stomach (abs).',
+    'Muscle: biceps': '0 is the base look, 1.0 the most muscle on the front of the upper arms (biceps).',
+    'Muscle: butt': '0 is the base look, 1.0 the most muscle on the butt.',
+    'Muscle: calf': '0 is the base look, 1.0 the most muscle on the calves.',
+    'Muscle: chest': '0 is the base look, 1.0 the most muscle on the chest.',
+    'Muscle: forearm': '0 is the base look, 1.0 the most muscle on the forearms.',
+    'Muscle: hip': '0 is the base look, 1.0 the most muscle around the hips.',
+    'Muscle: neck': '0 is the base look, 1.0 the most muscle on the neck.',
+    'Muscle: obliques': '0 is the base look, 1.0 the most muscle on the sides of the waist (obliques).',
+    'Muscle: shoulder': '0 is the base look, 1.0 the most muscle on the shoulders.',
+    'Muscle: thigh': '0 is the base look, 1.0 the most muscle on the thighs.',
+    'Muscle: triceps': '0 is the base look, 1.0 the most muscle on the back of the upper arms (triceps).',
+    'Muscle: upper arm': '0 is the base look, 1.0 the most muscle on the upper arms.',
+    'Thigh: upper width': 'Widens the tops of the thighs, from the base look (0) to the widest (1.0).',
+    'Weight: back': 'Makes the back thinner (−1.0) or fuller (+1.0).',
+    'Weight: belly': 'Makes the stomach slimmer (−1.0) or rounder (+1.0).',
+    'Weight: butt': 'Makes the butt smaller (−1.0) or fuller (+1.0).',
+    'Weight: calf': 'Makes the calves thinner (−1.0) or thicker (+1.0).',
+    'Weight: chest': 'Makes the chest thinner (−1.0) or fuller (+1.0).',
+    'Weight: forearm': 'Makes the forearms thinner (−1.0) or thicker (+1.0).',
+    'Weight: hip': 'Makes the hips narrower (−1.0) or fuller (+1.0).',
+    'Weight: neck': 'Makes the neck thinner (−1.0) or thicker (+1.0).',
+    'Weight: obliques': 'Makes the sides of the waist slimmer (−1.0) or fuller (+1.0).',
+    'Weight: shoulder': 'Makes the shoulders thinner (−1.0) or fuller (+1.0).',
+    'Weight: thigh': 'Makes the thighs thinner (−1.0) or thicker (+1.0).',
+    'Weight: upper arm': 'Makes the upper arms thinner (−1.0) or thicker (+1.0).',
+  };
+  const CL_SL_CONTROL = 'A body control the game doesn’t name; try small steps and check in game.';
+  const CL_SL_SCALE = '0 leaves that part as the body already is; minus makes it smaller or thinner, plus bigger or fuller; Muscle goes from 0 to 1.0.';
+  const clSlHelp = x => Object.hasOwn(CL_SL_HELP, x.name) ? CL_SL_HELP[x.name] : /: control [0-9a-f]{8}$/.test(x.name) ? CL_SL_CONTROL : '';
   const CL_SL_STATUS = 'Experimental, tested on PS5 by players';
   const CL_SL_TESTED = 'Tested on a PS5 by players: the body changed in the game with no problems. Not tested on an Xbox yet. Keep a backup of your save.';
   // A body code: 'SGBODY1-' and the kit of every set slider (8 hex digits each, joined by '.'), in the table's order.
@@ -9882,10 +9924,12 @@
       grp = g;
       const val = i >= 0 ? clAmt(x.opts[i][0]) : staged ? T('taken out') : '·', note = staged ? '' : i >= 0 ? T('in the save') : '';
       const nm = /^control [0-9a-f]{8}$/.test(part || '') ? `${esc(T('Control'))} ${esc(part.slice(8))}` : esc(tp || tg);   // a control the game doesn't name: its code
-      return `${head}<div class="cl-sl${staged ? ' is-on' : ''}"><label for="cl-sl-${who}-${x.id}" data-no-i18n>${nm}</label>
-        <input type="range" id="cl-sl-${who}-${x.id}" min="0" max="${x.opts.length - 1}" step="1" value="${i >= 0 ? i : zero}" data-cl-slider="${x.id}" data-who="${who}" ${on ? '' : 'disabled'}>
+      const en = clSlHelp(x), help = en ? esc(T(en)) : '', hid = `cl-sl-d-${who}-${x.id}`;   // what it changes (slidehelp)
+      return `${head}<div class="cl-sl${staged ? ' is-on' : ''}"><label for="cl-sl-${who}-${x.id}" data-no-i18n${help ? ` title="${help}"` : ''}>${nm}</label>
+        <input type="range" id="cl-sl-${who}-${x.id}" min="0" max="${x.opts.length - 1}" step="1" value="${i >= 0 ? i : zero}" data-cl-slider="${x.id}" data-who="${who}"${help ? ` aria-describedby="${hid}" title="${help}" data-no-i18n` : ''} ${on ? '' : 'disabled'}>
         <output class="cl-sl-v" data-no-i18n>${esc(val)}</output><span class="cl-sl-n">${esc(note)}</span>
-        <button type="button" class="btn small quiet cl-sl-x" data-act="cl-sl-x" data-who="${who}" data-layer="${x.id}" ${on && (staged || i >= 0) ? '' : 'disabled'} aria-label="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}" title="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}">${ic('x')}</button></div>`;
+        <button type="button" class="btn small quiet cl-sl-x" data-act="cl-sl-x" data-who="${who}" data-layer="${x.id}" ${on && (staged || i >= 0) ? '' : 'disabled'} aria-label="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}" title="${esc(T(staged ? 'Undo this slider' : 'Take this out of the save'))}">${ic('x')}</button>${help ? `
+        <p class="cl-sl-d" id="${hid}" data-no-i18n>${help}</p>` : ''}</div>`;
     }).join('');
     const state = n ? `<span class="of-srow-state is-on">${esc(T(`${nf.format(n)} ${n === 1 ? 'slider' : 'sliders'} set. Written when you save.`))}</span><button type="button" class="btn small quiet" data-act="cl-sl-clear" data-who="${who}">${esc('Undo all sliders')}</button>` : '';
     const wipe = open && Object.keys(has).length ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : '';
@@ -9896,7 +9940,7 @@
       <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${wipe}</div>
       ${open ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
-      ${open ? `<div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
+      ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p><div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
   }
   function onCharLooksSlider(el, done) {
     const s = slotOf(S.slot), who = el.dataset.who, R = s && S.items[s.file]?.charLooks, x = (R?.sliders || []).find(y => y.id === el.dataset.clSlider), o = x?.opts[+el.value];
