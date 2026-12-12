@@ -3278,6 +3278,64 @@ def draft_store():
     return drafts.Store(DATA / 'drafts')
 
 
+def build_preset_store():
+    """The Garage's build presets (buildpreset.py, 1.60.0), kept in the data folder, never in a save."""
+    import buildpreset
+    return buildpreset.Store(DATA)
+
+
+def build_presets_list():
+    """GET /api/garage/buildpresets: {presets (newest first), kinds, experimental, tested, note}."""
+    import buildpreset
+    return {'presets': build_preset_store().all(), 'kinds': list(buildpreset.KINDS), 'experimental': True,
+            'tested': False, 'note': buildpreset.NOTE}
+
+
+def build_presets_post(path, body):
+    """BUILD PRESETS (buildpreset.py, 1.60.0). /api/garage/buildpresets: {"action": "save", "file", "key", "name",
+    "pending"} keeps a new preset taken from a car of that save; {"action": "delete" | "rename", "id", "name"}. Answers
+    build_presets_list() (with "saved" and "left" after a save). /api/garage/buildpreset-preview: {"file", "id" (a kept
+    preset), "keys", "kinds"}: buildpreset.plan with its trial run on the save (nothing written). A refusal is
+    {"refused": code, "detail"}, as the share codes have it."""
+    import buildpreset
+    import featurelib as _fl
+    if not isinstance(body, dict):
+        raise Fail('bad_request')
+    store = build_preset_store()
+    try:
+        if path == '/api/garage/buildpreset-preview':
+            slot = slot_by_file(body.get('file') or '') if STATE['session'] else None
+            if not slot:
+                raise Fail('bad_slot')
+            p = store.get(body.get('id'))
+            if p is None:
+                raise _fl.FeatureError('preset_gone')
+            return buildpreset.plan(slot_bytes(slot), p, body.get('keys'), body.get('kinds'))
+        act = body.get('action')
+        if act == 'save':
+            slot = slot_by_file(body.get('file') or '') if STATE['session'] else None
+            if not slot:
+                raise Fail('bad_slot')
+            got = buildpreset.take(slot_bytes(slot), body.get('key'), body.get('name'), body.get('pending'))
+            try:
+                store.put(got['preset'])
+            except OSError as e:                 # the data folder can't be written
+                raise _fl.FeatureError('preset_not_kept', repr(e)[:200])
+            return dict(build_presets_list(), saved=got['preset'], left=got['left'])
+        if act in ('delete', 'rename'):
+            pid = body.get('id')
+            if not isinstance(pid, str) or not buildpreset.ID.fullmatch(pid):
+                raise _fl.FeatureError('bad_request')
+            try:
+                store.drop(pid) if act == 'delete' else store.rename(pid, body.get('name'))
+            except OSError as e:
+                raise _fl.FeatureError('preset_not_kept', repr(e)[:200])
+            return build_presets_list()
+        raise _fl.FeatureError('bad_request')
+    except _fl.FeatureError as e:
+        return {'refused': str(e), 'detail': getattr(e, 'detail', None)}
+
+
 _NOTE_STORES = {}
 
 
@@ -9018,6 +9076,11 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, garage.mod_catalogue(models))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+        if path == '/api/garage/buildpresets':         # BUILD PRESETS (buildpreset.py, 1.60.0): the presets kept on this computer
+            try:
+                return self._send(200, build_presets_list())
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
         if path == '/api/garage/partswap':             # the Mod shop's parts from other cars for a model (static data;
             try:                                       # garage.py PARTS FROM OTHER CARS, EXPERIMENTAL)
                 import garage
@@ -9272,7 +9335,8 @@ class H(BaseHTTPRequestHandler):
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network',
                                 '/api/restore', '/api/update/check', '/api/update/settings', '/api/update/restart', '/api/update/install',
                                 '/api/outfit-editor/check', '/api/outfit-editor/import', '/api/garage/share',
-                                '/api/garage/import', '/api/garage/remove-preview') and not xbox_multi:
+                                '/api/garage/import', '/api/garage/remove-preview', '/api/garage/buildpresets',
+                                '/api/garage/buildpreset-preview') and not xbox_multi:
                     raise Fail('selection_changed')
                 if (xbox_multi or path in ('/api/patch', '/api/restore')) and body.get('selectionId') != STATE['selectionId']:
                     raise Fail('selection_changed')
@@ -9464,6 +9528,8 @@ class H(BaseHTTPRequestHandler):
                         not all(isinstance(x, str) and len(x) <= 10 for x in pids):
                     raise Fail('bad_request')
                 return self._send(200, garage.unown_preview(slot_bytes(slot), pids))
+            if path in ('/api/garage/buildpresets', '/api/garage/buildpreset-preview'):   # BUILD PRESETS (buildpreset.py, 1.60.0)
+                return self._send(200, build_presets_post(path, body))
             if path in ('/api/garage/share', '/api/garage/import'):   # vehicle share codes and files (vehicleshare.py): nothing written
                 import vehicleshare
                 import featurelib as _fl

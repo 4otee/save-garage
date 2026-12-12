@@ -14071,6 +14071,7 @@
         <p id="ga-plate-help">Select Change this car to change a parked car’s plate or add Turbo, Transmission and Nitrous, tested on a PS5. A plate takes up to 3 letters or numbers on each side of the state emblem. New body parts and liveries are in the Car Editor Studio.</p></div>
       <p class="note">${esc(T(GA_TAG_NOTE))}</p>
       ${gaBulkPlates(s)}
+      ${gaBuildPresets(s)}
       <div class="ga-mine-bar">
         <span class="search ga-mine-search">${ic('search')}<input type="search" id="ga-mine-q" placeholder="Search your vehicles, plates or garages" aria-label="Search your vehicles" value="${esc(S.ga.mineQ || '')}" data-ga-mine-q><kbd class="kbd" data-no-i18n aria-hidden="true">/</kbd></span>
         <h4 class="ga3-h" id="ga3-gpick-h"><span class="ga3-h-n" aria-hidden="true">1</span>Pick a garage</h4>
@@ -14521,6 +14522,177 @@
     else if (el.matches?.('[data-gb-sel]')) { B[el.dataset.gbSel] = el.value; B.done = 0; gbRefocus(`[data-gb-sel="${el.dataset.gbSel}"]`); }
   });
   document.addEventListener('toggle', e => { if (e.target.matches?.('[data-gb-d]')) GB().open = e.target.open; }, true);
+  // BUILD PRESETS (1.60.0; Discord 1581147991668953200, "save a build and put it on several cars"; engine/buildpreset.py):
+  // one car's paint finish and Mod shop parts kept under a name in Save Garage's data folder (never in the save), then
+  // put on the cars ticked here. The engine plans each car (only what fits its model: colours and tints wherever the
+  // model has the slot, a part only where the model has that slot and that part) and tries the edit on the save; the
+  // preview lists per car what applies, what it has already and what is skipped, and why. Apply stages the result as
+  // each car's own Mod shop picks and paint finish (g.mods, g.finish), as the bulk plate tool does: nothing is written
+  // until the save is saved, and Undo puts every car's picks back. EXPERIMENTAL: bulk mod writes aren't tested on a PS5.
+  const BPS = () => (S.ga.bp ||= {list: null, wait: false, open: false, from: '', name: '', pick: '', kinds: {colour: true, tint: true, wheels: true, part: true},
+    on: {}, cls: '', plan: null, busy: false, err: '', saved: null, undo: null, done: 0});
+  const BP_KINDS = [['colour', 'Paint and colours'], ['tint', 'Tints'], ['wheels', 'Wheels'], ['part', 'Parts']];
+  const BP_NOTE = 'Applying a preset to many cars at once isn’t tested on a PS5. Parts and the paint finish go through the Mod shop, so this needs Experimental on. Keep a backup of your save.';
+  const BP_WHY = {
+    stale_item: 'This car isn’t in the save any more.',
+    not_parked: 'Its parts can only be changed while it is parked in one of your garage spots.',
+    no_record: 'It has no car record yet, so the save holds no parts for it.',
+    shared: 'Another car shares its record, so Save Garage leaves it alone.',
+    record_shared: 'Another car shares its record, so Save Garage leaves it alone.',
+    layout: 'Its record isn’t laid out the way the game writes one.',
+    street_record: 'Its record isn’t laid out the way the game writes one.',
+    no_slots: 'Save Garage has no Mod shop parts for this model.',
+    paint_layout: 'Its paint isn’t stored the way a paint finish needs.',
+    paint_pns: 'It has a Pay ’n’ Spray respray, and how the game takes a paint finish over one isn’t known.',
+    no_slot: 'This model has no such slot in the Mod shop.',
+    not_offered: 'This model doesn’t have this part.',
+    other_model: 'A part of another model.',
+    locked: 'The save holds this slot twice, so it is left alone.',
+    refused: 'Save Garage’s checks refused this change on this car.'};
+  const BP_ERR = {preset_read_only: 'Neither the parts nor the paint of this car can be changed here, so there is nothing to save.',
+    preset_empty: 'This car has no parts or paint finish to save.', preset_gone: 'This preset isn’t kept any more. Pick another one.',
+    preset_not_kept: 'Save Garage couldn’t write its data folder, so the preset wasn’t kept.'};
+  const bpWhy = x => `${T(BP_WHY[x.why] || BP_WHY.refused)}${x.detail ? ` (${x.detail})` : ''}`;
+  const bpPart = x => x.name || x.part;
+  function bpLoad(force) {
+    const P = BPS();
+    if ((P.list && !force) || P.wait) return;
+    P.wait = true;
+    api('/api/garage/buildpresets').then(r => { P.list = r?.presets || []; }).catch(() => { P.list = P.list || []; })
+      .finally(() => { P.wait = false; gaRender(); });
+  }
+  const bpCount = p => {
+    const n = {colour: p.finish ? 1 : 0, tint: 0, wheels: 0, part: 0};
+    for (const sl of Object.keys(p.parts || {})) n[/^respray_/.test(sl) ? 'colour' : /^light_tint_/.test(sl) ? 'tint' : ['rims', 'wheel_rim_size', 'tyres_sidewall_sticker'].includes(sl) ? 'wheels' : 'part']++;
+    return BP_KINDS.filter(([k]) => n[k]).map(([k, label]) => `${T(label)} ${nf.format(n[k])}`).join(' · ');
+  };
+  function bpCarRow(c) {
+    const head = `<span data-no-i18n>${esc(c.label || c.key)}</span>: ${esc(T('{0} to apply, {1} already on, {2} skipped').replace('{0}', nf.format(c.applied.length)).replace('{1}', nf.format(c.already.length)).replace('{2}', nf.format(c.skipped.length)))}`;
+    const li = (x, tail) => `<li><span>${esc(T(x.label))}</span>: <span data-no-i18n>${esc(bpPart(x))}</span>${x.as ? ` <span>${esc(T('as this model’s own'))}</span> <span data-no-i18n>${esc(x.asName || x.as)}</span>` : ''}${tail}</li>`;
+    const ap = c.applied.length ? `<p class="ge-fine">${esc(T('Applies'))}</p><ul class="ga-bulk-skip">${c.applied.map(x => li(x, '')).join('')}</ul>` : '';
+    const sk = c.skipped.length ? `<p class="ge-fine">${esc(T('Skipped'))}</p><ul class="ga-bulk-skip">${c.skipped.map(x => li(x, `: ${esc(bpWhy(x))}`)).join('')}</ul>` : '';
+    const al = c.already.length ? `<p class="ge-fine">${esc(T('Already on this car'))}: <span data-no-i18n>${esc(c.already.map(bpPart).join(', '))}</span></p>` : '';
+    return `<li><details class="ga-bulk-skipd"><summary>${head}</summary>${c.why ? `<p class="ge-fine">${esc(T(BP_WHY[c.why] || BP_WHY.layout))}</p>` : ''}${ap}${sk}${al}</details></li>`;
+  }
+  function gaBuildPresets(s) {
+    const file = s.file, G = S.garage[file], P = BPS();
+    if (!G?.vehicles?.length) return '';
+    if (P.open) bpLoad(false);
+    const exp = gaExpOn(file), list = P.list || [], pick = list.find(p => p.id === P.pick) || null;
+    const from = (G.vehicles || []).filter(v => v.key && (v.modEdit || v.paintFinish?.edit));
+    const X = gaIndex(G), nm = v => X.byId.get(v.model)?.label || v.label || v.model;
+    const cars = gbCars(file), classes = [...new Set(cars.map(c => c.cls).filter(Boolean))].sort();
+    const shown = cars.filter(c => !P.cls || c.cls === P.cls), ticked = cars.filter(c => P.on[c.v.key]);
+    const kinds = BP_KINDS.filter(([k]) => P.kinds[k]).map(([k]) => k);
+    const plan = P.plan, doing = plan ? plan.counts.cars : 0;
+    const saved = P.saved ? `<p role="status"><span class="ga-flag new">${esc(`${T('Preset saved')}: ${P.saved.name}`)}</span></p>${P.saved.left?.length ? `<p class="ge-fine">${esc(T('Left out of the preset'))}: <span data-no-i18n>${esc(P.saved.left.map(x => `${x.label} ${bpPart(x)}`).join(', '))}</span></p>` : ''}` : '';
+    const presets = list.length ? `<ul class="ga-bulk-cars bp-list">${list.map(p => `<li><label><input type="radio" name="bp-pick" data-bp-pick="${esc(p.id)}"${p.id === P.pick ? ' checked' : ''}><span><span data-no-i18n>${esc(p.name)}</span> <small class="ge-fine"><span data-no-i18n>${esc(p.label || p.model)}</span> · <span>${esc(bpCount(p))}</span></small></span></label>
+        <button type="button" class="btn small quiet" data-bp="del" data-id="${esc(p.id)}" aria-label="${esc(T('Delete'))}" title="${esc(T('Delete'))}">${ic('trash')}</button></li>`).join('')}</ul>`
+      : `<p class="ge-fine">${esc(T(P.list ? 'No build presets yet. Save one from a car above.' : 'Loading…'))}</p>`;
+    const result = plan ? `<p class="ge-fine" role="status">${esc(T('{0} of {1} cars change').replace('{0}', nf.format(doing)).replace('{1}', nf.format(plan.cars.length)))}</p><ul class="ga-bulk-skip bp-plan">${plan.cars.map(bpCarRow).join('')}</ul>` : '';
+    return `<details class="ga-bulk-d" data-bp-d${P.open ? ' open' : ''}><summary>${ic('copy')}<span>Build presets</span></summary>
+      <div class="ga-bulk">
+        <p class="ge-fine">${esc(T('Save a car’s paint finish, colours, tints, wheels and parts as a build preset, then apply it to several cars at once. Each car gets only what fits its model, and the preview says what is skipped and why. Presets are kept on this computer, never in your save.'))}</p>
+        <p class="ge-fine">${riskTag('experimental')} ${esc(T(BP_NOTE))}</p>
+        <h5 class="ge-pl-h">${esc(T('Save as build preset'))}</h5>
+        <div class="ga-bulk-bar"><label class="ga-sel"><span>From car</span><select data-bp-sel="from"><option value="">${esc(T('Pick a car'))}</option>${from.map(v => `<option value="${esc(v.key)}"${v.key === P.from ? ' selected' : ''} data-no-i18n>${esc(nm(v) + (v.plate ? ' · ' + v.plate : ''))}</option>`).join('')}</select></label>
+          <label class="ga-sel"><span>Preset name</span><input type="text" class="in" data-bp-name value="${esc(P.name)}" maxlength="40" autocomplete="off" spellcheck="false"></label>
+          <button type="button" class="btn small primary" data-bp="save"${P.from && P.name.trim() && !P.busy ? '' : ' disabled'}>${ic('plus')}${esc(T('Save as build preset'))}</button></div>
+        ${saved}
+        <h5 class="ge-pl-h">${esc(T('Apply a preset to several cars'))}</h5>
+        ${presets}
+        <fieldset class="ga-bulk-bar"><legend class="ge-fine">${esc(T('What to apply'))}</legend>${BP_KINDS.map(([k, label]) => `<label><input type="checkbox" data-bp-kind="${k}"${P.kinds[k] ? ' checked' : ''}> <span>${esc(T(label))}</span></label>`).join('')}</fieldset>
+        <div class="ga-bulk-bar"><label class="ga-sel"><span>Class</span><select data-bp-sel="cls"><option value="">${esc(T('All classes'))}</option>${classes.map(c => `<option value="${esc(c)}"${c === P.cls ? ' selected' : ''}>${esc(T(c))}</option>`).join('')}</select></label>
+          <button type="button" class="btn small quiet" data-bp="all">${esc(T('Select all'))}</button><button type="button" class="btn small quiet" data-bp="none">${esc(T('Select none'))}</button>
+          <span class="ge-fine">${esc(T('{0} of {1} cars ticked').replace('{0}', nf.format(ticked.length)).replace('{1}', nf.format(cars.length)))}</span></div>
+        <ul class="ga-bulk-cars">${shown.map(c => `<li><label><input type="checkbox" data-bp-car="${esc(c.v.key)}"${P.on[c.v.key] ? ' checked' : ''}><span data-no-i18n>${esc(c.m?.label || c.v.label || c.v.model)}</span>${c.v.plate ? ` <span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(c.v.plate)}</span>` : ''}</label></li>`).join('')}</ul>
+        <div class="ga-bulk-bar"><button type="button" class="btn small" data-bp="preview"${pick && ticked.length && kinds.length && !P.busy ? '' : ' disabled'}>${ic(P.busy ? 'spinner' : 'eye')}${esc(T('Preview'))}</button>
+          <button type="button" class="btn small primary" data-bp="apply"${plan && doing && exp && !P.busy ? '' : ' disabled'}>${ic('check')}${esc(doing === 1 ? T('Apply to 1 car') : T('Apply to {0} cars').replace('{0}', nf.format(doing)))}</button>
+          ${P.undo ? `<button type="button" class="btn small quiet" data-bp="undo">${ic('restore')}${esc(T('Undo'))}</button>` : ''}
+          ${P.done ? `<span class="ga-flag new" role="status">${esc((P.done === 1 ? T('Changed on 1 car') : T('Changed on {0} cars').replace('{0}', nf.format(P.done))) + '. ' + T('Not saved yet.'))}</span>` : ''}</div>
+        ${exp ? '' : `<p class="ge-fine">${esc(T('Turn on Experimental at the top of the Garage tab to apply a build preset.'))}</p>`}
+        ${P.err ? `<p class="callout warn" role="alert">${esc(T(BP_ERR[P.err] || 'Save Garage’s checks refused this change on this car.'))}${BP_ERR[P.err] ? '' : ` <span data-no-i18n>(${esc(P.err)})</span>`}</p>` : ''}
+        ${result}
+      </div></details>`;
+  }
+  // Apply: each planned car's fitting picks staged as its Mod shop picks and paint finish, kept for Undo first
+  function bpApply(file) {
+    const P = BPS(), plan = P.plan, G = S.garage[file], g = gaDraft(file), undo = {mods: {}, finish: {}};
+    if (!plan || !G || !gaExpOn(file)) return;
+    let n = 0;
+    for (const c of plan.cars) {
+      const v = (G.vehicles || []).find(x => x.key === c.key);
+      if (!v || (!Object.keys(c.fit || {}).length && !c.fitFinish)) continue;
+      undo.mods[c.key] = g.mods[c.key] ? {...g.mods[c.key]} : null;
+      undo.finish[c.key] = g.finish[c.key] ?? null;
+      const set = {...(g.mods[c.key] || {})};
+      for (const [slot, w] of Object.entries(c.fit || {})) { if (w === (v.mods?.slots?.[slot]?.part ?? null)) delete set[slot]; else set[slot] = w; }   // as geSelect: the record's own part is no change
+      if (Object.keys(set).length) g.mods[c.key] = set; else delete g.mods[c.key];
+      if (c.fitFinish) { if (c.fitFinish === v.paintFinish?.item) delete g.finish[c.key]; else g.finish[c.key] = c.fitFinish; }
+      if (Object.keys(c.set || {}).length || c.finish) n++;
+    }
+    P.undo = Object.keys(undo.mods).length ? undo : null; P.done = n;
+    gaTidy(file); gaRender(); renderPending(); renderCounts();
+  }
+  function bpUndo(file) {
+    const P = BPS(), g = gaDraft(file), u = P.undo;
+    if (!u) return;
+    for (const [k, x] of Object.entries(u.mods)) { if (x) g.mods[k] = x; else delete g.mods[k]; }
+    for (const [k, x] of Object.entries(u.finish)) { if (x) g.finish[k] = x; else delete g.finish[k]; }
+    P.undo = null; P.done = 0;
+    gaTidy(file); gaRender(); renderPending(); renderCounts();
+  }
+  async function bpAct(file, k, b) {
+    const P = BPS(), g = gaDraft(file);
+    P.err = '';
+    if (k === 'save') {
+      P.busy = true; gaRender();
+      const pending = g.mods[P.from] || g.finish[P.from] ? {...(g.mods[P.from] ? {set: {...g.mods[P.from]}} : {}), ...(g.finish[P.from] ? {finish: g.finish[P.from]} : {})} : undefined;
+      let r;
+      try { r = await api('/api/garage/buildpresets', {action: 'save', file, key: P.from, name: P.name.trim(), ...(pending ? {pending} : {})}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
+      P.busy = false;
+      if (r.refused) { P.err = r.refused; P.saved = null; } else { P.list = r.presets || []; P.saved = {...r.saved, left: r.left || []}; P.pick = r.saved?.id || P.pick; P.name = ''; P.plan = null; }
+    } else if (k === 'del') {
+      let r;
+      try { r = await api('/api/garage/buildpresets', {action: 'delete', id: b.dataset.id}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
+      if (r.refused) P.err = r.refused; else { P.list = r.presets || []; if (P.pick === b.dataset.id) { P.pick = ''; P.plan = null; } }
+    } else if (k === 'all' || k === 'none') {
+      for (const c of gbCars(file)) if (!P.cls || c.cls === P.cls) { if (k === 'all') P.on[c.v.key] = true; else delete P.on[c.v.key]; }
+      P.plan = null; P.done = 0;
+    } else if (k === 'preview') {
+      const keys = gbCars(file).filter(c => P.on[c.v.key]).map(c => c.v.key);
+      P.busy = true; P.plan = null; gaRender();
+      let r;
+      try { r = await api('/api/garage/buildpreset-preview', {file, id: P.pick, keys, kinds: BP_KINDS.filter(([x]) => P.kinds[x]).map(([x]) => x)}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
+      P.busy = false;
+      if (r.refused) { P.err = r.refused; if (r.refused === 'preset_gone') bpLoad(true); } else { P.plan = r; P.done = 0; }
+    } else if (k === 'apply') bpApply(file);
+    else if (k === 'undo') bpUndo(file);
+    gaRender();
+    main.querySelector(`[data-bp="${k === 'apply' ? 'undo' : k === 'undo' ? 'apply' : k}"]`)?.focus({preventScroll: true});
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('[data-bp]'), s = slotOf(S.slot);
+    if (!b || !s || !S.garage[s.file]) return;
+    bpAct(s.file, b.dataset.bp, b);
+  });
+  document.addEventListener('input', e => {
+    const el = e.target, s = slotOf(S.slot);
+    if (!s || !S.garage[s.file] || !el.matches?.('[data-bp-name]')) return;
+    const pos = el.selectionStart;
+    BPS().name = el.value;
+    gbRefocus('[data-bp-name]', pos);
+  });
+  document.addEventListener('change', e => {
+    const el = e.target, s = slotOf(S.slot);
+    if (!s || !S.garage[s.file]) return;
+    const P = BPS();
+    if (el.matches?.('[data-bp-car]')) { if (el.checked) P.on[el.dataset.bpCar] = true; else delete P.on[el.dataset.bpCar]; P.plan = null; P.done = 0; gbRefocus(`[data-bp-car="${CSS.escape(el.dataset.bpCar)}"]`); }
+    else if (el.matches?.('[data-bp-kind]')) { P.kinds[el.dataset.bpKind] = el.checked; P.plan = null; P.done = 0; gbRefocus(`[data-bp-kind="${el.dataset.bpKind}"]`); }
+    else if (el.matches?.('[data-bp-pick]')) { P.pick = el.dataset.bpPick; P.plan = null; P.done = 0; gbRefocus(`[data-bp-pick="${CSS.escape(P.pick)}"]`); }
+    else if (el.matches?.('[data-bp-sel]')) { P[el.dataset.bpSel] = el.value; if (el.dataset.bpSel === 'cls') P.plan = null; P.saved = null; gbRefocus(`[data-bp-sel="${el.dataset.bpSel}"]`); }
+  });
+  document.addEventListener('toggle', e => { if (e.target.matches?.('[data-bp-d]')) { BPS().open = e.target.open; if (e.target.open) bpLoad(false); } }, true);
   function gaPlateCtl(file, v, sid) {
     if (!v.plateEdit || !v.key) return '';
     const p = gaDraft(file).plates[v.key], k = esc(v.key), h = p ? gaParsePlate(p.to) : gaHalves(v.plate) || {l: '', r: ''};
