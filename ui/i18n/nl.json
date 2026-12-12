@@ -9775,5 +9775,12 @@
 "Choose a save below.": "Kies hieronder een savegame.",
 "Choose the save your file replaces": "Kies de savegame die door je bestand vervangen wordt",
 "Replace the Autosave with your file?": "De automatische savegame vervangen door je bestand?",
-"Replace Manual save {0} with your file?": "Handmatig opgeslagen {0} vervangen door je bestand?"
+"Replace Manual save {0} with your file?": "Handmatig opgeslagen {0} vervangen door je bestand?",
+"No game sound after sending the save back": "Geen geluid in de game na het terugsturen van de savegame",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "Als Console-instellingen ook was aangevinkt bij Dataoverdracht, kunnen de geluidsinstellingen van de PS5 ook veranderen. De PS5 van een speler speelde daarna alleen nog de partychat af in de headset, en de game had geen geluid.",
+"On the PS5, open Settings, then Sound, then Audio Output.": "Open op de PS5 Instellingen, dan Geluid, dan Audio-uitvoer.",
+"Set Output to Headphones to All Audio.": "Zet Uitvoer naar hoofdtelefoon op Alle audio.",
+"With Chat Audio, the headset plays only party chat.": "Met Chataudio speelt de headset alleen de partychat af.",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "Vink de volgende keer bij Dataoverdracht alleen Gebruikersgegevens aan en laat Console-instellingen uitgevinkt.",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Daarna geen geluid in de game? Open op de PS5 Instellingen, dan Geluid, dan Audio-uitvoer, en zet Uitvoer naar hoofdtelefoon op Alle audio."
 }

@@ -9775,5 +9775,12 @@
 "Choose a save below.": "아래에서 세이브를 고르세요.",
 "Choose the save your file replaces": "이 파일로 바꿀 세이브 선택",
 "Replace the Autosave with your file?": "자동 저장을 내 파일로 바꿀까요?",
-"Replace Manual save {0} with your file?": "수동 저장 {0}을(를) 내 파일로 바꿀까요?"
+"Replace Manual save {0} with your file?": "수동 저장 {0}을(를) 내 파일로 바꿀까요?",
+"No game sound after sending the save back": "세이브를 다시 보낸 뒤 게임 소리가 안 나요",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "데이터 전송에서 본체 설정도 선택했다면 PS5의 사운드 설정도 바뀔 수 있어요. 한 플레이어의 PS5는 그 뒤 헤드셋으로 파티 채팅만 들리고 게임 소리는 나지 않았어요.",
+"On the PS5, open Settings, then Sound, then Audio Output.": "PS5에서 설정 → 사운드 → 오디오 출력을 여세요.",
+"Set Output to Headphones to All Audio.": "헤드폰으로 출력을 모든 오디오로 바꾸세요.",
+"With Chat Audio, the headset plays only party chat.": "채팅 오디오로 되어 있으면 헤드셋으로 파티 채팅만 들려요.",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "다음에는 데이터 전송에서 사용자 데이터만 선택하고 본체 설정은 선택하지 마세요.",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "그 뒤 게임 소리가 안 나요? PS5에서 설정 → 사운드 → 오디오 출력을 열고 헤드폰으로 출력을 모든 오디오로 바꾸세요."
 }

@@ -9775,5 +9775,12 @@
 "Choose a save below.": "Wähle unten einen Spielstand.",
 "Choose the save your file replaces": "Wähle den Spielstand, den deine Datei ersetzt",
 "Replace the Autosave with your file?": "Die automatische Speicherung durch deine Datei ersetzen?",
-"Replace Manual save {0} with your file?": "Manuelle Speicherung {0} durch deine Datei ersetzen?"
+"Replace Manual save {0} with your file?": "Manuelle Speicherung {0} durch deine Datei ersetzen?",
+"No game sound after sending the save back": "Kein Spielton nach dem Zurückschicken des Spielstands",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "Wenn bei der Datenübertragung auch Konsoleneinstellungen angehakt war, können sich die Toneinstellungen der PS5 mit ändern. Bei einem Spieler spielte die PS5 danach im Headset nur noch den Party-Chat, und das Spiel hatte keinen Ton.",
+"On the PS5, open Settings, then Sound, then Audio Output.": "Öffne auf der PS5 Einstellungen, dann Ton, dann Audioausgabe.",
+"Set Output to Headphones to All Audio.": "Stelle Ausgabe an Kopfhörer auf Gesamtes Audio.",
+"With Chat Audio, the headset plays only party chat.": "Mit Chat-Audio spielt das Headset nur den Party-Chat.",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "Hake beim nächsten Mal in der Datenübertragung nur Benutzerdaten an und lass Konsoleneinstellungen frei.",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Danach kein Ton im Spiel? Öffne auf der PS5 Einstellungen, dann Ton, dann Audioausgabe, und stelle Ausgabe an Kopfhörer auf Gesamtes Audio."
 }

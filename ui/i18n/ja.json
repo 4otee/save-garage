@@ -9775,5 +9775,12 @@
 "Choose a save below.": "下でセーブデータを選んでください。",
 "Choose the save your file replaces": "ファイルで置き換えるセーブデータを選択",
 "Replace the Autosave with your file?": "オートセーブをファイルで置き換えますか？",
-"Replace Manual save {0} with your file?": "手動セーブ{0}をファイルで置き換えますか？"
+"Replace Manual save {0} with your file?": "手動セーブ{0}をファイルで置き換えますか？",
+"No game sound after sending the save back": "セーブデータを送り返した後、ゲームの音が出ない",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "データ転送で本体設定にもチェックを入れると、PS5のサウンド設定も変わることがあります。あるプレイヤーのPS5では、その後ヘッドセットからパーティーチャットしか聞こえず、ゲームの音が出なくなりました。",
+"On the PS5, open Settings, then Sound, then Audio Output.": "PS5で 設定 → サウンド → 音声出力 を開きます。",
+"Set Output to Headphones to All Audio.": "ヘッドホンへの出力 を すべての音声 にします。",
+"With Chat Audio, the headset plays only party chat.": "チャット音声 では、ヘッドセットからパーティーチャットしか聞こえません。",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "次回は、データ転送でユーザーデータだけにチェックを入れ、本体設定はチェックしないでください。",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "その後ゲームの音が出ない場合は、PS5で 設定 → サウンド → 音声出力 を開き、ヘッドホンへの出力 を すべての音声 にしてください。"
 }

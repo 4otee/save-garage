@@ -26136,6 +26136,7 @@
         <div class="stack st3-body">
           ${loadGuide(st)}
           <div class="row"><button class="btn" data-act="go" data-view="edit">Edit more</button></div>
+          <p class="note no-sound-hint">No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio. ${helpLink('send', 'no-sound')}</p>
           <details class="other-save adv st3-fold" data-keep="sendWontLoad" ${S.keep.sendWontLoad || running() ? 'open' : ''}><summary>${ic('chevron-down')}If the save won’t load</summary>
             <div class="adv-body stack"><div class="st3-steps"><ol class="how"><li><strong>Delete the GTA VI save on the PS5 again.</strong>${st3Screen(st3Menu(PS5_MENU_DELETE))}</li>
               <li><strong>Click Put the originals back.</strong><span class="path">This swaps your untouched saves back in.</span></li>
@@ -26424,6 +26425,12 @@
           'When you send a save back, your PS5 receives it, and the other console is Save Garage. Only a download needs your PS5’s power button, because then your PS5 is the one sending. This page tells you when.',
           'If you pressed it, turn the PS5 on again, open Data Transfer and pick Save Garage again. If this page no longer waits for the PS5, click Send save to PS5 first.')],
       ['user-data', 'The PS5 asks what to transfer', para('Tick User data only, and leave Console Settings unticked. It’s the right option for sending your saves back. On a PS5 in Italian, leave Impostazioni della console unticked.')],
+      // 1.60.0 (Discord, damehonorine): Console Settings ticked in Data Transfer left the PS5's headset on chat audio
+      // only, so the game had no sound; All Audio under Output to Headphones fixed it. Also the Done card's last line.
+      ['no-sound', 'No game sound after sending the save back',
+        para('If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.')
+        + howList([['On the PS5, open Settings, then Sound, then Audio Output.'], ['Set Output to Headphones to All Audio.', 'With Chat Audio, the headset plays only party chat.']])
+        + para('Next time, tick User data only in Data Transfer and leave Console Settings unticked.')],
       ['where', 'Where are my downloads and backups on this computer?',
         () => para('Save Garage keeps every download on this computer: the original saves from your PS5, the backup it checks before a send-back, and your edits. They stay there after a restart, from every PS5 and every pairing, and only go when you delete them yourself.',
           'Open a save on this computer lists them all, even before you find your PS5. A send-back that fails leaves them there too, so you can send again.')
@@ -26605,6 +26612,7 @@
     ['Check my saves for cloud problems', ['Send back'], 'ps plus cloud ce-100028-1 re-pack repack storage', {view: 'send', find: 'Check my saves for cloud problems'}],
     ['Put the originals back', ['Send back'], 'undo restore original revert backup', {view: 'send'}],
     ['Help', [], 'faq troubleshooting problems questions', {view: 'help'}],
+    ['No game sound after sending the save back', ['Help'], 'no sound audio missing sounds silent party chat headset headphones all audio after transfer console settings', {help: ['send', 'no-sound']}],
     ['3D quality', ['Help'], '3d quality simple normal high detail slow memory phone graphics model viewer reload crash', {help: ['edit', '3d-quality']}],
     ['Credits', [], 'contributors thanks image credits', {view: 'credits'}],
     ['Language', [], 'language translate deutsch français español português italiano polski русский العربية 日本語 한국어 中文', {lang: true}],
