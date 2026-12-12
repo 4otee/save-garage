@@ -9823,5 +9823,12 @@
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone.": "這個自動存檔在你修改之前就已超出上限（{0} 位元組），所以從中刪掉東西，要刪得夠多才有用。",
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone. The sure way: in the game, make a manual save (pause menu, Game, Save) in any slot, empty or not, download again, and make these edits on that manual save.": "這個自動存檔在你修改之前就已超出上限（{0} 位元組），所以從中刪掉東西，要刪得夠多才有用。穩妥的辦法：在遊戲中手動存檔（暫停選單、遊戲、儲存），任何欄位都行，空的或不空的都可以，然後重新下載，在那個手動存檔上做這些修改。",
 "Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.": "兩件衣物位於身體的同一位置，會讓遊戲隱藏這套服裝。只保留其中一件。",
-"Your experimental options didn’t reach your edits. Reload the page and try again.": "你的實驗性選項沒有進入你的修改。請重新載入頁面後再試。"
+"Your experimental options didn’t reach your edits. Reload the page and try again.": "你的實驗性選項沒有進入你的修改。請重新載入頁面後再試。",
+"PS5 can’t find this computer? Let Save Garage reach out to the PS5": "PS5 找不到這台電腦？讓 Save Garage 主動聯絡 PS5",
+"For a PS5 that never lists Save Garage in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, Save Garage tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.": "適用於在資料傳輸中始終不顯示 Save Garage 的 PS5。開始後 10 秒內若沒有收到 PS5 的搜尋，Save Garage 會直接向 PS5 告知自己。尚未在 Windows 上用 PS5 測試過。它會向 PS5 傳送大量小訊息，部分安全性應用程式或路由器可能會將其回報為連接埠掃描。",
+"Let Save Garage reach out to the PS5 (Experimental).": "讓 Save Garage 主動聯絡 PS5（實驗性）。",
+"The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.": "PS5 的搜尋始終沒有到達這台電腦。開啟後，Save Garage 會改為主動向 PS5 告知自己。下方的按鈕會開啟它並重新開始配對。",
+"No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.": "沒有 PS5 連線到這台電腦。開啟後，Save Garage 會改為主動向 PS5 告知自己。下方的按鈕會開啟它並再次傳送。",
+"Reach out to the PS5 and pair again": "主動聯絡 PS5 並重新配對",
+"Reach out to the PS5 and send again": "主動聯絡 PS5 並再次傳送"
 }

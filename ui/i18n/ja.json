@@ -9823,5 +9823,12 @@
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone.": "このオートセーブは編集の前からすでに上限を超えていました（{0}バイト）。そのため、中身を減らしても十分に減るまでは効果がありません。",
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone. The sure way: in the game, make a manual save (pause menu, Game, Save) in any slot, empty or not, download again, and make these edits on that manual save.": "このオートセーブは編集の前からすでに上限を超えていました（{0}バイト）。そのため、中身を減らしても十分に減るまでは効果がありません。確実な方法：ゲームで手動セーブを作り（ポーズメニュー、ゲーム、セーブ）、スロットは空でもそうでなくても構いません。もう一度ダウンロードして、その手動セーブでこの編集を行ってください。",
 "Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.": "2つのアイテムが体の同じ場所にあり、ゲームで衣装が隠れます。どちらか1つだけ残してください。",
-"Your experimental options didn’t reach your edits. Reload the page and try again.": "実験的なオプションが編集内容に届きませんでした。ページを再読み込みして、もう一度試してください。"
+"Your experimental options didn’t reach your edits. Reload the page and try again.": "実験的なオプションが編集内容に届きませんでした。ページを再読み込みして、もう一度試してください。",
+"PS5 can’t find this computer? Let Save Garage reach out to the PS5": "PS5がこのコンピューターを見つけられませんか？Save GarageからPS5に呼びかけます",
+"For a PS5 that never lists Save Garage in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, Save Garage tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.": "データ転送にSave Garageが一度も表示されないPS5向けです。開始から10秒たってもPS5からの検索が届かないとき、Save GarageがPS5に直接自分を知らせます。WindowsからPS5ではまだテストされていません。PS5に小さなメッセージを大量に送るため、一部のセキュリティアプリやルーターがポートスキャンとして報告することがあります。",
+"Let Save Garage reach out to the PS5 (Experimental).": "Save GarageからPS5に呼びかけます（試験的）。",
+"The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.": "PS5からの検索がこのコンピューターに届きませんでした。これをオンにすると、代わりにSave GarageがPS5に自分を知らせます。下のボタンでオンにして、もう一度ペアリングを開始します。",
+"No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.": "このコンピューターに接続したPS5はありません。これをオンにすると、代わりにSave GarageがPS5に自分を知らせます。下のボタンでオンにして、もう一度送信します。",
+"Reach out to the PS5 and pair again": "PS5に呼びかけてもう一度ペアリング",
+"Reach out to the PS5 and send again": "PS5に呼びかけてもう一度送信"
 }

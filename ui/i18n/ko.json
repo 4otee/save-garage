@@ -9823,5 +9823,12 @@
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone.": "이 자동 저장은 수정하기 전부터 이미 한도를 넘었어요({0}바이트). 그래서 뭔가를 빼도 충분히 빠질 때까지는 도움이 안 돼요.",
 "This Autosave was already over the limit before your edits ({0} bytes), so taking things out of it only helps once enough is gone. The sure way: in the game, make a manual save (pause menu, Game, Save) in any slot, empty or not, download again, and make these edits on that manual save.": "이 자동 저장은 수정하기 전부터 이미 한도를 넘었어요({0}바이트). 그래서 뭔가를 빼도 충분히 빠질 때까지는 도움이 안 돼요. 확실한 방법: 게임에서 수동 저장을 하고(일시정지 메뉴, 게임, 저장) 비어 있든 아니든 아무 슬롯이나 쓰세요. 다시 다운로드한 다음 그 수동 저장에서 이 수정을 하세요.",
 "Two pieces sit at the same place on the body, which hides the outfit in the game. Keep one of them.": "두 아이템이 몸의 같은 자리에 있어서 게임에서 의상이 숨겨져요. 하나만 남기세요.",
-"Your experimental options didn’t reach your edits. Reload the page and try again.": "실험적 옵션이 수정 사항에 반영되지 않았어요. 페이지를 새로 고친 다음 다시 시도하세요."
+"Your experimental options didn’t reach your edits. Reload the page and try again.": "실험적 옵션이 수정 사항에 반영되지 않았어요. 페이지를 새로 고친 다음 다시 시도하세요.",
+"PS5 can’t find this computer? Let Save Garage reach out to the PS5": "PS5가 이 컴퓨터를 찾지 못하나요? Save Garage가 PS5에 먼저 알리게 하기",
+"For a PS5 that never lists Save Garage in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, Save Garage tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.": "데이터 전송에 Save Garage가 한 번도 보이지 않는 PS5용이에요. 시작하고 10초가 지나도 PS5의 검색이 오지 않으면, Save Garage가 PS5에 직접 자신을 알려요. Windows에서 PS5로는 아직 테스트되지 않았어요. PS5에 작은 메시지를 많이 보내기 때문에, 일부 보안 앱이나 공유기가 포트 스캔으로 보고할 수 있어요.",
+"Let Save Garage reach out to the PS5 (Experimental).": "Save Garage가 PS5에 먼저 알리게 하세요(실험적).",
+"The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.": "PS5의 검색이 이 컴퓨터에 닿지 않았어요. 이걸 켜면 대신 Save Garage가 PS5에 자신을 알려요. 아래 버튼을 누르면 켜고 페어링을 다시 시작해요.",
+"No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.": "이 컴퓨터에 연결한 PS5가 없어요. 이걸 켜면 대신 Save Garage가 PS5에 자신을 알려요. 아래 버튼을 누르면 켜고 다시 보내요.",
+"Reach out to the PS5 and pair again": "PS5에 알리고 다시 페어링",
+"Reach out to the PS5 and send again": "PS5에 알리고 다시 보내기"
 }

@@ -707,6 +707,16 @@
   const PB_SUPPORT = 'If it happens again, choose Copy details below and send them to us on Discord or GitHub.';
   const PB_SEND = 'Choose Copy details below and send them to us on Discord or GitHub.';
   const PB_NETWORK = 'Connect the PS5 and this computer to the same home network. Not a guest Wi-Fi.';
+  // 1.60.0 (GitHub #333, Windows only): "Let Save Garage reach out to the PS5" (Experimental, off by default; engine
+  // reach_out_after, state.reachOut). The pairing's and the send-back's card offer it when no PS5 search or connection
+  // came, one click that turns it on and tries again; the Pair step and If sending fails have the switch itself
+  const REACH_LABEL = 'PS5 can’t find this computer? Let Save Garage reach out to the PS5';
+  const REACH_HELP = 'For a PS5 that never lists Save Garage in Data Transfer. When no search from the PS5 has arrived 10 seconds after you start, Save Garage tells the PS5 about itself directly. Not tested on a PS5 from Windows yet. It sends many small messages to the PS5, which some security apps or routers may report as a port scan.';
+  const REACH_STEP_PAIR = ['Let Save Garage reach out to the PS5 (Experimental).', 'The PS5’s search never reached this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and starts pairing again.'];
+  const REACH_STEP_SEND = ['Let Save Garage reach out to the PS5 (Experimental).', 'No PS5 has connected to this computer. With this on, Save Garage tells the PS5 about itself instead. The button below turns it on and sends again.'];
+  const REACH_PAIR = 'Reach out to the PS5 and pair again', REACH_SEND = 'Reach out to the PS5 and send again';
+  // ctx.reachOut (state.reachOut): offered on Windows, while it is off
+  const reachOffer = ctx => ctx.os === 'win' && ctx.reachOut?.available === true && ctx.reachOut.on !== true;
   // send_permission's texts (1.59.0, #333; sendPermCard). {0} is the port's number
   const SP_SAFE = 'Nothing was sent, and your save is safe on this computer.';
   const SP_NOT_NETWORK = 'This isn’t a network problem, so a cable or another Wi-Fi won’t help.';
@@ -1284,6 +1294,17 @@
     }
     // Windows: pairing nearly always fails at the firewall
     if (raw === 'pair_failed' && ctx.os === 'win') p.fix2 = {act: 'fw-allow', label: 'Allow Save Garage through Windows Firewall'};
+    // #333: no search from the PS5 ever arrived, on Windows with reaching out off: reach out first, one click
+    if (raw === 'pair_failed' && reachOffer(ctx) && /no search from the PS5 reached this computer/.test(e.detail || '')) {
+      p.steps.unshift(REACH_STEP_PAIR);
+      p.fix = {act: 'reach-out-pair', label: REACH_PAIR};
+    }
+    // ... and a send-back no PS5 connected to (app.idle_detail): IPv4 can't help before a connection, so it goes second
+    if (raw === 'upload_no_ps5' && reachOffer(ctx) && /no PS5 connected/.test(e.detail || '')) {
+      p.steps.unshift(REACH_STEP_SEND);
+      p.fix2 = p.fix;
+      p.fix = {act: 'reach-out-send', label: REACH_SEND};
+    }
     // the cloud's lock, met before anything was sent (AcquireLock is the send's first request): say so
     if (raw === 'xbox_cloud_locked' && /\bAcquireLock\b/.test(e.detail || '')) p.steps.unshift(PB_UNTOUCHED);
     // the Xbox sign-in's Title Hub line (discovery.summary, in the details or the job log): a history that looked hidden
@@ -2389,6 +2410,7 @@
         (st.users || []).map(u => u.id).join(' '), S.sendTo || '', prepState(st, job, sendTarget(st)), JSON.stringify(st.sendPrep || null)].join(',') : '',
       ['signin', 'pair', 'download'].includes(view) ? signinKey(st) : '',
       ['pair', 'download', 'send'].includes(view) ? job.status === 'running' : '',
+      ['pair', 'send'].includes(view) ? JSON.stringify(st.reachOut || null) : '',
       ['edit', 'send'].includes(view) ? noteSig(st) : '',      // 1.58.0 (#306): a save's own name and note   // st3: the time hint moves into the job box while it runs
       // 1.59.0: GarlicSaves right now, once it comes, on a sign-in card or the Send back step's keys card (gsLine)
       ['signin', 'pair', 'download', 'send'].includes(view) ? gsParts(gsNow()).join('/') : ''].join('|');
@@ -3580,6 +3602,9 @@
       <div class="plat-more-body">${body}</div></details>`;
   // options most people never need, folded under the step's main action: open when one of them is in use (on), or when
   // it was left open (kept in this browser, S.keep)
+  // the reach-out switch (#333), Windows only (state.reachOut.available); id: the help paragraph's
+  const reachSwitch = (st, id) => !st.reachOut?.available ? '' : `<div class="opt"><label class="toggle small exp-switch"><input type="checkbox" role="switch" data-act="reach-out" aria-describedby="${id}" ${st.reachOut.on ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> <span>${esc(REACH_LABEL)}</span></label> ${riskTag('experimental')}
+          <p class="help" id="${id}">${esc(REACH_HELP)}</p></div>`;
   const advanced = (key, on, body, title = 'Advanced options') => `<details class="other-save adv" data-keep="${key}" ${on || S.keep[key] ? 'open' : ''}><summary>${ic('chevron-down')}${title}</summary><div class="adv-body">${body}</div></details>`;
 
   // ---- the player's own jailbroken PS5 (state.ownPs5, 1.56.0, GitHub #200): GarlicTransfer's save helper on their own
@@ -3778,7 +3803,7 @@
         ${IS_MAC ? st3Trap(`<span>On a Mac, the PS5 doesn’t find Save Garage?</span> ${helpLink('connect', 'mac', 'The Mac’s firewall and Local Network')}`) : ''}
         <div data-fw-check></div>
         ${jobBox('pair')}
-        ${advanced('pairAdvanced', !keep, `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-pair-remember aria-describedby="pair-remember-help" ${keep ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Remember pairing across restarts</label>
+        ${advanced('pairAdvanced', !keep || !!st.reachOut?.on, `${reachSwitch(st, 'reach-pair-help')}<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-pair-remember aria-describedby="pair-remember-help" ${keep ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Remember pairing across restarts</label>
           <p class="help" id="pair-remember-help">When off, pairing is kept only until Save Garage closes.</p></div>`)}
       </div>`;
   }
@@ -26309,7 +26334,8 @@
         ${summary || allList ? `<div class="send-lists">${summary}${allList}</div>` : ''}
         <details class="other-save adv st3-fold" data-keep="sendCloudFirst" ${S.keep.sendCloudFirst ? 'open' : ''}><summary>${ic('chevron-down')}Back up the original to PS Plus first (optional)</summary>
           <div class="adv-body"><p class="note">The save on the PS5 is still the original now, and Save Garage keeps it on this computer too. Don’t rely on a cloud copy of the edited save for now: one player’s edited save wouldn’t download back from the cloud (CE-100028-1), while the original did. Turn off auto-sync for GTA VI until you know the edited save works.</p></div></details>
-        ${advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite, `
+        ${advanced('sendAdvanced', S.ipv4 || !!st.console?.sendIpv4 || S.globalIpv6 || S.overwrite || !!st.reachOut?.on, `
+        ${reachSwitch(st, 'reach-send-help')}
         <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-ipv4-send aria-describedby="ipv4-help" ${S.ipv4 || st.console?.sendIpv4 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over IPv4, the way older versions did</label> ${riskTag('experimental')}
           <p class="help" id="ipv4-help">Try this if the PS5 shows a network error right after you pick Save Garage. Some PS5s ask to get the save over IPv6, which some home networks block.</p>
           ${st.console?.sendIpv4 ? '<p class="help">On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.</p>' : ''}
@@ -27610,7 +27636,9 @@
       : `<li><strong>A firewall on this computer.</strong><span class="path">Allow Save Garage through the firewall or antivirus on this computer for private networks.</span></li>`;
     return `<div class="callout wait-help" role="status"><strong>${esc(lead)}</strong>
       <div>The usual causes:</div>
-      <ol class="how"><li><strong>The PS5 isn’t on the same network as this computer.</strong><span class="path">${esc(PB_NETWORK)} No VPN on this computer.</span></li>
+      <ol class="how">${!job.ps5 && reachOffer(pbCtx('upload')) ? `<li><strong>${esc(REACH_STEP_SEND[0])}</strong><span class="path">${esc(REACH_STEP_SEND[1])}</span>
+          <button type="button" class="btn small primary" data-act="reach-out-send">${esc(REACH_SEND)}</button></li>` : ''}
+        <li><strong>The PS5 isn’t on the same network as this computer.</strong><span class="path">${esc(PB_NETWORK)} No VPN on this computer.</span></li>
         ${mac}
         <li><strong>IPv6.</strong><span class="path">Some PS5s ask to get the save over IPv6, which some home networks block.</span></li>
         ${ipv4Step(!!S.ipv4)}</ol>
@@ -27761,7 +27789,8 @@
 
   // a job's error, or one a request ended with (S.localError), as a problem card in the step's job box. The keys make the
   // card come into view and take focus once, when it first appears, not on every redraw.
-  const pbCtx = (kind, e) => ({kind, os: IS_WIN ? 'win' : IS_MAC ? 'mac' : IS_LINUX ? 'linux' : '', firmware: fw(S.state?.console?.firmware || ''), perm: /PermissionError/.test(e?.detail || '')});
+  const pbCtx = (kind, e) => ({kind, os: IS_WIN ? 'win' : IS_MAC ? 'mac' : IS_LINUX ? 'linux' : '', firmware: fw(S.state?.console?.firmware || ''), perm: /PermissionError/.test(e?.detail || ''),
+    reachOut: S.state?.reachOut || null});
   function jobProblem(e, kind, key) {
     const oe = oeErrHtml(e);                       // an outfit the Outfit editor refused: which one, and the way to it
     return `<div class="job err pb-job" data-pb-key="${esc(key)}">${problemCard(e, {ctx: pbCtx(kind, e), whyHtml: oe, fixHtml: oe ? oeFixButton(e) : ''})}</div>`;
@@ -28559,6 +28588,35 @@
       const minutes = a === 'queue-wait' ? (b.checked ? (q.default ?? 30) : 0) : (b.value === 'none' ? null : Number(b.value));
       api('/api/queue/settings', {minutes}).then(v => { if (S.state) S.state.queueWait = v; })
         .catch(e => { if (a === 'queue-wait') b.checked = !b.checked; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
+      return;
+    }
+    if (a === 'reach-out') {                    // #333, Windows: saved in data/config.json as reachOut (true only)
+      const on = b.checked;
+      api('/api/reachout/settings', {on}).then(v => { if (S.state) S.state.reachOut = v; })
+        .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
+      return;
+    }
+    if (a === 'reach-out-pair' || a === 'reach-out-send') {    // a card's one click: reaching out on, then pair or send again
+      b.disabled = true;
+      (async () => {
+        try {
+          const v = await api('/api/reachout/settings', {on: true});
+          if (S.state) S.state.reachOut = v;
+        } catch (e) { b.disabled = false; problemToast(e, {title: PB_SETTING}); return; }
+        if (a === 'reach-out-pair') { act('/api/pair'); return; }
+        try {
+          if (running()) {                      // the wait help's button: this send started without it
+            await api('/api/cancel', {});
+            for (let i = 0; i < 40; i++) {
+              const st = await api('/api/state');
+              if (st.job?.status !== 'running') break;
+              await new Promise(r => setTimeout(r, 250));
+            }
+          }
+        } catch { /* the upload below says what is wrong */ }
+        const to = sendTarget(S.state);
+        act('/api/upload', {...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
+      })();
       return;
     }
     if (a === 'save-line') {                    // the Save Garage line, saved in data/config.json as saveLine (true only)

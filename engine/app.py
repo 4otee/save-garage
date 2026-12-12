@@ -64,6 +64,16 @@ DT_PORTS = {k: int(os.environ.get(v, d)) for k, v, d in (('command', 'SAVEGARAGE
 # The PS5 searches on UDP 1006 only, so a listener on another port never hears it: then the pairing and the send-back
 # announce themselves to the console instead (as on a Mac, where the search often doesn't arrive over Wi-Fi).
 DT_ANNOUNCE = MAC or DT_PORTS['discovery'] != 1006 or os.environ.get('SAVEGARAGE_DT_ANNOUNCE') == '1'
+# Windows (GitHub #333): on some PCs the PS5's search broadcast never arrives (sharing on, a Private network, firewall
+# rules in place, VMware's adapters off) while a send from WSL on the same PC works. "Let Save Garage reach out to the
+# PS5" (Experimental, off by default, config.json "reachOut": true, reach_out_after()): the pairing and the send-back
+# listen for the search as before and announce themselves to the console, as a Mac's send-back does, only when no
+# search has arrived DT_ANNOUNCE_AFTER seconds after they start. The answers go to the console picked from the discovery
+# answers (console_answer), by the route toward it. Off by default in 1.60.0: not tested on a PS5 from Windows yet, and
+# each announcement is a datagram to every port the PS5 may search from, every other second, which a security suite or
+# a router may take for a port scan. A Mac, a phone and Linux are as before (DT_ANNOUNCE_AFTER 0: no switch).
+DT_ANNOUNCE_AFTER = 10 if os.name == 'nt' and not DT_ANNOUNCE else 0
+REACH_OUT_SETTING = 'reachOut'
 # The data address a send-back gives the PS5, pinned (SAVEGARAGE_DT_ADVERTISE, an IPv4 or IPv6 literal: a LAN helper or a
 # relay in front of a phone, dev_scratch/research/nopc/04). Unset: dt_source finds this device's own address, as always.
 DT_ADVERTISE = os.environ.get('SAVEGARAGE_DT_ADVERTISE', '').strip()
@@ -940,6 +950,31 @@ def line_state():
     'needsQueueWait' (on, but waiting in GarlicSaves' queue is off, so nothing waits)}."""
     return {'on': line_on(), 'available': _line_signer() is not None, 'forced': saveline.env_setting() is not None,
             'needsQueueWait': line_on() and not G.holds()}
+
+
+def reach_out_after():
+    """The seconds the pairing and the send-back wait for the PS5's search before they announce themselves to it (GitHub
+    #333), or 0: never. Windows only, and only with "Let Save Garage reach out to the PS5" on (see DT_ANNOUNCE_AFTER)."""
+    return DT_ANNOUNCE_AFTER if DT_ANNOUNCE_AFTER and CFG.get(REACH_OUT_SETTING) is True else 0
+
+
+def reach_out_state():
+    """state.reachOut for the page: {'available': this computer has the switch (Windows), 'on', 'after' (seconds)}."""
+    return {'available': bool(DT_ANNOUNCE_AFTER), 'on': bool(reach_out_after()), 'after': DT_ANNOUNCE_AFTER}
+
+
+def set_reach_out(body):
+    """POST /api/reachout/settings: {"on": true | false}. Off is the default, so off removes the entry."""
+    on = body.get('on')
+    if not isinstance(on, bool):
+        raise ValueError('on must be true or false')
+    if on and not DT_ANNOUNCE_AFTER:
+        raise Fail('bad_request', 'reaching out to the PS5 is a Windows setting')
+    if on:
+        save_config(**{REACH_OUT_SETTING: True})
+    else:
+        save_config(remove=(REACH_OUT_SETTING,))
+    return reach_out_state()
 
 
 def set_line(body):
@@ -3001,6 +3036,8 @@ def job_pair():
         opts.update(commandPort=DT_PORTS['command'], discoveryPort=DT_PORTS['discovery'])
     if DT_ANNOUNCE and not MAC:     # a Mac pairs on the wildcard address and hears the search; see DT_ANNOUNCE
         opts['announce'] = True
+    elif reach_out_after():         # Windows, when switched on: announce when no search has come (#333)
+        opts['announceAfter'] = reach_out_after()
     if G.holds():               # GitHub #253: a PS5 that gives up on slow keys doesn't end the pairing (dt_pair keyRetry)
         opts['keyRetry'] = min(G.hold_limit(), QUEUE_WAIT_MAX * 60)
     t0 = time.monotonic()
@@ -7447,6 +7484,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
            'DT_ORACLE_HOST': '127.0.0.1', 'DT_ORACLE_PORT': str(relay().port), 'DT_SYSTEM_VERSION': c['firmware']}
     if DT_ANNOUNCE:     # a Mac on Wi-Fi often misses the console's search broadcast, so the source announces itself
         env['DT_CONSOLE_IP'] = c['host']
+    elif reach_out_after():     # Windows, when switched on: the same, when no search has come (#333)
+        env.update(DT_CONSOLE_IP=c['host'], DT_ANNOUNCE_AFTER=str(reach_out_after()))
     registry = account_registry(sess, user['id'])
     if registry:                # a PS5 that takes only accounts from Japan asks for one of them (issue #43)
         env['DT_USER_REGISTRY'] = str(registry)
@@ -7978,6 +8017,7 @@ def public_state(polling=False):
         s['keyService'] = key_service_state()
         s['queueWait'] = queue_state()
         s['saveLine'] = line_state()
+        s['reachOut'] = reach_out_state()
         fo = failover_state()
         if fo is not None:
             s['failover'] = fo
@@ -9757,6 +9797,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, public_state())
             if path == '/api/queue/settings':          # GitHub #253: {"minutes": 0 | 1-1440 | null}, how long to wait in GarlicSaves' queue
                 return self._send(200, set_queue_wait(body))
+            if path == '/api/reachout/settings':       # GitHub #333, Windows: {"on": true | false} (off by default)
+                return self._send(200, set_reach_out(body))
             if path == '/api/line/settings':           # the Save Garage line: {"on": true | false} (off by default)
                 return self._send(200, set_line(body))
             if path == '/api/line/skip':               # "Don't wait": leave the line, something else does the job
