@@ -243,6 +243,15 @@ def port_free(host, port):
 def probe(host, port):
     """The version a Save Garage at host:port reports on GET /api/state; FORBIDDEN when it answers that this address
     may not use it (an --allow list without this computer's --host address); else None."""
+    got = answer(host, port)
+    if got is None or got is FORBIDDEN:
+        return got
+    v = got.get('version')
+    return v if isinstance(v, str) else None
+
+
+def answer(host, port):
+    """What a Save Garage at host:port answers on GET /api/state (a dict); FORBIDDEN or None as probe()."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(2)
     try:
@@ -261,8 +270,8 @@ def probe(host, port):
             return FORBIDDEN if json.loads(body.decode('utf-8')).get('error') == 'forbidden' else None
         if not head.startswith((b'HTTP/1.0 200 ', b'HTTP/1.1 200 ')):
             return None
-        v = json.loads(body.decode('utf-8')).get('version')
-        return v if isinstance(v, str) else None
+        got = json.loads(body.decode('utf-8'))
+        return got if isinstance(got, dict) else None
     except (OSError, ValueError, AttributeError):
         return None
     finally:
@@ -646,7 +655,14 @@ def trial(cmd, version, timeout=HEALTH_TIMEOUT, cwd=None):
                 if not port_free(host, port):
                     return None, 'busy'
                 return None, 'it exited with code %d' % rc
-            got = probe(host, port)
+            state = answer(host, port)
+            got = state if state is FORBIDDEN or state is None else state.get('version')
+            if got == version and state.get('uiMissing'):
+                # blackpage-157: it runs, but its page's own files aren't all there (engine/pagecheck.py), so its window
+                # would stay black: put the old version back rather than keep a half-there install
+                stop(p)
+                missing = [str(m)[:80] for m in state['uiMissing']][:6] if isinstance(state['uiMissing'], list) else []
+                return None, 'its page files are not all there (%s)' % ', '.join(missing)
             if got == version or got is FORBIDDEN:      # FORBIDDEN: it serves (the port was free before it started)
                 return p, None
             if isinstance(got, str):

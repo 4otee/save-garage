@@ -14,6 +14,7 @@ import winpath
 import saveline
 import winfirewall
 import models3d
+import pagecheck
 import assetgrant
 
 MAX_RECOVERY = 32 * 1024 * 1024
@@ -7599,6 +7600,9 @@ def public_state(polling=False):
         s['canQuit'] = DESKTOP
         s['shell'] = SHELL or None
         s['version'] = VERSION
+        ui_missing = pagecheck.problems(UI)              # blackpage-157: the page's own files not all there
+        if ui_missing:
+            s['uiMissing'] = ui_missing                  # the update step's first start puts the old version back (bootstrap.trial)
         s['update'] = update_state()
         s['garlic'] = garlic_state()
         s['garlicHealth'] = garlic_health()
@@ -9072,7 +9076,21 @@ class H(BaseHTTPRequestHandler):
         f = (base / (rel or 'index.html')).resolve()
         if base.resolve() not in f.parents or not f.is_file():
             return self._send(404, {'error': 'not_found'})
-        data = f.read_bytes()
+        if f.name == 'index.html' and f.parent == base.resolve():
+            # blackpage-157: index.html's own scripts and stylesheets missing or unreadable would leave a black window
+            # with only "Skip to content": say what is missing and how to fix it instead (engine/pagecheck.py)
+            found = pagecheck.problems(UI, fresh=True, say=say_log)
+            if found:
+                return self._send(200, raw=pagecheck.page(found, self.headers.get('Accept-Language') or '', UI).encode('utf-8'),
+                                  ctype='text/html; charset=utf-8', headers={
+                                      'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
+                                      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; "
+                                                                 "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"})
+        try:
+            data = f.read_bytes()
+        except OSError as e:                             # held by an antivirus, or a cloud file not on this computer
+            say_log('could not read the page file %s: %s' % (rel or 'index.html', e))
+            return self._send(500, {'error': 'unreadable', 'detail': '%s: %s' % (rel or 'index.html', getattr(e, 'strerror', None) or type(e).__name__)})
         # version the script and stylesheet URLs so an update is never served from a stale browser cache. This covers a
         # page that loads; a page left open across Restart now reloads itself when /api/state reports another version
         # (ui/app.js, onState, issue #84), and reads the version it is from out of app.js's own ?v=.
@@ -9734,6 +9752,14 @@ def open_browser(url):
 BROWSER_ENV = threading.Lock()
 
 
+def say_log(msg):
+    """One line in the app's log (its console output)."""
+    try:
+        print('Save Garage: ' + scrub(msg), flush=True)
+    except Exception:
+        pass
+
+
 def main():
     url = 'http://%s:%d' % (BIND if BIND not in ('', '0.0.0.0') else '127.0.0.1', PORT)
     open_ui = (DESKTOP or '--open' in sys.argv) and not os.environ.get('SAVEGARAGE_NO_BROWSER')
@@ -9753,6 +9779,7 @@ def main():
     except Exception:
         pass
     print('Save Garage running: ' + url, flush=True)
+    pagecheck.problems(UI, fresh=True, say=say_log)     # the page's own files missing: said in the log at once
     if DEV_KEY:
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
     if os.environ.get('SAVEGARAGE_LIFELINE') == 'stdin':   # a desktop app owns this service: it ends with the app
