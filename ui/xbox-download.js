@@ -178,7 +178,7 @@
       <p class="sgxb-tags"><span class="risk caution"><svg aria-hidden="true"><use href="#i-sign-caution"/></svg>Experimental, tested by players, Windows only</span></p>
       <p>Sign in to the Xbox app on this Windows PC. Your console does not need to be connected to this computer.</p>
       <p>Close the game on Xbox and wait for cloud synchronisation before downloading or sending saves.</p>
-      <details class="other-save adv st3-fold"><summary>${ic('chevron-down')}Who tested this</summary><div class="adv-body"><p class="note">Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; and other players who report that it works.</p></div></details></section>
+      <details class="other-save adv st3-fold"><summary>${ic('chevron-down')}Who tested this</summary><div class="adv-body"><p class="note">Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who report that it works.</p></div></details></section>
       <div class="panel sgxb-about st3-ready">
         <h2 class="st3-ready-h">Before you start</h2>
         <ul>

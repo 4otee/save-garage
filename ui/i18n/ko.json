@@ -4272,7 +4272,7 @@
 "The level will be set to {0}.": "레벨이 {0}(으)로 설정됩니다.",
 "Override the hold": "고정 덮어쓰기",
 "Experimental, tested by players, Windows only": "실험적, 플레이어가 테스트함, Windows 전용",
-"Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; and other players who report that it works.": "플레이어가 Xbox에서 테스트했습니다: LotteWS는 Xbox Series X에서, NeoK182는 Windows x64에서 테스트해 돈 편집과 1010 x Grotti Collab 재제공이 작동했고, jays8043은 Xbox로 다시 보낸 뒤 1010 x Grotti Collab 이벤트가 작동했습니다. 그 밖에도 작동한다는 플레이어 보고가 있습니다.",
+"Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who report that it works.": "플레이어가 Xbox에서 테스트했습니다: LotteWS는 Xbox Series X에서, NeoK182는 Windows x64에서 테스트해 돈 편집과 1010 x Grotti Collab 재제공이 작동했고, jays8043은 Xbox로 다시 보낸 뒤 1010 x Grotti Collab 이벤트가 작동했습니다. ViolenTech는 많이 편집한 PS5 세이브(스토리 100%, 체형 변경, 의상, Vicki 룩)를 이 컴퓨터의 세이브 열기로 개조하지 않은 Xbox에서 불러왔습니다. 그 밖에도 작동한다는 플레이어 보고가 있습니다.",
 "No 3D model yet: it will still be fitted": "아직 3D 모델 없음: 그래도 장착됩니다",
 "Some parts picked have no 3D model yet, so the car is shown without them. They will still be fitted when you save.": "선택한 일부 부품은 아직 3D 모델이 없어 해당 부품 없이 표시됩니다. 저장하면 그래도 장착됩니다.",
 "Untested: may not show in the game": "테스트 안 됨: 게임에서 보이지 않을 수 있음",

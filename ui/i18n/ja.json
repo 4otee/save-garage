@@ -4272,7 +4272,7 @@
 "The level will be set to {0}.": "レベルは {0} に設定されます。",
 "Override the hold": "固定を上書き",
 "Experimental, tested by players, Windows only": "実験的・プレイヤーが検証済み・Windows のみ",
-"Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; and other players who report that it works.": "プレイヤーが Xbox で検証済み：LotteWS は Xbox Series X で、NeoK182 は Windows x64 で検証し、お金の編集と 1010 x Grotti Collab の再提示が動作しました。jays8043 は Xbox への送り返しで 1010 x Grotti Collab のイベントが動作しました。ほかにも動作するという報告がプレイヤーから届いています。",
+"Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who report that it works.": "プレイヤーが Xbox で検証済み：LotteWS は Xbox Series X で、NeoK182 は Windows x64 で検証し、お金の編集と 1010 x Grotti Collab の再提示が動作しました。jays8043 は Xbox への送り返しで 1010 x Grotti Collab のイベントが動作しました。ViolenTech は、大きく編集した PS5 のセーブ（ストーリー100%、体型の変更、衣装、Vicki のルック）を「このコンピューターのセーブを開く」から改造していない Xbox で読み込めました。ほかにも動作するという報告がプレイヤーから届いています。",
 "No 3D model yet: it will still be fitted": "3Dモデルはまだありません：それでも装着されます",
 "Some parts picked have no 3D model yet, so the car is shown without them. They will still be fitted when you save.": "選んだパーツの一部にはまだ3Dモデルがないため、それらなしで表示しています。保存するとそれでも装着されます。",
 "Untested: may not show in the game": "未検証：ゲーム内で表示されない可能性があります",
