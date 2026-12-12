@@ -9775,5 +9775,12 @@
 "Choose a save below.": "Aşağıdan bir kayıt seçin.",
 "Choose the save your file replaces": "Dosyanızın yerine geçeceği kaydı seçin",
 "Replace the Autosave with your file?": "Otomatik kayıt dosyanızla değiştirilsin mi?",
-"Replace Manual save {0} with your file?": "Elle kayıt {0} dosyanızla değiştirilsin mi?"
+"Replace Manual save {0} with your file?": "Elle kayıt {0} dosyanızla değiştirilsin mi?",
+"No game sound after sending the save back": "Kaydı geri gönderdikten sonra oyunda ses yok",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "Veri Aktarımı’nda Konsol Ayarları da işaretliyse, PS5’in ses ayarları da değişebilir. Bir oyuncunun PS5’i bundan sonra kulaklıkta yalnızca parti sohbetini çaldı ve oyunda ses yoktu.",
+"On the PS5, open Settings, then Sound, then Audio Output.": "PS5’te Ayarlar’ı, sonra Ses’i, sonra Ses Çıkışı’nı açın.",
+"Set Output to Headphones to All Audio.": "Kulaklığa Çıkış’ı Tüm Sesler olarak ayarlayın.",
+"With Chat Audio, the headset plays only party chat.": "Sohbet Sesi seçiliyken kulaklık yalnızca parti sohbetini çalar.",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "Bir dahaki sefere Veri Aktarımı’nda yalnızca Kullanıcı verileri’ni işaretleyin ve Konsol Ayarları’nı işaretsiz bırakın.",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Sonrasında oyunda ses yok mu? PS5’te Ayarlar’ı, sonra Ses’i, sonra Ses Çıkışı’nı açın ve Kulaklığa Çıkış’ı Tüm Sesler olarak ayarlayın."
 }

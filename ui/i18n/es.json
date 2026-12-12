@@ -9775,5 +9775,12 @@
 "Choose a save below.": "Elige una partida abajo.",
 "Choose the save your file replaces": "Elige la partida que tu archivo reemplaza",
 "Replace the Autosave with your file?": "¿Reemplazar el guardado automático con tu archivo?",
-"Replace Manual save {0} with your file?": "¿Reemplazar el guardado manual {0} con tu archivo?"
+"Replace Manual save {0} with your file?": "¿Reemplazar el guardado manual {0} con tu archivo?",
+"No game sound after sending the save back": "No hay sonido en el juego después de devolver la partida guardada",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "Si Ajustes de la consola estaba marcado en Transferencia de datos, los ajustes de sonido de la PS5 también pueden cambiar. La PS5 de un jugador pasó a reproducir solo el chat de grupo en los auriculares, y el juego no tenía sonido.",
+"On the PS5, open Settings, then Sound, then Audio Output.": "En la PS5, abre Ajustes, luego Sonido, luego Salida de audio.",
+"Set Output to Headphones to All Audio.": "Pon Salida a los auriculares en Todo el audio.",
+"With Chat Audio, the headset plays only party chat.": "Con Audio del chat, los auriculares solo reproducen el chat de grupo.",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "La próxima vez, marca solo Datos de usuario en Transferencia de datos y deja sin marcar Ajustes de la consola.",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "¿No hay sonido en el juego después? En la PS5, abre Ajustes, luego Sonido, luego Salida de audio, y pon Salida a los auriculares en Todo el audio."
 }

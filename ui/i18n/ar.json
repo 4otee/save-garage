@@ -9775,5 +9775,12 @@
 "Choose a save below.": "اختر ملف حفظ في الأسفل.",
 "Choose the save your file replaces": "اختر ملف الحفظ الذي سيحل ملفك محله",
 "Replace the Autosave with your file?": "هل تريد استبدال الحفظ التلقائي بملفك؟",
-"Replace Manual save {0} with your file?": "هل تريد استبدال الحفظ اليدوي {0} بملفك؟"
+"Replace Manual save {0} with your file?": "هل تريد استبدال الحفظ اليدوي {0} بملفك؟",
+"No game sound after sending the save back": "لا يوجد صوت في اللعبة بعد إعادة ملف الحفظ",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "إذا كان خيار إعدادات الجهاز محددًا في نقل البيانات، فقد تتغير إعدادات الصوت في جهاز PS5 أيضًا. بعد ذلك لم يشغّل جهاز PS5 لدى أحد اللاعبين في سماعة الرأس سوى الدردشة الجماعية، ولم يكن في اللعبة أي صوت.",
+"On the PS5, open Settings, then Sound, then Audio Output.": "على جهاز PS5، افتح الإعدادات، ثم الصوت، ثم إخراج الصوت.",
+"Set Output to Headphones to All Audio.": "اضبط الإخراج إلى سماعات الرأس على كل الصوت.",
+"With Chat Audio, the headset plays only party chat.": "مع صوت الدردشة، لا تشغّل سماعة الرأس سوى الدردشة الجماعية.",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "في المرة القادمة، حدّد بيانات المستخدم فقط في نقل البيانات، واترك إعدادات الجهاز دون تحديد.",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "لا يوجد صوت في اللعبة بعد ذلك؟ على جهاز PS5، افتح الإعدادات، ثم الصوت، ثم إخراج الصوت، واضبط الإخراج إلى سماعات الرأس على كل الصوت."
 }

@@ -9775,5 +9775,12 @@
 "Choose a save below.": "Scegli un salvataggio qui sotto.",
 "Choose the save your file replaces": "Scegli il salvataggio che il tuo file sostituisce",
 "Replace the Autosave with your file?": "Sostituire il salvataggio automatico con il tuo file?",
-"Replace Manual save {0} with your file?": "Sostituire il salvataggio manuale {0} con il tuo file?"
+"Replace Manual save {0} with your file?": "Sostituire il salvataggio manuale {0} con il tuo file?",
+"No game sound after sending the save back": "Nessun suono nel gioco dopo aver reinviato il salvataggio",
+"If Console Settings was ticked in Data Transfer, the PS5’s sound settings can change too. One player’s PS5 then played only party chat in the headset, and the game had no sound.": "Se in Trasferimento dei dati era spuntato anche Impostazioni della console, possono cambiare anche le impostazioni audio della PS5. La PS5 di un giocatore poi riproduceva nelle cuffie solo la chat di gruppo, e il gioco non aveva audio.",
+"On the PS5, open Settings, then Sound, then Audio Output.": "Sulla PS5, apri Impostazioni, poi Audio, poi Uscita audio.",
+"Set Output to Headphones to All Audio.": "Imposta Uscita alle cuffie su Tutto l’audio.",
+"With Chat Audio, the headset plays only party chat.": "Con Audio della chat, le cuffie riproducono solo la chat di gruppo.",
+"Next time, tick User data only in Data Transfer and leave Console Settings unticked.": "La prossima volta, in Trasferimento dei dati spunta solo i dati utente e lascia deselezionato Impostazioni della console.",
+"No sound in the game afterwards? On the PS5, open Settings, then Sound, then Audio Output, and set Output to Headphones to All Audio.": "Nessun suono nel gioco dopo? Sulla PS5, apri Impostazioni, poi Audio, poi Uscita audio, e imposta Uscita alle cuffie su Tutto l’audio."
 }
