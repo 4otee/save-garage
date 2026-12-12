@@ -24248,7 +24248,7 @@
         <div class="inputs">${!vc.done_line && chosen.has('vc') ? '<span class="note">Will be completed. Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="vc">Undo</button>'
           : `<button class="btn small" data-act="act-line" data-value="vc" ${!vc.available || vc.done_line ? 'disabled' : ''}>${vc.done_line ? 'Done' : 'Apply'}</button>`}</div></div>` : '';
     const acts = `<div class="group"><div class="section-head"><h3>Activities</h3>${open.length > 1 ? '<button class="btn small" data-act="act-line" data-value="all">Complete all</button>' : ''}<p>Races, ranges, video games, pool, mini golf, drone trials and Bret’s target decks. Prize money and trophies for them aren’t given.</p></div>
-      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${l.key === 'shootingranges' ? rrNote(s) : ''}</div>
+      <div class="fields">${lines.map(l => `<div class="field${l.key === 'shootingranges' ? ' srfield' : ''}"><div class="name">${esc(label(l.label))}<span class="help">${count(l)} ${help(l)}${oldSilver(l) ? ' Save Garage 1.36 wrote these medals as gold; the game reads them as silver.' : ''}</span>${l.key === 'shootingranges' ? rrNote(s) : ''}${l.key === 'shootingranges' ? rcNote(l) : ''}</div>
         <div class="inputs">${chosen.has(l.key) ? `<span class="note">${l.key === 'shootingranges' && d.activities2.medals ? (Object.keys(d.activities2.medals).length === 1 ? '1 course will change.' : `${nf.format(Object.keys(d.activities2.medals).length)} courses will change.`) : l.key === 'shootingranges' && d.activities2.courses ? (d.activities2.courses.length === 1 ? '1 course will get gold.' : `${nf.format(d.activities2.courses.length)} courses will get gold.`) : 'Will be completed.'} Save edits to apply it.</span> <button class="btn small" data-act="act-line-undo" data-value="${l.key}">Undo</button>`
           : canRaise(l) ? `<button class="btn small" data-act="act-line" data-value="${l.key}">Raise to gold</button>`
           : l.counter >= l.of && C.again?.[l.key] ? `<span class="done-mark">Done, can be updated</span> <button class="btn small" data-act="act-line" data-value="${l.key}">Apply again</button>`
@@ -24274,6 +24274,18 @@
     return `<span class="help"><span>${esc(`${nf.format(rr.given)} of ${nf.format(rr.total)} range rewards in this save.`)}</span> <span>${esc('To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.')}</span></span>`;
   }
 
+  // the range cheats (1.60.0, GitHub #366; activities2.py RANGE CHEATS): the game unlocks Max Ammo, Infinite Ammo and No
+  // Reload at 25 bronze, silver and gold medals, and the line's write unlocks each one its medal counter reaches, also on
+  // a save that already has the medals (then reapply.py offers Apply again). Experimental: Save Garage's own cheat unlock
+  // isn't confirmed on a PS5 yet
+  const RC_WITH = 'The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.';
+  function rcNote(l) {
+    const rc = l.cheats, items = rc?.items || [];
+    if (!items.length || rc.problem) return '';
+    const n = items.filter(x => x.unlocked).length, due = items.some(x => x.due);
+    return `<span class="help"><span>${esc(RC_WITH)}</span> ${riskTag('experimental')} <span>${esc(`${nf.format(n)} of ${nf.format(items.length)} range cheats unlocked in this save.`)}</span>${due ? ` <span>${esc('This save’s medals have earned more of them: Complete or Apply again unlocks them.')}</span>` : ''}</span>`;
+  }
+
   // the 42 shooting-range courses one by one (GitHub issue #37; 1.60.0, Discord FR 1581187025015414844: each course's
   // medal, and gold on a number of courses), by venue and range, each with the medal it has and the medal to set. Gold is
   // the line's tested write; bronze, silver, none and a lowered medal are experimental (activities2.py COURSE MEDALS), so
@@ -24297,7 +24309,7 @@
       ? `<p class="note">${riskTag('experimental')} <span>Bronze, silver, None and a lower medal than a course has are experimental.</span> <span>A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.</span> <span>Keep a copy of your save.</span></p>`
       : `<p class="note"><span>Bronze, silver, None and a lower medal than a course has are experimental.</span> <span>Turn on Experimental at the top of this tab to pick them.</span></p>`;
     return `<details class="sr" data-keep="srCourses" ${S.keep.srCourses ? 'open' : ''}><summary>Pick courses${n ? ` <span class="wd-tag ga-tag--picked">${esc(`${nf.format(n)} picked`)}</span>` : ''}</summary>
-      <p class="note"><span>Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.</span></p>
+      <p class="note"><span>Pick each course’s medal. A medal gets the course its unlock and one completion; the courses you leave keep what you played, and the medal counters are counted again from every course.</span> <span>${esc(RC_WITH)}</span></p>
       ${expNote}
       <p class="note"><span>Getting gold here doesn’t hand out the range reward; the game gives it when you win the last course in game.</span></p>
       <p class="sr-tally"><span>${esc(`Courses with gold: ${gold} of ${total}.`)}</span>${n ? ` <span>${esc(`After this edit: ${after} of ${total}.`)}</span>` : ''}</p>

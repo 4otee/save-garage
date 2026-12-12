@@ -23,7 +23,9 @@ HOW IT DECIDES
   page sends an inferred line's 'full'): that only raises the medal the map reads, which Raise to gold before 1.51.0
   and the counter pick never wrote (issue #117). The shooting ranges' 'full' (a verified line) writes each course's
   own medals in every range pool the game has made (SHOOTING RANGE RECORDS), so a save played on since, with more
-  pools, is offered it again.
+  pools, is offered it again. Since 1.60.0 (GitHub #366) the same write also unlocks the range cheats whose medal
+  counter reads 25 or more (activities2.py RANGE CHEATS), so a save Save Garage took to gold before, with the medals
+  but without Max Ammo, Infinite Ammo or No Reload, is offered it again too.
 
   Bret's target decks (an experiment, at its one level, the counter, with unverified_ok as the page sends it): Save
   Garage 1.56.0 set his contact page's counter and the percent to 15/15 but left the Total the progress menu reads
