@@ -45,6 +45,26 @@ LIVERIES AND THE POLICE SPEC (sharelivery-158; Discord thread 158045661428712250
   garage._verify_shared reads it back. SGV1 has no place for it (encode_v1: share_unsupported). A record on a spec
   that is neither goes in on the base spec, as before (dropped['spec']).
 
+SHARE WHAT THE PAGE SHOWS (truckcode-160; Discord thread 1581380635505991810, 1.59.x: a '20 Marshall monster truck
+  shared with an APC turret and a camo livery on it in the game; every import got the truck without them)
+  The thread's code holds the Marshall's 139 part words and 23 rows, and neither the APC's turret (07b616d2, the APC's
+  only turret option) nor any livery word: its livery slot is empty. The import writes every word a code holds, so
+  the parts were missing from the code. Share read the save as it was opened in this session, and Save Garage keeps
+  every Garage edit (a Studio merge, a Mod shop part, a livery, a plate) in the page's draft and applies it to that
+  original on each Save, so the original never holds them: a car changed in this session was shared without the
+  changes, saved or not. Since
+  truckcode-160 the page sends its Garage edit with Share (POST /api/garage/share "garage", what Save sends) and
+  share() exports each car from the save as that edit leaves it (garage.apply, nothing kept): 'withEdits' when that
+  changes the code. An edit that is refused, or that takes the car out of what can be shared, leaves the car as the
+  save holds it, and the page says so ('editsLeftOut').
+PARTS FROM OTHER CARS IN A CODE (truckcode-160)
+  A car carrying another model's body part (Parts from other cars, 1.55.0, or the Studio's Merge) made a code every
+  import refused whole (share_wrong_part). other_parts() reads such a part's slot: in a slot this model has it goes in
+  as shared ('parts_other' on the import card: the game may not show it), in a slot this model doesn't have it is left
+  out and the card and the import's log say how many and which slots ('parts_skipped', 'skipped'). Weapon mounts and
+  liveries are in no model's body slots (a turret, the Buzzard's pods, a livery go in as they are). A mod row of
+  another model's slot is still refused (share_wrong_part): no edit of Save Garage writes one.
+
 THE OLD CODE: SGV1-<base64url>
   base64url (RFC 4648 section 5, no padding) of a big-endian bit string, zero-padded to a byte, then the CRC-32 (zlib)
   of b'SGV1' + those bytes, 4 bytes. docs/vehicle-share.md has the bit layout. Known part words, items and slot suffixes
@@ -71,7 +91,8 @@ REFUSED (FeatureError, .detail says more where it helps)
   share_bad_file, share_too_big, share_base_changed (made from a build this Save Garage has differently),
   share_unknown_model, model_held_back, share_edition_car (an edition car: the Garage's Edition cars add those),
   share_edition_missing (a car of an edition this save doesn't have), share_tracker (a tracker word or row),
-  share_wrong_part (a body part Save Garage knows only for other models, or another model's part slot),
+  share_wrong_part (a mod row in another model's part slot; a body part of other models is not refused since
+  truckcode-160: PARTS FROM OTHER CARS IN A CODE),
   share_foreign_row (a row under the car that is no car's: quantity not 1, a catalogue item or slot, another vehicle,
   a trunk or registration row that isn't one; ROWS UNDER A CAR at _rows_check).
   Export: stale_item (no car with that key), share_not_parked (not in a garage spot: out in the world, a personal or
@@ -1024,6 +1045,47 @@ def export(b, key, parking=False):
             'spot': g._spot_id(*spot)}
 
 
+def share(b, keys, edits=None):
+    """The parked cars with SaveKeys `keys` as shared cars (export each), as they are after the Garage edit `edits`
+    (what the page's Save would send as "garage", garage.apply; nothing kept) when there is one: SHARE WHAT THE PAGE
+    SHOWS in the module notes. -> {'cars': [export's dict, each with 'withEdits': True when the edit changes what the
+    code holds, or 'editsLeftOut': why the car is shared as the save holds it]}, 'edits': None (no edit), 'applied', or
+    the refusal the edit got (every car is then shared as the save holds it)."""
+    state, b2 = None, b
+    if edits:
+        try:
+            b2, _ = g.apply(b, edits)
+            state = 'applied'
+        except fl.FeatureError as e:
+            state = str(e)
+    cars = []
+    for k in keys:
+        try:
+            before = export(b, k)
+        except fl.FeatureError as e:
+            before, why = None, e
+        if b2 is b:
+            if before is None:
+                raise why
+            x = dict(before)
+            if state:
+                x['editsLeftOut'] = state
+            cars.append(x)
+            continue
+        try:
+            x = export(b2, k)
+        except fl.FeatureError as e:
+            if before is None:
+                raise
+            x = dict(before, editsLeftOut=str(e))   # the edit takes the car out of sharing (removed, moved out): as saved
+            cars.append(x)
+            continue
+        if before is None or x['car'] != before['car']:
+            x['withEdits'] = True
+        cars.append(x)
+    return {'cars': cars, 'edits': state}
+
+
 def _code_base(code):
     """'stock', 'donor', 'build' or None: what the words of a code are written against (for the page and the docs)."""
     if code.upper().startswith(PREFIX2 + '-'):
@@ -1047,9 +1109,14 @@ _BODY_OWNERS = None
 def _body_owners():
     """{word: {model}} of the parts of every model's own body slots (garagemods.MODS, not SHARED_SLOTS). Not the
     upgrades' words (garage.UPGRADES: the same on every vehicle class), though 1.57.0's induction slot offers the turbo."""
+    return _body_index()[0]
+
+
+def _body_index():
+    """({word: {model}}, {word: {slot}}): _body_owners and the slots each of those parts is in."""
     global _BODY_OWNERS
     if _BODY_OWNERS is None:
-        own, every = {}, {u['word'] for u in g.UPGRADES.values()}
+        own, where, every = {}, {}, {u['word'] for u in g.UPGRADES.values()}
         for mh, slots in gm.MODS.items():
             for slot, (opts, stock, _) in slots.items():
                 if slot in SHARED_SLOTS:
@@ -1057,8 +1124,35 @@ def _body_owners():
                 for w in gm.words(opts) + gm.words(stock):
                     if w not in every:
                         own.setdefault(w, set()).add(mh)
-        _BODY_OWNERS = own
+                        where.setdefault(w, set()).add(slot)
+        _BODY_OWNERS = (own, where)
     return _BODY_OWNERS
+
+
+def other_parts(car):
+    """(kept, skipped) of a car dict's parts from other cars (PARTS FROM OTHER CARS IN A CODE): the words that are a body
+    part Save Garage knows only on other models. kept: [{'word', 'slot', 'from'}], in a slot this car's model has
+    (written as shared); skipped: the same with 'why': 'no_slot', in a slot this model doesn't have (left out). 'from':
+    up to three of the models it is the part of (labels)."""
+    mh = int(car['model'], 16)
+    owners, where = _body_index()
+    mine, own, kept, skipped = gm.slots(mh), None, [], []
+    for x in car['words']:
+        w = int(x, 16)
+        if w not in owners or mh in owners[w]:
+            continue
+        own = own if own is not None else _own_words(mh)
+        if w in own:
+            continue
+        slots = sorted(where[w])
+        have = [s for s in slots if s in mine]
+        x = {'word': _h(w), 'slot': (have or slots)[0],
+             'from': sorted(g.model_label(o) for o in owners[w] if o in g.MODELS)[:3]}
+        if have:
+            kept.append(x)
+        else:
+            skipped.append(dict(x, why='no_slot'))
+    return kept, skipped
 
 
 def _own_words(mh):
@@ -1121,7 +1215,8 @@ def has_edition(v, edition):
 
 def catalogue_check(car):
     """What Save Garage's catalogue says about a car dict (no save needed): raises the first refusal, else returns
-    {'model', 'label', 'variant', 'notes': [...]}."""
+    {'model', 'label', 'class', 'tag', 'variant', 'edition', 'otherParts': how many parts of other models go in,
+    'skipped': [other_parts' left-out parts]}."""
     mh = int(car['model'], 16)
     m = g.MODELS.get(mh)
     if m is None:
@@ -1136,12 +1231,9 @@ def catalogue_check(car):
     rows = [(int(a, 16), int(b, 16), eq, q) for a, b, eq, q in car['rows']]
     if bad or any(it in g.TRACKER_ITEMS or sl == tslot for it, sl, _, _ in rows):
         raise _err('share_tracker')
-    owners, own = _body_owners(), None
-    for w in words:
-        if w in owners and mh not in owners[w]:
-            own = own if own is not None else _own_words(mh)
-            if w not in own:
-                raise _err('share_wrong_part', _h(w))
+    # PARTS FROM OTHER CARS IN A CODE (truckcode-160): another model's body part is kept where this model has its slot
+    # and left out where it doesn't (other_parts), never a refusal of the whole car
+    kept, skipped = other_parts(car)
     vmod = _vmod_owner()
     for it, sl, _, _ in rows:
         if sl in vmod and vmod[sl] != m['item']:
@@ -1152,7 +1244,8 @@ def catalogue_check(car):
     # also garagevariants' looks, such as the Anime Akane a player's code holds) or a game standout. Display only.
     so = standout.recipe(mh, preset)
     return {'model': car['model'], 'label': g.model_label(mh), 'class': m['class'], 'tag': m['tag'],
-            'variant': so['name'] if so else None, 'edition': m['edition'] or None}
+            'variant': so['name'] if so else None, 'edition': m['edition'] or None,
+            'otherParts': len(kept), 'skipped': skipped}
 
 
 _LIVERY_OWNERS = None
@@ -1213,7 +1306,17 @@ def notes(car):
                         'from': sorted(g.model_label(o) for o in owners[w] if o in g.MODELS)[:3]})
     if car.get('spec') == 'police':
         out.append({'kind': 'police_spec', 'tested': mh in g.POLICE_SPEC_PS5, 'crash': mh in g.CRASH_WARN_POLICE_SPEC})
+    kept, skipped = other_parts(car)                    # PARTS FROM OTHER CARS IN A CODE: kept, and left out with why
+    if kept:
+        out.append({'kind': 'parts_other', 'count': len(kept), 'slots': _slot_labels(kept)})
+    if skipped:
+        out.append({'kind': 'parts_skipped', 'count': len(skipped), 'why': 'no_slot', 'slots': _slot_labels(skipped),
+                    'words': [x['word'] for x in skipped]})
     return out
+
+
+def _slot_labels(parts):
+    return sorted({gm.LABELS.get(x['slot'], x['slot']) for x in parts})
 
 
 def summary(car):
@@ -1275,7 +1378,8 @@ def preview(b, car, target=None, plate=None, name=None):
 # ---------------------------------------------------------------- the Garage edit (garage.apply "shared")
 def prepare(entry):
     """One "shared" entry of a Garage edit -> what garage.py writes: {'car', 'model', 'build', 'rows', 'n1', 'n2',
-    'plate' (8 bytes), 'keep_plate_words', 'target': ('spot', text) | ('replace', ident) | ('auto', None)}.
+    'plate' (8 bytes), 'keep_plate_words', 'skipped' (catalogue_check's: parts of other models left out), 'target':
+    ('spot', text) | ('replace', ident) | ('auto', None)}.
     entry: {'code': text} or {'car': car dict}, and optionally 'spot' (a spot id) or 'replace' (a car, as garage's
     replace names one), 'plate' (a plate the player writes, as for a plate edit: the record's plate_text words go) and
     'name' ([8 hex, 8 hex], the app name, 00000000 for no word)."""
@@ -1285,10 +1389,11 @@ def prepare(entry):
     car = decode(entry['code']) if 'code' in entry else check_car(entry['car'])
     if entry.get('name') is not None:
         car = check_car(dict(car, name=entry['name']))
-    catalogue_check(car)
+    skipped = catalogue_check(car)['skipped']
     mh = int(car['model'], 16)
     m = g.MODELS[mh]
-    words = tuple(int(x, 16) for x in car['words'])
+    out_words = {int(x['word'], 16) for x in skipped}   # PARTS FROM OTHER CARS IN A CODE: a slot this model doesn't have
+    words = tuple(w for w in (int(x, 16) for x in car['words']) if w not in out_words)
     if entry.get('plate') is not None:
         p8 = g.plate_bytes(entry['plate'])
         keep = False
@@ -1320,5 +1425,5 @@ def prepare(entry):
         # 1.59.1) goes in with the trunk row an add of the model gets, so a bag can be stowed in it
         rows.append((g.TRUNK_ITEM[m['trunk']] & M32, g.S_TRUNK & M32, False, 1))
     return {'car': car, 'model': mh, 'build': build, 'plate': p8, 'keep_plate_words': keep,
-            'rows': rows,
+            'rows': rows, 'skipped': skipped,
             'n1': int(car['name'][0], 16), 'n2': int(car['name'][1], 16), 'target': target}

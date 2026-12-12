@@ -5685,7 +5685,6 @@
 "A plate takes only the letters A to Z and numbers.": "Tablica przyjmuje tylko litery od A do Z i cyfry.",
 "A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.": "Udostępniony samochód ma lokalizator. Save Garage nigdy nie zapisuje lokalizatorów, więc go nie dodano.",
 "A shared car comes with an edition this save doesn’t have, so it wasn’t added.": "Udostępniony samochód należy do edycji, której ten zapis nie ma, więc go nie dodano.",
-"A shared car has a part Save Garage knows only on other models, so it wasn’t added.": "Udostępniony samochód ma część, którą Save Garage zna tylko z innych modeli, więc go nie dodano.",
 "A shared car holds something a vehicle code can’t carry.": "Udostępniony samochód zawiera coś, czego kod pojazdu nie może przenieść.",
 "A shared car in this edit has no code or car in it.": "Udostępniony samochód w tej zmianie nie zawiera kodu ani samochodu.",
 "A shared car is an edition car. Add edition cars under Edition & Special.": "Udostępniony samochód to samochód z edycji. Samochody z edycji dodasz w zakładce Edycje i specjalne.",
@@ -5759,7 +5758,6 @@
 "There isn’t room in the inventory for this car’s parts.": "W ekwipunku nie ma miejsca na części tego samochodu.",
 "This car carries a tracker. Save Garage never writes trackers, so it can’t go in.": "Ten samochód ma lokalizator. Save Garage nigdy nie zapisuje lokalizatorów, więc nie może go dodać.",
 "This car comes with a game edition this save doesn’t have.": "Ten samochód należy do edycji gry, której ten zapis nie ma.",
-"This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.": "Ten samochód ma część, którą Save Garage zna tylko z innych modeli. Kod może być uszkodzony albo zrobiony dla innego samochodu.",
 "This car has no parts record yet. Park it in the game once, then share it.": "Ten samochód nie ma jeszcze rekordu części. Zaparkuj go raz w grze, a potem udostępnij.",
 "This car holds something a vehicle code can’t carry.": "Ten samochód zawiera coś, czego kod pojazdu nie może przenieść.",
 "This car shares its record with another car, so it isn’t shared.": "Ten samochód dzieli rekord z innym samochodem, więc nie jest udostępniany.",
@@ -9897,5 +9895,16 @@
 "Put the treasures back": "Przywróć skarby",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "Skarby Kentona oznaczone jako znalezione przez masową edycję (eksperymentalne)",
 "{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "{0} z {1} w grze nie są jeszcze zidentyfikowane (książki lub komiksy), więc nie da się ich tu oznaczyć. Wiersz i tak dochodzi do {2} z wymianami książek w Eksperymentalne albo z tymi, które znalazłeś w grze.",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "Zapisy z Xbox nie mają żadnego podpisu konta, który zna Save Garage: są zabezpieczone własnym kluczem gry, takim samym dla każdego gracza. Jeśli gra sprawdza też w zapisie, kto go zrobił, tego nie da się tu zmienić. To funkcja eksperymentalna, przetestowana na Xbox przez gracza: mocno edytowany zapis z PS5, włożony tutaj do slotu, wczytał się bez problemów na niemodyfikowanym Xbox, z fabułą na 100%, zmianami ciała, strojami i wyglądem Vicki (wygląd wymagał ponownego wczytania zapisu, tak jak na PS5). Zachowaj kopię swojego zapisu."
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "Zapisy z Xbox nie mają żadnego podpisu konta, który zna Save Garage: są zabezpieczone własnym kluczem gry, takim samym dla każdego gracza. Jeśli gra sprawdza też w zapisie, kto go zrobił, tego nie da się tu zmienić. To funkcja eksperymentalna, przetestowana na Xbox przez gracza: mocno edytowany zapis z PS5, włożony tutaj do slotu, wczytał się bez problemów na niemodyfikowanym Xbox, z fabułą na 100%, zmianami ciała, strojami i wyglądem Vicki (wygląd wymagał ponownego wczytania zapisu, tak jak na PS5). Zachowaj kopię swojego zapisu.",
+"Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.": "Nie udało się dodać Twoich zmian z Save Garage, więc to samochód taki, jaki jest w zapisie. Zapisz pokaże, która zmiana jest odrzucana.",
+"Your changes take this car out of its garage spot, so it is the car as the save holds it.": "Twoje zmiany zabierają ten samochód z jego miejsca w garażu, więc to samochód taki, jaki jest w zapisie.",
+"It has your changes to this car in Save Garage.": "Zawiera Twoje zmiany tego samochodu w Save Garage.",
+"Parts from other cars:": "Części z innych aut:",
+"They go in exactly as they were shared, but the game may not show a part made for another car.": "Trafiają do zapisu dokładnie tak, jak je udostępniono, ale gra może nie pokazać części zrobionej dla innego auta.",
+"Left out:": "Pominięte:",
+"part from another car": "część z innego auta",
+"parts from other cars": "części z innych aut",
+"This car has no place for them: the game has no such slot on this model.": "Ten samochód nie ma na nie miejsca: gra nie ma takiego slotu w tym modelu.",
+"This car has a mod row of another model. The code may be damaged, or made for another car.": "Ten samochód ma wiersz modyfikacji innego modelu. Kod może być uszkodzony albo zrobiony dla innego samochodu.",
+"A shared car has a mod row of another model, so it wasn’t added.": "Udostępniony samochód ma wiersz modyfikacji innego modelu, więc go nie dodano."
 }

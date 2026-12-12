@@ -5685,7 +5685,6 @@
 "A plate takes only the letters A to Z and numbers.": "車牌只能使用字母 A 到 Z 和數字。",
 "A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.": "一輛分享的車輛裝有追蹤器。Save Garage 從不寫入追蹤器，所以沒有新增它。",
 "A shared car comes with an edition this save doesn’t have, so it wasn’t added.": "一輛分享的車輛屬於這個存檔沒有的版本，所以沒有新增它。",
-"A shared car has a part Save Garage knows only on other models, so it wasn’t added.": "這輛分享車輛含有 Save Garage 只在其他車型上認得的零件，因此沒有加入。",
 "A shared car holds something a vehicle code can’t carry.": "一輛分享的車輛含有車輛代碼無法攜帶的內容。",
 "A shared car in this edit has no code or car in it.": "此次修改中的一輛分享車輛沒有包含代碼或車輛。",
 "A shared car is an edition car. Add edition cars under Edition & Special.": "一輛分享的車輛是版本車輛。版本車輛請在「版本與特殊」中新增。",
@@ -5759,7 +5758,6 @@
 "There isn’t room in the inventory for this car’s parts.": "庫存裡沒有空間放這輛車的零件。",
 "This car carries a tracker. Save Garage never writes trackers, so it can’t go in.": "這輛車裝有追蹤器。Save Garage 從不寫入追蹤器，所以無法放入。",
 "This car comes with a game edition this save doesn’t have.": "這輛車屬於此存檔沒有的遊戲版本。",
-"This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.": "這輛車有一個 Save Garage 只在其他車型上認得的零件。代碼可能已損毀，或是為另一輛車製作的。",
 "This car has no parts record yet. Park it in the game once, then share it.": "這輛車還沒有零件紀錄。請先在遊戲中停一次車，再分享。",
 "This car holds something a vehicle code can’t carry.": "這輛車含有車輛代碼無法攜帶的內容。",
 "This car shares its record with another car, so it isn’t shared.": "這輛車與另一輛車共用紀錄，所以不會分享。",
@@ -9897,5 +9895,16 @@
 "Put the treasures back": "放回寶藏",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "被批量編輯標記為已找到的 Kenton 寶藏（實驗性）",
 "{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "遊戲中的 {1} 件裡有 {0} 件（書或漫畫）尚未識別，因此無法在這裡標記。用實驗性下的換書，或加上你在遊戲中找到的，這一行仍能達到 {2}。",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "Xbox 存檔沒有 Save Garage 所知的帳戶簽名：它們用遊戲自己的金鑰封存，而這個金鑰對所有玩家都一樣。如果遊戲還會在存檔內部檢查是誰建立的，這一點在這裡無法更改。這是實驗功能，已由玩家在 Xbox 上測試：一個大量編輯過的 PS5 存檔在這裡放入存檔位後，在未改裝的 Xbox 上順利讀取，100% 劇情、身體改動、服裝和 Vicki 外觀都保留了下來（和在 PS5 上一樣，外觀需要再讀取一次存檔）。請保留一份存檔副本。"
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "Xbox 存檔沒有 Save Garage 所知的帳戶簽名：它們用遊戲自己的金鑰封存，而這個金鑰對所有玩家都一樣。如果遊戲還會在存檔內部檢查是誰建立的，這一點在這裡無法更改。這是實驗功能，已由玩家在 Xbox 上測試：一個大量編輯過的 PS5 存檔在這裡放入存檔位後，在未改裝的 Xbox 上順利讀取，100% 劇情、身體改動、服裝和 Vicki 外觀都保留了下來（和在 PS5 上一樣，外觀需要再讀取一次存檔）。請保留一份存檔副本。",
+"Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.": "無法加入你在 Save Garage 裡的變更，所以這是存檔裡原樣的車輛。儲存時會顯示被拒絕的是哪項變更。",
+"Your changes take this car out of its garage spot, so it is the car as the save holds it.": "你的變更會讓這輛車離開它的車庫車位，所以這是存檔裡原樣的車輛。",
+"It has your changes to this car in Save Garage.": "包含你在 Save Garage 裡對這輛車的變更。",
+"Parts from other cars:": "其他車輛的零件：",
+"They go in exactly as they were shared, but the game may not show a part made for another car.": "它們會按照分享時的樣子原封不動加入，但遊戲可能不會顯示為其他車輛做的零件。",
+"Left out:": "已略過：",
+"part from another car": "個其他車輛的零件",
+"parts from other cars": "個其他車輛的零件",
+"This car has no place for them: the game has no such slot on this model.": "這輛車沒有地方裝它們：遊戲裡這個車型沒有這個欄位。",
+"This car has a mod row of another model. The code may be damaged, or made for another car.": "這輛車有一列其他車型的改裝紀錄。代碼可能已損毀，或是為另一輛車製作的。",
+"A shared car has a mod row of another model, so it wasn’t added.": "這輛分享車輛含有一列其他車型的改裝紀錄，因此沒有加入。"
 }

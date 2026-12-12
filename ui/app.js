@@ -448,7 +448,7 @@
     save_share_edition_car: 'A shared car is an edition car. Add edition cars under Edition & Special.',
     save_share_edition_missing: 'A shared car comes with an edition this save doesn’t have, so it wasn’t added.',
     save_share_tracker: 'A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.',
-    save_share_wrong_part: 'A shared car has a part Save Garage knows only on other models, so it wasn’t added.',
+    save_share_wrong_part: 'A shared car has a mod row of another model, so it wasn’t added.',
     save_share_foreign_row: 'A shared car carries something that isn’t a car part, such as a gun, a garment or another vehicle, so it wasn’t added.',
     save_share_unsupported: 'A shared car holds something a vehicle code can’t carry.',
     save_share_not_parked: 'Only a car parked in a garage spot can be shared.',
@@ -13610,7 +13610,7 @@
     share_edition_car: 'This is an edition car. Add edition cars under Edition & Special.',
     share_edition_missing: 'This car comes with a game edition this save doesn’t have.',
     share_tracker: 'This car carries a tracker. Save Garage never writes trackers, so it can’t go in.',
-    share_wrong_part: 'This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.',
+    share_wrong_part: 'This car has a mod row of another model. The code may be damaged, or made for another car.',
     share_foreign_row: 'This car carries something that isn’t a car part, such as a gun, a garment or another vehicle, so it can’t be added.',
     share_not_parked: 'Only a car parked in a garage spot can be shared. Park it in a garage in the game first.',
     // the list's own reason for an edition car in its edition garage (the engine says share_not_parked, detail exclusive)
@@ -13645,8 +13645,8 @@
       <div class="osh-pop" role="group" aria-label="${esc(`${T('Share')}: ${label}`)}"><button type="button" class="btn small quiet" data-act="vsh-copy" data-key="${esc(key)}">${ic('copy')}<span>Copy code</span></button>
         <button type="button" class="btn small quiet" data-act="vsh-file" data-key="${esc(key)}">${ic('download')}<span>Download file</span></button></div></details>`;
   const vshName = (G, words) => (words || []).map(h => (G.appNames || []).find(n => n.hash === h)?.text).filter(Boolean).join(' ');
-  function vshClip(text) {
-    const done = () => toast(T(`Code copied (${nf.format(text.length)} characters). Paste it in a chat, or in Import a shared car.`), 'ok');
+  function vshClip(text, extra = '', warn = false) {
+    const done = () => toast(T(`Code copied (${nf.format(text.length)} characters). Paste it in a chat, or in Import a shared car.`) + extra, warn ? 'warn' : 'ok');
     const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.className = 'vh'; document.body.append(ta); ta.select();
       let ok = false; try { ok = document.execCommand('copy'); } catch { /* no clipboard */ } ta.remove();
       if (ok) done(); else toast(T('Couldn’t copy the code. Use Download file instead.'), 'error'); };
@@ -13736,6 +13736,12 @@
         return `<div class="w3e-note is-warn vsh-park vsh-livery">${ic('sign-caution')}<div><p><span>${esc(T('Its livery is another model’s:'))}</span> <span data-no-i18n>${esc(what)}</span></p>
           <p>${esc(T('It goes in exactly as it was shared, but the game may not show another model’s livery on this car. If it doesn’t, pick one of its own liveries in the Mod shop.'))}</p></div></div>`;
       }
+      // truckcode-160 (PARTS FROM OTHER CARS IN A CODE): another model's parts, kept where this model has the slot,
+      // left out where it doesn't; said with how many and which slots
+      if (n.kind === 'parts_other') return `<div class="w3e-note is-warn vsh-park vsh-other">${ic('sign-caution')}<div><p><span>${esc(T('Parts from other cars:'))}</span> <span>${esc(nf.format(n.count))}</span> (<span>${esc((n.slots || []).map(x => T(x)).join(', '))}</span>)</p>
+          <p>${esc(T('They go in exactly as they were shared, but the game may not show a part made for another car.'))}</p></div></div>`;
+      if (n.kind === 'parts_skipped') return `<div class="w3e-note is-warn vsh-park vsh-skip">${ic('sign-caution')}<div><p><span>${esc(T('Left out:'))}</span> <span>${esc(nf.format(n.count))}</span> <span>${esc(T(n.count === 1 ? 'part from another car' : 'parts from other cars'))}</span> (<span>${esc((n.slots || []).map(x => T(x)).join(', '))}</span>)</p>
+          <p>${esc(T('This car has no place for them: the game has no such slot on this model.'))}</p></div></div>`;
       if (n.kind === 'police_spec') return `<div class="w3e-note is-warn vsh-park vsh-pspec">${ic('sign-caution')}<div><p>${esc(T('It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.'))}</p>
           ${n.tested ? '' : `<p>${esc(T('Police spec on this model hasn’t been tested on a PS5 yet.'))}</p>`}${n.crash && G.crashWarnText ? `<p>${esc(T(G.crashWarnText))}</p>` : ''}</div></div>`;
       return '';
@@ -13835,12 +13841,20 @@
     if (a === 'vsh-copy' || a === 'vsh-file' || a === 'vsh-all') {
       b.closest('details')?.removeAttribute('open');
       const keys = a === 'vsh-all' ? (G.vehicles || []).filter(v => v.shareable && v.key).map(v => v.key) : [b.dataset.key];
+      // truckcode-160 (Discord thread 1581380635505991810): the car as this page shows it, with its Garage changes (a
+      // Studio merge, a livery, a part), not as the save was opened: the engine applies the same edit Save sends
+      const edit = gaCount(g) ? gaEdit(g) : null;
       let r;
-      try { r = await api('/api/garage/share', a === 'vsh-all' ? {file: s.file, keys} : {file: s.file, key: keys[0]}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
+      try { r = await api('/api/garage/share', {file: s.file, ...(a === 'vsh-all' ? {keys} : {key: keys[0]}), ...(edit ? {garage: edit} : {})}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
       if (r.refused || !r.cars?.length) { toast(vshSays(r.refused), 'error'); return; }
-      const c = r.cars[0];
-      if (a === 'vsh-copy') vshClip(c.code);
-      else { vshDownload(r.file, a === 'vsh-all' ? 'garage' : `${c.label}${c.plate ? '-' + c.plate : ''}`); toast(T('Vehicle file saved to your downloads.'), 'ok'); }
+      const c = r.cars[0], left = r.cars.filter(x => x.editsLeftOut), withEd = r.cars.some(x => x.withEdits);
+      // what the code holds besides the save: the changes made here, or why they aren't in it (the edit refused, or
+      // the edit takes the car out of its garage spot)
+      const extra = left.length ? ` ${T(r.edits && r.edits !== 'applied' ? 'Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.'
+          : 'Your changes take this car out of its garage spot, so it is the car as the save holds it.')}`
+        : withEd ? ` ${T('It has your changes to this car in Save Garage.')}` : '';
+      if (a === 'vsh-copy') vshClip(c.code, extra, !!left.length);
+      else { vshDownload(r.file, a === 'vsh-all' ? 'garage' : `${c.label}${c.plate ? '-' + c.plate : ''}`); toast(T('Vehicle file saved to your downloads.') + extra, left.length ? 'warn' : 'ok'); }
       return;
     }
     if (a === 'vsh-read') { VSH.text = $('#vsh-code')?.value || VSH.text; await vshRead(s.file, 'code', VSH.text); return; }

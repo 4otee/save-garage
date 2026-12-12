@@ -5685,7 +5685,6 @@
 "A plate takes only the letters A to Z and numbers.": "Una targa accetta solo le lettere dalla A alla Z e numeri.",
 "A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.": "Un’auto condivisa ha un localizzatore. Save Garage non scrive mai localizzatori, quindi non è stata aggiunta.",
 "A shared car comes with an edition this save doesn’t have, so it wasn’t added.": "Un’auto condivisa appartiene a un’edizione che questo salvataggio non ha, quindi non è stata aggiunta.",
-"A shared car has a part Save Garage knows only on other models, so it wasn’t added.": "Un’auto condivisa ha un pezzo che Save Garage conosce solo su altri modelli, quindi non è stata aggiunta.",
 "A shared car holds something a vehicle code can’t carry.": "Un’auto condivisa contiene qualcosa che un codice veicolo non può trasportare.",
 "A shared car in this edit has no code or car in it.": "Un’auto condivisa in questa modifica non contiene né codice né auto.",
 "A shared car is an edition car. Add edition cars under Edition & Special.": "Un’auto condivisa è un’auto di un’edizione. Aggiungi le auto delle edizioni in Edizioni e speciali.",
@@ -5759,7 +5758,6 @@
 "There isn’t room in the inventory for this car’s parts.": "Non c’è spazio nell’inventario per i pezzi di quest’auto.",
 "This car carries a tracker. Save Garage never writes trackers, so it can’t go in.": "Quest’auto ha un localizzatore. Save Garage non scrive mai localizzatori, quindi non può entrare.",
 "This car comes with a game edition this save doesn’t have.": "Quest’auto appartiene a un’edizione del gioco che questo salvataggio non ha.",
-"This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.": "Quest’auto ha un pezzo che Save Garage conosce solo su altri modelli. Il codice potrebbe essere danneggiato o creato per un’altra auto.",
 "This car has no parts record yet. Park it in the game once, then share it.": "Quest’auto non ha ancora una scheda dei pezzi. Parcheggiala una volta nel gioco, poi condividila.",
 "This car holds something a vehicle code can’t carry.": "Quest’auto contiene qualcosa che un codice veicolo non può trasportare.",
 "This car shares its record with another car, so it isn’t shared.": "Quest’auto condivide la sua scheda con un’altra auto, quindi non viene condivisa.",
@@ -9897,5 +9895,16 @@
 "Put the treasures back": "Rimetti i tesori",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "Tesori di Kenton segnati come trovati da una modifica in massa (sperimentale)",
 "{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "{0} dei {1} del gioco non sono ancora identificati (libri o fumetti), quindi non si possono segnare qui. La riga arriva comunque a {2} con gli scambi di libri in Sperimentale, o con quelli che hai trovato nel gioco.",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "I salvataggi Xbox non hanno nessuna firma dell’account che Save Garage conosca: sono sigillati con la chiave del gioco stesso, uguale per tutti i giocatori. Se il gioco controlla anche dentro il salvataggio chi lo ha creato, questo qui non si può cambiare. È sperimentale, e provato su una Xbox da un giocatore: un salvataggio PS5 molto modificato, messo qui in uno slot, si è caricato senza problemi su una Xbox non modificata, con la storia al 100%, le modifiche al corpo, gli outfit e il look di Vicki (per il look è servito caricare di nuovo il salvataggio, come su una PS5). Tieni una copia del tuo salvataggio."
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "I salvataggi Xbox non hanno nessuna firma dell’account che Save Garage conosca: sono sigillati con la chiave del gioco stesso, uguale per tutti i giocatori. Se il gioco controlla anche dentro il salvataggio chi lo ha creato, questo qui non si può cambiare. È sperimentale, e provato su una Xbox da un giocatore: un salvataggio PS5 molto modificato, messo qui in uno slot, si è caricato senza problemi su una Xbox non modificata, con la storia al 100%, le modifiche al corpo, gli outfit e il look di Vicki (per il look è servito caricare di nuovo il salvataggio, come su una PS5). Tieni una copia del tuo salvataggio.",
+"Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.": "Le tue modifiche in Save Garage non si sono potute aggiungere, quindi è l’auto come la tiene il salvataggio. Salva mostra quale modifica viene rifiutata.",
+"Your changes take this car out of its garage spot, so it is the car as the save holds it.": "Le tue modifiche tolgono quest’auto dal suo posto in garage, quindi è l’auto come la tiene il salvataggio.",
+"It has your changes to this car in Save Garage.": "Contiene le tue modifiche a quest’auto in Save Garage.",
+"Parts from other cars:": "Pezzi di altre auto:",
+"They go in exactly as they were shared, but the game may not show a part made for another car.": "Entrano esattamente come sono stati condivisi, ma il gioco potrebbe non mostrare un pezzo fatto per un’altra auto.",
+"Left out:": "Saltati:",
+"part from another car": "pezzo di un’altra auto",
+"parts from other cars": "pezzi di altre auto",
+"This car has no place for them: the game has no such slot on this model.": "Quest’auto non ha posto per loro: il gioco non ha quello slot su questo modello.",
+"This car has a mod row of another model. The code may be damaged, or made for another car.": "Quest’auto ha una riga di modifica di un altro modello. Il codice potrebbe essere danneggiato o creato per un’altra auto.",
+"A shared car has a mod row of another model, so it wasn’t added.": "Un’auto condivisa ha una riga di modifica di un altro modello, quindi non è stata aggiunta."
 }

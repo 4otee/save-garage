@@ -5685,7 +5685,6 @@
 "A plate takes only the letters A to Z and numbers.": "ナンバープレートに使えるのは A から Z の文字と数字だけです。",
 "A shared car carries a tracker. Save Garage never writes trackers, so it wasn’t added.": "共有された車にトラッカーが付いています。Save Garage はトラッカーを書き込まないため、追加しませんでした。",
 "A shared car comes with an edition this save doesn’t have, so it wasn’t added.": "共有された車は、このセーブデータにないエディションの車です。そのため追加しませんでした。",
-"A shared car has a part Save Garage knows only on other models, so it wasn’t added.": "共有された車に、Save Garage が他のモデルでしか知らないパーツがあります。そのため追加しませんでした。",
 "A shared car holds something a vehicle code can’t carry.": "共有された車に、車両コードでは運べないものが含まれています。",
 "A shared car in this edit has no code or car in it.": "この変更の共有された車に、コードも車も入っていません。",
 "A shared car is an edition car. Add edition cars under Edition & Special.": "共有された車はエディションの車です。エディションの車は「エディション・特殊」で追加してください。",
@@ -5759,7 +5758,6 @@
 "There isn’t room in the inventory for this car’s parts.": "インベントリにこの車のパーツを入れる余裕がありません。",
 "This car carries a tracker. Save Garage never writes trackers, so it can’t go in.": "この車にはトラッカーが付いています。Save Garage はトラッカーを書き込まないため、追加できません。",
 "This car comes with a game edition this save doesn’t have.": "この車は、このセーブデータにないゲームエディションの車です。",
-"This car has a part Save Garage knows only on other models. The code may be damaged, or made for another car.": "この車には、Save Garage が他のモデルでしか知らないパーツがあります。コードが壊れているか、別の車用に作られた可能性があります。",
 "This car has no parts record yet. Park it in the game once, then share it.": "この車にはまだパーツ記録がありません。ゲーム内で一度駐車してから共有してください。",
 "This car holds something a vehicle code can’t carry.": "この車には、車両コードでは運べないものが含まれています。",
 "This car shares its record with another car, so it isn’t shared.": "この車は記録を別の車と共用しているため、共有しません。",
@@ -9897,5 +9895,16 @@
 "Put the treasures back": "財宝を元に戻す",
 "Kenton’s treasures marked found by a bulk edit (experimental)": "一括編集で発見済みにされたKentonの財宝（実験的）",
 "{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still reaches {2} with the book swaps under Experimental, or with ones you found in the game.": "ゲームの{1}冊のうち{0}冊（本またはコミック）はまだ特定されていないため、ここではマークできません。実験的の本の交換を使うか、ゲームで見つけたものがあれば、この項目は{2}に届きます。",
-"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "XboxのセーブにはSave Garageが知るアカウント署名はありません。セーブはゲーム自身の鍵で封印されており、その鍵は全プレイヤー共通です。ゲームがセーブの中で作成者も確認している場合、それはここでは変更できません。これは実験的な機能で、プレイヤーがXboxでテスト済みです。大きく編集したPS5のセーブをここでスロットに入れたところ、改造していないXboxで問題なく読み込め、ストーリー100%、体型の変更、衣装、Vickiのルックもそのまま残りました（ルックはPS5と同じく、セーブをもう一度読み込む必要がありました）。セーブデータのコピーを残しておいてください。"
+"Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.": "XboxのセーブにはSave Garageが知るアカウント署名はありません。セーブはゲーム自身の鍵で封印されており、その鍵は全プレイヤー共通です。ゲームがセーブの中で作成者も確認している場合、それはここでは変更できません。これは実験的な機能で、プレイヤーがXboxでテスト済みです。大きく編集したPS5のセーブをここでスロットに入れたところ、改造していないXboxで問題なく読み込め、ストーリー100%、体型の変更、衣装、Vickiのルックもそのまま残りました（ルックはPS5と同じく、セーブをもう一度読み込む必要がありました）。セーブデータのコピーを残しておいてください。",
+"Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.": "Save Garage での変更を加えられなかったため、セーブにあるままの車です。どの変更が拒否されるかは保存すると分かります。",
+"Your changes take this car out of its garage spot, so it is the car as the save holds it.": "変更によってこの車がガレージの枠から外れるため、セーブにあるままの車です。",
+"It has your changes to this car in Save Garage.": "Save Garage でのこの車への変更が含まれています。",
+"Parts from other cars:": "他の車のパーツ:",
+"They go in exactly as they were shared, but the game may not show a part made for another car.": "共有されたとおりに追加されますが、ゲームは別の車用のパーツを表示しないことがあります。",
+"Left out:": "省いたもの:",
+"part from another car": "他の車のパーツ",
+"parts from other cars": "他の車のパーツ",
+"This car has no place for them: the game has no such slot on this model.": "この車には付ける場所がありません。ゲームのこのモデルにはその枠がありません。",
+"This car has a mod row of another model. The code may be damaged, or made for another car.": "この車には別のモデルの改造行があります。コードが壊れているか、別の車用に作られた可能性があります。",
+"A shared car has a mod row of another model, so it wasn’t added.": "共有された車に別のモデルの改造行があります。そのため追加しませんでした。"
 }

@@ -10255,8 +10255,13 @@ class H(BaseHTTPRequestHandler):
                         keys = body.get('keys') if 'keys' in body else [body.get('key')]
                         if not isinstance(keys, list) or not 1 <= len(keys) <= vehicleshare.MAX_CARS:
                             raise _fl.FeatureError('bad_request')
-                        cars = [vehicleshare.export(b, k) for k in keys]
-                        out = {'cars': cars, 'experimental': True, 'tested': vehicleshare.TESTED,
+                        # truckcode-160 (SHARE WHAT THE PAGE SHOWS): each car as the page's Garage edit leaves it
+                        edits = body.get('garage')
+                        if edits is not None and not isinstance(edits, dict):
+                            raise _fl.FeatureError('bad_request')
+                        got = vehicleshare.share(b, keys, edits or None)
+                        cars = got['cars']
+                        out = {'cars': cars, 'edits': got['edits'], 'experimental': True, 'tested': vehicleshare.TESTED,
                                'file': vehicleshare.build_file([dict(c['car'], label=c['label']) for c in cars]),
                                'fileExt': vehicleshare.FILE_EXT}
                         return self._send(200, out)
