@@ -204,7 +204,8 @@ console.log(JSON.stringify(out));
         self.assertIn('trackRefusal(job);\n    trackStall(job);', UI)
         self.assertIn('S.noFiles?.id === job.id) S.stall = null', UI)         # the network checklist waits behind it
         self.assertIn('keyBusyCard(keyBlock(st), true)', UI)
-        self.assertIn("uploading && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true)", UI)
+        # 1.60.0 (sendkeys-160): not while the send-back waits before its PS5 step, whose own box says why
+        self.assertIn("uploading && job.stage !== 'key_gate' && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true)", UI)
         self.assertEqual(UI.count(SLOW), 1)
 
     def test_words_in_every_language(self):

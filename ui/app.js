@@ -138,12 +138,16 @@
   }
   // the Send button: the PS5's save deleted (or the replace option on), the notice ticked, the keys able to come
   const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe && !running() && !keyBlock(st);
+  // 1.60.0 (sendkeys-160): a keys card the send-back waits out by itself before its PS5 step (the engine's KEY_GATE_WAITS,
+  // while waiting in GarlicSaves' queue is on): Send it again after a failed send starts it, and it waits there
+  const KEY_GATE_WAITS = ['limited', 'paused', 'closed', 'busy', 'down'];
+  const keyGateable = st => { const k = st?.keyService; return !!(k && !k.ready && KEY_GATE_WAITS.includes(k.why) && st.queueWait?.on !== false); };
   // a send-back that failed: the save is on this computer still, with the folder and Send it again right there
   // (not for a backup that failed its check, which says so itself)
   const sendFailedSafe = (st, job) => job?.kind === 'upload' && job.status === 'error' && job.error?.code !== 'incomplete_backup' && st?.backupReady !== false
     ? `<div class="callout send-safe-after" role="status" data-send-failed-safe><strong>Your save is safe on this computer.</strong>
         <p>The send-back didn’t finish, but nothing is lost: your original save, its backup and your edits are still on this computer. If you already deleted the save on your PS5, send it again and the PS5 gets your edited save.</p>
-        <div class="row"><button class="btn primary" type="button" data-act="upload" ${running() || keyBlock(st) ? 'disabled' : ''}>${ic('send', 1)}Send it again</button>${onThisComputer() ? folderButton('open') : ''}</div></div>` : '';
+        <div class="row"><button class="btn primary" type="button" data-act="upload" ${running() || (keyBlock(st) && !keyGateable(st)) ? 'disabled' : ''}>${ic('send', 1)}Send it again</button>${onThisComputer() ? folderButton('open') : ''}</div></div>` : '';
   function loadGuide(st) {
     const edited = (st.slots || []).filter(x => x.modified);
     if (!edited.length) return '';
@@ -187,6 +191,8 @@
     key_queue_wait: 'Waiting in the GarlicSaves queue', pair_key_retry: 'Select Save Garage Pairing on the PS5 again',
     // the Save Garage line (state.job.line): a download or send-back waiting for its turn before the PS5 step
     line_wait: 'Waiting in the Save Garage line',
+    // 1.60.0 (sendkeys-160): a send-back waiting, before its PS5 step, until GarlicSaves can give the keys at once
+    key_gate: 'Waiting for GarlicSaves before we start the PS5 step',
     choose_account: 'Choose the PS5 account', downloading: 'Downloading your save', decrypting: 'Decrypting your save', ready: 'Your save is ready to edit',
     patching: 'Applying your edits', encrypting: 'Encrypting the edited save', importing: 'Getting the save ready to send',
     repacking: 'Re-packing the save for PS Plus cloud',
@@ -202,6 +208,9 @@
   // for everyone, so the words say so (03-smart-line.md: DOWN vs BUSY vs RATE-LIMITED, each with what is safe).
   const RATE_LIMITED = 'GarlicSaves lets each sign-in send only so many jobs a minute, and yours reached that limit. It affects only your sign-in and lifts by itself, usually within a minute. Your saves are safe on this computer.';
   const SAFE_HERE = 'Your saves are safe on this computer.';
+  // 1.60.0 (sendkeys-160): about how long a PS5 waits on its Data Transfer screen for its transfer keys (players' reports
+  // on 1.59.x, NW-102254-4 after it; not measured). The engine's PS5_KEY_MINUTES
+  const PS5_KEY_MINUTES = 8;
   // saves from other platforms (engine/platforms.py and xboxsave.py): the refusals that say the same thing to a player
   const PLAT_DAMAGED = 'This save is damaged, or it wasn’t written by the game, so Save Garage won’t open it.';
   // xbox_not_jsav: the container checks out (the game's own seal, its sizes) but what is inside isn't a story save's JSAV.
@@ -237,6 +246,11 @@
     garlic_result_pending: 'GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).',
     garlic_queue_cap: 'Save Garage waited in GarlicSaves’ queue for as long as your setting allows, and GarlicSaves still didn’t get to it. GarlicSaves is very busy right now. That is on its side, and your saves are safe on this computer.',
     key_rate_limited: RATE_LIMITED,
+    // 1.60.0 (sendkeys-160): a send-back's PS5 gave up on keys that didn't come in time. Transfer keys belong to one
+    // connection with the PS5, so a key job GarlicSaves finishes later can't be used for another (nor loaded by hand)
+    send_keys_late: `GarlicSaves couldn’t send the transfer keys while your PS5 waited for them: it is very busy, or your sign-in reached its limit. A PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen, and keys that come later can’t be used, because every connection with the PS5 needs keys of its own. Your save is safe on this computer.`,
+    // 1.60.0: the send-back waited before its PS5 step as long as the queue-wait setting lets it (key_gate_wait)
+    key_gate_cap: 'Save Garage waited for GarlicSaves for as long as your setting allows, and GarlicSaves still couldn’t send transfer keys right away, so the PS5 step didn’t start. Your save is safe on this computer.',
     // GarlicSaves turned down the key of this computer's sign-in (HTTP 401, or 403 from its API): the job box offers Sign in again
     key_disabled: 'GarlicSaves refused your sign-in for key requests. It may have been turned off, or it may have expired. Sign in again, then try once more.',
     garlic_rate_limited: RATE_LIMITED,
@@ -730,6 +744,11 @@
     key_service_busy: {tone: 'warn', title: 'GarlicSaves is busy right now', why: 'GarlicSaves is too busy to give transfer keys right now, so Save Garage didn’t start the send-back and nothing was sent. Keep the save on your PS5 for now: your edits are safe in Save Garage.',
       steps: ['Don’t delete your PS5 save yet.', 'Wait a few minutes.', 'Try again.'], fix: {retry: true}},
     key_rate_limited: {tone: 'warn', title: 'Your sign-in reached GarlicSaves’ limit', why: RATE_LIMITED, steps: ['Wait a minute.', 'Try again.'], fix: {retry: true}},
+    // 1.60.0 (sendkeys-160): never the bare rate-limit card for a send-back whose PS5 gave up on its keys
+    send_keys_late: {tone: 'warn', title: 'GarlicSaves couldn’t send the keys in time', why: null,
+      steps: ['Don’t delete anything more on your PS5.', ['Send it again when you’re ready.', 'Save Garage now waits until GarlicSaves can send the keys right away, and only then tells you to start Data Transfer on the PS5.'],
+        'If GarlicSaves stays busy, try again later, when its free queue is open.'], fix: {retry: true}},
+    key_gate_cap: {tone: 'warn', title: 'GarlicSaves didn’t free up in time', why: null, steps: ['Don’t delete anything more on your PS5.', ...PB_QUEUE_CAP], fix: {retry: true}},
     // GitHub #253: the queue-wait limit ran out (Sign in step, Advanced options)
     key_queue_cap: {tone: 'warn', title: 'GarlicSaves didn’t get to you in time', why: null, steps: PB_QUEUE_CAP, fix: {retry: true}},
     garlic_queue_cap: {tone: 'warn', title: 'GarlicSaves didn’t get to you in time', why: null, steps: PB_QUEUE_CAP, fix: {retry: true}},
@@ -1097,7 +1116,7 @@
   const GS_EVERY = 30000, GS_ERROR_FOR = 600000, GS_FRESH = 120;     // ms, ms, s: an answer older than GS_FRESH isn't "right now"
   // the cards GarlicSaves' state explains: no answer, a server error, busy, its queue, a sign-in's limit
   const GS_CODES = ['garlic_unreachable', 'garlic_unavailable', 'signin_unreachable', 'signin_unavailable', 'key_timeout', 'key_service_busy',
-    'key_queue_cap', 'garlic_queue_cap', 'key_rate_limited', 'garlic_rate_limited', 'signin_rate_limited'];
+    'key_queue_cap', 'garlic_queue_cap', 'key_rate_limited', 'garlic_rate_limited', 'signin_rate_limited', 'send_keys_late', 'key_gate_cap'];
   function gsWant(error) {
     const now = Date.now();
     if (now - GS.seen > 5000) GS.since = now;          // nothing wanted it for 5 s: a new wait or a new card
@@ -25539,9 +25558,12 @@
   function keyBusyCard(k, during) {
     const wait = k.seconds ? `<p data-key-wait>Save Garage asks GarlicSaves again in ${ago(k.seconds)}.</p>` : '';
     const title = k.why === 'worker' ? 'Your PS5’s helper isn’t answering' : k.why === 'unreachable' ? 'Can’t reach GarlicSaves'
-      : k.why === 'limited' ? 'Your sign-in reached GarlicSaves’ limit' : k.why === 'paused' ? 'Save Garage is giving GarlicSaves a moment' : 'GarlicSaves is busy right now';
+      : k.why === 'limited' ? 'Your sign-in reached GarlicSaves’ limit' : k.why === 'paused' ? 'Save Garage is giving GarlicSaves a moment'
+      : k.why === 'closed' ? 'GarlicSaves’ free queue is closed right now' : k.why === 'down' ? 'GarlicSaves has no workers online' : 'GarlicSaves is busy right now';
+    // 1.60.0 (sendkeys-160): the free queue closed, or no worker online, by GarlicSaves' stats (state.keyService)
     const what = k.why === 'limited' ? 'This limit affects only your sign-in and lifts by itself.'
-      : k.why === 'paused' ? 'GarlicSaves was too slow for the last few key requests, so Save Garage holds off for a moment instead of adding to its queue.' : '';
+      : k.why === 'paused' ? 'GarlicSaves was too slow for the last few key requests, so Save Garage holds off for a moment instead of adding to its queue.'
+      : ['closed', 'down'].includes(k.why) ? `A PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, and GarlicSaves can’t send them right away now. Save Garage shows the delete step once it can.` : '';
     return `<div class="callout key-busy" role="status"><div><strong>${title}</strong>
       ${k.why === 'worker' ? '<p>Check GarlicTransfer’s helper is still running on your PS5, or sign in to GarlicSaves so it can step in.</p>' : ''}${what ? `<p>${what}</p>` : ''}
       ${during ? '' : '<p>Don’t delete your PS5 save yet. Try again in a few minutes.</p>'}${wait}${k.why === 'worker' ? '' : gsLine('gs-live')}<p>Your edits are safe in Save Garage.</p>
@@ -25618,7 +25640,7 @@
         ${uploading ? '' : sendSlots(st, edited)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
-        ${uploading && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true) : ''}
+        ${uploading && job.stage !== 'key_gate' && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true) : ''}
         ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
         ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
@@ -26009,6 +26031,7 @@
     enc_decrypt_failed: 'garlicsaves', enc_cow_failed: 'garlicsaves', enc_cow_layout: 'garlicsaves',
     key_rate_limited: 'garlicsaves', garlic_rate_limited: 'garlicsaves', key_timeout: 'garlicsaves',
     key_queue_cap: 'garlicsaves', garlic_queue_cap: 'garlicsaves', garlic_result_pending: 'garlicsaves',
+    send_keys_late: 'garlicsaves', key_gate_cap: 'garlicsaves',
     garlic_unreachable: 'signin', garlic_unavailable: 'signin', signin_unreachable: 'signin', signin_unavailable: 'signin',
     save_item_limit: 'item-limit', permission: 'linux',
     xbox_cloud_locked: 'xbox', xbox_cloud_changed: 'xbox-changed', xbox_not_jsav: 'not-jsav'};
@@ -26021,7 +26044,7 @@
   const HELP_ERR = {
     console_not_found: ['connect', 'not-found'], pair_failed: ['connect', 'not-listed'], port_in_use: ['connect', 'ports'],
     garlic_unreachable: ['signin', 'offline'], garlic_unavailable: ['signin', 'offline'], key_disabled: ['signin', 'refused'], garlic_key_disabled: ['signin', 'refused'],
-    power_timeout: ['download', 'power'], power_closed: ['download', 'power'], key_timeout: ['download', 'key-busy'], key_queue_cap: ['download', 'key-busy'], key_rate_limited: ['download', 'limited'], garlic_rate_limited: ['download', 'limited'],
+    power_timeout: ['download', 'power'], power_closed: ['download', 'power'], key_timeout: ['download', 'key-busy'], key_queue_cap: ['download', 'key-busy'], send_keys_late: ['download', 'key-busy'], key_rate_limited: ['download', 'limited'], garlic_rate_limited: ['download', 'limited'],
     console_timeout: ['download', 'no-answer'], decrypt_bad: ['download', 'unreadable'], decrypt_bad_backup: ['download', 'unreadable'], story_slots_empty: ['download', 'empty'], decrypt_failed: ['download', 'unreadable'], download_failed: ['download'], upload_failed: ['send', 'nw']};
   const errHelp = (code, perm) => { const t = perm ? ['connect', 'permission'] : HELP_ERR[code]; return t ? `<div class="row">${helpLink(...t)}</div>` : ''; };
   // the Help view's group, with the answer open, scrolled to and focused
@@ -27128,6 +27151,7 @@
             ${est ? `<div class="detail eta">${est.late ? '<span>Taking longer than usual</span>' : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`}</div>` : ''}
             ${job.stage === 'key_rate_wait' && job.wait != null ? `<div class="detail">Trying again in ${esc(job.wait)} s</div>` : ''}
             ${lineBox(job)}
+            ${keyGateBox(job)}
             ${queueBox(job)}
             ${cryptoLines(job)}
             <div class="bar ${pct != null ? 'fixed' : ''}"><span ${pct != null ? `style="width:${pct}%"` : ''}></span></div>
@@ -27142,7 +27166,7 @@
             ${uploadWaitHelp(job)}
             ${backupNote(job)}${workerNote(job)}
             ${sendKeyNotes(job, refusal)}
-            ${job.queue || ['waiting_receipts', 'waiting_console', 'console_connected', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
+            ${job.queue || ['waiting_receipts', 'waiting_console', 'console_connected', 'pair_waiting_console', 'connecting', 'key_retry', 'key_rate_wait', 'key_queue_wait', 'pair_key_retry', 'need_power', 'choose_account', 'line_wait', 'key_gate'].includes(job.stage) ? '<div class="row"><button class="link" data-act="cancel">Cancel</button></div>' : ''}
             ${logBlock(job)}</div>`;
         } else if (job.status === 'error') {
           const refusal = kinds.includes('upload') ? sendRefusal(job) : null;     // the PS5's refusal earlier in this send
@@ -27179,6 +27203,7 @@
     'enc-open': ['enc_decrypting', 'enc_checking', 'enc_opened'], 'enc-export': ['enc_preparing', 'encrypting', 'enc_checking', 'enc_exported']};
   // waiting_receipts: the PS5 closed its side before the last files were confirmed, still part of sending (PR #32)
   const STAGE_AT = {key_retry: 'connecting', key_rate_wait: 'connecting', key_queue_wait: 'connecting', pair_key_retry: 'pair_waiting_console', choose_account: 'reading_list', resigning: 'preparing', resign_check: 'preparing',
+    key_gate: 'preparing',
     waiting_receipts: 'transferring', importing: 'encrypting'};
   // a send-back's steps still to come, in words that say they haven't happened (1.56.0: rapidcarcano87 pasted the list
   // of steps of a send-back waiting at "Waiting for Data Transfer", and he and the support bot read its last step, "Your
@@ -27249,6 +27274,27 @@
       <div>${esc(SAFE_HERE)} You can leave this open and do something else. Your place is kept, even if you restart Save Garage within 5 minutes.</div>${skip}</div>`;
   };
 
+  // 1.60.0 (sendkeys-160): a send-back waiting before its PS5 step until GarlicSaves can send the transfer keys right away
+  // (state.job.keyGate: why, seconds, waited, limit). The PS5 only waits about PS5_KEY_MINUTES for them, and each of its
+  // tries needs keys of its own, so the player isn't asked to start Data Transfer before then. Nothing is sent meanwhile.
+  const KEY_GATE_WHY = {limited: 'Your sign-in reached GarlicSaves’ limit for now. It lifts by itself.',
+    paused: 'GarlicSaves was too slow for the last few key requests, so Save Garage holds off for a moment instead of adding to its queue.',
+    closed: 'GarlicSaves’ free queue is closed right now, so a key request would only wait in it.',
+    busy: 'GarlicSaves is very busy right now, so a key request would only wait in its queue.',
+    down: 'GarlicSaves has no workers online right now.',
+    unreachable: 'Save Garage can’t reach GarlicSaves right now.'};
+  const keyGateBox = job => {
+    const g = job.keyGate;
+    if (job.stage !== 'key_gate' || !g) return '';
+    return `<div class="callout queue-wait key-gate" data-key-gate><strong>Waiting for GarlicSaves before we start the PS5 step</strong>
+      <div class="detail"><span class="m">Waited ${esc(ago(g.waited || 0))}</span></div>
+      <div>${esc(KEY_GATE_WHY[g.why] || KEY_GATE_WHY.busy)}</div>${g.seconds ? `<div>Save Garage asks GarlicSaves again in ${esc(ago(g.seconds))}.</div>` : ''}${gsLine()}
+      <div><strong>Don’t start Data Transfer on your PS5 yet.</strong></div>
+      <div>Your PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.</div>
+      <div>Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.</div>
+      <div class="detail">${g.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${g.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div></div>`;
+  };
+
   // GitHub #253: a pairing, download or send-back waiting in GarlicSaves' queue for its transfer keys (state.job.queue):
   // how long so far, its place or ETA when GarlicSaves gives them, that the wait is GarlicSaves' and not the player's,
   // and when Save Garage stops waiting (the queue-wait setting). Cancel is the job's own, under it.
@@ -27268,8 +27314,9 @@
       <div class="detail"><span class="m">Waited ${esc(ago(q.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}</div>
       ${who ? `<div>${esc(who)}</div>` : ''}${again ? `<div>${esc(again)}</div>` : ''}${gsLine()}
       <div>GarlicSaves is very busy right now. That is on its side: your PS5 and your network are fine, and your saves are safe on this computer.</div>
-      <div>You can leave this open and do something else. Save Garage keeps your place and carries on by itself.</div>
-      <div class="detail">${q.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div></div>`;
+      ${job.kind === 'upload' ? `<div class="detail">Your PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.</div></div>`
+        : `<div>You can leave this open and do something else. Save Garage keeps your place and carries on by itself.</div>
+      <div class="detail">${q.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div></div>`}`;
   };
 
   // which service is working on a save's decrypt, encrypt or re-sign (state.job.crypto, 1.51.0), for how long, and its
@@ -28070,7 +28117,9 @@
     if (a === 'key-check') { keyCheck(true); S.mainKey = ''; renderMain(); return; }
     if (a === 'send-prep') { sendPrep(); return; }      // Get it ready, Try again (1.57.0, encfirst-157)
     if (a === 'upload') {
-      if (keyBlock(S.state) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }   // the card above says why
+      // 1.60.0: after a failed send (its Send it again, or its card's Send again) a keys card the engine waits out doesn't stop it
+      const again = S.state.job?.kind === 'upload' && S.state.job?.status === 'error' && keyGateable(S.state);
+      if ((keyBlock(S.state) && !again) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }   // the card above says why
       const {snapshot} = S.state, why = snapshotWhy(snapshot);
       if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Send it?`) + '\n' + dateOf(snapshot.date))) return;
       const to = sendTarget(S.state);

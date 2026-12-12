@@ -1123,7 +1123,7 @@ World tab sets the levels in it).
 | `/api/open-backup-slot` | `{"backup": "…", "name": "…"}` | Opens a save of a download on its own, before a PS5 is chosen |
 | `/api/recover-slot?file=…&source=…&selectionId=…` | The decrypted file | Starts a `recover` job: the file into that save of the open download |
 | `/api/send-prep` | none, or `{"to": "<8-hex user ID>"}` | 1.57.0: gets the save ready to send before the Send back step shows its delete step: a `send-prep` job that encrypts and imports every save edited since it was last encrypted (stages `encrypting`, `preparing`, then `send_ready`; `job.encrypts` as for `/api/upload`) and, with `to`, signs the copy for that account. Checked as `/api/upload` is (`nothing_to_upload`, `bad_request`, `not_signed_in`). GarlicSaves busy or down ends it with that service's code, and the PS5 save stays where it is |
-| `/api/upload` | none | Starts sending the save back to the PS5 (1.56.0: refused at once with `key_service_busy` while `state.keyService` isn't ready) |
+| `/api/upload` | none | Starts sending the save back to the PS5 (1.56.0: refused at once with `key_service_busy` while `state.keyService` isn't ready; 1.60.0: with waiting in GarlicSaves' queue on, it waits before the PS5 step instead, stage `key_gate`) |
 | `/api/cancel` | none | Stops the current task |
 | `/api/quit` | none | Closes Save Garage (refused while a transfer is running) |
 | `/api/worker/settings` | `{"on": false}` or `{"on": true, "host": "192.168.1.50", "keyPort": 9022, "jobPort": 9023, "use": "first" \| "busy"}` | This computer only (1.56.0). Saves the user's own jailbroken PS5 as `"worker"` in `config.json` and uses it at once, without a restart (`on` `false` takes it out and keeps it as `"workerLast"`); returns `ownPs5`. `host`: an IP address on the home network (private, link-local or loopback) or a host name, without a scheme, a path or a port; else 409 `worker_host` with `detail` `empty`, `url`, `invalid` or `not_lan`. Ports: whole numbers from 1 to 65535 (default 9022 and 9023), else 409 `worker_port` with `detail` `keyPort` or `jobPort`; `use` defaults to `first`. 409 `busy` while a job or a decrypt runs, so nothing in flight changes service |
@@ -1240,7 +1240,24 @@ whenever the keys can come from elsewhere. With the user's own PS5 set (`ownPs5`
 `/api/key-check` asks it first (its key port takes a connection and its job port greets; no keys are asked for) and
 answers `{"ready": true, ..., "worker": true}` when it does, even while GarlicSaves is busy; when it doesn't, GarlicSaves'
 side decides as without it, with `"worker": false`, and `why` is `worker` when there is no GarlicSaves sign-in either.
-`state.keyService` is ready with the user's PS5 set unless its latest answer, within 3 minutes, was no. A decrypt, encrypt or re-sign job's status is checked every 1.5 s for its first 30 s, every 3 s
+`state.keyService` is ready with the user's PS5 set unless its latest answer, within 3 minutes, was no.
+
+From 1.60.0 (sendkeys-160) `why` can also be `closed` (GarlicSaves' public stats, no more than 2 minutes old, say its
+free queue is closed or paused and the account is known to have no Priority; `seconds` is until it reopens when the
+stats say), `busy` for the same while Priority isn't known, or `down` (no worker online). The stats are the ones Save
+Garage already has: the page's `GET /api/garlic/stats`, or the probe `/api/key-check` makes (`G.reachable`, which now
+keeps what it read). Transfer keys belong to one connection with the PS5 (16 random bytes from the PS5 and 16 from this
+computer in each handshake), so a key job GarlicSaves finishes after its connection closed can't be used for another,
+and none can be loaded by hand. So `/api/upload`, while waiting in GarlicSaves' queue is on, no longer ends at once for
+`limited`, `paused`, `closed`, `busy` or `down`: right before the PS5 step it waits (stage `key_gate`,
+`job.keyGate: {"why", "seconds", "waited", "limit"}`, Cancel offered), sending nothing, until a key request can go out
+at once, probing GarlicSaves' stats every 30 s (`why: "unreachable"` while it doesn't answer), and only then starts the
+transfer tool. It ends with `key_gate_cap` after the queue-wait setting. With waiting off it ends at once with
+`key_service_busy`, as before. With a key source other than GarlicSaves (the backup service, or the user's own PS5
+while it answers) it doesn't wait. A send-back whose PS5 gave up on keys ends with `send_keys_late` (not
+`key_rate_limited`): when GarlicSaves rate limited one of its key requests, or when every key request of the send came
+to nothing, no file and no data connection came, and the PS5 then sent nothing for 3 minutes. Pairing keeps
+`key_rate_limited`. A decrypt, encrypt or re-sign job's status is checked every 1.5 s for its first 30 s, every 3 s
 until 2 minutes, then every 5 s.
 
 Otherwise a timeout gets its code from when it came and from what GarlicSaves' key service did: `power_timeout` while
@@ -1371,7 +1388,7 @@ The page asks only while a GarlicSaves wait is on screen (`job.queue`, a save jo
 `job.crypto`, the Save Garage line, the Send back step's keys card) or a GarlicSaves problem card is up
 (`garlic_unreachable`, `garlic_unavailable`, `signin_unreachable`, `signin_unavailable`, `key_timeout`,
 `key_service_busy`, `key_queue_cap`, `garlic_queue_cap`, `key_rate_limited`, `garlic_rate_limited`,
-`signin_rate_limited`), at most every 30 s, and for a card left open at most 10 minutes. It shows "GarlicSaves right
+`signin_rate_limited`, and from 1.60.0 `send_keys_late` and `key_gate_cap`), at most every 30 s, and for a card left open at most 10 minutes. It shows "GarlicSaves right
 now: free queue closed · 12 waiting · 21 workers online" (and "reopens in about N min" while the queue is closed and
 `reopenIn` is given), and a `garlic_unavailable`, `garlic_unreachable` or `signin_unreachable` card says GarlicSaves is
 up while `workers` is above 0: "GarlicSaves is up, but its free queue is closed" while `closed` or `cooldown`, else that

@@ -983,6 +983,7 @@ def line_reserve(kind):
 
 # what a download's or a send-back's ending means for the line: its keys came in time, or not (sgqueue line.SIGNALS)
 TURN_OUTCOMES = {'key_timeout': 'timeout', 'key_queue_cap': 'timeout', 'key_rate_limited': 'rate_limited',
+                 'send_keys_late': 'timeout',
                  'garlic_unreachable': 'down', 'garlic_unavailable': 'down', 'garlic_result_pending': 'down',
                  'cancelled': 'cancelled'}
 
@@ -1097,13 +1098,15 @@ def _own_answers():
 
 def key_service_state():
     """state.keyService: {'ready', 'why': None, 'paused' (the relay's pause), 'limited' (GarlicSaves' rate limit),
-    'busy' (its newest key request got no keys in time, KEY_BUSY_RECENT) or 'worker' (the user's own worker didn't
-    answer and there is no GarlicSaves sign-in), 'seconds': left of the pause or the limit, or None}. From what Save
-    Garage knows already: nothing is sent to find out. Ready whenever the keys can come from the user's own worker
-    (unless it didn't answer when last asked), or from a fallback the user lets step in (key_fallback_ready: the
-    maintainer relay with the backup switch, or the pool with its keys consent; the relay asks it first while
-    GarlicSaves can't). The pool counts here only with that consent, so it never hides a limited/paused/busy
-    GarlicSaves by default."""
+    'closed' or 'down' (1.60.0, free_queue_block: GarlicSaves' stats say its free queue is closed for an account
+    without Priority, or no worker is online), 'busy' (its newest key request got no keys in time, KEY_BUSY_RECENT, or
+    the free queue is closed and Priority isn't known) or 'worker' (the user's own worker didn't answer and there is no
+    GarlicSaves sign-in), 'seconds': left of the pause or the limit, or until the free queue reopens, or None}.
+    From what Save Garage knows already: nothing is sent to find out. Ready whenever the keys can come from the
+    user's own worker (unless it didn't answer when last asked), or from a fallback the user lets step in
+    (key_fallback_ready: the maintainer relay with the backup switch, or the pool with its keys consent; the relay
+    asks it first while GarlicSaves can't). The pool counts here only with that consent, so it never hides a
+    limited/paused/busy GarlicSaves by default."""
     if OWN is not None:
         answers = _own_answers()
         if answers is not False:
@@ -1118,6 +1121,9 @@ def key_service_state():
     left = r.paused() if r is not None else 0
     if left:
         return {'ready': False, 'why': 'paused', 'seconds': math.ceil(left)}
+    why, left = free_queue_block(garlic_stats_known())     # 1.60.0 (sendkeys-160): a key request would only wait
+    if why:
+        return {'ready': False, 'why': why, 'seconds': left}
     keys = G.health.recent('keys')
     if keys and keys['state'] == 'busy' and keys['ago'] <= KEY_BUSY_RECENT:
         return {'ready': False, 'why': 'busy', 'seconds': None}
@@ -1143,7 +1149,140 @@ def key_service_check():
             return dict(st, ready=False, why='unreachable', seconds=None)
         if G.limited():                         # the probe got a 429: GarlicSaves is up but busy, not unreachable
             return dict(st, ready=False, why='limited', seconds=G.limit_left())
+        why, left = free_queue_block(garlic_stats_known())     # 1.60.0: the stats the probe just read
+        if why:
+            return dict(st, ready=False, why=why, seconds=left)
     return st
+
+
+# ---------------- GarlicSaves able to give the keys at once, before a send-back's PS5 step (1.60.0) ----------------
+# Discord thread 1581188786333945888 (a Mac on 1.59.x): a send-back's PS5 connected while GarlicSaves' free queue was
+# closed. Every try of the PS5 (about every half minute while its Data Transfer screen waits) is a new handshake with
+# new values from both ends, so each asked GarlicSaves for a new ppr_derive job, and those only waited in the closed
+# queue until the sign-in reached GarlicSaves' limit. After about 8 minutes the PS5 gave up (NW-102254-4) and the send
+# ended with a bare key_rate_limited. The jobs GarlicSaves finished later were for connections that had closed:
+# transfer keys belong to one connection (vendor/poc/dt_source.py serve_command and serve_data: 16 random bytes from
+# the PS5 and 16 from this computer go into each derivation), so a finished job can't serve a later handshake, and its
+# result can't be loaded by hand either. So the send-back now waits before its PS5 step (stage key_gate,
+# key_gate_wait) while a key request couldn't go out at once, and a send whose PS5 gave up on keys that never came
+# ends with send_keys_late, which says so. With a key source other than GarlicSaves (key_fallback_ready, or the user's
+# own PS5 while it answers) nothing waits.
+PS5_KEY_MINUTES = 8       # about how long a PS5 waits on its Data Transfer screen (players' reports; not measured)
+KEY_GATE_EVERY = 2        # seconds between two looks while the gate waits (nothing is sent to GarlicSaves meanwhile)
+KEY_GATE_PROBE = 30       # seconds between two probes of GarlicSaves while it waits (G.reachable: its public stats)
+KEY_STATS_FRESH = 120     # seconds GarlicSaves' stats count for here (the page's GS_FRESH)
+KEY_GATE_WAITS = ('limited', 'paused', 'closed', 'busy', 'down', 'unreachable')     # the reasons the gate waits out
+KEY_GATE_WORDS = {'limited': "this sign-in reached GarlicSaves' limit", 'paused': "Save Garage's pause after slow key "
+                  'requests', 'closed': "GarlicSaves' free queue is closed", 'busy': 'GarlicSaves is very busy',
+                  'down': 'GarlicSaves has no workers online', 'unreachable': "GarlicSaves can't be reached"}
+# a send-back whose key requests all came to nothing, with no file and no data connection, that then hears nothing from
+# the PS5 for this long: the PS5 has given up (it tries again about every half minute while it waits)
+KEYS_GAVE_UP = 180
+
+
+def garlic_stats_known():
+    """GarlicSaves' public stats as Save Garage last read them, never asking: the page's (GARLIC_STATS.peek) or the
+    key check's probe (G.reach_stats, garlic.Garlic.reachable), whichever is newer. garlicstats' form, with 'ok' and
+    'age' (seconds since they were read); ok False when there are none."""
+    best = GARLIC_STATS.peek()
+    kept = getattr(G, 'reach_stats', None)
+    if kept:
+        try:
+            at, body = kept
+            d = garlicstats.normalize(json.loads(body))
+            age = max(0, int(time.monotonic() - at))
+            if d is not None and (not best.get('ok') or age < (best.get('age') or 0)):
+                best = dict(d, ok=True, age=age)
+        except (ValueError, TypeError, UnicodeDecodeError):
+            pass
+    return best
+
+
+def free_queue_block(d):
+    """Why GarlicSaves' stats d say a key request would only wait now: ('down', None) with no worker online,
+    ('closed', seconds) with its free queue closed or paused and the account known to have no Priority, ('busy',
+    seconds) the same while Priority isn't known (the page doesn't name the free queue then either), seconds being
+    until it reopens when the stats say; else (None, None). An account with Priority isn't held by the free queue.
+    Stats that are missing or older than KEY_STATS_FRESH say nothing (as before 1.60.0)."""
+    if not isinstance(d, dict) or not d.get('ok') or (d.get('age') or 0) > KEY_STATS_FRESH:
+        return None, None
+    if d.get('workers') == 0:
+        return 'down', None
+    if d.get('closed') is True or d.get('cooldown') is True:
+        prio = account_priority()
+        if prio is True:
+            return None, None
+        r, age = d.get('reopenIn'), d.get('age') or 0
+        left = math.ceil(r - age) if isinstance(r, (int, float)) and r - age > 0 else None
+        return ('closed' if prio is False else 'busy'), left
+    return None, None
+
+
+def _keys_elsewhere():
+    """Whether a send-back's keys can come from something other than GarlicSaves now: a key fallback that is not the
+    user's own console (key_fallback_ready), or the user's own PS5 unless its latest answer was no."""
+    return key_fallback_ready() or (OWN is not None and _own_answers() is not False)
+
+
+def key_gate(probe=False):
+    """Why a send-back's key request couldn't go out at once now: {'why', 'seconds'} (why: key_service_state's, or
+    'unreachable'), or None when it can, or when the keys can come from elsewhere (_keys_elsewhere). probe: ask
+    GarlicSaves' public stats first (G.reachable, as key_service_check does: no job, no key request)."""
+    if probe and G.key and not _keys_elsewhere() and not G.reachable():
+        return {'why': 'unreachable', 'seconds': None}
+    st = key_service_state()
+    return None if st['ready'] else {'why': st['why'], 'seconds': st['seconds']}
+
+
+def key_gate_wait():
+    """Right before a send-back's PS5 step (job_upload): while a key request couldn't go out at once (key_gate), wait,
+    sending nothing, with the page's "Waiting for GarlicSaves before we start the PS5 step" (stage key_gate,
+    job.keyGate), for as long as the queue-wait setting lets Save Garage wait (key_gate_cap after it, cancelled on
+    Cancel). With that setting off, or for a reason waiting doesn't fix, key_service_busy at once, as before 1.60.0.
+    The stats it goes by are the latest Save Garage has; when they are older than KEY_STATS_FRESH they are read
+    first (key_gate's probe: signed in, and GarlicSaves the only key source), and every KEY_GATE_PROBE seconds while
+    it waits."""
+    known = garlic_stats_known()
+    g = key_gate(probe=not known.get('ok') or (known.get('age') or 0) > KEY_STATS_FRESH)
+    if g is None:
+        return 0.0
+    if not (G.holds() and g['why'] in KEY_GATE_WAITS):
+        raise Fail('key_service_busy', g['why'] + (' %d s' % g['seconds'] if g['seconds'] else ''))
+    limit = G.hold_limit()
+    t0 = probed = time.monotonic()
+    log('Waiting for GarlicSaves before the PS5 step: %s. A PS5 waits only about %d minutes for its transfer keys, so '
+        'Save Garage starts the PS5 step once a key request can go out at once. Nothing is sent meanwhile.'
+        % (KEY_GATE_WORDS.get(g['why'], g['why']), PS5_KEY_MINUTES))
+    stage('key_gate')
+    last = g['why']
+    try:
+        while g is not None:
+            with LOCK:
+                JOB['keyGate'] = {'why': g['why'], 'seconds': g['seconds'], 'since': t0, 'limit': queue_wait_minutes()}
+                JOB['activeMono'] = time.monotonic()
+            if g['why'] != last:
+                last = g['why']
+                log('Still waiting for GarlicSaves before the PS5 step: %s.' % KEY_GATE_WORDS.get(last, last))
+            waited = time.monotonic() - t0
+            if waited >= limit:
+                raise Fail('key_gate_cap', "waited %d min for GarlicSaves before the PS5 step (%s), the most Save "
+                           "Garage is set to wait; the PS5 step didn't start"
+                           % (max(1, round(waited / 60)), KEY_GATE_WORDS.get(last, last)))
+            if CANCEL.wait(KEY_GATE_EVERY):
+                raise Fail('cancelled', 'cancelled while waiting for GarlicSaves before the PS5 step')
+            now = time.monotonic()
+            probe = now - probed >= KEY_GATE_PROBE
+            if probe:
+                probed = now
+            g = key_gate(probe)
+    finally:
+        with LOCK:
+            JOB.pop('keyGate', None)
+    waited = time.monotonic() - t0
+    log('GarlicSaves can take a key request at once now (after %d min %d s), so the PS5 step starts.'
+        % (waited // 60, waited % 60))
+    stage('preparing')
+    return waited
 
 
 def relay():
@@ -2783,12 +2922,16 @@ def _select_console(c):
         (DATA / 'last_console.json').write_text(json.dumps({'host': c['host']}), 'utf-8')
 
 
-def refused_key_request(t0):
+def refused_key_request(t0, upload=False):
     """Pairing and sending back can't go on without the keys of a transfer-key request either: when one GarlicSaves
-    turned down (KEY_REFUSED) has ended since t0, a time.monotonic() value, raise its code, with its line as the detail."""
+    turned down (KEY_REFUSED) has ended since t0, a time.monotonic() value, raise its code, with its line as the detail.
+    upload (1.60.0): a send-back's rate limit is send_keys_late, whose card says the PS5 couldn't get its keys in time
+    and that keys GarlicSaves finishes later can't be used, never the bare rate-limit card."""
     for d in relay().derivations.since(t0):
         why = d.reason()
         if d.answered is False and why in KEY_REFUSED:
+            if upload and why == 'rate_limited':
+                raise Fail('send_keys_late', d.summary())
             raise Fail(KEY_REFUSED[why], d.summary())
 
 
@@ -7176,7 +7319,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     an 8-hex user ID), as that account's saves, signed for it first (copy_to_user)."""
     c = STATE['console']; sess = Path(STATE['session']); lib = sess / 'lib'; up = sess / 'upload'; up.mkdir(exist_ok=True)
     keys = key_service_state()                  # 1.56.0: no send-back while the PS5 can't get its keys
-    if not keys['ready']:
+    # 1.60.0 (sendkeys-160): while Save Garage waits in GarlicSaves' queue, a reason waiting fixes is waited out right
+    # before the PS5 step instead (key_gate_wait), so a player who already deleted the PS5 save isn't sent away
+    if not keys['ready'] and not (G.holds() and keys['why'] in KEY_GATE_WAITS):
         raise Fail('key_service_busy', keys['why'] + (' %d s' % keys['seconds'] if keys['seconds'] else ''))
     # 1.57.0 (fishman3757): a nearly full drive is refused here, before the saves are encrypted and the upload's files
     # written, and before the page asks for anything on the PS5 (deleting its save first), not half way through
@@ -7236,6 +7381,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             'computer\'s link-local IPv6 address, and this computer still has no global IPv6 address on the network '
             'adapter it uses for the PS5 (%s). PS5s like this have turned the older IPv4 answer down too (NW-102265-6). '
             'What is known to work: IPv6 turned on in the router, or a phone hotspot that gives IPv6.' % before['adapter'])
+    key_gate_wait()                            # 1.60.0: GarlicSaves able to give the keys at once, before the PS5 step
     line_reserve('upload')                     # the Save Garage line (off by default): a transfer turn first
     t0 = time.monotonic()
     slotreuse.invalidate_group(console_dir() / 'sessions')
@@ -7261,8 +7407,19 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     def idle_due():
         return idle_at + UPLOAD_IDLE if progress_at is None and drain_until is None else None
 
+    def keyless():
+        """1.60.0: the key requests of this send, when there were some and every one ended without keys (none answered,
+        none still waiting), with no file and no data connection yet; else []."""
+        if files or data_seen or progress_at is not None or drain_until is not None:
+            return []
+        tried = list(relay().derivations.since(t0))
+        return tried if tried and all(d.answered is False for d in tried) else []
+
+    def gave_up_due():
+        return idle_at + KEYS_GAVE_UP if keyless() else None
+
     def deadline():
-        times = [t for t in (drain_until, stall_at(), idle_due()) if t is not None]
+        times = [t for t in (drain_until, stall_at(), idle_due(), gave_up_due()) if t is not None]
         return min(times) if times else None
     fell_back = False               # the automatic IPv4 fallback switched this send to IPv4 (upload_fallback_event)
     v4_answered = False             # the PS5 got an answer with the IPv4 data address
@@ -7436,7 +7593,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         if low.startswith(ECHO_LINES):          # the data channel's 0x92 (issue #126): its size, how far it got
             log(line[len('[data] '):])
         if 'session ended' in low or 'connection ended' in low or 'traceback' in low or 'error' in low:
-            refused_key_request(t0)             # a channel closed because GarlicSaves turned its key request down
+            refused_key_request(t0, upload=True)    # a channel closed because GarlicSaves turned its key request down
         if 'could not read windows network adapters' in low:
             raise Fail('adapter_query_failed', line)
         if 'psutil package is missing' in low:
@@ -7558,6 +7715,15 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     if denied and not files:
         # #333: the send tool was refused a port or a file before any file went: that, not the network, ended the send
         raise Fail('send_permission', denied_words(denied), info={'refused': denied})
+    gave_up = gave_up_due()
+    if gave_up is not None and time.monotonic() >= gave_up and files != total:
+        # 1.60.0: every key request of this send came to nothing and the PS5 stopped trying: it gave up on its keys
+        refused_key_request(t0, upload=True)
+        last = keyless()[-1]
+        log('Stopped waiting: no transfer keys came for any of the PS5\'s %d tries, and the PS5 stopped trying %d min '
+            'ago. Keys GarlicSaves finishes later are for those closed connections and can\'t be used for a new one.'
+            % (len(keyless()), KEYS_GAVE_UP // 60))
+        raise Fail('send_keys_late', last.summary())
     due = idle_due()
     if due is not None and time.monotonic() >= due and files != total:
         # 1.57.0: nothing from the PS5 for UPLOAD_IDLE while waiting for it: the send ends, so it can be started again
@@ -7576,7 +7742,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         code = 'upload_unconfirmed' if files == total else 'upload_incomplete'
         raise Fail(code, receipts_short(files, total, [p for k, p in expected if (k, p) not in completed]))
     if not (closed and finished and files == total):
-        refused_key_request(t0)
+        refused_key_request(t0, upload=True)
         raise Fail('upload_failed', 'process ended')
     time.sleep(3)
     remember_recovery(None)
@@ -7697,6 +7863,9 @@ def public_state(polling=False):
         job['queue'] = job_queue(job)                           # GitHub #253: waiting in GarlicSaves' queue
         job['line'] = line_view(job)                            # the Save Garage line, while this job waits in it
         job.pop('startedMono', None); job.pop('queueWait', None); job.pop('activeMono', None)
+        gate = job.get('keyGate')                               # 1.60.0: waiting before the PS5 step (key_gate_wait)
+        if isinstance(gate, dict):
+            gate['waited'] = int(max(0, time.monotonic() - gate.pop('since', time.monotonic())))
         s['xboxCloud'] = xbox_cloud().public() if getattr(REQUEST, 'loopback', False) else {'supported': False}
         s['titles'] = GTA_TITLES
         s['rememberPairing'] = remember_pairing()

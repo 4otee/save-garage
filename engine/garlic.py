@@ -1284,6 +1284,7 @@ class Garlic:
         self.user_agent = USER_AGENT            # engine/app.py puts the version in (user_agent())
         self._curl_version = None               # curl --version's first line, read once when a sign-in got no answer
         self.tls_revocation = False             # the latest reachable() failed on Windows' revocation check (revocation_failure)
+        self.reach_stats = None                 # (time.monotonic(), body) of the latest stats reachable() read (1.60.0)
         # on Windows the curl Windows ships: a curl.exe in the current folder, which Windows would look in first, must never run
         self.curl = (os.path.join(os.environ.get('SystemRoot') or r'C:\Windows', 'System32', 'curl.exe') if os.name == 'nt'
                      else shutil.which('curl') or 'curl')
@@ -1564,6 +1565,10 @@ class Garlic:
         if status == 429:
             self._note_limit(retry_after(headers.get('retry-after')))
             return True
+        if status == 200:
+            # 1.60.0 (sendkeys-160): the stats this probe read, kept with when, so the send-back's key gate can tell
+            # whether a key request would only wait in a closed free queue without asking GarlicSaves again
+            self.reach_stats = (time.monotonic(), body)
         return status == 200 and stats_health(body)
 
     # How often a job's status is checked: every 1.5 s at first, then less often the longer it has waited in the queue,
