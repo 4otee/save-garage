@@ -9863,5 +9863,20 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "تعديلاتك المحفوظة لم تُرسَل إلى جهاز PS5 بعد.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "هل حذفت بالفعل ملف حفظ GTA VI من جهاز PS5؟ لا تنزّل: لم يبقَ على جهاز PS5 ملف حفظ ليعطيه. أرسل تعديلاتك من خطوة إرجاع.",
 "Go to Send back": "الانتقال إلى إرجاع",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "تعديلاتك المحفوظة لم تُرسَل إلى جهاز PS5 بعد. إذا كنت قد حذفت ملف حفظ GTA VI من جهاز PS5، فلا تنزّل: أرسل تعديلاتك من خطوة إرجاع. هل تريد التنزيل على أي حال؟"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "تعديلاتك المحفوظة لم تُرسَل إلى جهاز PS5 بعد. إذا كنت قد حذفت ملف حفظ GTA VI من جهاز PS5، فلا تنزّل: أرسل تعديلاتك من خطوة إرجاع. هل تريد التنزيل على أي حال؟",
+"Lucia owns {0} face piercings from the shop, more than a player buys: an older Add everything put them in.": "تمتلك Lucia عدد {0} من ثقوب الوجه من المتجر، أكثر مما يشتريه اللاعب: وضعتها هناك ميزة «إضافة الكل» قديمة.",
+"Players saw them all come on her face after a hair change.": "رأى اللاعبون أنها تظهر كلها على وجهها بعد تغيير الشعر.",
+"Take them out first with “Remove Lucia’s hair, make-up and tattoos” under Tools & hair.": "أزلها أولًا باستخدام «إزالة شعر Lucia ومكياجها ووشومها» ضمن الأدوات والشعر.",
+"A hairstyle or hair colour isn’t added when Lucia already has one, nor a hairstyle while she wears hair the barber doesn’t sell: the save is left as it is for those.": "لا تُضاف تسريحة أو لون شعر عندما يكون لدى Lucia واحد بالفعل، ولا تسريحة بينما تضع شعرًا لا يبيعه الحلاق: يبقى الحفظ كما هو لهذه العناصر.",
+"Use the Barber, which puts it on her looks too.": "استخدم الحلاق، فهو يضعها على إطلالاتها أيضًا.",
+"A hairstyle or hair colour isn’t added when Jason already has one, nor a hairstyle while he wears hair the barber doesn’t sell: the save is left as it is for those.": "لا تُضاف تسريحة أو لون شعر عندما يكون لدى Jason واحد بالفعل، ولا تسريحة بينما يضع شعرًا لا يبيعه الحلاق: يبقى الحفظ كما هو لهذه العناصر.",
+"Use the Barber, which puts it on his looks too.": "استخدم الحلاق، فهو يضعها على إطلالاته أيضًا.",
+"Hair left out (Lucia), pick it in the Barber, which puts it on her looks too: {0}": "شعر لم يُضف (Lucia)، اختره عند الحلاق، فهو يضعه على إطلالاتها أيضًا: {0}",
+"Hair left out (Jason), pick it in the Barber, which puts it on his looks too: {0}": "شعر لم يُضف (Jason)، اختره عند الحلاق، فهو يضعه على إطلالاته أيضًا: {0}",
+"{0} barber hairstyle rows came out of her inventory ({1}).": "خرج {0} من صفوف تسريحات الحلاق من مخزونها ({1}).",
+"{0} barber hairstyle rows came out of his inventory ({1}).": "خرج {0} من صفوف تسريحات الحلاق من مخزونه ({1}).",
+"The game keeps one at most, and none beside hair the barber doesn't sell.": "تحتفظ اللعبة بصف واحد على الأكثر، ولا تحتفظ بأي صف بجانب شعر لا يبيعه الحلاق.",
+"Putting her own look back doesn't return them; the barber sells them again.": "إعادة إطلالتها الأصلية لا تعيدها؛ الحلاق يبيعها من جديد.",
+"Putting his own look back doesn't return them; the barber sells them again.": "إعادة إطلالته الأصلية لا تعيدها؛ الحلاق يبيعها من جديد.",
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: تُرك صف تسريحة الحلاق ({1}) خارجًا، لأن الشعر في النسخة المحفوظة من إطلالة {2} شعر لا يبيعه الحلاق، واللعبة لا تحتفظ بأي صف بجانبه (رأى اللاعبون عودة ذيل حصان وثقوب مع وجود صف هناك)."
 }

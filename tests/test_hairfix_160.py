@@ -125,9 +125,12 @@ class Looks(unittest.TestCase):
                 self.assertEqual(set(s['worn']) & hair, drawn, pid)            # her own story style: not worn, as hers
                 self.assertEqual(set(s['cache']), drawn, pid)
                 self.assertEqual(go(out, **c), (out, []), (pid, parts))
+                # 1.60.0 (piercings): this base holds the row beside Chapter 2 waves (the bad shape), so Put back gives
+                # her records back and leaves the row out (test_piercings_160 has a base whose row comes back)
                 back, blog = go(out, restore=own)
-                self.assertEqual(back, b, (pid, parts))
-                self.assertEqual(blog[0]['styleRow'], 'back')
+                self.assertEqual(fl.Save(back).text(L.LOOKS), fl.Save(b).text(L.LOOKS), (pid, parts))
+                self.assertEqual(rows(back), {**before, 'style': []}, (pid, parts))
+                self.assertEqual((blog[0]['styleRow'], blog[0]['styleItem']), ('left', '1b4dbfc8'))
 
     def test_face_or_body_alone_leave_it(self):
         b = base()

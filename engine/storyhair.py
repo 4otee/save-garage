@@ -592,6 +592,9 @@ def _apply_style(b, edit):
                          'from': name(style), 'to': name(style), 'records': 0, 'otherState': [], 'skipped': [], 'twoColours': []}
                 log.insert(0, entry)
             entry['styleRow'], entry['styleItem'] = 'out', kept['item']
+            if kept.get('several'):                         # 1.60.0 (piercings): several rows, all of them out
+                entry['styleItems'] = kept['items']
+                entry['note'] = BB.several_note(entry['label'], who, kept)
         elif why in BB.ROW_WHY and entry is not None:
             entry['styleRow'] = 'kept'
             entry['note'] = BB.ROW_KEPT % (entry['label'], P.NAME[who], BB.ROW_WHY[why])

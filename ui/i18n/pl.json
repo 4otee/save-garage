@@ -9863,5 +9863,20 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Zapisane zmiany nie zostały jeszcze wysłane na PS5.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "Zapis GTA VI na PS5 jest już usunięty? Nie pobieraj: na PS5 nie ma już zapisu do pobrania. Wyślij zmiany w kroku Odeślij.",
 "Go to Send back": "Przejdź do Odeślij",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Zapisane zmiany nie zostały jeszcze wysłane na PS5. Jeśli zapis GTA VI na PS5 jest już usunięty, nie pobieraj: wyślij zmiany w kroku Odeślij. Pobrać mimo to?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Zapisane zmiany nie zostały jeszcze wysłane na PS5. Jeśli zapis GTA VI na PS5 jest już usunięty, nie pobieraj: wyślij zmiany w kroku Odeślij. Pobrać mimo to?",
+"Lucia owns {0} face piercings from the shop, more than a player buys: an older Add everything put them in.": "Lucia ma {0} kolczyków na twarz ze sklepu, więcej niż kupuje gracz: dodało je starsze „Dodaj wszystko”.",
+"Players saw them all come on her face after a hair change.": "Gracze widzieli, jak po zmianie włosów wszystkie pojawiały się na jej twarzy.",
+"Take them out first with “Remove Lucia’s hair, make-up and tattoos” under Tools & hair.": "Najpierw usuń je przyciskiem „Usuń włosy, makijaż i tatuaże Lucii” w zakładce Narzędzia i fryzury.",
+"A hairstyle or hair colour isn’t added when Lucia already has one, nor a hairstyle while she wears hair the barber doesn’t sell: the save is left as it is for those.": "Fryzura ani kolor włosów nie są dodawane, gdy Lucia już ma jedną, a fryzura także nie, gdy nosi włosy, których fryzjer nie sprzedaje: dla nich zapis zostaje bez zmian.",
+"Use the Barber, which puts it on her looks too.": "Użyj fryzjera, który zakłada ją też w jej wyglądach.",
+"A hairstyle or hair colour isn’t added when Jason already has one, nor a hairstyle while he wears hair the barber doesn’t sell: the save is left as it is for those.": "Fryzura ani kolor włosów nie są dodawane, gdy Jason już ma jedną, a fryzura także nie, gdy nosi włosy, których fryzjer nie sprzedaje: dla nich zapis zostaje bez zmian.",
+"Use the Barber, which puts it on his looks too.": "Użyj fryzjera, który zakłada ją też w jego wyglądach.",
+"Hair left out (Lucia), pick it in the Barber, which puts it on her looks too: {0}": "Pominięte włosy (Lucia), wybierz je u Fryzjera, który zakłada je też w jej wyglądach: {0}",
+"Hair left out (Jason), pick it in the Barber, which puts it on his looks too: {0}": "Pominięte włosy (Jason), wybierz je u Fryzjera, który zakłada je też w jego wyglądach: {0}",
+"{0} barber hairstyle rows came out of her inventory ({1}).": "Z jej ekwipunku usunięto {0} wierszy fryzur od fryzjera ({1}).",
+"{0} barber hairstyle rows came out of his inventory ({1}).": "Z jego ekwipunku usunięto {0} wierszy fryzur od fryzjera ({1}).",
+"The game keeps one at most, and none beside hair the barber doesn't sell.": "Gra trzyma najwyżej jeden, a obok włosów, których fryzjer nie sprzedaje, żadnego.",
+"Putting her own look back doesn't return them; the barber sells them again.": "Przywrócenie jej własnego wyglądu ich nie przywraca; fryzjer sprzedaje je ponownie.",
+"Putting his own look back doesn't return them; the barber sells them again.": "Przywrócenie jego własnego wyglądu ich nie przywraca; fryzjer sprzedaje je ponownie.",
+"{0}: the barber hairstyle row ({1}) was left out, because the hair in the kept copy of {2}'s look is one the barber doesn't sell, and the game keeps no row beside it (players saw a ponytail and piercings come back with one there).": "{0}: wiersz fryzury od fryzjera ({1}) został pominięty, bo włosy w zachowanej kopii wyglądu postaci {2} to włosy, których fryzjer nie sprzedaje, a gra nie trzyma obok nich żadnego wiersza (gracze widzieli, jak z takim wierszem wracał kucyk i kolczyki)."
 }
