@@ -20,20 +20,22 @@
 .wdx-ghost[hidden] { display: none; }
 @keyframes wdx-ghost { from { opacity: .45; } to { opacity: .9; } }
 
-.wdx-pill, .wdx-hd {
+/* the Preview mark is the view's own .wdx-pill (a child of .wdx-view): Browse's tile pills share the class name, so
+   these rules never reach them */
+.wdx-view > .wdx-pill, .wdx-hd {
   position: absolute; inset-block-start: var(--sg-space-3, .75rem); margin: 0; display: inline-flex; align-items: center; gap: .4rem;
   padding: .25rem .7rem; border-radius: var(--sg-radius-pill); font-size: var(--sg-text-small, .8rem); line-height: 1.4;
   background: color-mix(in srgb, var(--sg-night-950) 72%, transparent); color: var(--sg-text-1);
   border: 1px solid var(--sg-line-1); backdrop-filter: blur(6px); pointer-events: none;
 }
-.wdx-pill { inset-inline-start: 50%; translate: -50% 0; border-color: var(--sg-sun-gold); color: var(--sg-sun-gold); }
-[dir="rtl"] .wdx-pill { translate: 50% 0; }
+.wdx-view > .wdx-pill { inset-inline-start: 50%; translate: -50% 0; border-color: var(--sg-sun-gold); color: var(--sg-sun-gold); }
+[dir="rtl"] .wdx-view > .wdx-pill { translate: 50% 0; }
 .wdx-hd { inset-inline-end: var(--sg-space-3, .75rem); font-variant-numeric: tabular-nums; }
 .wdx-hd-dot { inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: var(--sg-accent-solid); animation: wdx-pulse 1s ease-in-out infinite alternate; }
 .wdx-hd.is-done { opacity: .7; }
 .wdx-hd.is-done .wdx-hd-dot { animation: none; background: var(--sg-ok); }
 @keyframes wdx-pulse { from { opacity: .35; } to { opacity: 1; } }
-.wdx-pill[hidden], .wdx-hd[hidden], .wdx-msg[hidden], .wdx-perf[hidden] { display: none; }
+.wdx-view > .wdx-pill[hidden], .wdx-hd[hidden], .wdx-msg[hidden], .wdx-perf[hidden] { display: none; }
 
 .wdx-msg {
   position: absolute; inset-inline: var(--sg-space-4, 1rem); inset-block-start: 40%; margin-inline: auto; max-inline-size: 28rem;
@@ -62,10 +64,20 @@
   padding: .25rem; border-radius: var(--sg-radius-pill); background: color-mix(in srgb, var(--sg-night-950) 55%, transparent); }
 .wdx-cams-row::-webkit-scrollbar { display: none; }
 .wdx-cam-b, .wdx-cam-i { min-block-size: 44px; min-inline-size: 44px; flex: none; border-radius: var(--sg-radius-pill); }
-.wdx-cam-b { padding-inline: .8rem; white-space: nowrap; }
-.wdx-cam-b[aria-pressed="true"] { background: var(--sg-accent-solid); color: var(--sg-text-on-accent); border-color: transparent; }
+/* 1.60.0 (polish): the presets are dark glass pills, as the page's other 3D views draw their camera buttons, so their
+   words read over every backdrop (Daylight and Pastel are light); the one in use is a lit selection, not a second
+   sunset fill (Write to save keeps the one sunset fill on screen) */
+.wdx-cam-b {
+  padding-inline: .8rem; white-space: nowrap; color: var(--sg-text-1);
+  background: color-mix(in srgb, var(--sg-surface-sunken) 62%, transparent); border: 1px solid var(--sg-line-1);
+}
+.wdx .wdx-cam-b:hover:not(:disabled) { background: color-mix(in srgb, var(--sg-surface-2) 88%, transparent); }
+.wdx .wdx-cam-b[aria-pressed="true"] {
+  background: var(--sg-surface-3); color: var(--sg-text-1); border-color: var(--sg-accent-solid);
+  box-shadow: inset 0 0 0 1px var(--sg-accent-solid);
+}
 .wdx-cam-i { display: inline-grid; place-items: center; padding: 0; }
-.wdx-cam-i[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-accent); }
+.wdx .wdx-cam-i[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-accent); }
 
 /* the stage's own width decides (the three-column layout leaves it narrow on a laptop) */
 @container wdx-stage (max-width: 760px) {
@@ -76,8 +88,11 @@
 @container wdx-stage (max-height: 440px) {
   .wdx-cams { padding-block: .25rem; background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 55%, transparent), transparent); }
   .wdx-cams-tools { display: none; }
-  .wdx-cams-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  .wdx-pill, .wdx-hd { inset-block-start: .4rem; padding-block: .1rem; }
+  /* the row scrolls sideways: its end fades out, so the presets past the edge show there are more */
+  .wdx-cams-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-inline-end: 2.5rem;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent); }
+  [dir="rtl"] .wdx-cams-row { mask-image: linear-gradient(270deg, #000 calc(100% - 2.5rem), transparent); }
+  .wdx-view > .wdx-pill, .wdx-hd { inset-block-start: .4rem; padding-block: .1rem; }
 }
 @media (max-width: 720px) {
   .wdx-cam-b { padding-inline: .65rem; }

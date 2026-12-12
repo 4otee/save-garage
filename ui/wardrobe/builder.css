@@ -49,7 +49,7 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
   font-size: var(--sg-text-small); font-weight: 600; line-height: 1.25;
 }
-.wdx .wdx-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; line-height: 1.2; color: var(--sg-text-2); }
+.wdx .wdx-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: var(--sg-text-label); line-height: 1.2; color: var(--sg-text-2); }
 .wdx .wdx-badge .icon { flex: none; inline-size: .95rem; block-size: .95rem; }
 .wdx .wdx-badge.wdx-is-safe { color: var(--sg-sign-green-text); }
 .wdx .wdx-badge.wdx-is-added { color: var(--sg-lagoon); }
@@ -60,11 +60,11 @@
 .wdx .wdx-seg { display: flex; flex-wrap: wrap; gap: .25rem; }
 .wdx .wdx-seg-b {
   min-block-size: 32px; padding: .15rem .6rem; border-radius: var(--sg-radius-pill); border: 1px solid var(--sg-line-control);
-  background: transparent; color: var(--sg-text-1); font: inherit; font-size: .78rem; cursor: pointer;
+  background: transparent; color: var(--sg-text-1); font: inherit; font-size: var(--sg-text-label); cursor: pointer;
 }
-.wdx .wdx-seg-b[aria-pressed="true"] { background: var(--sg-accent-solid); border-color: transparent; color: var(--sg-text-on-accent); }
-.wdx .wdx-seg-raw { opacity: .7; font-size: .7rem; }
-.wdx .wdx-chip-note { margin: 0; display: flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--sg-text-2); }
+.wdx .wdx-seg-b[aria-pressed="true"] { background: color-mix(in oklab, var(--sg-accent-solid) 16%, transparent); border-color: var(--sg-accent-solid); color: var(--sg-text-1); font-weight: 600; }
+.wdx .wdx-seg-raw { opacity: .7; font-size: var(--sg-text-label); }
+.wdx .wdx-chip-note { margin: 0; display: flex; align-items: center; gap: .3rem; font-size: var(--sg-text-label); color: var(--sg-text-2); }
 .wdx .wdx-chip-note .icon { flex: none; inline-size: .85rem; block-size: .85rem; }
 .wdx .wdx-chip-acts { display: flex; gap: .3rem; margin-block-start: auto; }
 .wdx .wdx-off { margin-inline-start: auto; }
@@ -74,7 +74,7 @@
 }
 .wdx .wdx-ib .icon { inline-size: 1.05rem; block-size: 1.05rem; }
 .wdx .wdx-ib:hover { color: var(--sg-text-1); border-color: var(--sg-line-control); }
-.wdx .wdx-ib[aria-pressed="true"] { background: var(--sg-accent-solid); color: var(--sg-text-on-accent); }
+.wdx .wdx-ib[aria-pressed="true"] { background: color-mix(in oklab, var(--sg-accent-solid) 16%, var(--sg-surface-2)); border-color: var(--sg-accent-solid); color: var(--sg-text-1); }
 .wdx .wdx-chips-empty { padding: .9rem .5rem; color: var(--sg-text-2); }
 @media (pointer: coarse) {
   .wdx .wdx-ib { inline-size: 44px; block-size: 44px; }
@@ -109,7 +109,7 @@
 .wdx .wdx-prob-h { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
 .wdx .wdx-prob-t { margin: .3rem 0 0; font-size: var(--sg-text-small); }
 .wdx .wdx-prob-n { font-weight: 700; }
-.wdx .wdx-chip-code { font: 500 .72rem/1.2 var(--sg-font-mono); color: var(--sg-text-3); }
+.wdx .wdx-chip-code { font: 500 var(--sg-text-label)/1.2 var(--sg-font-mono); color: var(--sg-text-3); }
 .wdx .wdx-prob-meta { margin: .2rem 0 0; display: flex; flex-wrap: wrap; gap: .2rem .5rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .wdx .wdx-prob-meta > span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--sg-text-3); }
 .wdx .wdx-prob-fix { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-start: .5rem; }
@@ -120,9 +120,10 @@
 .wdx .wdx-exp { padding: .7rem .85rem; border-radius: var(--sg-radius-md); border: 1px dashed var(--sg-sign-yellow); background: var(--sg-surface-1); display: grid; gap: .6rem; }
 .wdx .wdx-exp h4 { margin: 0; display: flex; align-items: center; gap: .4rem; font-size: var(--sg-text-small); color: var(--sg-sign-yellow-text); }
 .wdx .wdx-exp h4 .icon { inline-size: 1rem; block-size: 1rem; }
-.wdx .wdx-sw { display: grid; gap: .1rem; }
-.wdx .wdx-sw .note, .wdx .wdx-sw .wdx-note { margin-block-start: 0; padding-inline-start: 3.45rem; }
-.wdx .wdx-sw-for { margin: .15rem 0 0; padding-inline-start: 3.45rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .78rem; color: var(--sg-text-2); }
+/* a switch and its lines (.wdx-sw inside .wdx-exp only: Browse's colour dots use the same class name) */
+.wdx .wdx-exp .wdx-sw { display: grid; gap: .1rem; }
+.wdx .wdx-exp .wdx-sw .note, .wdx .wdx-exp .wdx-sw .wdx-note { margin-block-start: 0; padding-inline-start: 3.45rem; }
+.wdx .wdx-sw-for { margin: .15rem 0 0; padding-inline-start: 3.45rem; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: var(--sg-text-label); color: var(--sg-text-2); }
 .wdx .wdx-sw-wrong { margin: .25rem 0 0; padding-inline-start: 3.45rem; display: flex; gap: .35rem; align-items: flex-start; font-size: var(--sg-text-small); color: var(--sg-sign-yellow-text); }
 .wdx .wdx-sw-wrong .icon { flex: none; inline-size: 1rem; block-size: 1rem; margin-block-start: .1rem; }
 .wdx .wdx-tag { padding: .05rem .5rem; border-radius: var(--sg-radius-pill); background: var(--sg-surface-2); color: var(--sg-text-1); }
