@@ -72,6 +72,13 @@ def run(root):
         _run(Path(root))
     except Exception as e:                  # an install in progress puts itself back before it gets here
         say('the update step was skipped (%r)' % (e,))
+        try:                                # and in update.log, where a bug report looks (GitHub #358)
+            desktop = updater.FROZEN or os.environ.get('SAVEGARAGE_DESKTOP') == '1'
+            upd = updater.data_dir(root, desktop) / 'update'
+            if upd.is_dir():
+                updater.log(upd, 'the update step was skipped: %s' % (repr(e)[:200],))
+        except Exception:
+            pass
 
 
 def installed_version(root):
@@ -104,6 +111,7 @@ def _run(root):
         # an install cut short can leave build.json and the app at different versions: find it by its journal
         other = updater.detect(root, version, desktop, strict=False)
         if other.mode != 'install' or not os.path.lexists(other.data / 'update' / 'journal.json'):
+            _cannot_install(layout, other, version)         # a staged update this copy won't install: say why
             return                                          # a source checkout or another layout: never touch a file
         layout, loose = other, True
     upd = layout.data / 'update'
@@ -141,6 +149,8 @@ def _run(root):
             updater.log(upd, 'the app files and build.json disagree; no update installed')
             return
         st = updater.staged_info(upd, layout)
+        if not st:
+            _explain_staged(upd, layout)
         if st:
             mine = chosen is not None and chosen == st['version']      # chosen by the user: installs whatever the settings say
             if not mine and not auto_on(layout):
@@ -160,6 +170,30 @@ def _run(root):
         updater.hold_run_lock(upd)
     finally:
         lock.release()
+
+
+def _explain_staged(upd, layout):
+    """A staged update that this start leaves where it is: one line in update.log with why and both versions."""
+    st, why = updater.staged_check(upd, layout)
+    if st and why:
+        updater.log(upd, 'staged %s not installed over %s: %s' % (st.get('version'), layout.version, why))
+
+
+def _cannot_install(layout, other, version):
+    """This copy isn't one the update step may change (a checkout, a copy moved out of its folder, or build.json and
+    the app at different versions): if an update is staged in its data folder anyway, say why it stays there."""
+    if layout.why == 'checkout' or other.why == 'checkout':
+        return                                  # a source checkout: never an update to install, nothing to say
+    upd = layout.data / 'update'
+    st = updater.read_json(upd / 'staged' / 'staged.json')
+    if not isinstance(st, dict):
+        return
+    built = (other.build or {}).get('version')
+    if other.mode == 'install' and built != version:
+        why = 'build.json says %s but the app is %s' % (built, version)
+    else:
+        why = 'this copy can\'t install updates (%s)' % (layout.why or other.why or 'unknown')
+    updater.log(upd, 'staged %s not installed over %s: %s' % (st.get('version'), version, why))
 
 
 # ---------------------------------------------------------------- the web UI's address, for the health check
@@ -209,6 +243,15 @@ def port_free(host, port):
 def probe(host, port):
     """The version a Save Garage at host:port reports on GET /api/state; FORBIDDEN when it answers that this address
     may not use it (an --allow list without this computer's --host address); else None."""
+    got = answer(host, port)
+    if got is None or got is FORBIDDEN:
+        return got
+    v = got.get('version')
+    return v if isinstance(v, str) else None
+
+
+def answer(host, port):
+    """What a Save Garage at host:port answers on GET /api/state (a dict); FORBIDDEN or None as probe()."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(2)
     try:
@@ -227,8 +270,8 @@ def probe(host, port):
             return FORBIDDEN if json.loads(body.decode('utf-8')).get('error') == 'forbidden' else None
         if not head.startswith((b'HTTP/1.0 200 ', b'HTTP/1.1 200 ')):
             return None
-        v = json.loads(body.decode('utf-8')).get('version')
-        return v if isinstance(v, str) else None
+        got = json.loads(body.decode('utf-8'))
+        return got if isinstance(got, dict) else None
     except (OSError, ValueError, AttributeError):
         return None
     finally:
@@ -612,7 +655,14 @@ def trial(cmd, version, timeout=HEALTH_TIMEOUT, cwd=None):
                 if not port_free(host, port):
                     return None, 'busy'
                 return None, 'it exited with code %d' % rc
-            got = probe(host, port)
+            state = answer(host, port)
+            got = state if state is FORBIDDEN or state is None else state.get('version')
+            if got == version and state.get('uiMissing'):
+                # blackpage-157: it runs, but its page's own files aren't all there (engine/pagecheck.py), so its window
+                # would stay black: put the old version back rather than keep a half-there install
+                stop(p)
+                missing = [str(m)[:80] for m in state['uiMissing']][:6] if isinstance(state['uiMissing'], list) else []
+                return None, 'its page files are not all there (%s)' % ', '.join(missing)
             if got == version or got is FORBIDDEN:      # FORBIDDEN: it serves (the port was free before it started)
                 return p, None
             if isinstance(got, str):

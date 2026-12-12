@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "Czeka, aż darmowa kolejka GarlicSaves znów się otworzy (teraz zamknięta); zapasowa usługa Save Garage też jest zajęta, próbujemy obu",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "Czeka, aż darmowa kolejka GarlicSaves znów się otworzy (teraz zamknięta, czeka {0}); zapasowa usługa Save Garage też jest zajęta, próbujemy obu",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "Czeka, aż minie limit GarlicSaves; zapasowa usługa Save Garage też jest zajęta, próbujemy obu",
-"waiting for GarlicSaves’ free queue": "czeka na darmową kolejkę GarlicSaves"
+"waiting for GarlicSaves’ free queue": "czeka na darmową kolejkę GarlicSaves",
+"Save Garage’s page didn’t load completely": "Strona Save Garage nie załadowała się w całości",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "Część plików strony się nie załadowała, więc nie da się jej wyświetlić. Na PS5 i w twoich zapisach nic się nie zmieniło.",
+"To fix it:": "Jak to naprawić:",
+"Close Save Garage completely and start it again.": "Zamknij całkowicie Save Garage i uruchom go ponownie.",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Jeśli to się powtarza, pobierz najnowszy instalator lub zip i zainstaluj go na tej kopii. Twoje zapisy i ustawienia zostaną.",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Sprawdź, czy antywirus nie przeniósł do kwarantanny ani nie zablokował plików w folderze Save Garage. Jeśli tak, przywróć je albo zezwól na Save Garage, a potem zainstaluj go ponownie.",
+"Hide this message": "Ukryj ten komunikat"
 }

@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "GarlicSaves 무료 대기열이 다시 열리길 기다리는 중이에요(지금은 닫힘). Save Garage 백업 서비스도 바빠서 둘 다 시도하고 있어요",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "GarlicSaves 무료 대기열이 다시 열리길 기다리는 중이에요(지금은 닫힘, {0}개 대기 중). Save Garage 백업 서비스도 바빠서 둘 다 시도하고 있어요",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "GarlicSaves 제한이 풀리길 기다리는 중이에요. Save Garage 백업 서비스도 바빠서 둘 다 시도하고 있어요",
-"waiting for GarlicSaves’ free queue": "GarlicSaves 무료 대기열을 기다리는 중"
+"waiting for GarlicSaves’ free queue": "GarlicSaves 무료 대기열을 기다리는 중",
+"Save Garage’s page didn’t load completely": "Save Garage 페이지를 끝까지 불러오지 못했습니다",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "페이지 파일 일부를 불러오지 못해서 표시할 수 없습니다. PS5와 세이브는 아무것도 바뀌지 않았습니다.",
+"To fix it:": "해결 방법:",
+"Close Save Garage completely and start it again.": "Save Garage를 완전히 종료한 다음 다시 시작하세요.",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "계속 이런다면 최신 설치 프로그램이나 zip을 내려받아 지금 버전 위에 설치하세요. 세이브와 설정은 그대로 남습니다.",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "백신 프로그램이 Save Garage 폴더의 파일을 격리하거나 차단하지 않았는지 확인하세요. 그랬다면 파일을 복원하거나 Save Garage를 허용한 다음 다시 설치하세요.",
+"Hide this message": "이 메시지 숨기기"
 }

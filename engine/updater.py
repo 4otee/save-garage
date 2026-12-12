@@ -779,17 +779,33 @@ def check_package(top, flavour, version, files, skipped):
     return build
 
 
+def staged_check(update_dir, layout):
+    """(staged.json, why it can't install here): why is None when the staged update is newer than this install, complete
+    and unchanged. (None, None) when nothing is staged. The reasons go in update.log (bootstrap.py; GitHub #358: every
+    version from 1.31.2 to 1.59.4 was staged and none installed, with nothing in the log to say why)."""
+    st = read_json(Path(update_dir) / 'staged' / 'staged.json')
+    if not isinstance(st, dict):
+        return None, None
+    v = st.get('version')
+    if st.get('flavour') != layout.flavour:
+        return st, 'it is the %s build and this copy is %s' % (st.get('flavour'), layout.flavour)
+    if not newer(v, layout.version):
+        return st, 'it is not newer than this copy'
+    if layout.flavour != 'linux' and (st.get('build') or {}).get('runtime') != layout.build.get('runtime'):
+        return st, 'it needs another Python runtime (install the new version from its release page)'
+    if shell_install(layout) and not shell_ok(st.get('build') or {}):
+        return st, 'it needs desktop app %s or later and this one is %s' % ((st.get('build') or {}).get('shellMin'),
+                                                                         shell_version() or 'unknown')
+    files = st.get('files')
+    if not (isinstance(files, dict) and files):
+        return st, 'its list of files is missing'
+    return st, None
+
+
 def staged_info(update_dir, layout):
     """The staged update (its staged.json) when it is newer than this install, complete and unchanged; else None."""
-    st = read_json(Path(update_dir) / 'staged' / 'staged.json')
-    if not st or st.get('flavour') != layout.flavour or not newer(st.get('version'), layout.version):
-        return None
-    if layout.flavour != 'linux' and (st.get('build') or {}).get('runtime') != layout.build.get('runtime'):
-        return None                             # staged by a copy with another Python runtime (they share the data folder)
-    if shell_install(layout) and not shell_ok(st.get('build') or {}):
-        return None                             # staged by the zip or a newer desktop app: needs a newer shell
-    files = st.get('files')
-    return st if isinstance(files, dict) and files else None
+    st, why = staged_check(update_dir, layout)
+    return st if st and why is None else None
 
 
 def hash_file(path):

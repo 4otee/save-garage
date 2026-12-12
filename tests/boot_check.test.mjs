@@ -41,21 +41,32 @@ class El {
 }
 class Text { constructor(t) { this.data = t; } get textContent() { return this.data; } }
 
-// a window with boot-check.js run in it; bare: without the newer features it stands in for
-function page({ ua = CHROME_UA, bare = false, lookbehind = true } = {}) {
-  const main = new El('main');
+// a window with boot-check.js run in it; bare: without the newer features it stands in for; styles: whether the
+// page's stylesheets applied (tokens.css and styles.css)
+function page({ ua = CHROME_UA, bare = false, lookbehind = true, styles = true } = {}) {
+  const body = new El('body');
+  const sprite = body.appendChild(new El('svg'));
+  sprite.className = 'sprite';
+  const main = body.appendChild(new El('main'));
   main.appendChild(new El('noscript'));
+  const html = new El('html');
   const winListeners = {};
   const document = {
-    readyState: 'interactive',
+    readyState: 'interactive', body, documentElement: html,
     getElementById: id => (id === 'main' ? main : null),
+    querySelector: sel => (sel === 'svg.sprite' ? sprite : body.querySelector(sel)),
     createElement: t => new El(t),
     createTextNode: t => new Text(t),
     addEventListener() {},
   };
   const timers = [];
+  const look = { styles };
+  const getComputedStyle = e => ({
+    position: e === sprite && look.styles ? 'absolute' : 'static',
+    getPropertyValue: k => (e === html && k === '--sg-space-6' && look.styles ? ' 2rem' : ''),
+  });
   const ctx = vm.createContext({
-    document, navigator: { userAgent: ua }, location: { reload() { ctx.reloaded = true; } },
+    document, getComputedStyle, navigator: { userAgent: ua }, location: { reload() { ctx.reloaded = true; } },
     setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; }, setInterval: () => 1, clearInterval() {},
     DOMException: class DOMException extends Error { constructor(m, n) { super(m); this.name = n; } },
   });
@@ -71,7 +82,7 @@ function page({ ua = CHROME_UA, bare = false, lookbehind = true } = {}) {
   vm.runInContext(BOOT, ctx, { filename: 'boot-check.js' });
   const self = vm.runInContext('window', ctx);       // the page's window as its scripts see it
   const fire = (props) => (winListeners.error || []).forEach(f => f({ target: self, ...props }));
-  return { ctx, main, boot: ctx.SGBoot, timers, fire };
+  return { ctx, main, body, look, boot: ctx.SGBoot, timers, fire };
 }
 
 // ------------------------------------------------------------ 1. the stand-ins
@@ -128,7 +139,7 @@ test('app.js never started: the card after the short grace, with the parse error
   assert.match(text, /Save Garage’s page didn’t start/);
   assert.match(text, /SyntaxError: Invalid regular expression: invalid group specifier name \(app\.js, line 1699\)/);
   assert.match(text, /Open in Browser \(Shift-Command-O\)/);
-  const open = card.all().find(e => e.tagName === 'A');
+  const open = card.all().find(e => e.tagName === 'A' && !e.href.startsWith('https:'));
   assert.equal(open.href, 'sg-app://browser', 'the Mac app opens the page in the default browser, signed in');
   assert.equal(open.textContent, 'Open in browser');
   const reload = card.all().find(e => e.tagName === 'BUTTON');
@@ -145,7 +156,7 @@ test('a script that did not load is a reason too; a picture that did not is not'
   assert.equal(boot.check(boot.readyAt + 2000), 'not_started');
   const card = main.querySelector('[data-boot-card]');
   assert.match(card.textContent, /a file did not load \(app\.js\)/);
-  assert.equal(card.all().filter(e => e.tagName === 'A').length, 0, 'no Open in browser outside the Mac app');
+  assert.equal(card.all().filter(e => e.tagName === 'A' && e.href === 'sg-app://browser').length, 0, 'no Open in browser outside the Mac app');
   assert.match(card.textContent, /another browser, such as Chrome, Firefox or Edge/);
   card.all().find(e => e.tagName === 'BUTTON').listeners.click[0]();
   assert.equal(ctx.reloaded, true);
@@ -157,7 +168,7 @@ test('the Windows app: Open in browser too, and the hint names its icon by the c
   boot.problem(new Error('late'));
   assert.equal(boot.check(boot.readyAt + 5000), 'error');
   const card = main.querySelector('[data-boot-card]');
-  const open = card.all().find(e => e.tagName === 'A');
+  const open = card.all().find(e => e.tagName === 'A' && !e.href.startsWith('https:'));
   assert.ok(open, 'Open in browser in the Windows app');
   assert.equal(open.href, 'sg-app://browser', 'the link the Windows app catches (WebHost.BrowserAsked)');
   assert.equal(open.className, 'btn primary');
@@ -169,7 +180,7 @@ test('the Windows app: Open in browser too, and the hint names its icon by the c
   plain.boot.start();
   plain.boot.problem(new Error('late'));
   plain.boot.check(plain.boot.readyAt + 5000);
-  assert.equal(plain.main.querySelector('[data-boot-card]').all().filter(e => e.tagName === 'A').length, 0);
+  assert.equal(plain.main.querySelector('[data-boot-card]').all().filter(e => e.tagName === 'A' && e.href === 'sg-app://browser').length, 0);
 });
 
 test('app.js started but stopped with an error: the card after a few seconds', () => {
@@ -214,6 +225,102 @@ test('an old WebKit is named, with what to do', () => {
   assert.match(other.boot.card('not_started').textContent, /This browser is older than Save Garage needs/);
   assert.equal(page().boot.oldWebKit(), false);
   assert.doesNotMatch(page().boot.card('not_started').textContent, /older than Save Garage needs/);
+});
+
+// ------------------------------------------------------------ the stylesheets didn't load (blackpage-157)
+// 1.59.4, Windows app and browser (Discord, 12 Dec 2026): a black window with only "Skip to content" at the top. The page
+// was served but its stylesheets and app.js weren't: the card was there, unstyled, below the header's two empty
+// 1600x900 pictures, so nobody saw it.
+const STEP_TEXTS = [
+  'Close Save Garage completely and start it again.',
+  'If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.',
+  'Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.',
+];
+test('stylesheets that did not load: a card over the whole window, styled inline, naming every file', () => {
+  const { boot, main, body, fire, ctx } = page({ ua: WIN_APP_UA, styles: false });
+  fire({ target: { tagName: 'LINK', rel: 'preload', href: 'http://127.0.0.1:5000/fonts/onest-text.woff2' } });
+  assert.equal(boot.errors.length, 0, 'a font preload is not the page');
+  for (const f of ['tokens.css', 'styles.css']) fire({ target: { tagName: 'LINK', rel: 'stylesheet', href: `http://127.0.0.1:5000/${f}?v=1.59.4` } });
+  fire({ target: { tagName: 'SCRIPT', src: 'http://127.0.0.1:5000/app.js?v=1.59.4' } });
+  assert.equal(boot.stylesOk(), false);
+  assert.equal(boot.check(boot.readyAt + 1000), '', 'not before the grace');
+  assert.equal(boot.check(boot.readyAt + 1600), 'no_styles');
+  assert.equal(main.querySelector('[data-boot-card]'), null, 'not in the middle of the page, where it was pushed out of sight');
+  const card = body.querySelector('[data-boot-card]');
+  assert.equal(card.parentNode, body);
+  assert.equal(card.getAttribute('data-boot-card'), 'no_styles');
+  assert.equal(card.getAttribute('role'), 'alert');
+  const style = card.getAttribute('style');
+  assert.match(style, /position:fixed/);
+  assert.match(style, /top:0;right:0;bottom:0;left:0/);
+  assert.match(style, /background:#100f27/);
+  assert.match(style, /font:16px/);
+  for (const e of card.all()) {                       // every part styled inline (nothing from the missing styles.css)
+    if (['H2', 'P', 'CODE', 'BUTTON', 'OL', 'LI'].includes(e.tagName)) assert.ok(e.getAttribute('style'), e.tagName);
+  }
+  const text = card.textContent;
+  assert.match(text, /Save Garage’s page didn’t load completely/);
+  assert.match(text, /a file did not load \(tokens\.css, styles\.css, app\.js\)/);
+  for (const t of STEP_TEXTS) assert.ok(text.includes(t), t);
+  const links = card.all().filter(e => e.tagName === 'A' && e.href.startsWith('https:'));
+  assert.deepEqual(links.map(a => a.href), ['https://savegarage.dev', 'https://github.com/NotHGM/save-garage/releases']);
+  for (const a of links) { assert.equal(a.target, '_blank'); assert.ok(a.hasAttribute('data-no-i18n')); assert.ok(a.getAttribute('style')); }
+  assert.ok(card.all().find(e => e.tagName === 'A' && e.href === 'sg-app://browser'), 'Open in browser in the Windows app');
+  const buttons = card.all().filter(e => e.tagName === 'BUTTON');
+  assert.deepEqual(buttons.map(b => b.textContent), ['Reload', 'Hide this message']);
+  buttons[0].listeners.click[0]();
+  assert.equal(ctx.reloaded, true);
+  assert.equal(boot.check(boot.readyAt + 5000), 'no_styles');
+  assert.equal(body.all().filter(e => e.hasAttribute('data-boot-card')).length, 1, 'one card at a time');
+  buttons[1].listeners.click[0]();                     // Hide this message: the page as it is
+  assert.equal(body.querySelector('[data-boot-card]'), null);
+  boot.shown = '';
+  boot.check(boot.readyAt + 9000);
+  assert.equal(body.querySelector('[data-boot-card]'), null, 'and it stays hidden');
+});
+test('stylesheets that failed before boot-check.js ran are found by their links (no sheet, or an empty one)', () => {
+  const { boot, body, ctx } = page({ styles: false });
+  const rules = n => ({ cssRules: { length: n } });
+  const links = [
+    { href: 'http://127.0.0.1:5000/tokens.css?v=1.59.4', sheet: null },             // Safari, Firefox
+    { href: 'http://127.0.0.1:5000/styles.css?v=1.59.4', sheet: rules(0) },         // Chromium's empty sheet for a 404
+    { href: 'http://127.0.0.1:5000/colour-vision.css?v=1.59.4', sheet: rules(76) },
+    { href: 'http://127.0.0.1:5000/mm-studio-mymods.css?v=1.59.4', sheet: null, disabled: true },   // off on purpose
+  ];
+  ctx.document.querySelectorAll = sel => (sel === 'link[rel~="stylesheet"]' ? links : []);
+  assert.equal(boot.check(boot.readyAt + 1600), 'no_styles');
+  assert.match(body.querySelector('[data-boot-card]').textContent, /a file did not load \(tokens\.css, styles\.css\)/);
+});
+test('stylesheets missing: the card even when app.js drew the page (it can\'t be read), with no file named', () => {
+  const { boot, main, body } = page({ styles: false });
+  boot.start();
+  main.appendChild(new El('section'));
+  assert.equal(boot.check(boot.readyAt + 1600), 'no_styles');
+  const text = body.querySelector('[data-boot-card]').textContent;
+  assert.match(text, /Reason: styles\.css did not apply/);
+  assert.match(text, /another browser, such as Chrome, Firefox or Edge/);
+});
+test('stylesheets fine: no cover, and the card in the middle carries the steps too', () => {
+  const { boot, main, body, fire } = page();
+  assert.equal(boot.stylesOk(), true);
+  fire({ target: { tagName: 'SCRIPT', src: 'http://127.0.0.1:5000/app.js?v=1.59.4' } });
+  assert.equal(boot.check(boot.readyAt + 1600), 'not_started');
+  const card = main.querySelector('[data-boot-card]');
+  assert.equal(card.parentNode, main);
+  assert.equal(card.className, 'panel boot-card');
+  assert.equal(card.getAttribute('style'), null, 'styles.css styles it');
+  for (const t of STEP_TEXTS) assert.ok(card.textContent.includes(t), t);
+  assert.equal(body.all().filter(e => e.hasAttribute('data-boot-card')).length, 1);
+  // a page that drew itself with its stylesheets: nothing
+  const ok = page();
+  ok.boot.start();
+  ok.main.appendChild(new El('section'));
+  assert.equal(ok.boot.check(ok.boot.readyAt + 60000), '');
+  // the "taking longer" card has no steps: it may still start
+  const slow = page();
+  slow.boot.start();
+  assert.equal(slow.boot.check(slow.boot.readyAt + 20000), 'slow');
+  assert.ok(!slow.main.querySelector('[data-boot-card]').textContent.includes(STEP_TEXTS[0]));
 });
 
 // ------------------------------------------------------------ 3. i18n.js without lookbehind

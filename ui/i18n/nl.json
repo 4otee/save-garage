@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "Wacht tot de gratis wachtrij van GarlicSaves weer opengaat (nu gesloten); de reservedienst van Save Garage is ook druk, beide worden geprobeerd",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "Wacht tot de gratis wachtrij van GarlicSaves weer opengaat (nu gesloten, {0} wachtend); de reservedienst van Save Garage is ook druk, beide worden geprobeerd",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "Wacht tot de limiet van GarlicSaves voorbij is; de reservedienst van Save Garage is ook druk, beide worden geprobeerd",
-"waiting for GarlicSaves’ free queue": "wacht op de gratis wachtrij van GarlicSaves"
+"waiting for GarlicSaves’ free queue": "wacht op de gratis wachtrij van GarlicSaves",
+"Save Garage’s page didn’t load completely": "De pagina van Save Garage is niet helemaal geladen",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "Sommige bestanden van de pagina zijn niet geladen, dus kan ze niet worden getoond. Er is niets veranderd op je PS5 of in je saves.",
+"To fix it:": "Zo los je het op:",
+"Close Save Garage completely and start it again.": "Sluit Save Garage helemaal af en start het opnieuw.",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Gebeurt het steeds weer, download dan de nieuwste installer of zip en installeer die over deze kopie. Je saves en instellingen blijven bewaard.",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Controleer of je antivirus geen bestanden in de map van Save Garage in quarantaine heeft gezet of heeft geblokkeerd. Zo ja, zet ze terug of sta Save Garage toe, en installeer het daarna opnieuw.",
+"Hide this message": "Dit bericht verbergen"
 }

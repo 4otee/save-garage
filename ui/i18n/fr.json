@@ -9546,5 +9546,12 @@
 "Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "En attente de la réouverture de la file gratuite de GarlicSaves (fermée pour l’instant) ; le service de secours de Save Garage est occupé aussi, les deux sont essayés",
 "Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "En attente de la réouverture de la file gratuite de GarlicSaves (fermée pour l’instant, {0} en attente) ; le service de secours de Save Garage est occupé aussi, les deux sont essayés",
 "Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "En attente de la fin de la limite de GarlicSaves ; le service de secours de Save Garage est occupé aussi, les deux sont essayés",
-"waiting for GarlicSaves’ free queue": "en attente de la file gratuite de GarlicSaves"
+"waiting for GarlicSaves’ free queue": "en attente de la file gratuite de GarlicSaves",
+"Save Garage’s page didn’t load completely": "La page de Save Garage ne s’est pas chargée entièrement",
+"Some of the page’s files didn’t load, so it can’t be shown. Nothing on your PS5 or in your saves was changed.": "Certains fichiers de la page ne se sont pas chargés, elle ne peut donc pas s’afficher. Rien n’a été modifié sur ta PS5 ni dans tes sauvegardes.",
+"To fix it:": "Pour corriger :",
+"Close Save Garage completely and start it again.": "Ferme complètement Save Garage, puis relance-le.",
+"If it keeps happening, download the latest installer or zip and install it over this copy. Your saves and settings stay.": "Si ça recommence, télécharge le dernier installateur ou zip et installe-le par-dessus cette copie. Tes sauvegardes et tes réglages sont conservés.",
+"Check that your antivirus didn’t quarantine or block files in the Save Garage folder. If it did, restore them or allow Save Garage, then install it again.": "Vérifie que ton antivirus n’a pas mis en quarantaine ou bloqué des fichiers du dossier de Save Garage. Si c’est le cas, restaure-les ou autorise Save Garage, puis réinstalle-le.",
+"Hide this message": "Masquer ce message"
 }
