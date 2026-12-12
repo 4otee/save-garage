@@ -437,13 +437,20 @@ def plain_length(car):
     return len(PREFIX) + 1 + (4 * n + 2) // 3
 
 
+# what a chat or a phone puts in a pasted code (presetcode-160, Discord thread 1581183661271678986): zero-width
+# characters and soft hyphens (not whitespace to \s), a dash made typographic, curly quotes around it
+INVISIBLE = re.compile('[­​-‍⁠﻿]')
+DASHES = re.compile('[‐-―−﹘﹣－]')
+
+
 def clean(text):
-    """A pasted code without the chat's wrapping: spaces and line breaks out, backticks or quotes around it."""
+    """A pasted code without the chat's wrapping: spaces, line breaks and zero-width characters out, typographic dashes
+    as '-', backticks or quotes (straight or curly) around it."""
     if not isinstance(text, str):
         raise _err('share_empty')
     if len(text) > MAX_CODE * 4:
         raise _err('share_too_long')
-    t = re.sub(r'\s+', '', text).strip('`\'"<>')
+    t = re.sub(r'\s+', '', DASHES.sub('-', INVISIBLE.sub('', text))).strip('`\'"<>“”‘’')
     if not t:
         raise _err('share_empty')
     if len(t) > MAX_CODE:

@@ -9840,5 +9840,9 @@
 "On a work or school PC, ask its administrator to allow Save Garage.": "如果是工作或学校的电脑，请让电脑管理员允许 Save Garage。",
 "The Xbox app isn’t installed for your Windows account. Install it from the Microsoft Store, open it once and sign in, then try again.": "你的 Windows 账户没有安装 Xbox 应用。请从 Microsoft Store 安装，打开一次并登录，然后重试。",
 "The Xbox app is installed, but Save Garage’s helper couldn’t start inside it. Security software or a Windows policy most likely blocked it. Allow Save Garage in your antivirus or security app, or start Save Garage once with Run as administrator, then try again.": "Xbox 应用已安装，但 Save Garage 的辅助程序无法在其中启动。很可能是安全软件或 Windows 策略阻止了它。请在杀毒软件或安全应用中允许 Save Garage，或以管理员身份运行 Save Garage 一次，然后重试。",
-"The percentage in a save’s title in the game’s save list, such as ({0}), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.": "游戏存档列表中存档标题里的百分比，例如 ({0})，来自游戏本身。只有游戏再次保存时它才会变化，所以读取存档后请在暂停菜单中查看进度。"
+"The percentage in a save’s title in the game’s save list, such as ({0}), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.": "游戏存档列表中存档标题里的百分比，例如 ({0})，来自游戏本身。只有游戏再次保存时它才会变化，所以读取存档后请在暂停菜单中查看进度。",
+"That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "这是高质量工作室的代码。请在有高质量 3D 模型的车辆上导入：使用顶部的“导入 3D 模型”，然后打开“使用高质量模型”。",
+"That isn’t a preset code. Preset codes start with SGP or SGT.": "这不是预设代码。预设代码以 SGP 或 SGT 开头。",
+"not in this car’s lists": "不在这辆车的列表中",
+"in lists this car can’t leave empty": "在这辆车不能留空的列表中"
 }
