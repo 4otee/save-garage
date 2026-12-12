@@ -124,6 +124,26 @@ class Detect(unittest.TestCase):
         ev = np(save(ch=(3, 2), tags=[TAG], done=[DONE_NODE, KILLED_NODE], wait=False))
         self.assertEqual((ev['state'], ev['canReoffer'], ev['remove']), ('open', False, []))
 
+    def test_the_rescue_tags_without_the_aftermath_read_done(self):
+        # GitHub #373 (almarar10): a rescued save before its aftermath, as dewrano's rescued capture (save 4) and the
+        # reporter's PS5 save show it: the "over" tag, the rescue tag 0308b043 and the rescued node, none of the four
+        # bools, 222ce3c0, the article or the post. Up to 1.59.x it read 'open' ("can still turn up"). Now 'done',
+        # with or without the waiting node (the reporter's save kept it), and nothing is offered or written.
+        for wait in (True, False):
+            b = save(ch=(3, 2), tags=[TAG, RESCUED_TAG], done=[DONE_NODE, RESCUED_NODE], wait=wait)
+            ev = np(b)
+            self.assertEqual((ev['state'], ev['evidence'], ev['canReoffer'], ev['reason'], ev['remove']),
+                             ('done', ['tags', '289f15b1/0308b043'], False, 'not_missed', []), wait)
+            with self.assertRaises(fl.FeatureError) as e:
+                S.apply(b, {'noPawsClause': True})
+            self.assertEqual(str(e.exception), 'event_not_missed')
+        for tags in ([RESCUED_TAG], [TAG]):           # either tag alone is not enough
+            self.assertEqual(np(save(ch=(3, 2), tags=tags, wait=False))['state'], 'open', tags)
+        # the aftermath's own signs still decide first: a death sign outranks the tags, and a met save says 222ce3c0
+        self.assertEqual(np(save(bools=KILLED, tags=[TAG, RESCUED_TAG], ch=(3, 2)))['state'], 'missed')
+        self.assertEqual(np(save(ints=[(MET, 0)], tags=[TAG, RESCUED_TAG]))['evidence'], ['int', '222ce3c0'])
+        self.assertEqual(np(save(ch=(2, 1), tags=[TAG, RESCUED_TAG]))['state'], 'done')   # the tags are proof enough
+
     def test_the_re_offer_is_on(self):
         self.assertTrue(S.NOPAWS_REOFFER)
         S.NOPAWS_REOFFER = False
@@ -407,8 +427,10 @@ class RealSaves(unittest.TestCase):
         self.assertIn(RESCUED_TAG, S._tag_ids(fl.Save(cap(4))))
         self.assertNotIn(RESCUED_TAG, S._tag_ids(fl.Save(cap(6))))
         self.assertEqual(S._flow(fl.Save(cap(2)))[2][WAIT], [{'$0xe30a73b2': sid(WAIT), '$0xfd24cf9c': 1, '$0x7c27f103': 0}])
-        for n in range(2, 7):                                         # no aftermath yet in any of them
+        for n in (2, 3, 5, 6):                                        # no aftermath yet in any of them
             self.assertEqual((np(cap(n))['state'], np(cap(n))['canReoffer']), ('open', False), n)
+        ev = np(cap(4))                                               # rescued: the two tags say so already (#373)
+        self.assertEqual((ev['state'], ev['evidence'], ev['canReoffer']), ('done', ['tags', '289f15b1/0308b043'], False))
 
 
 class TheWords(unittest.TestCase):

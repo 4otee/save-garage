@@ -61,6 +61,10 @@ THE OTHER MISSABLES (1.49.0, detect only; No Paws Clause re-offer since 1.50.0, 
       the Furry DW-9 received; events-research notes 2c) has it too: it marks "met Chase", not "killed". Then 'open'
       from Chapter 3, 'not_reached' before. The Furry DW-9 (item and unlock 879291fc) decides nothing: the rescued
       save has it at unlock 15, but so does a never-met save another editor touched, and two killed saves own it.
+      'done' too, before that aftermath is written, when ActiveContentTags holds both the "over" tag 289f15b1 and the
+      rescue-only tag 0308b043 (see WHAT MARKS IT OVER): up to 1.59.x such a save read 'open', "can still turn up",
+      though Chase was already rescued (GitHub #373, thanks almarar10 for the report and the shape). The "over" tag
+      alone stays 'open': a kill writes it too, and a killed save without its aftermath shows no other sign yet.
       The article 91a0570c "Young people fear the future not the
       furries" is NOT a sign of anything: it was read as a success marker up to 1.49.0, but it is generic late-game
       news (a save where Chase was killed has it too), so 1.49.0 called that killed save "probably done". Missed is
@@ -82,6 +86,8 @@ THE OTHER MISSABLES (1.49.0, detect only; No Paws Clause re-offer since 1.50.0, 
       noise baseline (the capture's two "running" saves, from one "before" save) differs in none of them. 1.50.0's
       re-offer left all three in place, which fits dewrano's PS5 test where the encounter never came back.
       Note: VIC's 100% save has 222ce3c0 = 0 but none of the three markers, so 222ce3c0 doesn't prove Chase was met.
+      Note: the #373 reporter's rescued PS5 save (Chapter 3, no aftermath yet) still has a3cc9723 in the active list,
+      so the waiting node may only go with the aftermath after a rescue. Nothing reads it for the state.
       RE-OFFER (experimental, 1.52.0, not tested on a PS5 yet): only on a 'missed' save (the bools or the article:
       never on a rescued or met save), put back what the "before" save held, where the save differs: remove
       {222ce3c0} from 0924889d and the four bools from 7e28a2a9, the tag 289f15b1 from ActiveContentTags, the nodes
@@ -139,7 +145,8 @@ SEEN = 0x10001                                    # bit 0 (Lucia) / 16 (Jason): 
 # it is checked (missed first), as (kind, id): 'article' = a ScriptNewsApp ArticleId, 'post' = a social PostId anywhere
 # in the table, 'record' = a ScriptGameCompletion content id, 'bools' = a {key: value} set of
 # ScriptContentPersistent bools that must all be there with these values, 'int' = a ScriptContentPersistent int key
-# that is there (any value). 'closed' = the chapter after which no record means missed.
+# that is there (any value), 'tags' = a set of ContentTags ids that must all be in ActiveContentTags. 'closed' = the
+# chapter after which no record means missed.
 # 'doneGrade' says how sure the 'done' reading is. 'reoffer': the event can be re-offered (_nopaws_plan).
 NP_BOOLS = {0x170620f5: True, 0x2831d744: False, 0x2cd19999: True, 0xaa20df6a: True}   # written when Chase is killed
 NOPAWS_REOFFER = True                            # back in 1.52.0 (experimental): it now also clears the "over" markers
@@ -154,7 +161,8 @@ NP_FLOW_WAIT_ROW = b'{"$0xe30a73b2":%d,"$0xfd24cf9c":1,"$0x7c27f103":0}' % (NP_F
 MISSABLES = [
     {'key': 'noPawsClause', 'name': 'No Paws Clause', 'chapter': 3, 'kind': 'encounter', 'label': 0x4e808b50,
      'missed': [('bools', NP_BOOLS), ('article', 0xed837404)],
-     'done': [('int', NP_MET), ('post', 0x43eb0f17)], 'doneGrade': 'confirmed',          # met Chase, not killed
+     'done': [('int', NP_MET), ('post', 0x43eb0f17),                                    # met Chase, not killed
+              ('tags', (NP_TAG, NP_RESCUED_TAG))], 'doneGrade': 'confirmed',             # rescued, no aftermath yet (#373)
      'reoffer': 'experimental'},
     {'key': 'badDriver', 'name': 'Bad Driver!', 'chapter': 4, 'kind': 'task',
      'done': [('record', 0x0aabbf63)], 'closed': 4, 'doneGrade': 'confirmed'},
@@ -324,22 +332,27 @@ def _bools_match(bools, want):
     return all(bools.get(k) == [v] for k, v in want.items())
 
 
-def _missable_state(m, ch, articles, post_ids, records, gp=None):
+def _missable_state(m, ch, articles, post_ids, records, gp=None, tags=None):
     """(state, evidence) of a missable: 'missed', 'done' ('done_likely' for a done sign graded likely), 'open' (in or
     past its window, no sign either way), 'not_reached' or 'unknown'. evidence: the (kind, hex id) that decided it, or
-    None. Missed is checked first: a sign of the miss outranks anything else the save holds (1.49.0 checked 'done'
-    first and read a killed No Paws Clause save as probably done)."""
+    None ('bools' and 'tags' give their ids joined with '/'). Missed is checked first: a sign of the miss outranks
+    anything else the save holds (1.49.0 checked 'done' first and read a killed No Paws Clause save as probably done).
+    tags: [tag id] of ActiveContentTags (_tag_ids) or None when unknown."""
     bools, ints = gp if gp else (None, None)
-    stores = {'article': articles, 'post': post_ids, 'record': records, 'int': ints}
+    stores = {'article': articles, 'post': post_ids, 'record': records, 'int': ints, 'tags': tags}
     for kind, x in m.get('missed', ()):
         if kind == 'bools':
             if bools is not None and _bools_match(bools, x):
                 return 'missed', ('bools', '/'.join(fl.hexid(k) for k in x))
         elif stores[kind] is not None and x in stores[kind]:
             return 'missed', (kind, fl.hexid(x))
+    done = 'done' if m.get('doneGrade') == 'confirmed' else 'done_likely'
     for kind, x in m.get('done', ()):
-        if stores[kind] is not None and x in stores[kind]:
-            return ('done' if m['doneGrade'] == 'confirmed' else 'done_likely'), (kind, fl.hexid(x))
+        if kind == 'tags':                            # every one of them in the save (No Paws Clause rescued, #373)
+            if tags is not None and all(h in tags for h in x):
+                return done, ('tags', '/'.join(fl.hexid(h) for h in x))
+        elif stores[kind] is not None and x in stores[kind]:
+            return done, (kind, fl.hexid(x))
     reached = _reached(ch, m['chapter'])
     if 'closed' in m and ch is not None and ch[1] >= m['closed']:
         need = [k for k, _ in m['done']]
@@ -467,9 +480,9 @@ def read(b):
                        'flags': flags if present else None, 'alreadyOn': bool(present and flags in MODES.values()),
                        'state': state, 'canReoffer': state in ('missed', 'unopened'), 'status': ev['status'],
                        'chapterWindow': ev['chapter']})
-    articles, records, gp = _articles(s), _records(s), _globals(s)
+    articles, records, gp, tags = _articles(s), _records(s), _globals(s), _tag_ids(s)
     for m in MISSABLES:
-        state, evidence = _missable_state(m, ch, articles, post_ids, records, gp)
+        state, evidence = _missable_state(m, ch, articles, post_ids, records, gp, tags)
         ev = {'key': m['key'], 'name': m['name'], 'kind': m['kind'], 'state': state,
               'evidence': list(evidence) if evidence else None, 'canReoffer': False, 'status': None,
               'reason': 'edit_unknown', 'chapterWindow': m['chapter']}
@@ -574,7 +587,7 @@ def _nopaws_state(s):
         post_ids = {_post_id(t, span) for span in _posts(t)[1]}
     except (fl.FeatureError, fl.money.SaveError, ValueError, KeyError, IndexError):
         post_ids = None
-    return _missable_state(m, chapter(s), _articles(s), post_ids, _records(s), _globals(s))
+    return _missable_state(m, chapter(s), _articles(s), post_ids, _records(s), _globals(s), _tag_ids(s))
 
 
 def _compact(t, span, els):
