@@ -817,7 +817,8 @@ POLICE SPEC (GitHub #155, ALT-F4-sudo; 1.54.0)
   worked out the record's CRC-32 again: on a PS5 traffic yielded to its siren. Neon Tide's PS5 test of its "police
   build" (the same spec) says such a car takes no fuel and no mods. Save Garage writes it two ways, the row keeping
   the model's own item and nothing else changing: an add with "policeSpec": true (the build's spec word replaced,
-  _with_spec; with a police look or variant too), and "specs": [{"key", "police": bool}] for a car parked in a garage
+  _with_spec; with a police look or variant too; a "replace" takes "policeSpec" the same way since 1.60.0, the
+  freed spot filled by that add), and "specs": [{"key", "police": bool}] for a car parked in a garage
   spot whose record names its model and the model's base or police spec (read() policeSpec, specEdit, specWhy),
   switched in place (_apply_specs: the spec word and the CRC-32, read back). The Bison 1800 is PS5-tested
   (POLICE_SPEC_PS5) and needs no "experimental"; every other model's police spec does (switching back to the base spec
@@ -4431,7 +4432,7 @@ def _choice(choice):
         tids.add(tid)
         remove.append({'tid': tid, 'kind': kind, 'val': val})
     for x in replace_raw:
-        if not isinstance(x, dict) or 'key' not in x or 'model' not in x or set(x) - {'key', 'model', 'record', 'plate', 'police', 'variant', 'standout'}:
+        if not isinstance(x, dict) or 'key' not in x or 'model' not in x or set(x) - {'key', 'model', 'record', 'plate', 'police', 'variant', 'standout', 'policeSpec'}:
             raise fl.FeatureError('bad_request')
         kind, val = _remove_ident(x['key'])
         tid = _target_id(kind, val)
@@ -4448,7 +4449,10 @@ def _choice(choice):
             # a Standout Vehicle or game configuration look (STANDOUT VEHICLES, GAME CONFIGURATION LOOKS) as the
             # replacement: the add's standout path builds it and _replace_add fills the freed spot with it, with the
             # add's checks. A standout brings its own look, so no police/variant/record word goes with it.
-            if set(x) - {'key', 'model', 'plate', 'standout'}:
+            if x.get('policeSpec'):                      # police spec can't go with a standout, as for an add
+                raise fl.FeatureError('police_spec_conflict', "%s standout: %s: police spec can't go with %s" % (
+                    fl.hexid(mh), MODELS[mh].get('label') or MODELS[mh].get('name') or fl.hexid(mh), PSPEC_CLASH['standout']))
+            if set(x) - {'key', 'model', 'plate', 'standout', 'policeSpec'}:
                 raise fl.FeatureError('bad_request')
             if not exp:
                 raise fl.FeatureError('experimental_only')
@@ -4474,10 +4478,25 @@ def _choice(choice):
         variant = _variant_of(x, mh, police, exp)
         if police and variant is None and _police_build(mh) is None:
             raise fl.FeatureError('no_police_build')
-        if MODELS[mh]['tag'] == 'garage_unseen' and mh not in SPECIAL_VEHICLES and not exp and not police:
+        # POLICE SPEC as the replacement (1.60.0; Discord, _sandyyshores_, 1.59.5: the police spec cards stayed greyed
+        # out while swapping a car): the add's checks, word for word, and _replace_add hands it to the add path, which
+        # writes the record on <model>_police_spec as for any add (_with_spec)
+        pspec = x.get('policeSpec', False)
+        if not isinstance(pspec, bool):
+            raise fl.FeatureError('bad_request')
+        if pspec:
+            if mh not in POLICE_SPEC:
+                raise fl.FeatureError('no_police_spec')
+            if rec == 'none':
+                raise fl.FeatureError('police_spec_conflict', "%s norecord: %s: police spec can't go with %s" % (
+                    fl.hexid(mh), MODELS[mh].get('label') or MODELS[mh].get('name') or fl.hexid(mh), PSPEC_CLASH['norecord']))
+            if mh not in POLICE_SPEC_PS5 and not exp:
+                raise fl.FeatureError('experimental_only')
+            rec = 'donor'                               # the spec word is written into the record: the page's add sends donor
+        if MODELS[mh]['tag'] == 'garage_unseen' and mh not in SPECIAL_VEHICLES and not exp and not police and not pspec:
             raise fl.FeatureError('model_not_garageable')
         replace.append({'tid': tid, 'target': {'kind': kind, 'val': val}, 'model': mh, 'record': rec, 'plate': plate,
-                        'police': police, 'variant': variant})
+                        'police': police, 'variant': variant, **({'police_spec': True} if pspec else {})})
     # shared: cars from vehicle share codes or files (SHARED CARS; vehicleshare.py), EXPERIMENTAL only. Each is read
     # strictly and held against the catalogue here; it then goes in as an add (a free spot) or a replace (a car's spot)
     shared_raw = choice.get('shared')
@@ -6679,7 +6698,8 @@ def _replace_add(rep, spot, experimental):
         return {'model': rep['model'], 'edition': False, 'record': 'auto', 'spot': spot, 'plate': rep['plate'],
                 'police': False, 'variant': None, 'mods': [], 'siren': None, 'owner': 0, 'shared': rep['shared']}
     return {'model': rep['model'], 'edition': False, 'record': rep['record'], 'spot': spot, 'plate': rep['plate'],
-            'police': rep.get('police', False), 'variant': rep.get('variant')}
+            'police': rep.get('police', False), 'variant': rep.get('variant'),
+            **({'police_spec': True} if rep.get('police_spec') else {})}   # POLICE SPEC: the add path writes it
 
 
 # ---------------------------------------------------------------- apply
@@ -6701,7 +6721,8 @@ def apply(b, choice):
     'model': hash, 'record': 'auto' | 'donor' | 'none' (optional), 'plate': text (optional), 'police': bool (optional,
     the police look), 'variant': a police variant's key (optional, as for an add), 'standout': a preset (optional: a
     Standout Vehicle or game configuration look in the freed spot, as an add's 'standout', experimental and no police
-    look or variant with it)}], 'shared': [{'code': text | 'car': dict,
+    look or variant with it), 'policeSpec': bool (optional, the record on <model>_police_spec as for an add: POLICE
+    SPEC)}], 'shared': [{'code': text | 'car': dict,
     'spot' | 'replace' (optional), 'plate' (optional), 'name' (optional)}] (experimental only: SHARED CARS),
     'condition': [{'key': record id, 'repair': bool, 'refuel': bool, 'clean': bool}] (optional, experimental only:
     VEHICLE STATS AND CONDITION), 'renumber': 'all' | [record id ...] (optional, experimental only: RECORD NUMBERS,
