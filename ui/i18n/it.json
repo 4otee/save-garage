@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Le modifiche salvate non sono ancora state inviate alla PS5.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "Hai già eliminato il salvataggio di GTA VI sulla PS5? Non scaricare: alla PS5 non resta nessun salvataggio da dare. Invia le tue modifiche da Reinvia.",
 "Go to Send back": "Vai a Reinvia",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Le modifiche salvate non sono ancora state inviate alla PS5. Se hai già eliminato il salvataggio di GTA VI sulla PS5, non scaricare: invia le tue modifiche da Reinvia. Scaricare comunque?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Le modifiche salvate non sono ancora state inviate alla PS5. Se hai già eliminato il salvataggio di GTA VI sulla PS5, non scaricare: invia le tue modifiche da Reinvia. Scaricare comunque?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Sperimentale, provato su una PS5 da un giocatore: fino a {0} borse; solo {1} borse sciolte restano a terra alla volta.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Scegli sopra {0}, {1}, {2}, {3} o {4} slot per aggiungere un bagagliaio a questo veicolo.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Bagagliaio lasciato com’era, un bagagliaio da {0} slot richiede Sperimentale:"
 }

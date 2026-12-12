@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "保存した編集内容はまだPS5に送られていません。",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "PS5のGTA VIのセーブデータをもう削除しましたか？ダウンロードしないでください。PS5にはもう渡せるセーブデータがありません。送り返すのステップから編集内容を送ってください。",
 "Go to Send back": "送り返すへ移動",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "保存した編集内容はまだPS5に送られていません。PS5のGTA VIのセーブデータをもう削除した場合は、ダウンロードしないでください。送り返すのステップから編集内容を送ってください。それでもダウンロードしますか？"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "保存した編集内容はまだPS5に送られていません。PS5のGTA VIのセーブデータをもう削除した場合は、ダウンロードしないでください。送り返すのステップから編集内容を送ってください。それでもダウンロードしますか？",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "実験的。プレイヤーがPS5でテスト済み：バッグは最大{0}個。地面に置いたバッグは一度に{1}個までしか残りません。",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "上で{0}、{1}、{2}、{3}、{4}スロットのいずれかを選ぶと、この乗り物にトランクを追加します。",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "トランクはそのままにしました。{0}スロットのトランクには「実験的」が必要です："
 }

@@ -9866,5 +9866,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "你保存的修改还没有传回 PS5。",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "已经删除了 PS5 上的 GTA VI 存档？不要下载：PS5 上已经没有存档可给了。请在“传回”步骤传回你的修改。",
 "Go to Send back": "前往“传回”",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "你保存的修改还没有传回 PS5。如果你已经删除了 PS5 上的 GTA VI 存档，请不要下载：请在“传回”步骤传回你的修改。仍要下载吗？"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "你保存的修改还没有传回 PS5。如果你已经删除了 PS5 上的 GTA VI 存档，请不要下载：请在“传回”步骤传回你的修改。仍要下载吗？",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "实验性，已由一位玩家在 PS5 上测试：最多 {0} 个包；地上同时只会留下 {1} 个放下的包。",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "在上方选择 {0}、{1}、{2}、{3} 或 {4} 个槽位，为此载具添加后备箱。",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "后备箱保持原样，{0} 槽位的后备箱需要开启“实验性”："
 }

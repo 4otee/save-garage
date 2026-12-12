@@ -1080,7 +1080,7 @@ def _vmod_owner():
 # (2,076 rows, 6 Dec 2026) has quantity 1 and is a car part, wear, trunk or registration row; none is an item the
 # Wardrobe, gear or guns catalogue knows or another vehicle. A code is written by anyone, so a row that isn't that
 # shape (a gun, a garment, a car under a car, 65,535 of anything) is refused before it can reach a save.
-TRUNK_ITEMS = frozenset(J('vehicle_trunk_storage_%d' % n) & M32 for n in range(1, 17))   # sizes 2 to 10 seen
+TRUNK_ITEMS = frozenset(J('vehicle_trunk_storage_%d' % n) & M32 for n in range(1, 17))   # sizes 2 to 10 seen, 16 (TRUNK16)
 _FOREIGN = None
 
 
@@ -1226,7 +1226,7 @@ def summary(car):
     kids = [{'slot': int(sl, 16)} for _, sl, _, _ in car['rows']]
     installed = g._installed_parts(m.get('name'), kids)
     ups = [u['label'] for k, u in g.UPGRADES.items() if u['word'] in words]
-    trunk = next((n for n, it in g.TRUNK_ITEM.items() if any(int(r[0], 16) == it for r in car['rows'])), None)
+    trunk = next((n for n, it in g.TRUNK_SIZES.items() if any(int(r[0], 16) == it for r in car['rows'])), None)   # 16: TRUNK16
     plate = car['plate']
     return {'plate': None if plate in PLACEHOLDERS else plate.rstrip(' ') or None,
             'plateLayout': plate, 'placeholder': plate in PLACEHOLDERS,

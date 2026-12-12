@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Сохранённые изменения ещё не отправлены на PS5.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "Уже удалил сохранение GTA VI на PS5? Не загружай: на PS5 больше нет сохранения, которое можно взять. Отправь изменения на шаге «Отправить обратно».",
 "Go to Send back": "Перейти к шагу «Отправить обратно»",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Сохранённые изменения ещё не отправлены на PS5. Если ты уже удалил сохранение GTA VI на PS5, не загружай: отправь изменения на шаге «Отправить обратно». Всё равно загрузить?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Сохранённые изменения ещё не отправлены на PS5. Если ты уже удалил сохранение GTA VI на PS5, не загружай: отправь изменения на шаге «Отправить обратно». Всё равно загрузить?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Экспериментально, проверено игроком на PS5: до {0} сумок; на земле одновременно остаются только {1} выложенных сумок.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Выбери выше {0}, {1}, {2}, {3} или {4} слотов, чтобы добавить багажник этому транспорту.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Багажник оставлен как есть, для багажника на {0} слотов нужно Экспериментально:"
 }

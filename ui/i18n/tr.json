@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Kaydettiğiniz düzenlemeler henüz PS5’e gönderilmedi.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "PS5’teki GTA VI kaydını zaten sildiniz mi? İndirmeyin: PS5’te verecek bir kayıt kalmadı. Düzenlemelerinizi Geri gönder adımından gönderin.",
 "Go to Send back": "Geri gönder adımına git",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Kaydettiğiniz düzenlemeler henüz PS5’e gönderilmedi. PS5’teki GTA VI kaydını zaten sildiyseniz indirmeyin: düzenlemelerinizi Geri gönder adımından gönderin. Yine de indirilsin mi?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Kaydettiğiniz düzenlemeler henüz PS5’e gönderilmedi. PS5’teki GTA VI kaydını zaten sildiyseniz indirmeyin: düzenlemelerinizi Geri gönder adımından gönderin. Yine de indirilsin mi?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Deneysel, bir oyuncu tarafından bir PS5’te test edildi: en fazla {0} çanta; yerde aynı anda yalnızca {1} serbest çanta kalır.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Bu araca bagaj eklemek için yukarıdan {0}, {1}, {2}, {3} veya {4} yuva seçin.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Bagaj olduğu gibi bırakıldı, {0} yuvalı bir bagaj için Deneysel gerekir:"
 }

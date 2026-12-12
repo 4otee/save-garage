@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Tes modifications enregistrées n’ont pas encore été envoyées à la PS5.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "Tu as déjà supprimé la sauvegarde GTA VI sur ta PS5 ? Ne télécharge pas : la PS5 n’a plus de sauvegarde à donner. Envoie tes modifications depuis Renvoyer.",
 "Go to Send back": "Aller à Renvoyer",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Tes modifications enregistrées n’ont pas encore été envoyées à la PS5. Si tu as déjà supprimé la sauvegarde GTA VI sur ta PS5, ne télécharge pas : envoie tes modifications depuis Renvoyer. Télécharger quand même ?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Tes modifications enregistrées n’ont pas encore été envoyées à la PS5. Si tu as déjà supprimé la sauvegarde GTA VI sur ta PS5, ne télécharge pas : envoie tes modifications depuis Renvoyer. Télécharger quand même ?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Expérimental, testé sur une PS5 par un joueur : jusqu’à {0} sacs ; seuls {1} sacs posés restent au sol en même temps.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Choisis {0}, {1}, {2}, {3} ou {4} emplacements ci-dessus pour ajouter un coffre à ce véhicule.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Coffre laissé tel quel, un coffre de {0} emplacements demande Expérimental :"
 }

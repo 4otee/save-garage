@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Je opgeslagen wijzigingen zijn nog niet naar de PS5 gestuurd.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "De savegame van GTA VI op je PS5 al verwijderd? Download niet: de PS5 heeft geen savegame meer om te geven. Stuur je wijzigingen via Terugsturen.",
 "Go to Send back": "Naar Terugsturen",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Je opgeslagen wijzigingen zijn nog niet naar de PS5 gestuurd. Als je de savegame van GTA VI op je PS5 al hebt verwijderd, download dan niet: stuur je wijzigingen via Terugsturen. Toch downloaden?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Je opgeslagen wijzigingen zijn nog niet naar de PS5 gestuurd. Als je de savegame van GTA VI op je PS5 al hebt verwijderd, download dan niet: stuur je wijzigingen via Terugsturen. Toch downloaden?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Experimenteel, door een speler getest op een PS5: tot {0} tassen; er blijven maar {1} losse tassen tegelijk op de grond liggen.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Kies hierboven {0}, {1}, {2}, {3} of {4} plekken om dit voertuig een kofferbak te geven.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Kofferbak gelaten zoals hij was, een kofferbak met {0} plekken heeft Experimenteel nodig:"
 }

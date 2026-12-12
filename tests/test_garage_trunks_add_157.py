@@ -379,7 +379,7 @@ class ThePage(unittest.TestCase):
         self.assertIn("selM?.trunkFrom === 'estimate'", body)
         self.assertIn('${estNote}${st.size > 0 ?', body)
         # 1.60.0 (trunkmark): a model the game gives no trunk says so in that line's place
-        self.assertIn("slots above to add a trunk to this vehicle.</p>'}${ownOffer}</div>", body)
+        self.assertIn("slots above to add a trunk to this vehicle.'}</p>`}${ownOffer}</div>", body)   # trunk16: 2 to 16 with Experimental
         self.assertIn('data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}"', body)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')

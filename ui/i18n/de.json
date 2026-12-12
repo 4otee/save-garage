@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Deine gespeicherten Änderungen wurden noch nicht an die PS5 gesendet.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "Den Spielstand von GTA VI auf deiner PS5 schon gelöscht? Lade nicht herunter: Die PS5 hat keinen Spielstand mehr, den sie geben kann. Sende deine Änderungen über Zurücksenden.",
 "Go to Send back": "Zu Zurücksenden",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Deine gespeicherten Änderungen wurden noch nicht an die PS5 gesendet. Wenn du den Spielstand von GTA VI auf deiner PS5 schon gelöscht hast, lade nicht herunter: Sende deine Änderungen über Zurücksenden. Trotzdem herunterladen?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Deine gespeicherten Änderungen wurden noch nicht an die PS5 gesendet. Wenn du den Spielstand von GTA VI auf deiner PS5 schon gelöscht hast, lade nicht herunter: Sende deine Änderungen über Zurücksenden. Trotzdem herunterladen?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Experimentell, von einem Spieler auf einer PS5 getestet: bis zu {0} Taschen; nur {1} lose Taschen bleiben gleichzeitig auf dem Boden liegen.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Wähle oben {0}, {1}, {2}, {3} oder {4} Plätze, um diesem Fahrzeug einen Kofferraum zu geben.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Kofferraum unverändert gelassen, ein Kofferraum mit {0} Plätzen braucht Experimentell:"
 }

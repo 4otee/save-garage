@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Tus cambios guardados aún no se han enviado a la PS5.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "¿Ya eliminaste la partida guardada de GTA VI en tu PS5? No descargues: a la PS5 no le queda ninguna partida que dar. Envía tus cambios desde Enviar de vuelta.",
 "Go to Send back": "Ir a Enviar de vuelta",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Tus cambios guardados aún no se han enviado a la PS5. Si ya eliminaste la partida guardada de GTA VI en tu PS5, no descargues: envía tus cambios desde Enviar de vuelta. ¿Descargar de todos modos?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Tus cambios guardados aún no se han enviado a la PS5. Si ya eliminaste la partida guardada de GTA VI en tu PS5, no descargues: envía tus cambios desde Enviar de vuelta. ¿Descargar de todos modos?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Experimental, probado en una PS5 por un jugador: hasta {0} bolsas; solo {1} bolsas sueltas se quedan en el suelo a la vez.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Elige arriba {0}, {1}, {2}, {3} o {4} huecos para añadir un maletero a este vehículo.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Maletero sin cambios, un maletero de {0} huecos necesita Experimental:"
 }

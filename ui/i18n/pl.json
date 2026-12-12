@@ -9863,5 +9863,8 @@
 "Your saved edits haven’t been sent to the PS5 yet.": "Zapisane zmiany nie zostały jeszcze wysłane na PS5.",
 "Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.": "Zapis GTA VI na PS5 jest już usunięty? Nie pobieraj: na PS5 nie ma już zapisu do pobrania. Wyślij zmiany w kroku Odeślij.",
 "Go to Send back": "Przejdź do Odeślij",
-"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Zapisane zmiany nie zostały jeszcze wysłane na PS5. Jeśli zapis GTA VI na PS5 jest już usunięty, nie pobieraj: wyślij zmiany w kroku Odeślij. Pobrać mimo to?"
+"Your saved edits haven’t been sent to the PS5 yet. If you already deleted the GTA VI save on your PS5, don’t download: send your edits from Send back. Download anyway?": "Zapisane zmiany nie zostały jeszcze wysłane na PS5. Jeśli zapis GTA VI na PS5 jest już usunięty, nie pobieraj: wyślij zmiany w kroku Odeślij. Pobrać mimo to?",
+"Experimental, tested on a PS5 by a player: up to {0} bags; only {1} loose bags stay on the ground at once.": "Eksperymentalne, przetestowane na PS5 przez gracza: do {0} toreb; na ziemi zostaje naraz tylko {1} luźnych toreb.",
+"Pick {0}, {1}, {2}, {3} or {4} slots above to add a trunk to this vehicle.": "Wybierz powyżej {0}, {1}, {2}, {3} lub {4} miejsc, aby dodać bagażnik do tego pojazdu.",
+"Trunk left as it is, a {0}-slot trunk needs Experimental:": "Bagażnik pozostawiony bez zmian, bagażnik na {0} miejsc wymaga Eksperymentalne:"
 }
