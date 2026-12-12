@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="styles.css">
   <!-- colour-vision.css: optional interface colours for colour vision and high contrast (Colours in the top bar) -->
   <link rel="stylesheet" href="colour-vision.css">
+  <!-- appearance.css: the optional light theme and larger text sizes (Display in the top bar) -->
+  <link rel="stylesheet" href="appearance.css">
   <!-- three.js (ui/vendor/three, MIT) for View in 3D (viewer3d.js) and the Teleport
        tab's map (teleport-map.js), each loaded only when it opens; the server's
        Content-Security-Policy allows this import map by its hash -->
@@ -22,6 +24,8 @@
   <script src="boot-check.js"></script>
   <!-- colour-vision.js next, not deferred: a chosen set of colours is on <html> before the page is drawn -->
   <script src="colour-vision.js"></script>
+  <!-- appearance.js next, not deferred: a chosen theme and text size are on <html> before the page is drawn -->
+  <script src="appearance.js"></script>
   <script defer src="android-shell.js"></script>
   <script defer src="i18n.js"></script>
   <script defer src="discord-invite.js"></script>
@@ -119,6 +123,7 @@
     <symbol id="i-sign-in" viewBox="0 0 24 24" data-rtl="flip"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></g></symbol>
     <symbol id="i-sign-tested" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2.6" fill="#35c26d"/><rect x="3.3" y="3.3" width="9.4" height="9.4" rx="1.4" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="1.2"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></g></symbol>
+    <symbol id="i-sun-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></g></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.8 5.2L5 10l5.2 1.8L12 17l1.8-5.2L19 10l-5.2-1.8Z"/><path d="M5 3v3"/><path d="M3.5 4.5h3"/><path d="M19 17v3"/><path d="M17.5 18.5h3"/></g></symbol>
     <symbol id="i-spinner" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></g></symbol>
     <symbol id="i-stats" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></g></symbol>
@@ -159,6 +164,7 @@
         <div class="status" id="status" aria-live="polite"></div>
         <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
         <button class="mast-pill cv-pill" id="cv-pill" type="button" aria-haspopup="dialog" title="Colours"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="mast-pill-label">Colours</span></button>
+        <button class="mast-pill ap-pill" id="ap-pill" type="button" aria-haspopup="dialog" title="Display"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="mast-pill-label">Display</span></button>
         <button class="mast-pill find-pill" id="find-pill" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Find a feature</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
         <button class="mast-pill" id="help-pill" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
         <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support</span></button>

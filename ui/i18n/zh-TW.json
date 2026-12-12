@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "射擊場作弊碼隨獎牌一起解鎖：25 面銅牌解鎖 Max Ammo，25 面銀牌解鎖 Infinite Ammo，25 面金牌解鎖 No Reload，解鎖方式與遊戲相同。",
 "{0} of {1} range cheats unlocked in this save.": "此存檔中已解鎖的射擊場作弊碼：{0}/{1}。",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "此存檔的獎牌已夠解鎖更多作弊碼：點「完成」或「再次應用」即可解鎖。",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "射擊場作弊碼未解鎖：存檔的作弊碼清單不是 Save Garage 認得的格式"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "射擊場作弊碼未解鎖：存檔的作弊碼清單不是 Save Garage 認得的格式",
+"Display": "顯示",
+"Theme": "主題",
+"Light": "淺色",
+"Text size": "文字大小",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "選擇你讀起來最輕鬆的主題和文字大小。車漆、塗裝和服裝等遊戲中的顏色永遠和遊戲裡一樣。你的選擇會儲存在這臺電腦上。",
+"The standard Save Garage look, with night colours.": "Save Garage 的標準外觀，使用夜間配色。",
+"Off-white backgrounds and dark text, for bright rooms.": "米白色背景和深色文字，適合明亮的房間。",
+"Follows your system’s light or dark setting.": "跟隨系統的淺色或深色設定。",
+"Your system is set to light right now.": "你的系統目前設定為淺色。",
+"Your system is set to dark right now.": "你的系統目前設定為深色。",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "文字變大時，按鈕和輸入欄位也會一起變大。過長的行會自動換行，不會被截斷。"
 }

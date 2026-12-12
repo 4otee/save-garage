@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "De cheats van de schietbanen komen met de medailles: Max Ammo bij 25 bronzen, Infinite Ammo bij 25 zilveren en No Reload bij 25 gouden medailles, vrijgespeeld zoals de game ze vrijspeelt.",
 "{0} of {1} range cheats unlocked in this save.": "{0} van {1} cheats van de schietbanen vrijgespeeld in deze save.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "De medailles van deze save hebben er meer verdiend: Voltooien of Opnieuw toepassen speelt ze vrij.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Cheats van de schietbanen niet vrijgespeeld: de cheatlijst van de save heeft niet de opbouw die Save Garage kent"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Cheats van de schietbanen niet vrijgespeeld: de cheatlijst van de save heeft niet de opbouw die Save Garage kent",
+"Display": "Weergave",
+"Theme": "Thema",
+"Light": "Licht",
+"Text size": "Tekstgrootte",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Kies het thema en de tekstgrootte die je het makkelijkst leest. Spelkleuren zoals lak, liveries en kleding zien er altijd uit zoals in het spel. Je keuzes worden op deze computer bewaard.",
+"The standard Save Garage look, with night colours.": "De standaardlook van Save Garage, met nachtkleuren.",
+"Off-white backgrounds and dark text, for bright rooms.": "Gebroken witte achtergronden en donkere tekst, voor lichte ruimtes.",
+"Follows your system’s light or dark setting.": "Volgt de lichte of donkere instelling van je systeem.",
+"Your system is set to light right now.": "Je systeem staat nu op licht.",
+"Your system is set to dark right now.": "Je systeem staat nu op donker.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Grotere tekst maakt ook knoppen en velden groter. Lange regels lopen door op een nieuwe regel in plaats van afgekapt te worden."
 }

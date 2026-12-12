@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "Читы стрельбищ приходят вместе с медалями: Max Ammo за 25 бронзовых, Infinite Ammo за 25 серебряных и No Reload за 25 золотых медалей, разблокируются так же, как в игре.",
 "{0} of {1} range cheats unlocked in this save.": "{0} из {1} читов стрельбищ разблокировано в этом сохранении.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "Медали этого сохранения дают больше читов: «Выполнить» или «Применить снова» разблокирует их.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Читы стрельбищ не разблокированы: список читов в сохранении не в том формате, который знает Save Garage"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Читы стрельбищ не разблокированы: список читов в сохранении не в том формате, который знает Save Garage",
+"Display": "Вид",
+"Theme": "Тема",
+"Light": "Светлый",
+"Text size": "Размер текста",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Выбери тему и размер текста, которые тебе легче всего читать. Цвета из игры, например краска, ливреи и одежда, всегда выглядят как в игре. Выбор сохраняется на этом компьютере.",
+"The standard Save Garage look, with night colours.": "Обычный вид Save Garage, в ночных цветах.",
+"Off-white backgrounds and dark text, for bright rooms.": "Почти белый фон и тёмный текст, для светлых комнат.",
+"Follows your system’s light or dark setting.": "Следует светлой или тёмной настройке твоей системы.",
+"Your system is set to light right now.": "Сейчас в твоей системе выбрана светлая тема.",
+"Your system is set to dark right now.": "Сейчас в твоей системе выбрана тёмная тема.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Крупный текст увеличивает и кнопки, и поля. Длинные строки переносятся, а не обрезаются."
 }

@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "Los trucos de los campos de tiro vienen con las medallas: Max Ammo con 25 de bronce, Infinite Ammo con 25 de plata y No Reload con 25 de oro, desbloqueados como los desbloquea el juego.",
 "{0} of {1} range cheats unlocked in this save.": "{0} de {1} trucos de los campos de tiro desbloqueados en esta partida.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "Las medallas de esta partida ya se han ganado más de ellos: Completar o Aplicar de nuevo los desbloquea.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Trucos de los campos de tiro no desbloqueados: la lista de trucos de la partida no tiene el formato que conoce Save Garage"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Trucos de los campos de tiro no desbloqueados: la lista de trucos de la partida no tiene el formato que conoce Save Garage",
+"Display": "Pantalla",
+"Theme": "Tema",
+"Light": "Claro",
+"Text size": "Tamaño del texto",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Elige el tema y el tamaño de texto que te resulten más fáciles de leer. Los colores del juego, como la pintura, los diseños y la ropa, siempre se ven como en el juego. Tus elecciones se guardan en este ordenador.",
+"The standard Save Garage look, with night colours.": "El aspecto habitual de Save Garage, con colores nocturnos.",
+"Off-white backgrounds and dark text, for bright rooms.": "Fondos blanco roto y texto oscuro, para lugares con mucha luz.",
+"Follows your system’s light or dark setting.": "Sigue el ajuste claro u oscuro de tu sistema.",
+"Your system is set to light right now.": "Tu sistema está en modo claro ahora mismo.",
+"Your system is set to dark right now.": "Tu sistema está en modo oscuro ahora mismo.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Un texto más grande también agranda los botones y los campos. Las líneas largas pasan a la siguiente en lugar de cortarse."
 }

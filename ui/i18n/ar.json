@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "رموز غش الميادين تأتي مع الميداليات: Max Ammo عند 25 برونزية، وInfinite Ammo عند 25 فضية، وNo Reload عند 25 ذهبية، وتُفتح كما تفتحها اللعبة.",
 "{0} of {1} range cheats unlocked in this save.": "{0} من {1} من رموز غش الميادين مفتوحة في هذا الحفظ.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "ميداليات هذا الحفظ تستحق المزيد منها: «إكمال» أو «طبّق مرة أخرى» يفتحها.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "لم تُفتح رموز غش الميادين: قائمة رموز الغش في الحفظ ليست بالتنسيق الذي يعرفه Save Garage"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "لم تُفتح رموز غش الميادين: قائمة رموز الغش في الحفظ ليست بالتنسيق الذي يعرفه Save Garage",
+"Display": "العرض",
+"Theme": "المظهر",
+"Light": "فاتح",
+"Text size": "حجم النص",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "اختر المظهر وحجم النص الأسهل عليك في القراءة. ألوان اللعبة مثل الطلاء والرسومات والملابس تظهر دائمًا كما هي في اللعبة. تُحفظ اختياراتك على هذا الكمبيوتر.",
+"The standard Save Garage look, with night colours.": "مظهر Save Garage المعتاد، بألوان الليل.",
+"Off-white backgrounds and dark text, for bright rooms.": "خلفيات بيضاء مائلة إلى الدفء ونص داكن، للأماكن المضيئة.",
+"Follows your system’s light or dark setting.": "يتبع إعداد الوضع الفاتح أو الداكن في نظامك.",
+"Your system is set to light right now.": "نظامك مضبوط على الوضع الفاتح الآن.",
+"Your system is set to dark right now.": "نظامك مضبوط على الوضع الداكن الآن.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "النص الأكبر يكبّر الأزرار والحقول أيضًا. تلتف الأسطر الطويلة بدلًا من أن تُقطع."
 }

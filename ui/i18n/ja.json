@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "射撃場のチートはメダルと一緒に解除されます：ブロンズ25個でMax Ammo、シルバー25個でInfinite Ammo、ゴールド25個でNo Reload。ゲームと同じ方法で解除します。",
 "{0} of {1} range cheats unlocked in this save.": "このセーブで解除済みの射撃場チート：{0}/{1}。",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "このセーブのメダルで、さらにチートが解除できます：「完了にする」か「もう一度適用」で解除します。",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "射撃場のチートは解除されませんでした：セーブのチート一覧がSave Garageの知っている形式ではありません"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "射撃場のチートは解除されませんでした：セーブのチート一覧がSave Garageの知っている形式ではありません",
+"Display": "表示",
+"Theme": "テーマ",
+"Light": "ライト",
+"Text size": "文字サイズ",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "読みやすいテーマと文字サイズを選んでください。塗装、ラッピング、服などのゲーム内の色は、常にゲームと同じに表示されます。選んだ設定はこのコンピューターに保存されます。",
+"The standard Save Garage look, with night colours.": "いつもの Save Garage の見た目。夜の配色です。",
+"Off-white backgrounds and dark text, for bright rooms.": "オフホワイトの背景に濃い文字。明るい部屋向けです。",
+"Follows your system’s light or dark setting.": "システムのライト／ダーク設定に合わせます。",
+"Your system is set to light right now.": "現在、システムはライトに設定されています。",
+"Your system is set to dark right now.": "現在、システムはダークに設定されています。",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "文字を大きくすると、ボタンや入力欄も大きくなります。長い行は切れずに折り返されます。"
 }

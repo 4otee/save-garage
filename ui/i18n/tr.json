@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "Poligon hileleri madalyalarla gelir: 25 bronzda Max Ammo, 25 gümüşte Infinite Ammo ve 25 altın madalyada No Reload, oyunun açtığı şekilde açılır.",
 "{0} of {1} range cheats unlocked in this save.": "Bu kayıtta {1} poligon hilesinden {0} tanesi açık.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "Bu kaydın madalyaları daha fazlasını kazandı: Tamamla veya Yeniden uygula onları açar.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Poligon hileleri açılmadı: kaydın hile listesi Save Garage’ın bildiği düzende değil"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Poligon hileleri açılmadı: kaydın hile listesi Save Garage’ın bildiği düzende değil",
+"Display": "Görünüm",
+"Theme": "Tema",
+"Light": "Açık",
+"Text size": "Metin boyutu",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Okuması size en kolay gelen temayı ve metin boyutunu seçin. Boya, kaplama ve kıyafet gibi oyun renkleri her zaman oyundaki gibi görünür. Seçimleriniz bu bilgisayarda saklanır.",
+"The standard Save Garage look, with night colours.": "Gece renkleriyle standart Save Garage görünümü.",
+"Off-white backgrounds and dark text, for bright rooms.": "Kırık beyaz arka planlar ve koyu metin, aydınlık ortamlar için.",
+"Follows your system’s light or dark setting.": "Sisteminizin açık veya koyu ayarını izler.",
+"Your system is set to light right now.": "Sisteminiz şu anda açık olarak ayarlı.",
+"Your system is set to dark right now.": "Sisteminiz şu anda koyu olarak ayarlı.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Daha büyük metin, düğmeleri ve alanları da büyütür. Uzun satırlar kesilmek yerine alt satıra geçer."
 }

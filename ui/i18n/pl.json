@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "Kody strzelnic przychodzą z medalami: Max Ammo przy 25 brązowych, Infinite Ammo przy 25 srebrnych i No Reload przy 25 złotych medalach, odblokowane tak, jak odblokowuje je gra.",
 "{0} of {1} range cheats unlocked in this save.": "{0} z {1} kodów strzelnic odblokowanych w tym zapisie.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "Medale tego zapisu dają więcej kodów: Ukończ lub Zastosuj ponownie je odblokowuje.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Kody strzelnic nieodblokowane: lista kodów w zapisie nie ma układu, który zna Save Garage"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Kody strzelnic nieodblokowane: lista kodów w zapisie nie ma układu, który zna Save Garage",
+"Display": "Wygląd",
+"Theme": "Motyw",
+"Light": "Jasny",
+"Text size": "Rozmiar tekstu",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Wybierz motyw i rozmiar tekstu, które najłatwiej ci czytać. Kolory z gry, takie jak lakier, malowania i ubrania, zawsze wyglądają tak jak w grze. Twoje wybory zostają zapisane na tym komputerze.",
+"The standard Save Garage look, with night colours.": "Standardowy wygląd Save Garage, w nocnych kolorach.",
+"Off-white backgrounds and dark text, for bright rooms.": "Złamana biel w tle i ciemny tekst, do jasnych pomieszczeń.",
+"Follows your system’s light or dark setting.": "Podąża za jasnym lub ciemnym ustawieniem systemu.",
+"Your system is set to light right now.": "Twój system ma teraz ustawiony jasny motyw.",
+"Your system is set to dark right now.": "Twój system ma teraz ustawiony ciemny motyw.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Większy tekst powiększa też przyciski i pola. Długie wiersze są zawijane zamiast obcinane."
 }

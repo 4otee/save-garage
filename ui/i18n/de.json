@@ -9705,5 +9705,16 @@
 "The range cheats come with the medals: Max Ammo at 25 bronze, Infinite Ammo at 25 silver and No Reload at 25 gold medals, unlocked the way the game unlocks them.": "Die Schießstand-Cheats kommen mit den Medaillen: Max Ammo bei 25 Bronze-, Infinite Ammo bei 25 Silber- und No Reload bei 25 Goldmedaillen, freigeschaltet wie im Spiel.",
 "{0} of {1} range cheats unlocked in this save.": "{0} von {1} Schießstand-Cheats in diesem Spielstand freigeschaltet.",
 "This save’s medals have earned more of them: Complete or Apply again unlocks them.": "Die Medaillen dieses Spielstands haben mehr davon verdient: Abschließen oder Erneut anwenden schaltet sie frei.",
-"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Schießstand-Cheats nicht freigeschaltet: Die Cheat-Liste des Spielstands hat nicht den Aufbau, den Save Garage kennt"
+"Range cheats not unlocked: the save’s cheat list isn’t in the layout Save Garage knows": "Schießstand-Cheats nicht freigeschaltet: Die Cheat-Liste des Spielstands hat nicht den Aufbau, den Save Garage kennt",
+"Display": "Anzeige",
+"Theme": "Design",
+"Light": "Hell",
+"Text size": "Textgröße",
+"Choose the theme and text size that are easiest for you to read. Game colours such as paint, liveries and clothing always look as they do in the game. Your choices are kept on this computer.": "Wähle das Design und die Textgröße, die du am besten lesen kannst. Spielfarben wie Lack, Lackierungen und Kleidung sehen immer so aus wie im Spiel. Deine Wahl wird auf diesem Computer gespeichert.",
+"The standard Save Garage look, with night colours.": "Der gewohnte Look von Save Garage, mit Nachtfarben.",
+"Off-white backgrounds and dark text, for bright rooms.": "Gebrochen weiße Hintergründe und dunkler Text, für helle Räume.",
+"Follows your system’s light or dark setting.": "Folgt der Hell- oder Dunkel-Einstellung deines Systems.",
+"Your system is set to light right now.": "Dein System ist gerade auf Hell gestellt.",
+"Your system is set to dark right now.": "Dein System ist gerade auf Dunkel gestellt.",
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Größerer Text macht auch Schaltflächen und Felder größer. Lange Zeilen werden umbrochen statt abgeschnitten."
 }
