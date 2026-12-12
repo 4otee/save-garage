@@ -497,13 +497,28 @@ SAVE_LOOKS = {
 # 1.60.0 (kodakchain): pieces of a look's own outfit that its 'outfit' part wears in the worn record, with the cache
 # entry built from the game's data (module docstring, KODAK'S CHAIN): {(who, id): {'kits': [(kit, state)], 'slots':
 # the player's catalogue slots the pieces take the place of, 'label': the part's name on the page, 'note': the look's
-# row}}. Only pieces whose built entry matches a save that wears them; NPC-only, so never a wardrobe item or a slot.
+# row, 'rest': why the rest of the look's outfit doesn't go on, said under the part (1.60.0, kodakoutfit)}}. Only
+# pieces whose built entry matches a save that wears them; NPC-only, so never a wardrobe item or a slot.
+# KODAK'S OTHER CLOTHES (1.60.0, kodakoutfit; Discord, 1.59.5 PS5: "the only thing greyed out you can't choose is the
+# outfit", threads 1581342451942166562 and 1581155119725289502): cs_tal_kb's outfit is six pieces, every one in no
+# item catalogue (NPC-only): the chain, the T-shirt 475ae5b8 (tshirtcrewneck_mr1_041), the cargo shorts bce094ab
+# (shortscargo_mr1_003), the sneakers ab7d33b3 (shoessneakers_mr1_021, state 1e2f0834), the watch d75a6e61
+# (watchcrowex_mr1_000) and the rings 460be6f4 (ringsmulti_mr1_000, state 13627dc6). The Kodak + Mandy community save
+# wears all six with a render-cache entry each, but that save is SG-style (made with a tool, not written by the game;
+# the sneakers' entry is 0xff1d1d1d in it and 0xFF1D1D1D in the two other Kodak saves), and the rule that builds the
+# entries from the game's data gives the chain's byte for byte and none of the five others (kodakchain). So they stay
+# out, the part says so ('rest'), and Wear it now (npcdress.py) dresses Jason over the look in clothes he can buy,
+# with the chain kept on.
 LOOK_PIECES = {
     ('jason', 'tal_kb'): {'kits': [('958612ae', BASE)], 'slots': ('a94cdcc3',),
                           'label': 'Kodak’s chain, in the outfit he wears',
                           'note': 'Kodak’s chain can go on with this look: tick it under What to change. It goes '
                                   'into the outfit Jason has on, in place of a necklace he wears there. His other '
-                                  'clothes stay. Not tested on a PS5 yet.'},
+                                  'clothes stay. Not tested on a PS5 yet.',
+                          'rest': 'Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only '
+                                  'he wears, and Save Garage can’t check the game’s drawing data for them, so Jason '
+                                  'keeps his own clothes. To change those with this look, use Wear it now with this '
+                                  'look in the Outfit editor.'},
 }
 PIECE_KITS = frozenset(k for d in LOOK_PIECES.values() for k, _ in d['kits'])
 GEN_CACHE = {k: v.encode() for k, v in CC.entries().items()}
@@ -1733,14 +1748,15 @@ def _short(p):
 
 
 def pieces_entry(p):
-    """read()'s 'pieces' of a look with LOOK_PIECES (1.60.0, kodakchain): {'kits': 'item item.state', 'label', 'note'},
+    """read()'s 'pieces' of a look with LOOK_PIECES (1.60.0, kodakchain): {'kits': 'item item.state', 'label', 'note',
+    'rest' (kodakoutfit: why the rest of its outfit stays out)},
     and 'outfit' among its 'parts'; {} for every other look."""
     d = LOOK_PIECES.get((p['who'], p['id'])) if p.get('pieces') else None
     if not d:
         return {}
     return {'parts': [g for g in PARTS if p.get(g)],
             'pieces': {'kits': ' '.join(k if st == BASE else '%s.%s' % (k, st) for k, st in d['kits']),
-                       'label': d['label'], 'note': d['note']}}
+                       'label': d['label'], 'note': d['note'], **({'rest': d['rest']} if d.get('rest') else {})}}
 
 
 _GEN = None

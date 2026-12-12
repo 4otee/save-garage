@@ -9844,5 +9844,9 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "这是高质量工作室的代码。请在有高质量 3D 模型的车辆上导入：使用顶部的“导入 3D 模型”，然后打开“使用高质量模型”。",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "这不是预设代码。预设代码以 SGP 或 SGT 开头。",
 "not in this car’s lists": "不在这辆车的列表中",
-"in lists this car can’t leave empty": "在这辆车不能留空的列表中"
+"in lists this car can’t leave empty": "在这辆车不能留空的列表中",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "这个外观不行：它的衣服是只有 NPC 穿的部件，而 Save Garage 只为有可用存档示范写法的外观穿上这类部件。Jason 保留身上穿的衣服。要在这个外观下换衣服，请在服装编辑器中使用“用这个外观现在就穿”。",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "这个外观不行：它的衣服是只有 NPC 穿的部件，而 Save Garage 只为有可用存档示范写法的外观穿上这类部件。Lucia 保留身上穿的衣服。要在这个外观下换衣服，请在服装编辑器中使用“用这个外观现在就穿”。",
+"Not for this look: it has no clothes of its own in the game’s data.": "这个外观不行：游戏数据中没有它自己的衣服。",
+"Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, use Wear it now with this look in the Outfit editor.": "只有链子：Kodak 的 T 恤、短裤、运动鞋、手表和戒指是只有他穿的部件，Save Garage 无法核对游戏中它们的绘制数据，所以 Jason 保留自己的衣服。要在这个外观下换衣服，请在服装编辑器中使用“用这个外观现在就穿”。"
 }

@@ -9726,8 +9726,23 @@
     // she wears hair the barber doesn't sell hold none; said under the boxes while Hair is ticked
     const hairNote = who === 'lucia' && parts.includes('hair') ? `<p class="note cl-hair-note">${esc(CL_HAIR_NOTE)}</p>` : '';
     const wholeNote = whole ? `<p class="note cl-whole-note">${esc(CL_WHOLE_NOTE)}</p>` : '';
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check"><input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole ? '' : 'disabled'}><span>${esc(partName(p))}</span></label>`).join('')}${hairNote}${wholeNote}${clOwnSkinHtml(who, list, pick, on)}</fieldset>`;
+    // 1.60.0 (kodakoutfit; Discord, 1.59.5 PS5: "the only thing greyed out you can't choose is the outfit"): the clothes
+    // part says why it is off for a look without that option (CL_OUTFIT_WHY), or, for a look with pieces of its own
+    // outfit (Kodak's chain), why the rest of that outfit stays out (the engine's 'rest'); both point to Wear it now
+    const why = offered.includes('outfit') ? (plain ? CL_OUTFIT_WHY[picked?.outfit ? who : 'none'] : clPieces(picked) && picked.pieces.rest) : '';
+    const whyId = `cl-outfit-why-${who}`, whyOff = !!why && !!plain;
+    const whyNote = why ? `<p class="note cl-outfit-why" id="${whyId}">${esc(why)}${picked?.outfit || clPieces(picked) ? ` <button type="button" class="link" data-act="ns-dress" data-who="${who}">${esc('Open the Outfit editor')}</button>` : ''}</p>` : '';
+    const box = p => `<input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole ? '' : 'disabled'}${p === 'outfit' && why ? ` aria-describedby="${whyId}"${whyOff ? ` title="${esc(T(why))}"` : ''}` : ''}>`;
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span></label>`).join('')}${whyNote}${hairNote}${wholeNote}${clOwnSkinHtml(who, list, pick, on)}</fieldset>`;
   }
+  // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
+  // (charlooks.npc_only, 'npcOnly' > 0 for all of them), and the part is only offered where a working save shows how
+  // the game holds the clothes (a confirmed or community save's look) or the pieces' drawing data is checked (Kodak's
+  // chain). The few without an outfit say that instead.
+  const CL_OUTFIT_WHY = {
+    jason: 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
+    lucia: 'Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.',
+    none: 'Not for this look: it has no clothes of its own in the game’s data.'};
   // 1.60.0 (npcskin; Discord thread 1581189988060762162: Bailey, Cellerica Cassie and Kat show a darker or wrong skin,
   // the confirmed looks don't): a look whose skin may not match its character in the game (the engine's 'skinUnsure':
   // charlooks.skin_unsure, a look made from the game's data with skin pieces of its own, not proven on a console) says
@@ -10372,6 +10387,8 @@
     const who = ['lucia', 'jason'].includes(b.dataset.who) ? b.dataset.who : null, W = S.wd;
     if (a === 'ns-open') { nsOpen(who, !!b.dataset.adv); return; }
     if (a === 'ns-tools') { if (who) W.who = who; findGo({tab: 'wardrobe', wd: 'tools', find: 'Character glitches'}); return; }
+    // 1.60.0 (kodakoutfit): from the clothes part's note to Wear it now with this look (the Outfit editor's card)
+    if (a === 'ns-dress') { if (who) W.who = who; findGo({tab: 'wardrobe', wd: 'editor'}); return; }
     if (!who) return;
     if (a === 'ns-who') { W.who = who; W.nsLimit = NS_PAGE; wdRender(true); $(`[data-act="ns-who"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true}); return; }
     if (a === 'ns-f' || a === 'ns-more') {

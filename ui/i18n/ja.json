@@ -9841,5 +9841,9 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "これは高品質スタジオのコードです。高品質3Dモデルのある車でインポートしてください：上部の「3Dモデルをインポート」を使い、「高品質モデルを使う」をオンにします。",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "プリセットコードではありません。プリセットコードは SGP か SGT で始まります。",
 "not in this car’s lists": "この車のリストにないもの",
-"in lists this car can’t leave empty": "この車で空にできないリストのもの"
+"in lists this car can’t leave empty": "この車で空にできないリストのもの",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Jason keeps the clothes he has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "この外観では使えません。服が NPC だけが着るパーツで、Save Garage はそうしたパーツを、動作するセーブが書き方を示している外観にだけ入れます。Jason は今着ている服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。",
+"Not for this look: its clothes are pieces only NPCs wear, and Save Garage puts those on only for looks a working save shows how to write. Lucia keeps the clothes she has on. To change them with this look, use Wear it now with this look in the Outfit editor.": "この外観では使えません。服が NPC だけが着るパーツで、Save Garage はそうしたパーツを、動作するセーブが書き方を示している外観にだけ入れます。Lucia は今着ている服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。",
+"Not for this look: it has no clothes of its own in the game’s data.": "この外観では使えません。ゲームのデータにこの外観自身の服がありません。",
+"Only the chain: Kodak’s T-shirt, shorts, sneakers, watch and rings are pieces only he wears, and Save Garage can’t check the game’s drawing data for them, so Jason keeps his own clothes. To change those with this look, use Wear it now with this look in the Outfit editor.": "チェーンだけです。Kodak の Tシャツ、ショートパンツ、スニーカー、腕時計、指輪は彼だけが着るパーツで、Save Garage はそれらのゲームの描画データを確認できないため、Jason は自分の服のままです。この外観のまま服を変えるには、衣装エディターの「この外観のまま今すぐ着る」を使ってください。"
 }

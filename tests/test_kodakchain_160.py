@@ -213,7 +213,8 @@ class Read(unittest.TestCase):
         other look has either."""
         g = {e['id']: e for e in L.generated()['jason']}
         k = g[KODAK]
-        self.assertEqual(k['pieces'], {'kits': CHAIN, 'label': LABEL, 'note': NOTE})
+        self.assertEqual({x: k['pieces'][x] for x in ('kits', 'label', 'note')}, {'kits': CHAIN, 'label': LABEL, 'note': NOTE})
+        self.assertIn('rest', k['pieces'])                         # kodakoutfit: why the rest of his outfit stays out
         self.assertEqual(k['parts'], ALL)
         self.assertGreater(k['npcOnly'], 0)                       # the free slot stays off (npcslot)
         for who, lst in L.generated().items():
