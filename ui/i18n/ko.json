@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "달성도 항목은 스토리를 진행시키거나 미션을 건너뛰지 않아요. 스토리 진행 상황은 그대로예요.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "이 미션의 옷 중 {0}개를 아직 받지 않은 것으로 표시해요. 아무도 갖고 있지 않지만, 세이브에는 아직 스토리가 준 것으로 되어 있어요. 옷을 뺀 뒤에 이렇게 돼요.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "아직 받지 않은 것으로 표시될 예정이에요. 적용하려면 편집 내용을 저장하세요. 그런 다음 미션을 처음부터 다시 플레이하세요.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "이 캐릭터의 인벤토리를 읽을 수 없어서 여기서 아이템을 확인하지 않아요:"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "이 캐릭터의 인벤토리를 읽을 수 없어서 여기서 아이템을 확인하지 않아요:",
+"Saved edit": "저장된 편집",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "게임은 이 모델에 트렁크를 주지 않습니다. 오토바이, 보트, 항공기처럼 게임 파일에 이 모델의 트렁크가 없습니다. 여기서 쓴 트렁크에는 게임에서 아무것도 넣을 수 없습니다.",
+"Turn on Experimental to write one anyway.": "그래도 쓰려면 실험적 기능을 켜세요.",
+"No trunk added, the game gives these models none:": "트렁크를 추가하지 않았습니다. 게임은 이 모델들에 트렁크를 주지 않습니다:"
 }

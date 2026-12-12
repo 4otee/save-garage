@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Tamamlanma öğeleri hikâyeyi ilerletmez ve görev atlatmaz. Hikâye ilerlemeniz olduğu yerde kalır.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Bu görevin kıyafetlerinden {0} tanesini henüz verilmemiş olarak işaretler. Kimsede yoklar, ama kayıt hâlâ hikâyenin onları verdiğini söylüyor; kaldırıldıktan sonra böyle olur.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Henüz verilmemiş olarak işaretlenecek. Uygulamak için düzenlemeleri kaydedin. Sonra görevi başından yeniden oynayın.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "Bu karakterin envanteri okunamıyor, bu yüzden eşyaları burada kontrol edilmiyor:"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "Bu karakterin envanteri okunamıyor, bu yüzden eşyaları burada kontrol edilmiyor:",
+"Saved edit": "Kaydedilmiş düzenleme",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Oyun bu modele bagaj vermiyor: motosikletlerde, teknelerde ve uçaklarda olduğu gibi dosyalarında onun için bir bagaj yok. Buraya yazılan bir bagaj oyunda hiçbir şey almaz.",
+"Turn on Experimental to write one anyway.": "Yine de yazmak için Deneysel seçeneğini açın.",
+"No trunk added, the game gives these models none:": "Bagaj eklenmedi, oyun bu modellere bagaj vermiyor:"
 }

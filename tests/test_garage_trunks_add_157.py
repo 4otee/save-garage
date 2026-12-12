@@ -378,7 +378,8 @@ class ThePage(unittest.TestCase):
         body = js[js.index('function gaTrunks('):js.index('function gaTrunkRender(')]
         self.assertIn("selM?.trunkFrom === 'estimate'", body)
         self.assertIn('${estNote}${st.size > 0 ?', body)
-        self.assertIn('slots above to add a trunk to this vehicle.</p>${ownOffer}</div>', body)
+        # 1.60.0 (trunkmark): a model the game gives no trunk says so in that line's place
+        self.assertIn("slots above to add a trunk to this vehicle.</p>'}${ownOffer}</div>", body)
         self.assertIn('data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}"', body)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')

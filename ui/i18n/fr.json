@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Les éléments de Complétion ne font pas avancer l’histoire et ne sautent pas de missions. Ta progression dans l’histoire reste où elle en est.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Marque {0} des vêtements de cette mission comme pas encore donnés. Personne ne les possède, mais la sauvegarde dit encore que l’histoire les a donnés, comme après leur retrait.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Sera marqué comme pas encore donné. Enregistre les modifications pour l’appliquer. Puis rejoue la mission depuis son début.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "L’inventaire de ce personnage ne peut pas être lu, donc ses objets ne sont pas vérifiés ici :"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "L’inventaire de ce personnage ne peut pas être lu, donc ses objets ne sont pas vérifiés ici :",
+"Saved edit": "Modification enregistrée",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Le jeu ne donne pas de coffre à ce modèle : ses fichiers n’en ont aucun pour lui, comme pour les motos, les bateaux et les avions. Un coffre écrit ici ne contient rien dans le jeu.",
+"Turn on Experimental to write one anyway.": "Activez Expérimental pour en écrire un quand même.",
+"No trunk added, the game gives these models none:": "Aucun coffre ajouté, le jeu n’en donne pas à ces modèles :"
 }

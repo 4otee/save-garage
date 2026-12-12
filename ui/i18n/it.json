@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Le voci di Completamento non fanno avanzare la storia né saltano missioni. Il tuo progresso nella storia resta dov’è.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Segna {0} dei vestiti di questa missione come non ancora consegnati. Nessuno li possiede, ma il salvataggio dice ancora che la storia li ha consegnati, come succede dopo averli rimossi.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Verrà segnato come non ancora consegnato. Salva le modifiche per applicarlo. Poi rigioca la missione dal suo inizio.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "L’inventario di questo personaggio non può essere letto, quindi i suoi oggetti non vengono controllati qui:"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "L’inventario di questo personaggio non può essere letto, quindi i suoi oggetti non vengono controllati qui:",
+"Saved edit": "Modifica salvata",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Il gioco non dà un bagagliaio a questo modello: i suoi file non ne hanno uno, come per moto, barche e aerei. Un bagagliaio scritto qui non contiene nulla nel gioco.",
+"Turn on Experimental to write one anyway.": "Attiva Sperimentale per scriverne uno comunque.",
+"No trunk added, the game gives these models none:": "Nessun bagagliaio aggiunto, il gioco non ne dà a questi modelli:"
 }

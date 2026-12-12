@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Пункты прохождения не продвигают сюжет и не пропускают миссии. Прогресс сюжета остаётся там, где он есть.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Помечает {0} из одежды этой миссии как ещё не выданную. Ни у кого её нет, но сохранение всё ещё говорит, что сюжет её выдал, как бывает после её удаления.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Будет помечено как ещё не выданное. Сохрани изменения, чтобы применить. Затем пройди миссию заново с её начала.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "Инвентарь этого персонажа не читается, поэтому его предметы здесь не проверяются:"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "Инвентарь этого персонажа не читается, поэтому его предметы здесь не проверяются:",
+"Saved edit": "Сохранённое изменение",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "Игра не даёт этой модели багажника: в её файлах его нет, как у мотоциклов, лодок и самолётов. Багажник, записанный здесь, в игре ничего не вмещает.",
+"Turn on Experimental to write one anyway.": "Включите Экспериментально, чтобы всё равно записать его.",
+"No trunk added, the game gives these models none:": "Багажник не добавлен, игра не даёт его этим моделям:"
 }

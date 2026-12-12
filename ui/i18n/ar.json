@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "عناصر الإكمال لا تُقدّم القصة ولا تتخطى المهام. يبقى تقدم القصة حيث هو.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "يضع علامة \"لم تُمنح بعد\" على {0} من ملابس هذه المهمة. لا أحد يملكها، لكن ملف الحفظ لا يزال يقول إن القصة منحتها، كما يحدث بعد إزالتها.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "سيتم وضع علامة \"لم تُمنح بعد\". احفظ التعديلات لتطبيق ذلك. ثم العب المهمة مرة أخرى من بدايتها.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "لا يمكن قراءة مخزون هذه الشخصية، لذلك لا يتم فحص أغراضها هنا:"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "لا يمكن قراءة مخزون هذه الشخصية، لذلك لا يتم فحص أغراضها هنا:",
+"Saved edit": "تعديل محفوظ",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "لا تعطي اللعبة هذا الطراز صندوق أمتعة: ملفاتها لا تحوي واحدًا له، كما في الدراجات النارية والقوارب والطائرات. صندوق الأمتعة المكتوب هنا لا يحمل شيئًا في اللعبة.",
+"Turn on Experimental to write one anyway.": "شغّل الوضع التجريبي لكتابته على أي حال.",
+"No trunk added, the game gives these models none:": "لم يُضف صندوق أمتعة، فاللعبة لا تعطي هذه الطرازات واحدًا:"
 }

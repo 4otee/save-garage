@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Los elementos de Completado no hacen avanzar la historia ni saltan misiones. Tu progreso de la historia se queda donde está.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Marca {0} de las prendas de esta misión como aún no entregadas. Nadie las tiene, pero la partida sigue diciendo que la historia las entregó, como pasa después de quitarlas.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Se marcará como aún no entregado. Guarda los cambios para aplicarlo. Luego vuelve a jugar la misión desde su inicio.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "No se puede leer el inventario de este personaje, así que sus objetos no se comprueban aquí:"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "No se puede leer el inventario de este personaje, así que sus objetos no se comprueban aquí:",
+"Saved edit": "Cambio guardado",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "El juego no da maletero a este modelo: sus archivos no tienen ninguno para él, como pasa con motos, barcos y aeronaves. Un maletero escrito aquí no guarda nada en el juego.",
+"Turn on Experimental to write one anyway.": "Activa Experimental para escribir uno de todos modos.",
+"No trunk added, the game gives these models none:": "No se añadió maletero, el juego no da ninguno a estos modelos:"
 }

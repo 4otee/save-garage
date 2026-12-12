@@ -9787,5 +9787,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "Voltooiingsonderdelen brengen het verhaal niet verder en slaan geen missies over. Je verhaalvoortgang blijft waar hij is.",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "Markeert {0} van de kledingstukken van deze missie als nog niet uitgedeeld. Niemand heeft ze, maar de save zegt nog dat het verhaal ze heeft uitgedeeld, zoals nadat ze zijn verwijderd.",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "Wordt gemarkeerd als nog niet uitgedeeld. Sla de wijzigingen op om het toe te passen. Speel de missie daarna opnieuw vanaf het begin.",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "De inventaris van dit personage kan niet worden gelezen, dus de spullen ervan worden hier niet gecontroleerd:"
+"This character’s inventory can’t be read, so its items aren’t checked here:": "De inventaris van dit personage kan niet worden gelezen, dus de spullen ervan worden hier niet gecontroleerd:",
+"Saved edit": "Opgeslagen wijziging",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "De game geeft dit model geen kofferbak: de bestanden hebben er geen voor, net als bij motoren, boten en vliegtuigen. Een kofferbak die hier wordt geschreven houdt in de game niets vast.",
+"Turn on Experimental to write one anyway.": "Zet Experimenteel aan om er toch een te schrijven.",
+"No trunk added, the game gives these models none:": "Geen kofferbak toegevoegd, de game geeft deze modellen er geen:"
 }

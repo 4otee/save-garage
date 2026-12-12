@@ -9484,11 +9484,14 @@
   // holds there) has its trunk left as it is, and every other edit is saved (engine garage.py GARAGEREFUSE); said here
   function trunkSkipNote(changes) {
     const left = (changes || []).filter(c => c?.step === 'trunk' && c.skipped === 'qty_over');
-    if (!left.length) return '';
-    const max = left[0].qtyMax || 99;
-    return `<div class="callout warn trunk-skip" role="note">${sign('caution')}<div><p><span>${esc(T('Trunk left as it is, the rest of the edit was saved:'))}</span>
+    // TRUNKLESS MODELS (garage.py, 1.60.0): no trunk row under a car whose model the game gives none, without Experimental
+    const none = (changes || []).filter(c => c?.step === 'trunk' && c.skipped === 'no_trunk');
+    if (!left.length && !none.length) return '';
+    const max = left[0]?.qtyMax || 99;
+    return `<div class="callout warn trunk-skip" role="note">${sign('caution')}<div>${left.length ? `<p><span>${esc(T('Trunk left as it is, the rest of the edit was saved:'))}</span>
       <span class="mg3-names" data-no-i18n>${esc(left.map(c => `${c.vehicle || ''} (${(c.over || []).map(o => `${o.name || '0x' + o.item} ×${nf.format(o.qty)}`).join(', ')})`).join('; '))}</span></p>
-      <p>${esc(T('A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.').replace('{0}', nf.format(max)))}</p></div></div>`;
+      <p>${esc(T('A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.').replace('{0}', nf.format(max)))}</p>` : ''}${none.length ? `<p><span>${esc(T('No trunk added, the game gives these models none:'))}</span>
+      <span class="mg3-names" data-no-i18n>${esc(none.map(c => c.vehicle || '').join(', '))}</span></p>` : ''}</div></div>`;
   }
   // 1.60.0 (GitHub #364, squishynugget: DWNPLY's K17 silently not added): what the edit left out because its gun already
   // holds as many versions (kits), or parts, as the game keeps on it (engine items.py 'gun_full', 'kitsFull'), said on
@@ -13130,6 +13133,8 @@
     if (Object.keys(g.condition || {}).length) return true;   // repair, refuel and clean (garage.py CONDITION: experimental)
     // TRUNKS (pull request #227): a trunk slot holding anything other than a stash bag (garage.py: experimental)
     if (Object.values(g.trunks || {}).some(t => gaTrunkExp(G, t)) || Object.values(g.add || {}).some(a => a?.trunkEdit && gaTrunkExp(G, a.trunkEdit))) return true;
+    // TRUNKLESS MODELS (garage.py, 1.60.0): a trunk on a car whose model the game gives none
+    if ((Object.keys(g.trunks || {}).length || Object.values(g.add || {}).some(a => a?.trunkEdit)) && gaTrunkNoneStaged(file).length) return true;
     return Object.keys(g.give).some(pid => GA_EXP.has(X.props.get(pid)?.kind));
   }
   const gaCap = garage => Number(String(garage || '').slice(-1)) || 1;
@@ -13299,6 +13304,8 @@
       }
     }
     g.moves = gaMoveSim(file).ok;                      // a move whose car or spot another change took goes (MOVING CARS)
+    // TRUNKLESS MODELS (1.60.0): a trunk on a car whose model the game gives none only with Experimental on
+    if ((Object.keys(g.trunks || {}).length || Object.values(g.add || {}).some(a => a?.trunkEdit)) && !gaExpSaved()) for (const x of gaTrunkNoneStaged(file)) x.drop();
     g.exp = gaNeedsExp(file);
   }
   // MOVING CARS (garage.py; pull request #171 by huoadf; experimental): a parked car into another indoor spot of its
@@ -13770,18 +13777,48 @@
   const gaTrunkOut = t => ({...(t.size !== undefined ? {size: t.size} : {}),
     ...(Array.isArray(t.slots) ? {slots: t.slots.map(sl => ({slotIndex: sl.slotIndex, item: sl.item, qty: sl.qty || 1,
       contents: (sl.contents || []).map(c => ({item: c.item, qty: c.qty || 1}))}))} : {})});
+  // 1.60.0 (trunkmark; Discord, drakovich_, 1.59.5: the Trunks tab marked a car "Unsaved edit" after every Save edits).
+  // A draft keeps every edit, saved or not (drafts are relative to the original save), so a staged trunk is unsaved
+  // only while it differs from the one the save was last saved with (s.applied: its "trunks" entry for the car, or the
+  // add's "trunkEdit" for a car being added)
+  const gaTrunkSig = t => t ? JSON.stringify(gaTrunkOut(t)) : '';
+  function gaTrunkSaved(file, v, staged) {
+    const ap = slotOf(file)?.applied?.garage, want = gaTrunkSig(staged);
+    if (!ap || !want) return false;
+    if (v.pick) return (ap.add || []).some(a => a?.model === v.pick.model && (a.spot || '') === (v.pick.spot || '') && gaTrunkSig(a.trunkEdit) === want);
+    return (ap.trunks || []).some(t => String(t?.guid || '').toLowerCase() === v.guid && gaTrunkSig(t) === want);
+  }
+  // TRUNKLESS MODELS (garage.py, 1.60.0; drakovich_: 10-slot trunks on a Carbon RS, an SFB 1000 and a Brigade held
+  // nothing in the game): a car whose model the game gives no trunk (read()'s trunkGame 0: bikes, boats, aircraft, work
+  // and emergency vehicles) and that has no trunk row. Its sizes are offered only with Experimental on
+  function gaTrunkNone(file, v) {
+    if ((v.trunk?.size || 0) > 0) return false;
+    const tg = v.pick ? gaIndex(S.garage[file]).byId.get(v.model)?.trunkGame : v.trunkGame;
+    return tg === 0;
+  }
+  // the staged trunks that give such a car one: [{v, drop}] (drop takes the edit out of the draft)
+  function gaTrunkNoneStaged(file) {
+    if (!S.garage[file]?.vehicles) return [];
+    const g = gaDraft(file), out = [];
+    for (const t of Object.values(g.trunks || {})) {
+      const v = (S.garage[file].vehicles || []).find(x => x.guid === t?.guid);
+      if (v && (t.size > 0 || (t.size === undefined && t.slots?.length)) && gaTrunkNone(file, v)) out.push({v, drop: () => delete g.trunks[t.guid]});
+    }
+    for (const v of gaTrunkNew(file)) if (v.pick.trunkEdit?.size > 0 && gaTrunkNone(file, v)) out.push({v, drop: () => delete v.pick.trunkEdit});
+    return out;
+  }
   function gaTrunkState(file, v) {
     const g = gaDraft(file), staged = v.pick ? v.pick.trunkEdit : g.trunks?.[v.guid];
     const base = v.trunk || {size: 0, slots: [], value: 0};
     if (!staged) return {size: base.size || 0, slots: (base.slots || []).map(sl => ({
       slotIndex: sl.slotIndex ?? 0, item: sl.item, qty: sl.qty || 1,
       contents: (sl.contents || []).map(c => ({item: c.item, qty: c.qty || 1}))
-    })), dirty: false};
+    })), dirty: false, staged: false};
     return {size: staged.size !== undefined ? staged.size : (base.size || 0),
       slots: Array.isArray(staged.slots) ? staged.slots : (base.slots || []).map(sl => ({
         slotIndex: sl.slotIndex ?? 0, item: sl.item, qty: sl.qty || 1,
         contents: (sl.contents || []).map(c => ({item: c.item, qty: c.qty || 1}))
-      })), dirty: true};
+      })), dirty: !gaTrunkSaved(file, v, staged), staged: true};
   }
   function gaTrunkEnsure(file, v) {
     const g = gaDraft(file);
@@ -13795,6 +13832,8 @@
     }
     return g.trunks[v.guid];
   }
+  // a size picked: the bags in the slots the new size still has stay where they are (a bigger trunk keeps every one)
+  const gaTrunkResize = (tr, sz) => { tr.size = sz; tr.slots = sz === 0 ? [] : (tr.slots || []).filter(x => x.slotIndex < sz); return tr; };
   // a staged trunk with an item other than a stash bag in a slot (a weapon, a consumable, loose loot, a raw hash): the
   // engine takes it only with experimental (garage.py TRUNKS); stash bags with their loot are console-tested
   function gaTrunkExp(G, t) {
@@ -13815,7 +13854,7 @@
     const itemById = new Map((cat.items || []).map(x => [x.id, x]));
     const vehs = [...(G.vehicles || []), ...gaTrunkNew(s.file)].sort((a, b) => {
       const ta = gaTrunkState(s.file, a), tb = gaTrunkState(s.file, b);
-      if (ta.dirty !== tb.dirty) return ta.dirty ? -1 : 1;
+      if (ta.staged !== tb.staged) return ta.staged ? -1 : 1;
       if ((tb.slots.length > 0) !== (ta.slots.length > 0)) return tb.slots.length - ta.slots.length;
       if ((tb.size > 0) !== (ta.size > 0)) return tb.size - ta.size;
       return String(a.label || '').localeCompare(String(b.label || ''));
@@ -13852,7 +13891,10 @@
       <p style="margin:.5rem 0 0"><button type="button" class="btn small primary" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${ownSize}">${esc(`Add a ${ownSize}-slot trunk`)}</button></p>` : '';
     const byIdx = new Map(st.slots.map(sl => [sl.slotIndex, sl]));
     const commOpts = (cat.commodities || []).map(c => `<option value="${esc(c.id)}">${esc(c.label)}${c.unitValue ? ` ($${nf.format(c.unitValue)})` : ''}</option>`).join('');
-    const sizePills = (cat.sizes || [0, 2, 4, 6, 10]).map(n =>
+    // TRUNKLESS MODELS (1.60.0): the game gives this model no trunk, so it says so, and the sizes need Experimental
+    const none = gaTrunkNone(s.file, sel), noneSizes = none && !gaExpSaved();
+    const noneNote = none ? `<p class="note gtr-none">${noneSizes ? '' : riskTag('experimental') + ' '}<span>${esc(T('The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.'))}</span>${noneSizes ? ` <span>${esc(T('Turn on Experimental to write one anyway.'))}</span>` : ''}</p>` : '';
+    const sizePills = (noneSizes ? [] : cat.sizes || [0, 2, 4, 6, 10]).map(n =>
       `<button type="button" class="gtr-sz${st.size === n ? ' is-on' : ''}" data-act="ga-tr-size" data-guid="${esc(sel.guid)}" data-size="${n}">${n === 0 ? 'None' : n === 10 ? '10 ★' : `${n}`}</button>`
     ).join('');
     // a preset's worth from the catalogue's unit values (what testers were paid at a fence; none where it isn't known)
@@ -13955,13 +13997,13 @@
                 <span class="gtr-pill">${esc(whereLbl(sel.where))}</span>
                 <span class="gtr-pill">${st.size ? `${st.slots.length} of ${st.size} slots used` : 'No trunk row'}</span>
                 ${val ? `<span class="gtr-pill is-cash">$${nf.format(val)}</span>` : ''}
-                ${st.dirty ? `<span class="gtr-pill is-edited">Unsaved edit</span>` : ''}
+                ${st.dirty ? `<span class="gtr-pill is-edited">Unsaved edit</span>` : st.staged ? `<span class="gtr-pill is-saved">${esc(T('Saved edit'))}</span>` : ''}
               </div>
             </div>
           </div>
-          <div class="gtr-sizes" role="group" aria-label="Trunk capacity">
+          ${sizePills ? `<div class="gtr-sizes" role="group" aria-label="Trunk capacity">
             <span class="gtr-sizes-lbl">Slots</span>${sizePills}
-          </div>
+          </div>` : ''}
         </div>
         <div class="gtr-toolbar">
           <div class="gtr-acts">
@@ -13970,11 +14012,11 @@
               <button type="button" class="btn small" data-act="ga-tr-fillval" data-guid="${esc(sel.guid)}">Fill all to $</button>
               <button type="button" class="btn small quiet" data-act="ga-tr-clear" data-guid="${esc(sel.guid)}">Clear all</button>` : ''}
           </div>
-          ${st.dirty ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
+          ${st.staged ? `<button type="button" class="btn small quiet" data-act="ga-tr-reset" data-guid="${esc(sel.guid)}">Reset vehicle</button>` : ''}
         </div>
-        ${estNote}${st.size > 0 ? `<p class="note gtr-exp">${riskTag('experimental')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
+        ${estNote}${st.size > 0 ? `${noneNote}<p class="note gtr-exp">${riskTag('experimental')} <span>Stash bags with their loot were loaded on a PS5 and an Xbox. Any other item in a trunk slot is experimental: no game-written save has one there.</span></p>
           <div class="gtr-grid">${slotCards.join('')}</div>`
-          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p><p class="note" style="margin:0">Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.</p>${ownOffer}</div>`}
+          : `<div class="gtr-empty-box"><p style="margin:0 0 .35rem"><strong>No trunk storage on this vehicle.</strong></p>${none ? noneNote : '<p class="note" style="margin:0">Pick 2, 4, 6 or 10 slots above to add a trunk to this vehicle.</p>'}${ownOffer}</div>`}
       </section>
     </div>`;
   }
@@ -13993,11 +14035,7 @@
     const slot = Number(b.dataset.slot), qtyMax = G.trunkCatalog?.qtyMax || 99;
     if (a === 'ga-tr-sel') { S.ga.trunkGuid = guid; gaTrunkRender(); return; }
     if (a === 'ga-tr-size') {
-      const sz = parseInt(b.dataset.size, 10);
-      const tr = gaTrunkEnsure(s.file, v);
-      tr.size = sz;
-      if (sz === 0) tr.slots = [];
-      else tr.slots = (tr.slots || []).filter(x => x.slotIndex < sz);
+      gaTrunkResize(gaTrunkEnsure(s.file, v), parseInt(b.dataset.size, 10));
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (a === 'ga-tr-reset') { if (v.pick) delete v.pick.trunkEdit; else delete g.trunks[guid]; gaTidy(s.file); gaTrunkRender(); return; }
@@ -14082,11 +14120,7 @@
     if (d.gaTrSize !== undefined) {
       const v = gaTrunkVeh(s.file, d.gaTrSize);
       if (!v) return;
-      const sz = parseInt(el.value, 10);
-      const tr = gaTrunkEnsure(s.file, v);
-      tr.size = sz;
-      if (sz === 0) tr.slots = [];
-      else tr.slots = (tr.slots || []).filter(x => x.slotIndex < sz);
+      gaTrunkResize(gaTrunkEnsure(s.file, v), parseInt(el.value, 10));
       gaTidy(s.file); gaTrunkRender(); return;
     }
     if (d.gaTrCqty !== undefined) {

@@ -9790,5 +9790,9 @@
 "Completion items don’t move the story ahead or skip missions. Your story progress stays where it is.": "完成度项目不会推进剧情，也不会跳过任务。你的剧情进度保持不变。",
 "Marks {0} of this mission’s clothes as not given yet. Nobody owns them, but the save still says the story gave them out, as it does after they were removed.": "将此任务服装中的 {0} 件标记为尚未发放。没有人拥有它们，但存档仍记录剧情已发放它们，移除之后就会这样。",
 "Will be marked not given yet. Save edits to apply it. Then play the mission again from its start.": "将被标记为尚未发放。保存编辑后生效。然后从头重玩该任务。",
-"This character’s inventory can’t be read, so its items aren’t checked here:": "无法读取此角色的物品栏，因此这里不检查其物品："
+"This character’s inventory can’t be read, so its items aren’t checked here:": "无法读取此角色的物品栏，因此这里不检查其物品：",
+"Saved edit": "已保存的编辑",
+"The game gives this model no trunk: its files have none for it, as for bikes, boats and aircraft. A trunk written here holds nothing in the game.": "游戏没有给这个车型后备箱：和摩托车、船只、飞机一样，游戏文件里没有它的后备箱。在这里写入的后备箱在游戏中放不进任何东西。",
+"Turn on Experimental to write one anyway.": "如仍要写入，请开启“实验性”。",
+"No trunk added, the game gives these models none:": "未添加后备箱，游戏没有给这些车型后备箱："
 }
