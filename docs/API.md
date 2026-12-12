@@ -2991,7 +2991,11 @@ preview, stunt edits, cancel, quit, the network check and the update controls is
 
 A file goes back to a PS5 in a save of one of its downloads: with that download open,
 `POST /api/recover-slot?file=<save>&source=<file name>&selectionId=…`, with the file as `application/octet-stream`,
-starts a `recover` job (stages `recover_check`, `ready_to_upload`; the save is encrypted at the send-back, 1.56.0). The file must be a story
+starts a `recover` job (stages `recover_check`, `ready_to_upload`; the save is encrypted at the send-back, 1.56.0). A decrypted file can't go
+to the PS5 without a download: the PS5 takes a save back only in its own Data Transfer copy of the saves (the download's
+`lib/` and entry), and the file goes into that save's decrypted folder (its `sce_sys/param.sfo` and `chives.dat`), which is
+encrypted again for the download's PS5 account. A decrypted download from the GarlicSaves website, even one with its
+`sce_sys`, brings no Data Transfer copy, so the page asks for one download from the PS5 first (it keeps the file's edits). The file must be a story
 save that fits the save's image, with nothing after its JSON but zero bytes (any number: the game writes 2 to 17, the GarlicSaves website's decrypts
 thousands), and
 moving progress between the Autosave and a manual save needs `confirmTypeChange=1`. It goes in with the game's zero
@@ -3019,7 +3023,8 @@ check it first and end with `incomplete_backup` when it fails.
 Errors: `invalid_recovery_file` (not a decrypted story save Save Garage can open, too large, or a crossing without
 `confirmTypeChange`), `incomplete_backup`, `recovery_import_failed` (the save didn't check out once the file was in it;
 nothing changed), `recovery_interrupted` (cancelled, or what was open changed, during the job), `selection_changed`,
-and `bad_slot` (a save, download or saved file that isn't there).
+`bad_slot` (a save, download or saved file that isn't there), and `recover_not_decrypted` (1.60.0: a save of the download
+not decrypted yet; its decrypt is started, as `POST /api/decrypt-slot` starts it, and the file goes in once it is done).
 
 ## Updates
 

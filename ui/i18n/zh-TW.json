@@ -9716,5 +9716,16 @@
 "Follows your system’s light or dark setting.": "跟隨系統的淺色或深色設定。",
 "Your system is set to light right now.": "你的系統目前設定為淺色。",
 "Your system is set to dark right now.": "你的系統目前設定為深色。",
-"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "文字變大時，按鈕和輸入欄位也會一起變大。過長的行會自動換行，不會被截斷。"
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "文字變大時，按鈕和輸入欄位也會一起變大。過長的行會自動換行，不會被截斷。",
+"Your edited save is safe on this computer.": "你編輯過的存檔已安全保存在這台電腦上。",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "要把它放到 PS5 上，Save Garage 需要先從你的 PS5 下載一次。解密後的存檔檔案（例如從 GarlicSaves 網站下載的）只包含存檔本身：PS5 只在它自己的存檔副本中接收存檔，而這個副本來自一次下載。下載不會改變你的編輯。",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "請在下方從 PS5 下載，或開啟較早的下載。然後你的檔案會替換那裡的同一個存檔，或你選擇的存檔。",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "請在下方找到你的 PS5。最近一次未發回的下載會自動開啟，然後你的檔案會替換那裡的同一個存檔。",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "Save Garage 會先解密 PS5 上這個存檔的副本：你的檔案放進其中，PS5 才會接收。你的檔案和編輯保持不變。",
+"Your file goes in as soon as this save is decrypted.": "這個存檔解密完成後，你的檔案會立即放進去。",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "傳送需要從你的 PS5 下載一次：PS5 只在它自己的存檔副本中接收存檔。沒有下載時，下一步會完成它，你的編輯保持不變。",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "下載中的這個存檔還沒有解密。Save Garage 正在解密。你的檔案和編輯保持不變。",
+"That save is still being decrypted": "這個存檔仍在解密",
+"Wait until the save shows its mission name.": "請等到存檔顯示任務名稱。",
+"Choose Use your file in this save again.": "請再次選擇「在此存檔中使用你的檔案」。"
 }

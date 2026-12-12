@@ -9716,5 +9716,16 @@
 "Follows your system’s light or dark setting.": "システムのライト／ダーク設定に合わせます。",
 "Your system is set to light right now.": "現在、システムはライトに設定されています。",
 "Your system is set to dark right now.": "現在、システムはダークに設定されています。",
-"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "文字を大きくすると、ボタンや入力欄も大きくなります。長い行は切れずに折り返されます。"
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "文字を大きくすると、ボタンや入力欄も大きくなります。長い行は切れずに折り返されます。",
+"Your edited save is safe on this computer.": "編集したセーブはこのコンピューターに安全に保存されています。",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "PS5に入れるには、Save GarageはまずPS5から一度ダウンロードする必要があります。GarlicSavesのウェブサイトから入手したものなど、復号済みのセーブファイルにはセーブ本体しかありません。PS5はセーブを自分のセーブのコピーの中でしか受け取らず、そのコピーはダウンロードで手に入ります。ダウンロードしても編集内容は変わりません。",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "下でPS5からダウンロードするか、以前のダウンロードを開いてください。その後、ファイルがそこにある同じセーブか、選んだセーブを置き換えます。",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "下でPS5を探してください。送り返していない最近のダウンロードがあれば自動で開き、ファイルがそこにある同じセーブを置き換えます。",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "Save Garageは、まずPS5にあるこのセーブのコピーを復号します。ファイルをその中に入れることで、PS5が受け取れるようになります。ファイルと編集内容はそのままです。",
+"Your file goes in as soon as this save is decrypted.": "このセーブの復号が終わり次第、ファイルが入ります。",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "送信にはPS5からのダウンロードが一度必要です。PS5はセーブを自分のセーブのコピーの中でしか受け取りません。ダウンロードがない場合は次のステップで行います。編集内容はそのままです。",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "ダウンロードのこのセーブはまだ復号されていません。Save Garageが今復号しています。ファイルと編集内容はそのままです。",
+"That save is still being decrypted": "このセーブはまだ復号中です",
+"Wait until the save shows its mission name.": "セーブにミッション名が表示されるまで待ってください。",
+"Choose Use your file in this save again.": "もう一度「このセーブデータをファイルで置き換える」を選んでください。"
 }

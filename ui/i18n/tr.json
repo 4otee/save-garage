@@ -9716,5 +9716,16 @@
 "Follows your system’s light or dark setting.": "Sisteminizin açık veya koyu ayarını izler.",
 "Your system is set to light right now.": "Sisteminiz şu anda açık olarak ayarlı.",
 "Your system is set to dark right now.": "Sisteminiz şu anda koyu olarak ayarlı.",
-"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Daha büyük metin, düğmeleri ve alanları da büyütür. Uzun satırlar kesilmek yerine alt satıra geçer."
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Daha büyük metin, düğmeleri ve alanları da büyütür. Uzun satırlar kesilmek yerine alt satıra geçer.",
+"Your edited save is safe on this computer.": "Düzenlediğiniz kayıt bu bilgisayarda güvende.",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "Onu PS5’inize koymak için Save Garage’ın önce PS5’inizden bir indirme yapması gerekir. GarlicSaves web sitesinden alınan gibi şifresi çözülmüş bir kayıt dosyasında yalnızca kayıt vardır: PS5 bir kaydı yalnızca kayıtlarınızın kendi kopyası içinde geri alır ve bu kopyayı bir indirme verir. İndirme düzenlemelerinizi değiştirmez.",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "Aşağıdan PS5’inizden indirin veya önceki bir indirmeyi açın. Dosyanız sonra oradaki aynı kaydın ya da seçtiğiniz kaydın yerine geçer.",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "PS5’inizi aşağıda bulun. Ondan yakın zamanda yapılmış ve geri gönderilmemiş bir indirme kendiliğinden açılır, dosyanız da sonra oradaki aynı kaydın yerine geçer.",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "Save Garage önce bu kaydın PS5’teki kopyasının şifresini çözer: dosyanız onun içine girer, böylece PS5 onu geri alır. Dosyanız ve düzenlemeleri olduğu gibi kalır.",
+"Your file goes in as soon as this save is decrypted.": "Bu kaydın şifresi çözülür çözülmez dosyanız içine girer.",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "Göndermek için PS5’inizden bir indirme gerekir: PS5 bir kaydı yalnızca kayıtlarınızın kendi kopyası içinde geri alır. İndirme yoksa sonraki adım onu yapar ve düzenlemeleriniz olduğu gibi kalır.",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "İndirmedeki o kaydın şifresi henüz çözülmedi. Save Garage şu anda şifresini çözüyor. Dosyanız ve düzenlemeleri olduğu gibi kalır.",
+"That save is still being decrypted": "O kaydın şifresi hâlâ çözülüyor",
+"Wait until the save shows its mission name.": "Kayıt görev adını gösterene kadar bekleyin.",
+"Choose Use your file in this save again.": "Dosyanızı bu kayıtta kullan seçeneğini yeniden seçin."
 }

@@ -9716,5 +9716,16 @@
 "Follows your system’s light or dark setting.": "يتبع إعداد الوضع الفاتح أو الداكن في نظامك.",
 "Your system is set to light right now.": "نظامك مضبوط على الوضع الفاتح الآن.",
 "Your system is set to dark right now.": "نظامك مضبوط على الوضع الداكن الآن.",
-"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "النص الأكبر يكبّر الأزرار والحقول أيضًا. تلتف الأسطر الطويلة بدلًا من أن تُقطع."
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "النص الأكبر يكبّر الأزرار والحقول أيضًا. تلتف الأسطر الطويلة بدلًا من أن تُقطع.",
+"Your edited save is safe on this computer.": "حفظك المعدَّل محفوظ بأمان على هذا الكمبيوتر.",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "لوضعه على جهاز PS5، يحتاج Save Garage أولًا إلى تنزيل واحد من جهاز PS5. ملف الحفظ المفكوك التشفير، مثل الملف من موقع GarlicSaves، يحتوي على الحفظ فقط: جهاز PS5 لا يستعيد الحفظ إلا داخل نسخته الخاصة من ملفات حفظك، والتنزيل هو ما يعطيها. التنزيل لا يغيّر تعديلاتك.",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "نزّل من جهاز PS5 أدناه، أو افتح تنزيلًا سابقًا. بعد ذلك يحل ملفك محل الحفظ نفسه هناك، أو محل حفظ تختاره.",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "ابحث عن جهاز PS5 أدناه. يُفتح تلقائيًا تنزيل حديث منه لم يُرسَل مرة أخرى، ثم يحل ملفك محل الحفظ نفسه هناك.",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "يفك Save Garage أولًا تشفير نسخة جهاز PS5 من هذا الحفظ: يدخل ملفك فيها، فيستعيده جهاز PS5. يبقى ملفك وتعديلاته كما هي.",
+"Your file goes in as soon as this save is decrypted.": "يدخل ملفك فور فك تشفير هذا الحفظ.",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "الإرسال يحتاج إلى تنزيل واحد من جهاز PS5: جهاز PS5 لا يستعيد الحفظ إلا داخل نسخته الخاصة من ملفات حفظك. إن لم يكن لديك تنزيل، فالخطوة التالية تُجريه، وتبقى تعديلاتك كما هي.",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "حفظ التنزيل هذا لم يُفك تشفيره بعد. يفك Save Garage تشفيره الآن. يبقى ملفك وتعديلاته كما هي.",
+"That save is still being decrypted": "لا يزال فك تشفير هذا الحفظ جاريًا",
+"Wait until the save shows its mission name.": "انتظر حتى يظهر اسم المهمة في الحفظ.",
+"Choose Use your file in this save again.": "اختر «استخدام ملفك في ملف الحفظ هذا» مرة أخرى."
 }

@@ -9716,5 +9716,16 @@
 "Follows your system’s light or dark setting.": "Segue l’impostazione chiara o scura del tuo sistema.",
 "Your system is set to light right now.": "Il tuo sistema è impostato su chiaro in questo momento.",
 "Your system is set to dark right now.": "Il tuo sistema è impostato su scuro in questo momento.",
-"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Un testo più grande ingrandisce anche pulsanti e campi. Le righe lunghe vanno a capo invece di essere tagliate."
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Un testo più grande ingrandisce anche pulsanti e campi. Le righe lunghe vanno a capo invece di essere tagliate.",
+"Your edited save is safe on this computer.": "Il tuo salvataggio modificato è al sicuro su questo computer.",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "Per metterlo sulla tua PS5, Save Garage ha prima bisogno di un download dalla tua PS5. Un file di salvataggio decifrato, come quello dal sito di GarlicSaves, contiene solo il salvataggio: la PS5 riprende un salvataggio solo dentro la propria copia dei tuoi salvataggi, che arriva con un download. Il download non cambia le tue modifiche.",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "Scarica dalla tua PS5 qui sotto, o apri un download precedente. Il tuo file sostituisce poi lo stesso salvataggio lì, o uno che scegli tu.",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "Trova la tua PS5 qui sotto. Un download recente da lei che non è stato rimandato si apre da solo, e il tuo file sostituisce poi lo stesso salvataggio lì.",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "Save Garage decifra prima la copia di questo salvataggio presa dalla PS5: il tuo file va dentro, così la PS5 lo riprende. Il tuo file e le sue modifiche restano come sono.",
+"Your file goes in as soon as this save is decrypted.": "Il tuo file entra appena questo salvataggio è decifrato.",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "Per l’invio serve un download dalla tua PS5: la PS5 riprende un salvataggio solo dentro la propria copia dei tuoi salvataggi. Se non ne hai uno, lo fa il passo successivo, e le tue modifiche restano come sono.",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "Quel salvataggio del download non è ancora decifrato. Save Garage lo sta decifrando ora. Il tuo file e le sue modifiche restano come sono.",
+"That save is still being decrypted": "Quel salvataggio è ancora in decifratura",
+"Wait until the save shows its mission name.": "Aspetta che il salvataggio mostri il nome della sua missione.",
+"Choose Use your file in this save again.": "Scegli di nuovo Usa il tuo file in questo salvataggio."
 }

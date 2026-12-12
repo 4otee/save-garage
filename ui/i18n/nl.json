@@ -9716,5 +9716,16 @@
 "Follows your system’s light or dark setting.": "Volgt de lichte of donkere instelling van je systeem.",
 "Your system is set to light right now.": "Je systeem staat nu op licht.",
 "Your system is set to dark right now.": "Je systeem staat nu op donker.",
-"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Grotere tekst maakt ook knoppen en velden groter. Lange regels lopen door op een nieuwe regel in plaats van afgekapt te worden."
+"Larger text makes buttons and fields larger too. Long lines wrap instead of being cut off.": "Grotere tekst maakt ook knoppen en velden groter. Lange regels lopen door op een nieuwe regel in plaats van afgekapt te worden.",
+"Your edited save is safe on this computer.": "Je bewerkte save staat veilig op deze computer.",
+"To put it on your PS5, Save Garage needs one download from your PS5 first. A decrypted save file, such as one from the GarlicSaves website, has only the save: the PS5 takes a save back only inside its own copy of your saves, which a download gives. The download doesn’t change your edits.": "Om hem op je PS5 te zetten, heeft Save Garage eerst één download van je PS5 nodig. Een ontsleuteld savebestand, zoals een van de website van GarlicSaves, bevat alleen de save: de PS5 neemt een save alleen terug in zijn eigen kopie van je saves, en die krijg je met een download. De download verandert je bewerkingen niet.",
+"Download from your PS5 below, or open an earlier download. Your file then replaces the same save there, or one you choose.": "Download hieronder van je PS5, of open een eerdere download. Je bestand vervangt daar dan dezelfde save, of een die je kiest.",
+"Find your PS5 below. A recent download from it that wasn’t sent back opens by itself, and your file then replaces the same save there.": "Zoek hieronder je PS5. Een recente download ervan die niet is teruggestuurd, opent vanzelf, en je bestand vervangt daar dan dezelfde save.",
+"Save Garage decrypts the PS5’s copy of this save first: your file goes inside it, so the PS5 takes it back. Your file and its edits stay as they are.": "Save Garage ontsleutelt eerst de kopie van deze save van de PS5: je bestand gaat erin, zodat de PS5 het terugneemt. Je bestand en de bewerkingen blijven zoals ze zijn.",
+"Your file goes in as soon as this save is decrypted.": "Je bestand gaat erin zodra deze save ontsleuteld is.",
+"Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.": "Versturen heeft één download van je PS5 nodig: de PS5 neemt een save alleen terug in zijn eigen kopie van je saves. Zonder download doet de volgende stap dat, en je bewerkingen blijven zoals ze zijn.",
+"That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.": "Die save van de download is nog niet ontsleuteld. Save Garage ontsleutelt hem nu. Je bestand en de bewerkingen blijven zoals ze zijn.",
+"That save is still being decrypted": "Die save wordt nog ontsleuteld",
+"Wait until the save shows its mission name.": "Wacht tot de save de naam van zijn missie toont.",
+"Choose Use your file in this save again.": "Kies opnieuw Je bestand in deze savegame gebruiken."
 }

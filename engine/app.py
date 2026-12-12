@@ -9465,6 +9465,12 @@ class H(BaseHTTPRequestHandler):
                 if not selection or selection != STATE.get('selectionId'):
                     raise Fail('selection_changed')
                 if not slot_by_file(name):
+                    if any_slot(name):
+                        # 1.60.0 (importsend-160): a save of the download not decrypted yet (decrypt on demand). The file
+                        # goes into its decrypted folder, which is encrypted again for the PS5, so it is decrypted first;
+                        # until then this said bad_slot ("That save isn't there any more")
+                        request_decrypt(name)
+                        raise Fail('recover_not_decrypted')
                     raise Fail('bad_slot')
                 source_name = query.get('source', [''])[0]
                 if not re.fullmatch(r'SARC[0-9]{4}|memory\.dat', source_name):
