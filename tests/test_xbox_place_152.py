@@ -234,7 +234,7 @@ class Page(unittest.TestCase):
            'Save to put on your Xbox', 'Save to put on your Xbox:', 'Slot to replace', 'This slot will be replaced:', 'Xbox account:',
            'The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.',
            'Only the slot’s name and number change, so the game accepts the save in this slot. The game data stays exactly as it is.',
-           'Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental and not tested on an Xbox yet.',
+           'Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.',
            'Put it in this slot', 'File:', 'From:', 'Saved in the game:', 'Stored in the Xbox cloud:',
            'Put here from this computer. It replaces the old save in this slot when you choose Send to Xbox.',
            'Last download, kept on this computer. Download saves again before you send if you played since.',
