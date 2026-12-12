@@ -219,11 +219,23 @@ def listen_ports(options, discovery_port, command_port):
     return ports
 
 
+def send_past_resets(sock, data, address):
+    """sock.sendto, past ConnectionResetError: on Windows an ICMP "port unreachable" for an earlier datagram (the PS5's
+    answer to an announcement on a port it doesn't search from) is reported on the socket's next send or receive as
+    WSAECONNRESET; macOS and Linux don't report it on a socket that isn't connected. Tried once more, then left."""
+    for _ in range(2):
+        try:
+            sock.sendto(data, address)
+            return
+        except ConnectionResetError:
+            continue
+
+
 def announce(sock, ps5_ip, reply, stop):
     """Keep sending the discovery answer to the PS5 without waiting for its search (options "announce"), as
     dt_source.advertise does for a send-back: to every port the PS5 could be searching from, every other second, until
     stop is set. For a listener that can't hear the PS5's search broadcast to UDP 1006 (a phone, which can't listen on
-    ports below 1024)."""
+    ports below 1024), or for a Windows PC whose pairing heard no search (options "announceAfter", announce_after())."""
     rounds = 0
     while not stop.wait(1.0):
         rounds += 1
@@ -233,7 +245,7 @@ def announce(sock, ps5_ip, reply, stop):
             for port in range(49152, 65536):
                 if stop.is_set():
                     return
-                sock.sendto(reply, (ps5_ip, port))
+                send_past_resets(sock, reply, (ps5_ip, port))
                 if port % 512 == 0:
                     time.sleep(0.002)
         except OSError as exc:
@@ -241,9 +253,27 @@ def announce(sock, ps5_ip, reply, stop):
                 emit("status", message=f"Announcing to the PS5 failed: {exc}")
 
 
+def announce_after(options):
+    """Options "announceAfter" (GitHub #333, Windows): seconds the pairing waits for the PS5's search before it announces
+    itself as "announce" does, or None (never). On some Windows PCs the PS5's search broadcast to UDP 1006 never arrives
+    (sharing on, a Private network, firewall rules in place, virtual adapters off) while everything else gets through,
+    as on a Mac on Wi-Fi, for which dt_source.advertise answers the send-back's search unasked."""
+    value = options.get("announceAfter")
+    if value is None or value is False:
+        return None
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        raise ValueError("announceAfter must be a number of seconds") from None
+    if not 0 <= value <= 600:
+        raise ValueError("announceAfter must be between 0 and 600 seconds")
+    return value
+
+
 def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
     ps5_ip, host_id, system_version, oracle_host, oracle_port, destination, duration = validate_options(options)
     discovery_port, command_port = listen_ports(options, discovery_port, command_port)
+    fallback_after = None if options.get("announce") else announce_after(options)
     bind_ip = bind_ip or local_ipv4_for(ps5_ip)
     started = time.monotonic()
     deadline = started + duration
@@ -273,26 +303,45 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                 emit("status", message=f"Announcing Save Garage Pairing to the PS5 (TCP {command_port}, UDP {discovery_port}).")
             emit("status", message="Pairing listener ready. Select Save Garage Pairing on the PS5.")
             searched = False
+            fallback_said = False
             while True:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     break
+                if (fallback_after is not None and not searched and time.monotonic() - started >= fallback_after
+                        and all(stop.is_set() for stop, _ in announcers)):
+                    # no search from the PS5 yet (announceAfter): answer it unasked, from the route toward it (the
+                    # adapter whose network has the PS5, also with Hyper-V, VMware or VPN adapters), as a Mac's
+                    # send-back does; also again after the PS5 gave up on slow keys
+                    start_announcing()
+                    if not fallback_said:
+                        fallback_said = True
+                        emit("status", message=f"No search from the PS5 reached this computer in {fallback_after:g} s: "
+                                               f"announcing Save Garage Pairing to the PS5 at {ps5_ip} from {bind_ip} "
+                                               f"(TCP {command_port}, UDP {discovery_port}).")
                 readable, _, _ = select.select(
                     [discovery, command], [], [], min(0.5, remaining)
                 )
                 for ready in readable:
                     if ready is discovery:
-                        packet, address = discovery.recvfrom(4096)
+                        try:
+                            packet, address = discovery.recvfrom(4096)
+                        except ConnectionResetError:    # Windows: an announcement's "port unreachable" (send_past_resets)
+                            continue
                         if address[0] != ps5_ip:
                             continue
                         reply = discovery_reply(packet.split(b" ", 1)[0], bind_ip, system_version, command_port)
                         if reply is not None:
-                            discovery.sendto(reply, address)
+                            send_past_resets(discovery, reply, address)
                             if not searched:
                                 # the PS5's search got here and was answered: a pairing that still times out was
                                 # stopped on the way back or on TCP 1004, not by a network that keeps devices apart
                                 searched = True
                                 emit("status", message="PS5 search received; Save Garage Pairing answered.")
+                                if fallback_after is not None:
+                                    # its searches arrive: they are answered as before, the announcing isn't needed
+                                    for stop, _ in announcers:
+                                        stop.set()
                     else:
                         client, address = command.accept()
                         if address[0] == ps5_ip:
@@ -328,7 +377,8 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                 thread.join(2)
     raise TimeoutError("pairing timed out before the PS5 request arrived; "
                        + ("the PS5's search reached this computer" if searched
-                          else "no search from the PS5 reached this computer"))
+                          else "no search from the PS5 reached this computer")
+                       + (f"; Save Garage announced itself to the PS5 at {ps5_ip} from {bind_ip}" if announcers else ""))
 
 
 def main():

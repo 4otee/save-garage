@@ -64,6 +64,12 @@ DT_PORTS = {k: int(os.environ.get(v, d)) for k, v, d in (('command', 'SAVEGARAGE
 # The PS5 searches on UDP 1006 only, so a listener on another port never hears it: then the pairing and the send-back
 # announce themselves to the console instead (as on a Mac, where the search often doesn't arrive over Wi-Fi).
 DT_ANNOUNCE = MAC or DT_PORTS['discovery'] != 1006 or os.environ.get('SAVEGARAGE_DT_ANNOUNCE') == '1'
+# Windows (GitHub #333): on some PCs the PS5's search broadcast never arrives (sharing on, a Private network, firewall
+# rules in place, VMware's adapters off) while a send from WSL on the same PC works. The pairing and the send-back listen
+# for the search as before and announce themselves to the console, as a Mac's send-back does, only when no search has
+# arrived DT_ANNOUNCE_AFTER seconds after they start. The answers go to the console picked from the discovery answers
+# (console_answer), by the route toward it.
+DT_ANNOUNCE_AFTER = 10 if os.name == 'nt' and not DT_ANNOUNCE else 0
 # The data address a send-back gives the PS5, pinned (SAVEGARAGE_DT_ADVERTISE, an IPv4 or IPv6 literal: a LAN helper or a
 # relay in front of a phone, dev_scratch/research/nopc/04). Unset: dt_source finds this device's own address, as always.
 DT_ADVERTISE = os.environ.get('SAVEGARAGE_DT_ADVERTISE', '').strip()
@@ -3001,6 +3007,8 @@ def job_pair():
         opts.update(commandPort=DT_PORTS['command'], discoveryPort=DT_PORTS['discovery'])
     if DT_ANNOUNCE and not MAC:     # a Mac pairs on the wildcard address and hears the search; see DT_ANNOUNCE
         opts['announce'] = True
+    elif DT_ANNOUNCE_AFTER:         # Windows: announce when no search has come (#333)
+        opts['announceAfter'] = DT_ANNOUNCE_AFTER
     if G.holds():               # GitHub #253: a PS5 that gives up on slow keys doesn't end the pairing (dt_pair keyRetry)
         opts['keyRetry'] = min(G.hold_limit(), QUEUE_WAIT_MAX * 60)
     t0 = time.monotonic()
@@ -7447,6 +7455,8 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
            'DT_ORACLE_HOST': '127.0.0.1', 'DT_ORACLE_PORT': str(relay().port), 'DT_SYSTEM_VERSION': c['firmware']}
     if DT_ANNOUNCE:     # a Mac on Wi-Fi often misses the console's search broadcast, so the source announces itself
         env['DT_CONSOLE_IP'] = c['host']
+    elif DT_ANNOUNCE_AFTER:     # Windows: the same, when no search has come (#333)
+        env.update(DT_CONSOLE_IP=c['host'], DT_ANNOUNCE_AFTER=str(DT_ANNOUNCE_AFTER))
     registry = account_registry(sess, user['id'])
     if registry:                # a PS5 that takes only accounts from Japan asks for one of them (issue #43)
         env['DT_USER_REGISTRY'] = str(registry)

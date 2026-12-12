@@ -260,7 +260,20 @@ def srch_response():
     )
 
 
-def advertise(sock, console_ip):
+def send_past_resets(sock, data, address):
+    """sock.sendto, past ConnectionResetError: on Windows an ICMP "port unreachable" for an earlier datagram (the
+    console's answer to an announcement on a port it doesn't search from) is reported on the socket's next send or
+    receive as WSAECONNRESET, which would end advertise()'s round or discovery_server itself; macOS and Linux don't
+    report it on a socket that isn't connected. Tried once more, then left."""
+    for _ in range(2):
+        try:
+            sock.sendto(data, address)
+            return
+        except ConnectionResetError:
+            continue
+
+
+def advertise(sock, console_ip, after=0.0):
     """Keep answering without waiting for a SRCH.
 
     On Wi-Fi (seen on macOS) the console's broadcast SRCH often does not
@@ -268,8 +281,22 @@ def advertise(sock, console_ip):
     answers keep coming.  So: once a SRCH has shown the console's port, repeat
     the answer to it every second; before that, send the answer to every port
     the console could be searching from.
+
+    after (DT_ANNOUNCE_AFTER, Windows, GitHub #333): start only when no SRCH
+    from the console has arrived in that many seconds; a console whose search
+    gets here first is answered as before, by discovery_server alone.  The
+    answers leave by the route toward the console: the adapter whose network
+    has the PS5, also beside Hyper-V, VMware or VPN adapters.
     """
     rounds = 0
+    if after > 0:
+        until = time.monotonic() + after
+        while time.monotonic() < until:
+            time.sleep(min(1.0, max(0.0, until - time.monotonic())))
+            if LAST_SEARCH[0] and LAST_SEARCH[0][0] == console_ip:
+                return
+        print(f"[ddp] no search from the PS5 in {after:g} s: announcing Save Garage to {console_ip} "
+              f"from {local_ipv4_toward(console_ip) or 'this computer'}", flush=True)
     while True:
         time.sleep(1.0)
         if BUSY.is_set():
@@ -277,19 +304,27 @@ def advertise(sock, console_ip):
         address, seen = LAST_SEARCH
         try:
             if address and address[0] == console_ip and time.monotonic() - seen < 60:
-                sock.sendto(srch_response(), address)
+                send_past_resets(sock, srch_response(), address)
                 continue
             rounds += 1
             if rounds % 2:
                 continue
             response = srch_response()
             for port in range(49152, 65536):
-                sock.sendto(response, (console_ip, port))
+                send_past_resets(sock, response, (console_ip, port))
                 if port % 512 == 0:
                     time.sleep(0.002)
         except OSError as exc:
             if rounds % 30 == 1:
                 print(f"[ddp] advertise: {exc}", flush=True)
+
+
+def announce_delay():
+    """DT_ANNOUNCE_AFTER: the seconds advertise() waits for the console's own search first (0: none, as on a Mac)."""
+    try:
+        return min(600.0, max(0.0, float(os.environ.get("DT_ANNOUNCE_AFTER") or 0)))
+    except ValueError:
+        return 0.0
 
 
 def discovery_server(port, ipv6=False):
@@ -310,9 +345,12 @@ def discovery_server(port, ipv6=False):
                 DATA_ADDRESS = mapped
                 print(f"[ddp] advertising data address {detected} (route toward {console_ip}), data port {DATA_PORT}",
                       flush=True)
-        threading.Thread(target=advertise, args=(sock, console_ip), daemon=True).start()
+        threading.Thread(target=advertise, args=(sock, console_ip, announce_delay()), daemon=True).start()
     while True:
-        data, address = sock.recvfrom(4096)
+        try:
+            data, address = sock.recvfrom(4096)
+        except ConnectionResetError:    # Windows: an announcement's "port unreachable" (send_past_resets)
+            continue
         command = data.split(b" ", 1)[0]
         print(f"[ddp] {address[0]}: {command.decode(errors='replace')}", flush=True)
         if command not in (b"SRCH", b"LAUNCH4"):
@@ -340,7 +378,7 @@ def discovery_server(port, ipv6=False):
                 b"host-network:0\n"
                 b"host-address:" + DATA_ADDRESS.hex().encode() + b"\n"
             )
-        sock.sendto(response, address)
+        send_past_resets(sock, response, address)
 
 
 # A console that sends 01000000 at bytes 52-55 of its power request (0x91/0x93) reads the newer console-info layout and
