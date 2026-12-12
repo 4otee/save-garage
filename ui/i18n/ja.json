@@ -9476,7 +9476,7 @@
 "Weight: upper arm": "体重: 上腕",
 "GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "GarlicSavesは完了しましたが、結果が届きませんでした。「もう一度試す」を押すと取得します(新しいジョブは不要です)。",
 "GarlicSaves finished, but the result didn’t come through": "GarlicSavesは完了しましたが、結果が届きませんでした",
-"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSavesはジョブを終えましたが、結果のダウンロードに失敗しました。接続が切れたか、GarlicSavesがサーバーエラーを返しました。セーブデータはこのパソコンに安全に残っています。",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSavesはジョブを終えましたが、結果のダウンロードに失敗しました。接続が切れたか止まったか、GarlicSavesがサーバーエラーを返しました。セーブデータはこのパソコンに安全に残っています。",
 "Press Try again to fetch it (no new job needed).": "「もう一度試す」を押すと取得します(新しいジョブは不要です)。",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSavesはこのジョブをまだ完了できる可能性があります。「もう一度試す」を押すと、Save Garageは新しいジョブを送る代わりに、まずそのジョブを確認します。",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "バックアップサービスが混み合っているため、Save Garageは受付を再開したGarlicSavesに戻りました",

@@ -9476,7 +9476,7 @@
 "Weight: upper arm": "Waga: ramię",
 "GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "GarlicSaves skończył, ale wynik nie dotarł. Naciśnij Spróbuj ponownie, aby go pobrać (nowe zadanie nie jest potrzebne).",
 "GarlicSaves finished, but the result didn’t come through": "GarlicSaves skończył, ale wynik nie dotarł",
-"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves wykonał zadanie, ale pobieranie wyniku się nie udało: połączenie zostało przerwane albo GarlicSaves odpowiedział błędem serwera. Twoje zapisy są bezpieczne na tym komputerze.",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves wykonał zadanie, ale pobieranie wyniku się nie udało: połączenie zostało przerwane lub utknęło albo GarlicSaves odpowiedział błędem serwera. Twoje zapisy są bezpieczne na tym komputerze.",
 "Press Try again to fetch it (no new job needed).": "Naciśnij Spróbuj ponownie, aby go pobrać (nowe zadanie nie jest potrzebne).",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves może jeszcze skończyć to zadanie. Naciśnij Spróbuj ponownie: Save Garage najpierw sprawdzi to zadanie, zamiast wysyłać nowe.",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "Usługa zapasowa jest zajęta, więc Save Garage wrócił do GarlicSaves, który znowu przyjmuje zadania",

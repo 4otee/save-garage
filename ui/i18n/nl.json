@@ -9476,7 +9476,7 @@
 "Weight: upper arm": "Gewicht: bovenarm",
 "GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "GarlicSaves is klaar, maar het resultaat is niet aangekomen. Klik op Opnieuw proberen om het op te halen (geen nieuwe taak nodig).",
 "GarlicSaves finished, but the result didn’t come through": "GarlicSaves is klaar, maar het resultaat is niet aangekomen",
-"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves heeft de taak gedaan, maar het downloaden van het resultaat is mislukt: de verbinding viel weg, of GarlicSaves antwoordde met een serverfout. Je saves staan veilig op deze computer.",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves heeft de taak gedaan, maar het downloaden van het resultaat is mislukt: de verbinding viel weg of liep vast, of GarlicSaves antwoordde met een serverfout. Je saves staan veilig op deze computer.",
 "Press Try again to fetch it (no new job needed).": "Klik op Opnieuw proberen om het op te halen (geen nieuwe taak nodig).",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves kan deze taak nog afmaken. Klik op Opnieuw proberen: Save Garage controleert eerst die taak in plaats van een nieuwe te sturen.",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "De reservedienst is bezet, dus Save Garage is teruggegaan naar GarlicSaves, dat weer taken aanneemt",

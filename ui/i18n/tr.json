@@ -9476,7 +9476,7 @@
 "Weight: upper arm": "Kilo: üst kol",
 "GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "GarlicSaves işi bitirdi, ama sonuç gelmedi. Almak için Yeniden dene’ye basın (yeni iş gerekmez).",
 "GarlicSaves finished, but the result didn’t come through": "GarlicSaves işi bitirdi, ama sonuç gelmedi",
-"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves işi yaptı, ama sonucunun indirilmesi başarısız oldu: bağlantı koptu ya da GarlicSaves bir sunucu hatasıyla yanıt verdi. Kayıtlarınız bu bilgisayarda güvende.",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves işi yaptı, ama sonucunun indirilmesi başarısız oldu: bağlantı koptu veya takılıp kaldı ya da GarlicSaves bir sunucu hatasıyla yanıt verdi. Kayıtlarınız bu bilgisayarda güvende.",
 "Press Try again to fetch it (no new job needed).": "Almak için Yeniden dene’ye basın (yeni iş gerekmez).",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves bu işi hâlâ bitirebilir. Yeniden dene’ye basın: Save Garage yeni bir iş göndermek yerine önce o işi kontrol eder.",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "Yedek hizmet meşgul, bu yüzden Save Garage yeniden iş kabul eden GarlicSaves’e geri döndü",
