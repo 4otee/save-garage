@@ -9556,5 +9556,13 @@
 "Hide this message": "Bu mesajı gizle",
 "This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "Bu kıyafette yalnızca NPC’lerin giyebildiği parçalar var, bu yüzden oyun kayıtlı bir kıyafet yuvasını boş bırakır. Bunun yerine NPC görünümünü kullanın.",
 "GarlicSaves and the backup service are both busy": "GarlicSaves ve yedek hizmeti ikisi de meşgul",
-"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves bu işi yapamadı ve Save Garage’ın yedek hizmeti, Save Garage her denediğinde başka kayıtlarla meşguldü, bu yüzden hiçbir şey yapılmadı. Sorun onların tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende."
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves bu işi yapamadı ve Save Garage’ın yedek hizmeti, Save Garage her denediğinde başka kayıtlarla meşguldü, bu yüzden hiçbir şey yapılmadı. Sorun onların tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende.",
+"Export progress": "İlerlemeyi dışa aktar",
+"For map and checklist trackers": "Harita ve kontrol listesi takipçileri için",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Bu kaydın yaptıklarını ve henüz yapmadıklarını indirin: akrobasiler, koleksiyon öğeleri, aktiviteler, görevler ve tamamlanma listesi; her öğe yapıldı ya da yapılmadı olarak işaretli, Save Garage’ın bildiği yerlerde haritadaki konumuyla birlikte. Bir çevrimiçi harita ya da kontrol listesi takipçisiyle kullanın.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Salt okunur: kaydınızda hiçbir şey değişmez ve dosyada hesap adı ya da dosya yolu yoktur. Henüz kaydetmediğiniz düzenlemeler dosyada yer almaz.",
+"Download JSON": "JSON indir",
+"Download CSV": "CSV indir",
+"Progress exported. Nothing in your save was changed.": "İlerleme dışa aktarıldı. Kaydınızda hiçbir şey değişmedi.",
+"The progress couldn’t be exported from this save.": "Bu kayıttan ilerleme dışa aktarılamadı."
 }

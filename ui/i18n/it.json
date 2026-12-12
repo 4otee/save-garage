@@ -9556,5 +9556,13 @@
 "Hide this message": "Nascondi questo messaggio",
 "This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "Questo outfit usa pezzi che possono indossare solo gli NPC, quindi il gioco lascia vuoto uno slot outfit salvato. Usa invece il look dell’NPC.",
 "GarlicSaves and the backup service are both busy": "GarlicSaves e il servizio di riserva sono entrambi occupati",
-"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves non è riuscito a fare questo lavoro, e il servizio di riserva di Save Garage era occupato con altri salvataggi ogni volta che Save Garage ci ha provato, quindi non è stato fatto nulla. Il problema è dalla loro parte: la tua PS5, la tua rete e Save Garage sono a posto. I tuoi salvataggi sono al sicuro su questo computer."
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves non è riuscito a fare questo lavoro, e il servizio di riserva di Save Garage era occupato con altri salvataggi ogni volta che Save Garage ci ha provato, quindi non è stato fatto nulla. Il problema è dalla loro parte: la tua PS5, la tua rete e Save Garage sono a posto. I tuoi salvataggi sono al sicuro su questo computer.",
+"Export progress": "Esporta i progressi",
+"For map and checklist trackers": "Per mappe e checklist di tracciamento",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Scarica ciò che questo salvataggio ha fatto e non ha fatto: acrobazie, collezionabili, attività, missioni e la checklist di completamento, ogni elemento segnato come fatto o no, con la sua posizione sulla mappa dove Save Garage la conosce. Usalo con una mappa o una checklist online.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Sola lettura: nel tuo salvataggio non cambia nulla, e il file non contiene nomi di account né percorsi di file. Le modifiche non ancora salvate non sono incluse.",
+"Download JSON": "Scarica JSON",
+"Download CSV": "Scarica CSV",
+"Progress exported. Nothing in your save was changed.": "Progressi esportati. Nel tuo salvataggio non è cambiato nulla.",
+"The progress couldn’t be exported from this save.": "Non è stato possibile esportare i progressi da questo salvataggio."
 }

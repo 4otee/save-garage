@@ -3498,6 +3498,20 @@ def completion_readers(b, parts=None):
     return readers
 
 
+def progress_export(b):
+    """Export progress (1.60.0, progexport.py): the Completion tab's parts read from b, as the export's document.
+    Read only: b is never changed, and nothing is written anywhere."""
+    import progexport
+    parts = {}
+    for key, fn in completion_readers(b, parts):
+        try:
+            parts[key] = fn()
+        except Exception:                      # a part an early save can't show: the export leaves it out ('missing')
+            parts[key] = None
+    places = cached(('places', 'map'), lambda: progexport.load_places(UI / 'map' / 'places.json'))
+    return progexport.build(b, parts, places, app_version=VERSION)
+
+
 def completion_preview(slot, body):
     """The game's 100% checklist as it would be after these stat, gun, item, garage and Completion edits (guns, items and
     garage cars add to the compendium, which the checklist counts). Nothing is written."""
@@ -8861,6 +8875,25 @@ class H(BaseHTTPRequestHandler):
                     out[key], errors[key] = None, repr(e)[:200]
             out['errors'] = errors
             return self._send(200, out)
+        if path == '/api/progress-export':              # 1.60.0 Export progress (progexport.py): read only, nothing written
+            q = parse_qs(url.query)
+            slot = slot_by_file((q.get('file') or [''])[0]) if STATE['session'] else None
+            if not slot:
+                return self._send(404, {'error': 'no_slot'})
+            fmt = (q.get('format') or ['json'])[0]
+            if fmt not in ('json', 'csv'):
+                return self._send(400, {'error': 'bad_request'})
+            try:
+                import progexport
+                doc = progress_export(slot_bytes(slot))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+            name = progexport.file_name(doc, fmt)
+            if fmt == 'csv':
+                return self._send(200, raw=progexport.to_csv(doc).encode('utf-8'), ctype='text/csv; charset=utf-8',
+                                  headers={'Content-Disposition': 'attachment; filename="%s"' % name, 'X-Content-Type-Options': 'nosniff'})
+            return self._send(200, raw=json.dumps(doc, ensure_ascii=False, indent=1).encode('utf-8'),
+                              headers={'Content-Disposition': 'attachment; filename="%s"' % name, 'X-Content-Type-Options': 'nosniff'})
         if path == '/api/completion/reapply':           # done lines the same pick would still change (reapply.py)
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:

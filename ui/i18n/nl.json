@@ -9556,5 +9556,13 @@
 "Hide this message": "Dit bericht verbergen",
 "This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "Deze outfit gebruikt stukken die alleen NPC’s kunnen dragen, dus laat de game een opgeslagen outfitslot leeg. Gebruik in plaats daarvan de NPC-look.",
 "GarlicSaves and the backup service are both busy": "GarlicSaves en de reservedienst zijn allebei bezet",
-"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves kon deze taak niet doen, en de reservedienst van Save Garage was elke keer dat Save Garage het probeerde bezig met andere savegames, dus er is niets gedaan. Dat ligt aan die diensten: je PS5, je netwerk en Save Garage zijn in orde. Je savegames zijn veilig op deze computer."
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves kon deze taak niet doen, en de reservedienst van Save Garage was elke keer dat Save Garage het probeerde bezig met andere savegames, dus er is niets gedaan. Dat ligt aan die diensten: je PS5, je netwerk en Save Garage zijn in orde. Je savegames zijn veilig op deze computer.",
+"Export progress": "Voortgang exporteren",
+"For map and checklist trackers": "Voor kaart- en checklisttrackers",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Download wat deze savegame wel en niet gedaan heeft: stunts, verzamelobjecten, activiteiten, missies en de voltooiingschecklist, elk item gemarkeerd als gedaan of niet, met de plek op de kaart waar Save Garage die kent. Gebruik het met een online kaart of checklisttracker.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Alleen lezen: er verandert niets aan je savegame, en het bestand bevat geen accountnamen of bestandspaden. Wijzigingen die je nog niet hebt opgeslagen staan er niet in.",
+"Download JSON": "JSON downloaden",
+"Download CSV": "CSV downloaden",
+"Progress exported. Nothing in your save was changed.": "Voortgang geëxporteerd. Er is niets aan je savegame veranderd.",
+"The progress couldn’t be exported from this save.": "De voortgang kon niet uit deze savegame worden geëxporteerd."
 }

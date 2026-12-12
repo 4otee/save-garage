@@ -934,6 +934,63 @@ type all done where some stunts were marked done without the map's tick, `{"part
 ["jumps", "base"], "options": {"challenges": true, "basePar": true}}, "changes": 182}`, the stat edits of
 `POST /api/stunt-edits` with those options. Both are experiments, which the page offers with Experimental on.
 
+## GET /api/progress-export?file=…&format=json|csv
+
+1.60.0, the Completion tab's Export progress (under More you can do): what this save has done and not done, as a file
+for online map and checklist trackers. Read only: the save is read the way `GET /api/completion` reads it, and nothing
+is written to it or anywhere else (`engine/progexport.py`). It answers with the file itself, `Content-Disposition:
+attachment; filename="save-garage-progress-<UTC date>T<time>.json"` (or `.csv`); `format` defaults to `json`, another
+value is `400 bad_request`, a `file` that isn't open is `404 no_slot`. Edits not saved yet aren't in it.
+
+Nothing personal is in the file: no file names, folders, account or console names, network ids or save times.
+
+JSON (`format` `save-garage-progress`, `version` 1; a field may be added in a later version, one is never renamed or
+given another meaning without a new `version`):
+
+```
+{"format": "save-garage-progress", "version": 1, "game": "Grand Theft Auto VI", "mode": "story",
+ "app": {"name": "Save Garage", "version": "1.60.0"}, "exportedAt": "2026-12-12T10:00:00Z",
+ "overall": {"name": "100% COMPLETION", "percent": 65.44},
+ "checklist": [{"id": "stunts", "name": "STUNTS COMPLETED", "section": "EXPLORATION & ACTIVITIES", "value": 9, "of": 300,
+                "percent": 3.0, "done": false}, ...],
+ "categories": [{"id": "stunt-jumps", "name": "Stunt jumps", "section": "stunts", "done": 7, "total": 130, "listed": true},
+                {"id": "cards", "name": "Collectible cards", "section": "collectibles", "done": 1, "total": 480, "listed": false}, ...],
+ "items": [{"id": "stunt-jumps:011ee08f", "name": "Peacock Estates", "category": "stunt-jumps", "done": false,
+            "x": -1322, "y": -2613, "z": 2, "mapId": "10jkxfe"},
+           {"id": "challenges:624b005d", "name": "Speed Kills", "category": "challenges", "done": true, "group": "Combat"}, ...],
+ "missing": []}
+```
+
+- `overall`: the game's 100% figure as the save stores it (null when the save has none); `checklist`: the 35 lines of
+  the game's 100% screen, as the Completion tab reads them (`value` capped at `of` as the screen shows it; `of` null
+  for a line given as a percentage, such as STORY COMPLETION).
+- `categories`: every category the export knows, with `done` of `total`. `section` is `stunts`, `collectibles`,
+  `activities`, `crime`, `missions` or `other`. `listed` true: each of its items is in `items`; false: the save is
+  read for a count only (magazines, book swaps, cards, watches, magazine styles, underwater discoveries, WAiNK
+  locations, playlist posters, Kenton's treasures, Ahol's street art, meteorites, Bret's decks).
+- `items`: one per item of a listed category. `id` is `<category>:<key>`, the key the save itself uses (a stunt's hash,
+  `basketballhoop0`, `golddoubloonlocation001`, a story mission's title in lower case with dashes), so it is the same
+  in every export of every save. `done` is true or false. Optional: `group` (a hoop's county, a challenge's category, a
+  gang, a robbery type, a shooting range venue, a drone venue, a side mission's kind), and `x`, `y`, `z` with `mapId`.
+- `x`, `y`, `z`: game world coordinates in metres, the ones the Teleport tab uses, and `mapId`: the place's id in
+  GTAVIMap's data (map data: GTAVIMap by jeanropke), the very place the Teleport map ticks with Read found from my
+  save. Given only where the map data carries the save's own key for the place: the stunt jumps, the under-the-bridge
+  and knife flights, the basketball hoops and the gold doubloons. No place is matched by name.
+- `missing`: the parts this save couldn't give (an early save lacks some records); the rest is exported.
+
+Listed categories: `stunt-jumps` (130), `base-jumps` (25), `under-bridges` (202), `knife-flights` (40), `hoops` (100,
+done = scored), `doubloons` (99), `meditations` (18 spots), `challenges` (80), `arcade-games` (played), `races` (won),
+`race-challenges` (gold), `shooting-ranges` (42 courses, gold), `pool` (opponent defeated), `mini-golf`,
+`drone-routes` (42 routes, flown), `gyms` (membership owned), `gang-operations` (cleared), `robberies` (each location
+fully hit), `cheats` (unlocked), `story-missions` (each title the save has a story record for, then the story missions
+never passed) and `side-missions` (the optional tasks and side missions; on a PS5 save the list `sidemissions` reads,
+else the side missions, optional tasks done and optional tasks known from other saves that `tasks` reads). The cocaine
+flamingos are left out: how the game records a destroyed one hasn't been checked.
+
+CSV: the items only, one row each, UTF-8, with a header row: `category,category_name,section,id,name,group,done,x,y,z,
+map_id` (`done` 1 or 0; `x`, `y`, `z` and `map_id` empty where unknown). A text cell that would start with `=`, `+`,
+`-` or `@` gets a leading `'`, so a spreadsheet doesn't run it as a formula.
+
 ## GET /api/world?file=…
 
 The time of day (`clock`), `health` and `healthMax` (250, the game's overpowered maximum), and the armour of both

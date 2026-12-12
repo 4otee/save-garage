@@ -9556,5 +9556,13 @@
 "Hide this message": "이 메시지 숨기기",
 "This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "이 의상에는 NPC만 입을 수 있는 아이템이 들어 있어서, 게임이 저장된 의상 슬롯을 비워 둡니다. 대신 NPC 외형을 사용하세요.",
 "GarlicSaves and the backup service are both busy": "GarlicSaves와 백업 서비스가 모두 바빠요",
-"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves가 이 작업을 하지 못했고, Save Garage 백업 서비스도 Save Garage가 시도할 때마다 다른 세이브를 처리하느라 바빠서 아무것도 처리되지 않았어요. 그쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요."
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves가 이 작업을 하지 못했고, Save Garage 백업 서비스도 Save Garage가 시도할 때마다 다른 세이브를 처리하느라 바빠서 아무것도 처리되지 않았어요. 그쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요.",
+"Export progress": "진행 상황 내보내기",
+"For map and checklist trackers": "지도 및 체크리스트 트래커용",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "이 세이브에서 한 것과 아직 안 한 것을 다운로드해요. 스턴트, 수집품, 활동, 미션, 달성도 체크리스트의 각 항목이 완료 여부와 함께 표시되고, Save Garage가 위치를 아는 항목은 지도 위 위치도 들어가요. 온라인 지도나 체크리스트 트래커에서 사용하세요.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "읽기 전용: 세이브는 전혀 바뀌지 않고, 파일에는 계정 이름이나 파일 경로가 들어가지 않아요. 아직 저장하지 않은 편집은 포함되지 않아요.",
+"Download JSON": "JSON 다운로드",
+"Download CSV": "CSV 다운로드",
+"Progress exported. Nothing in your save was changed.": "진행 상황을 내보냈어요. 세이브는 전혀 바뀌지 않았어요.",
+"The progress couldn’t be exported from this save.": "이 세이브에서 진행 상황을 내보내지 못했어요."
 }

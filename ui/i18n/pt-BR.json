@@ -9556,5 +9556,13 @@
 "Hide this message": "Ocultar esta mensagem",
 "This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "Esta roupa usa peças que só NPCs podem vestir, então o jogo deixa um espaço de roupa salva vazio. Use o visual do NPC no lugar.",
 "GarlicSaves and the backup service are both busy": "O GarlicSaves e o serviço reserva estão ocupados",
-"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "O GarlicSaves não conseguiu fazer este trabalho, e o serviço reserva do Save Garage estava ocupado com outros saves todas as vezes que o Save Garage tentou, então nada foi feito. O problema é do lado deles: o seu PS5, a sua rede e o Save Garage estão bem. Os seus saves estão seguros neste computador."
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "O GarlicSaves não conseguiu fazer este trabalho, e o serviço reserva do Save Garage estava ocupado com outros saves todas as vezes que o Save Garage tentou, então nada foi feito. O problema é do lado deles: o seu PS5, a sua rede e o Save Garage estão bem. Os seus saves estão seguros neste computador.",
+"Export progress": "Exportar progresso",
+"For map and checklist trackers": "Para mapas e listas de acompanhamento",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "Baixe o que este save já fez e o que ainda não fez: manobras, colecionáveis, atividades, missões e a lista de conclusão, cada item marcado como feito ou não, com o lugar no mapa quando o Save Garage o conhece. Use com um mapa ou lista de acompanhamento online.",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "Somente leitura: nada no seu save é alterado, e o arquivo não tem nomes de conta nem caminhos de arquivos. Edições que você ainda não salvou não estão nele.",
+"Download JSON": "Baixar JSON",
+"Download CSV": "Baixar CSV",
+"Progress exported. Nothing in your save was changed.": "Progresso exportado. Nada no seu save foi alterado.",
+"The progress couldn’t be exported from this save.": "Não foi possível exportar o progresso deste save."
 }

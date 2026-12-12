@@ -9556,5 +9556,13 @@
 "Hide this message": "隱藏此訊息",
 "This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "這套服裝用了只有 NPC 能穿的部件，所以遊戲會讓儲存的服裝槽位保持空白。請改用 NPC 造型。",
 "GarlicSaves and the backup service are both busy": "GarlicSaves 和備用服務都很忙",
-"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 無法完成這項工作，而 Save Garage 每次嘗試時，Save Garage 的備用服務都在處理其他存檔，所以什麼都沒有做。問題出在它們那邊：你的 PS5、網路和 Save Garage 都沒有問題。你的存檔安全地保存在這台電腦上。"
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 無法完成這項工作，而 Save Garage 每次嘗試時，Save Garage 的備用服務都在處理其他存檔，所以什麼都沒有做。問題出在它們那邊：你的 PS5、網路和 Save Garage 都沒有問題。你的存檔安全地保存在這台電腦上。",
+"Export progress": "匯出進度",
+"For map and checklist trackers": "用於地圖和清單追蹤工具",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "下載這個存檔已完成和未完成的內容：特技、收集品、活動、任務和完成度清單，每一項都標明是否完成，Save Garage 知道位置的還附有地圖上的位置。可用於線上地圖或清單追蹤工具。",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "只讀：你的存檔不會有任何改動，檔案中也沒有帳戶名稱或檔案路徑。尚未儲存的編輯不包含在內。",
+"Download JSON": "下載 JSON",
+"Download CSV": "下載 CSV",
+"Progress exported. Nothing in your save was changed.": "進度已匯出。你的存檔沒有任何改動。",
+"The progress couldn’t be exported from this save.": "無法從這個存檔匯出進度。"
 }

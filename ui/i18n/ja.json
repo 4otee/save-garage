@@ -9556,5 +9556,13 @@
 "Hide this message": "このメッセージを隠す",
 "This outfit uses pieces only NPCs can wear, so the game leaves a saved outfit slot empty. Use the NPC look instead.": "このコーデには NPC だけが着られるパーツが含まれているため、ゲームは保存したコーデスロットを空のままにします。代わりに NPC の外観を使ってください。",
 "GarlicSaves and the backup service are both busy": "GarlicSavesもバックアップサービスも混み合っています",
-"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesはこの処理を実行できませんでした。Save Garageのバックアップサービスも、Save Garageが試すたびにほかのセーブデータの処理で混み合っていたため、何も行われていません。これはそれらのサービス側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。"
+"GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesはこの処理を実行できませんでした。Save Garageのバックアップサービスも、Save Garageが試すたびにほかのセーブデータの処理で混み合っていたため、何も行われていません。これはそれらのサービス側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。",
+"Export progress": "進行状況をエクスポート",
+"For map and checklist trackers": "マップやチェックリストのトラッカー向け",
+"Download what this save has done and not done: stunts, collectibles, activities, missions and the completion checklist, each item marked done or not, with its place on the map where Save Garage knows it. Use it with an online map or checklist tracker.": "このセーブデータで済んでいるものと済んでいないものをダウンロードします。スタント、コレクタブル、アクティビティ、ミッション、達成率チェックリストの各項目が済み・未済で示され、Save Garageが位置を知っている項目にはマップ上の場所も付きます。オンラインのマップやチェックリストのトラッカーで使えます。",
+"Read only: nothing in your save is changed, and the file has no account names or file paths in it. Edits you haven’t saved yet aren’t in it.": "読み取り専用です。セーブデータは何も変更されず、ファイルにアカウント名やファイルパスは含まれません。まだ保存していない編集は含まれません。",
+"Download JSON": "JSONをダウンロード",
+"Download CSV": "CSVをダウンロード",
+"Progress exported. Nothing in your save was changed.": "進行状況をエクスポートしました。セーブデータは何も変更されていません。",
+"The progress couldn’t be exported from this save.": "このセーブデータから進行状況をエクスポートできませんでした。"
 }
