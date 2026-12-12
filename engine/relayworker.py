@@ -292,7 +292,8 @@ class RelayCrypto:
                '-m', str(self.STATUS_TIMEOUT), '--connect-timeout', str(self.STATUS_TIMEOUT),
                '-H', 'Accept: application/json'] + list(garlic.ANSWER_ARGS) + ['-o', '-', self.status_url()]
         try:
-            r = subprocess.run(cmd, capture_output=True, timeout=self.STATUS_TIMEOUT + 5, creationflags=NOWIN)
+            r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=self.STATUS_TIMEOUT + 5,
+                               creationflags=NOWIN)
         except (subprocess.SubprocessError, OSError):
             return 'unknown'
         code, _h, out = garlic.parse_response(r.stdout)

@@ -78,6 +78,8 @@ def stack_dump_later(seconds=START_DUMP):
 
 
 if __name__ == '__main__':
+    import stdfds                       # macstdio-160: a closed or dead stdin, stdout or stderr becomes os.devnull, so
+    stdfds.repair()                     # the tools started from here never inherit one (a new Python stops on it)
     _fix_stdio()
     if len(sys.argv) >= 3 and sys.argv[1] == '--mod':
         mod = sys.argv[2]

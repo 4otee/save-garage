@@ -45,6 +45,7 @@ from pathlib import Path
 from zlib import error as zlib_error
 
 import ed25519
+import stdfds
 
 if os.name == 'nt':
     import msvcrt
@@ -1192,6 +1193,7 @@ def restart_process(chosen=None):
     if parse_version(chosen):
         env[CHOSEN_ENV] = chosen
     cmd = restart_command()
+    stdfds.repair()                         # macstdio-160: a stdin, stdout or stderr gone meanwhile is os.devnull now
     if os.name == 'nt':
         subprocess.Popen(cmd, env=env)
         os._exit(0)
