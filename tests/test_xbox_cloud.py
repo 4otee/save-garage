@@ -436,7 +436,9 @@ class WayBackText(unittest.TestCase):
         tag = 'Experimental, tested by players, Windows only'
         note = ('Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and '
                 '1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the '
-                'send-back to Xbox; and other players who report that it works.')
+                'send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, '
+                'the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who '
+                'report that it works.')
         self.assertIn(tag, js)
         self.assertIn(tag, choice)
         self.assertIn(note, js)

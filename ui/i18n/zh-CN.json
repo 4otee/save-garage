@@ -4275,7 +4275,7 @@
 "The level will be set to {0}.": "等级将设为 {0}。",
 "Override the hold": "覆盖锁定",
 "Experimental, tested by players, Windows only": "实验性，已由玩家测试，仅限 Windows",
-"Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; and other players who report that it works.": "已由玩家在 Xbox 上测试：LotteWS 在 Xbox Series X 上测试；NeoK182 在 Windows x64 上测试，修改金钱和重新提供 1010 x Grotti Collab 都成功了；jays8043 通过发送回 Xbox，1010 x Grotti Collab 活动成功了；还有其他玩家反馈可以使用。",
+"Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who report that it works.": "已由玩家在 Xbox 上测试：LotteWS 在 Xbox Series X 上测试；NeoK182 在 Windows x64 上测试，修改金钱和重新提供 1010 x Grotti Collab 都成功了；jays8043 通过发送回 Xbox，1010 x Grotti Collab 活动成功了；ViolenTech 通过打开这台电脑上的存档，在未改装的 Xbox 上读取了大量编辑过的 PS5 存档（100% 剧情、身体改动、服装、Vicki 外观）；还有其他玩家反馈可以使用。",
 "No 3D model yet: it will still be fitted": "暂无 3D 模型：仍会装上",
 "Some parts picked have no 3D model yet, so the car is shown without them. They will still be fitted when you save.": "所选部分零件还没有 3D 模型，因此显示的车辆不含这些零件。保存时仍会装上。",
 "Untested: may not show in the game": "未经测试：可能不会在游戏中显示",
