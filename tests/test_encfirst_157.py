@@ -261,7 +261,8 @@ class Page(unittest.TestCase):
         self.assertIn("!prepReady(st) ? '' : sendSafeNotice()", view)
         self.assertIn("!prepReady(st) || !S.sendSafe) ? '' : `<div class=\"st3-steps\">", view)
         self.assertIn('const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe', UI)
-        self.assertIn("if (keyBlock(S.state) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }", UI)
+        # 1.60.0 (sendkeys-160): after a failed send, a keys card the engine waits out (keyGateable) doesn't stop Send again
+        self.assertIn("if ((keyBlock(S.state) && !again) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }", UI)
         self.assertIn("if (view === 'send' && prepAuto(st, job)) sendPrep();", UI)
         self.assertIn("'send-prep': 'send'}[job.kind]", UI)                     # a running prep shows on Send back
         self.assertIn("'send-prep': ['encrypting', 'preparing', 'send_ready']", UI)
