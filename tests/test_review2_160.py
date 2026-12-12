@@ -5,9 +5,14 @@
    by another path than this engine's (run_from_source.sh starts `.venv/bin/python engine/main.py`, relative), or when
    the system wouldn't say what its parent was: End it and try again (and every send-back's sweep) ended another copy's
    live send. Now a parent that is this program, or names main.py, or can't be read, is never taken for gone.
+2. Send it back unchanged (nostory-160) showed on Send back's "Nothing to send yet" whenever no edits were waiting, also
+   after a send-back in this run (readyToUpload false, every edited save still modified): one click ran job_restore,
+   which deletes every save's saved edits, without the Undo all edits question. Now only with no edits saved.
 
 Every process these tests end is one they started themselves, by its PID. Nothing goes to a network."""
+import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -22,6 +27,21 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'vendor'), str(HERE)]
 import sendtool  # noqa: E402
+import nodescript  # noqa: E402
+
+JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
+
+
+def body(start, end):
+    i = JS.index(start)
+    return JS[i:JS.index(end, i) + len(end)]
+
+
+def node(script):
+    r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
+    if r.returncode:
+        raise AssertionError(r.stderr[-2000:])
+    return json.loads(r.stdout.strip().splitlines()[-1])
 
 try:
     import psutil
@@ -126,6 +146,21 @@ class AnotherCopysSend(unittest.TestCase):
         self.assertEqual(sendtool.leftovers(owner, ports), [])          # its engine is alive: never touched
         self.assertEqual(sendtool.end([psutil.Process(tool_pid)], owner), [])
         self.assertTrue(psutil.pid_exists(tool_pid))
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+class SendUnchanged(unittest.TestCase):
+    def test_never_with_edits_saved(self):
+        fn = body('function sendUnchangedCard(st) {', '\n  }\n')
+        base = {'hasSession': True, 'localEdit': False, 'readyToUpload': False}
+        cases = [dict(base, slots=[{'file': 'a', 'modified': False}]),
+                 dict(base, slots=[{'file': 'a', 'modified': False}, {'file': 'b', 'modified': True}]),
+                 dict(base, slots=[])]
+        got = node('const running = () => false, ic = () => "";\n' + fn +
+                   '\nconsole.log(JSON.stringify(%s.map(st => sendUnchangedCard(st).includes("send-unchanged"))));' % json.dumps(cases))
+        self.assertEqual(got, [True, False, False])
+        click = body("if (a === 'send-unchanged')", 'return;\n    }')
+        self.assertIn('(S.state.slots || []).some(x => x.modified)', click)
 
 
 if __name__ == '__main__':
