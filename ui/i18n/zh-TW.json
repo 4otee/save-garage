@@ -9542,5 +9542,9 @@
 "Pick Save Garage’s python.exe: in the folder Save Garage is installed in, open app, then python.": "選擇 Save Garage 的 python.exe：在 Save Garage 的安裝資料夾中，依序開啟 app、python。",
 "To set the network to Private, open Settings, then Network & internet. Choose Wi-Fi or Ethernet, pick your network, and set Network profile type to Private.": "要把網路設為「私人」，請打開設定，然後進入「網路和網際網路」。選擇「Wi-Fi」或「乙太網路」，選擇你的網路，然後把「網路設定檔類型」設為「私人」。",
 "Running Save Garage as administrator isn’t needed. Only Allow Save Garage through Windows Firewall asks for administrator rights, and Windows asks you first.": "不需要以系統管理員身分執行 Save Garage。只有「允許 Save Garage 透過 Windows 防火牆」會請求系統管理員權限，而且 Windows 會先詢問你。",
-"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "在 Windows 上，把家用網路設為「私人」，然後在「配對」步驟中選擇「允許 Save Garage 透過 Windows 防火牆」。"
+"On Windows, set your home network to Private, and choose Allow Save Garage through Windows Firewall on the Pair step.": "在 Windows 上，把家用網路設為「私人」，然後在「配對」步驟中選擇「允許 Save Garage 透過 Windows 防火牆」。",
+"Waiting for GarlicSaves’ free queue to reopen (closed now); Save Garage’s backup service is busy too, trying both": "正在等待 GarlicSaves 的免費佇列重新開放（目前已關閉）；Save Garage 的備用服務也很忙，兩邊都在嘗試",
+"Waiting for GarlicSaves’ free queue to reopen (closed now, {0} waiting); Save Garage’s backup service is busy too, trying both": "正在等待 GarlicSaves 的免費佇列重新開放（目前已關閉，{0} 個在等待）；Save Garage 的備用服務也很忙，兩邊都在嘗試",
+"Waiting for GarlicSaves’ limit to pass; Save Garage’s backup service is busy too, trying both": "正在等待 GarlicSaves 的限制解除；Save Garage 的備用服務也很忙，兩邊都在嘗試",
+"waiting for GarlicSaves’ free queue": "正在等待 GarlicSaves 的免費佇列"
 }
