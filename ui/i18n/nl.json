@@ -9841,5 +9841,12 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "Dat is een code van de studio van hoge kwaliteit. Importeer hem bij een auto met 3D-modellen van hoge kwaliteit: 3D-modellen importeren, bovenaan, en zet daarna Modellen van hoge kwaliteit gebruiken aan.",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "Dat is geen presetcode. Presetcodes beginnen met SGP of SGT.",
 "not in this car’s lists": "niet in de lijsten van deze auto",
-"in lists this car can’t leave empty": "in lijsten die bij deze auto niet leeg kunnen blijven"
+"in lists this car can’t leave empty": "in lijsten die bij deze auto niet leeg kunnen blijven",
+"Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.": "Een ander programma gebruikt de verbinding die Save Garage voor de PS5 nodig heeft. Het kan een eerdere verzending van Save Garage zijn die nog loopt, een andere savetool of een tweede kopie van Save Garage. Er kan er maar één tegelijk met de PS5 praten.",
+"Still there? Restart this computer. That ends anything left from an earlier send.": "Nog steeds? Start deze computer opnieuw op. Dat stopt alles wat van een eerdere verzending is overgebleven.",
+"An earlier Save Garage send is still running": "Een eerdere verzending van Save Garage loopt nog",
+"A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Een verzending die Save Garage eerder startte, loopt nog op deze computer en houdt de verbinding met de PS5 bezet. Deze keer is er niets verstuurd.",
+"Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "Kies Stoppen en opnieuw proberen. Save Garage stopt alleen zijn eigen eerdere verzending, nooit een ander programma.",
+"End it and try again": "Stoppen en opnieuw proberen",
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage kon zijn eerdere verzending niet stoppen. Start deze computer opnieuw op en probeer het daarna opnieuw."
 }

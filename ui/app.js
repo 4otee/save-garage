@@ -699,6 +699,7 @@
   const PB_XBOX_ADMIN = ['If it keeps failing, close Save Garage and start it once with Run as administrator.',
     'Right-click Save Garage on the desktop or in the Start menu, then choose Run as administrator. In the Start menu it can be under More.'];
   const PB_UNTOUCHED = 'Nothing was sent, and no save was changed.';
+  const END_SEND_STUCK = 'Save Garage couldn’t end its earlier send. Restart this computer, then try again.';   // portleft-160
   const PB_STORY = 'Check that it is a story save: the Autosave or a save you made in the game.';
   const PB_SETTING = 'Save Garage couldn’t change this setting';
   const PB_RETRY = {pair: ['pair', 'Start pairing again'], download: ['download', 'Download again'], 'retry-decrypt': ['retry-decrypt', 'Try again'],
@@ -768,8 +769,12 @@
       steps: ['Turn on your PS5 and go to its home screen.', PB_NETWORK, ['Find my PS5 again.', 'Or type the PS5’s IP address. On the PS5: Settings, then Network, then Connection Status.']],
       fix: {act: 'discover', label: 'Find my PS5 again'}},
     no_console: {tone: 'warn', title: 'Choose your PS5 first', why: 'No PS5 is chosen yet, so there is nothing to talk to.', steps: ['Go to Connect and choose your PS5.'], fix: {go: {view: 'connect'}, label: 'Go to Connect'}},
-    port_in_use: {title: 'Another program is using the PS5 connection', why: 'Another save tool, or a second copy of Save Garage, is already open. Only one can talk to the PS5 at a time.',
-      steps: ['Close other save tools, and any other Save Garage window.', 'Try again.'], fix: {retry: true}},
+    // portleft-160 (Discord, Windows, 1.59.5): it may be an earlier send of Save Garage's own, still running. When the
+    // engine found that one (error.ownTool, checked to be its own send tool), the card is port_in_use_own (problemOf)
+    port_in_use: {title: 'Another program is using the PS5 connection', why: 'Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.',
+      steps: ['Close other save tools, and any other Save Garage window.', 'Still there? Restart this computer. That ends anything left from an earlier send.', 'Try again.'], fix: {retry: true}},
+    port_in_use_own: {title: 'An earlier Save Garage send is still running', why: 'A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.',
+      steps: ['Choose End it and try again. Save Garage ends only its own earlier send, never another program.'], fix: {act: 'end-send-tool', label: 'End it and try again'}},
     adapter_query_failed: {title: 'Windows couldn’t list your network', why: 'Save Garage couldn’t read this computer’s network list. This happens when some of its files are missing.',
       steps: ['Close Save Garage.', 'Unzip the whole Save Garage download into a new folder.', 'Start Save Garage from that folder.']},
     request_failed: {title: 'Save Garage stopped answering', why: 'This page lost touch with Save Garage on this computer.',
@@ -1277,6 +1282,11 @@
     }
     if (raw === 'save_bad_request' && e.part) p.why = badRequestMessage(e.part, e.field);
     if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os);
+    // portleft-160: the engine found its own send tool from an earlier send-back holding the port: end it, send again
+    if (raw === 'port_in_use' && Number.isInteger(e.ownTool?.pid) && e.ownTool.pid > 0) {
+      const own = PB.port_in_use_own;
+      Object.assign(p, {title: own.title, why: own.why, steps: [...own.steps], fix: {...own.fix, data: {pid: String(e.ownTool.pid)}}});
+    }
     if (raw === 'save_police_spec_conflict') p.why = gaPspecWhy(e.detail) || p.why;
     // item_limit: who has how many, what the edit adds and the most Save Garage writes (engine money.item_detail)
     const il = raw === 'save_item_limit' && itemLimitDetail(e.detail);
@@ -28642,6 +28652,18 @@
       const on = b.checked;
       api('/api/reachout/settings', {on}).then(v => { if (S.state) S.state.reachOut = v; })
         .catch(e => { b.checked = !on; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
+      return;
+    }
+    if (a === 'end-send-tool') {                // portleft-160: the port_in_use card: end Save Garage's own earlier send, send again
+      b.disabled = true;
+      (async () => {
+        let r = null;
+        try { r = await api('/api/send-tool/end', {pid: Number(b.dataset.pid)}); }
+        catch (e) { b.disabled = false; problemToast(e); return; }
+        if (r?.found && !r.ended) { b.disabled = false; toast(END_SEND_STUCK, 'error'); return; }
+        const to = sendTarget(S.state);
+        act('/api/upload', {...(to ? {to: to.id} : {}), ...(S.ipv4 ? {ipv4: true} : {}), ...(S.globalIpv6 ? {globalIpv6: true} : {}), ...(S.overwrite ? {overwrite: true} : {})});
+      })();
       return;
     }
     if (a === 'reach-out-pair' || a === 'reach-out-send') {    // a card's one click: reaching out on, then pair or send again

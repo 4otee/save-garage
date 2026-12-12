@@ -9841,5 +9841,12 @@
 "That is a code of the high-quality studio. Import it on a car with high-quality 3D models: Import 3D models, at the top, then turn on Use high-quality models.": "Das ist ein Code des hochwertigen Studios. Importiere ihn bei einem Auto mit hochwertigen 3D-Modellen: oben „3D-Modelle importieren“, dann „Hochwertige Modelle verwenden“ einschalten.",
 "That isn’t a preset code. Preset codes start with SGP or SGT.": "Das ist kein Vorlagen-Code. Vorlagen-Codes beginnen mit SGP oder SGT.",
 "not in this car’s lists": "nicht in den Listen dieses Autos",
-"in lists this car can’t leave empty": "in Listen, die bei diesem Auto nicht leer bleiben können"
+"in lists this car can’t leave empty": "in Listen, die bei diesem Auto nicht leer bleiben können",
+"Another program is using the connection Save Garage needs for the PS5. It may be an earlier Save Garage send that is still running, another save tool, or a second copy of Save Garage. Only one can talk to the PS5 at a time.": "Ein anderes Programm nutzt die Verbindung, die Save Garage für die PS5 braucht. Das kann ein früheres Senden von Save Garage sein, das noch läuft, ein anderes Spielstand-Tool oder eine zweite Kopie von Save Garage. Nur eines kann gleichzeitig mit der PS5 reden.",
+"Still there? Restart this computer. That ends anything left from an earlier send.": "Immer noch? Starte diesen Computer neu. Das beendet alles, was von einem früheren Senden übrig ist.",
+"An earlier Save Garage send is still running": "Ein früheres Senden von Save Garage läuft noch",
+"A send that Save Garage started earlier is still running on this computer and holds the PS5 connection. Nothing was sent this time.": "Ein Senden, das Save Garage früher gestartet hat, läuft auf diesem Computer noch und belegt die Verbindung zur PS5. Diesmal wurde nichts gesendet.",
+"Choose End it and try again. Save Garage ends only its own earlier send, never another program.": "Wähle „Beenden und erneut versuchen“. Save Garage beendet nur sein eigenes früheres Senden, nie ein anderes Programm.",
+"End it and try again": "Beenden und erneut versuchen",
+"Save Garage couldn’t end its earlier send. Restart this computer, then try again.": "Save Garage konnte sein früheres Senden nicht beenden. Starte diesen Computer neu und versuche es dann erneut."
 }
