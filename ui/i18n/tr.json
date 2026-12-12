@@ -9766,5 +9766,8 @@
 "HD models: Save Garage’s own high-detail car files, made from the game’s files and loaded from savegarage.dev for the car on screen. Nothing to download first. Off on phones and slow connections unless you switch it on. Cars brought in with Import 3D models still use those files.": "HD modeller: Save Garage’ın kendi yüksek ayrıntılı araç dosyaları; oyunun dosyalarından yapılır ve ekrandaki araç için savegarage.dev’den yüklenir. Önceden bir şey indirmeniz gerekmez. Siz açmadıkça telefonlarda ve yavaş bağlantılarda kapalıdır. 3B modelleri içe aktar ile getirilen araçlar o dosyaları kullanmaya devam eder.",
 "Confirmed on PS5 (community)": "PS5’te doğrulandı (topluluk)",
 "Load the edited slot from Load Game to see it": "Görmek için düzenlenen kaydı Oyun Yükle’den yükleyin",
-"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5’te doğrulandığı gibi bütün olarak yazılır: Niko’nun yüzü, gözlüğü, pantolonu ve ayakkabıları, Jason’ın kendi tişörtüyle."
+"Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.": "PS5’te doğrulandığı gibi bütün olarak yazılır: Niko’nun yüzü, gözlüğü, pantolonu ve ayakkabıları, Jason’ın kendi tişörtüyle.",
+"Trunk left as it is, the rest of the edit was saved:": "Bagaj olduğu gibi bırakıldı, düzenlemenin geri kalanı kaydedildi:",
+"A trunk slot or bag takes 1 to {0} of an item. Set the number again on the Trunks tab, then save.": "Bir bagaj yuvası veya çanta bir eşyadan 1 ile {0} arasında alır. Sayıyı Bagajlar sekmesinde yeniden ayarlayın, sonra kaydedin.",
+"The save has {0} here. Saving keeps it as it is; a number you set here goes from 1 to {1}.": "Kayıtta burada {0} var. Kaydetmek bunu olduğu gibi bırakır; burada ayarladığınız sayı 1 ile {1} arasındadır."
 }

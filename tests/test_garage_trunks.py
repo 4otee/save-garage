@@ -79,32 +79,37 @@ class TrunkRequestValidationTests(unittest.TestCase):
         self.assertEqual(req['trunks'][0]['size'], 0)
         self.assertEqual(req['trunks'][0]['slots'], [])
 
-    def test_invalid_qty_over_max_rejected(self):
-        with self.assertRaises(fl.FeatureError) as ctx:
-            self._parse([
-                {
-                    'guid': '0000000000001234',
-                    'size': 6,
-                    'slots': [{
-                        'slotIndex': 0,
-                        'item': '0f8b3aa4',
-                        'qty': 1,
-                        'contents': [{'item': 'faef2a6a', 'qty': 100}],
-                    }],
-                }
-            ])
-        self.assertEqual(ctx.exception.args[0], 'bad_request')
+    def test_qty_over_max_parses_for_the_apply_check(self):
+        # 1.60.0 (garagerefuse): a count the save itself holds may be over 99, so it parses; _apply_trunks writes it only
+        # when the car's trunk holds that row already (tests/test_garagerefuse_160.py)
+        req = self._parse([
+            {
+                'guid': '0000000000001234',
+                'size': 6,
+                'slots': [{
+                    'slotIndex': 0,
+                    'item': '0f8b3aa4',
+                    'qty': 1,
+                    'contents': [{'item': 'faef2a6a', 'qty': 100}],
+                }],
+            }
+        ])
+        row = req['trunks'][0]['slots'][0]['contents'][0]
+        self.assertEqual(row['qty'], 100)
+        self.assertTrue(garage._trunk_odd(row))
 
     def test_invalid_slot_qty_rejected(self):
-        with self.assertRaises(fl.FeatureError) as ctx:
-            self._parse([
-                {
-                    'guid': '0000000000001234',
-                    'size': 6,
-                    'slots': [{'slotIndex': 0, 'item': '8c703474', 'qty': 0, 'contents': []}],
-                }
-            ])
-        self.assertEqual(ctx.exception.args[0], 'bad_request')
+        for bad in ('1', 1.5, True, None, 2 ** 31):
+            with self.subTest(qty=bad):
+                with self.assertRaises(fl.FeatureError) as ctx:
+                    self._parse([
+                        {
+                            'guid': '0000000000001234',
+                            'size': 6,
+                            'slots': [{'slotIndex': 0, 'item': '8c703474', 'qty': bad, 'contents': []}],
+                        }
+                    ])
+                self.assertEqual(ctx.exception.args[0], 'bad_request')
 
     def test_invalid_size_rejected(self):
         with self.assertRaises(fl.FeatureError) as ctx:

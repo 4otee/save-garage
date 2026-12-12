@@ -42,7 +42,7 @@ class TrunkExperimental(unittest.TestCase):
 
     def test_bad_requests_stay_bad_without_experimental(self):
         with self.assertRaises(fl.FeatureError) as ctx:
-            garage._choice({'trunks': [{'guid': GUID, 'size': 6, 'slots': [{'slotIndex': 0, 'item': '12345678', 'qty': 0}]}]})
+            garage._choice({'trunks': [{'guid': GUID, 'size': 6, 'slots': [{'slotIndex': 0, 'item': '12345678', 'qty': 'x'}]}]})
         self.assertEqual(ctx.exception.args[0], 'bad_request')
 
     def test_page_turns_experimental_on_for_them(self):
