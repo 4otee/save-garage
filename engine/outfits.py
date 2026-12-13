@@ -375,6 +375,22 @@ def vest_ids():
     return _VEST_IDS
 
 
+# PHOTO LOCK (1.61.0, GitHub #401): the game's Photo Studio greys out most of its options while Lucia's Stripper or a
+# Nudist costume outfit is worn, as it does in a cutscene. Those are the bundled outfits under the game's labels
+# 'Stripper' (fb4c383c) and 'Nudist' (e4cdbfa1, Jason's and Lucia's two, and the Outfit editor's "Remove all clothing",
+# BARE). An outfit is known by its label, so the page says it on a ready-made outfit and on an outfit slot holding one
+# of those labels ('photoLocked'; outfiteditor.read's 'photoLockLabels'). For the page's notes only: nothing written to
+# a save reads it.
+PHOTO_LOCK_LABELS = ('e4cdbfa1', 'fb4c383c')
+
+
+def photo_locked(label):
+    """Whether an outfit label (int or hex) is one the game locks Photo Studio for (PHOTO LOCK)."""
+    if label is None:
+        return False
+    return ('%08x' % label if isinstance(label, int) else str(label).lower()) in PHOTO_LOCK_LABELS
+
+
 def record_text(slot, kits, label, flag):
     """A SavedOutfits record as the game writes it: kits [(garment, state)], all hashes as ints."""
     k = b','.join(b'{"$0x65121749":{"$data":"0x%08x"},"$0x3eaddcd7":{"$data":"0x%08x"}}' % (g, s) for g, s in kits)
@@ -660,7 +676,8 @@ def read(b):
     'tested' (confirmed on a PS5: every 'leonida' one, and the bundled ones outfitdata marks), 'notes' (what that
     testing showed, short English phrases, or []), 'trunkPieces' (1.53.0: the garments Saved Outfits takes off and a
     car trunk keeps, trunk_piece; the page's trunk tip), 'gameOutfit' (the game's own outfit id it was built from, for the
-    whole look in 3D; None for the others), 'vestPieces' (1.61.0: its Body Armor vest pieces, VEST TIP), 'leftOut' (1.57.0: the OWNED_ONLY pieces it is written without, since the
+    whole look in 3D; None for the others), 'vestPieces' (1.61.0: its Body Armor vest pieces, VEST TIP), 'photoLocked'
+    (1.61.0: the game locks Photo Studio while it is worn, PHOTO LOCK), 'leftOut' (1.57.0: the OWNED_ONLY pieces it is written without, since the
     character doesn't own them, PIECES ONLY AN OWNER CAN WEAR) and the garments it is written with, each with
     'catalog' (clothing the Wardrobe can add to this character), 'owned' (in its inventory; None when the inventory can't
     be read) and the name a hash search found ('n', for garments the catalogue doesn't name). Per character also the
@@ -673,7 +690,7 @@ def read(b):
     'pieces' (how many garments it holds), 'worn' (the slot its ActiveOutfitSlot names: never
     cleared or replaced, THE OUTFIT BEING WORN), 'has': the id of
     a bundled outfit that fills it, or None, 'listed': False for HIDDEN, which the game doesn't list, 'leftover', 'label'
-    (hex), 'labelName' (label_name: display only), 'flag', 'kits' [{'id', 'state'}]: what the record holds, so the page
+    (hex), 'labelName' (label_name: display only), 'photoLocked' (PHOTO LOCK), 'flag', 'kits' [{'id', 'state'}]: what the record holds, so the page
     can say which slot is which (1.51.0), 'trunkPieces'}], None when the
     section can't be read, for the Wardrobe's clear/replace controls), the inventory's Items and those left under money.item_cap; 'problem' when PlayerSavedOutfits can't be changed
     (outfits_layout), 'itemsProblem' when the inventory can't (then no garment can be added)."""
@@ -736,7 +753,8 @@ def read(b):
                                     {'group': o['group'], 'chapter': o.get('chapter')} if o.get('group') else {}),
                                  'state': _state(recs, o) if recs else None, 'at': None if at is None else '%08x' % at,
                                  'trunkPieces': trunk_pieces(o['kits']), 'leftOut': gone, 'garments': garments,
-                                 'vestPieces': [x['id'] for x in garments if vest_piece(x['id'])]})
+                                 'vestPieces': [x['id'] for x in garments if vest_piece(x['id'])],
+                                 'photoLocked': photo_locked(o['label'])})
         if recs:                                            # each outfit slot's occupancy, for the clear/replace controls
             has_by_slot = {}
             for o in c['outfits']:
@@ -750,6 +768,7 @@ def read(b):
                                          'unknown': slot in odd, 'pieces': len(kits),
                                          'label': None if label is None else '%08x' % label,
                                          'labelName': label_name(label) if label else None, 'flag': flag,
+                                         'photoLocked': photo_locked(label),
                                          'trunkPieces': trunk_pieces(kits), 'kits': [{'id': g, 'state': st} for g, st in kits]})
         chars.append(c)
     return {'feature': FEATURE, 'characters': chars, 'types': D.TYPES, 'slots': len(OUTFIT_SLOTS), 'limit': LIMIT, 'itemLimit': ITEM_LIMIT,

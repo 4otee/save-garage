@@ -10089,5 +10089,7 @@
 "Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows 會再次請求你的許可。然後 Save Garage 為私人和公用網路新增缺少的規則，僅限 Save Garage，且僅限來自你的家庭網路。",
 "Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage 尋找了為此程式在私人和公用網路上允許 TCP 連接埠 {0} 和 {1} 以及 UDP 連接埠 {2} 的輸入規則：",
 "Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "你的網路被設為公用，所以只有私人網路的規則無法讓 PS5 連進來。請依下方所示設為專用，或開啟「同時在公用網路上允許 Save Garage」。",
-"This outfit has a Body Armor vest. The game treats it as the armour you wear: it can take the vest off when the armour runs out, put a vest you buy in its place, and keep a worn vest on when you change into another outfit, at the car trunk too. If the vest goes, put this outfit on again at a wardrobe, or add the vest again here.": "這套服裝帶有護甲背心。遊戲把它當作你穿著的護甲：護甲耗盡時可能會脫下背心，用你買的背心取代它，換成另一套服裝時（在後車廂換裝也一樣）也可能讓你繼續穿著這件背心。如果背心不見了，請在衣櫃重新穿上這套服裝，或在這裡再次加入背心。"
+"This outfit has a Body Armor vest. The game treats it as the armour you wear: it can take the vest off when the armour runs out, put a vest you buy in its place, and keep a worn vest on when you change into another outfit, at the car trunk too. If the vest goes, put this outfit on again at a wardrobe, or add the vest again here.": "這套服裝帶有護甲背心。遊戲把它當作你穿著的護甲：護甲耗盡時可能會脫下背心，用你買的背心取代它，換成另一套服裝時（在後車廂換裝也一樣）也可能讓你繼續穿著這件背心。如果背心不見了，請在衣櫃重新穿上這套服裝，或在這裡再次加入背心。",
+"The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "穿著這套服裝時，遊戲會鎖定照相館。換一套服裝即可使用。",
+"costume cap": "服裝帽"
 }
