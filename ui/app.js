@@ -2554,6 +2554,9 @@
     const codeShown = !!main.querySelector('[data-signin-code]');
     const newView = view !== S.shownView;
     const had = main.contains(document.activeElement) && document.activeElement !== main ? focusKey(document.activeElement) : null;
+    // a text box with focus gets its caret (or selection) back on the new drawing (sendv4-161: the PS5's IP address field)
+    const caret = had && document.activeElement.matches?.('input:not([type]), input[type="text"], input[type="search"], textarea')
+      ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     S.mainKey = key; S.shownView = view;
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
     main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage})[view]();
@@ -2587,7 +2590,13 @@
     if (!newView) inner();                       // the panels that scroll on their own (the Wardrobe's clothes picker) stay where they were
     if (!kept) pickerBack();
     if (S.refocus) { main.querySelector('.round[aria-selected="true"]')?.focus({preventScroll: true}); S.refocus = false; }   // keyboard: stay on the section buttons
-    else if (had && !newView && !(kept && main.querySelector('.w3e')?.contains(document.activeElement))) { try { main.querySelector(had)?.focus({preventScroll: true}); } catch { /* not a selector */ } }
+    else if (had && !newView && !(kept && main.querySelector('.w3e')?.contains(document.activeElement))) {
+      try {
+        const back = main.querySelector(had);
+        back?.focus({preventScroll: true});
+        if (caret && back && back === document.activeElement && 'setSelectionRange' in back) back.setSelectionRange(...caret);
+      } catch { /* not a selector, or not a text box */ }
+    }
     const to = S.scrollTo && document.getElementById(S.scrollTo);   // a character card's Edit: their part of World
     if (to) { S.scrollTo = null; to.scrollIntoView({block: 'start', behavior: motionOK() ? 'smooth' : 'auto'}); }
     if (!codeShown && main.querySelector('[data-signin-code]')) main.querySelector('[data-signin-open]')?.focus();   // the code came: next, open GarlicSaves
@@ -3622,7 +3631,7 @@
         ${list && !list.length ? '<div data-fw-check></div>' : ''}
         <details class="other-save adv st3-fold" data-keep="ipFold" ${list && !list.length || S.keep.ipFold ? 'open' : ''}><summary>${ic('chevron-down')}Type the PS5’s IP address instead</summary>
           <div class="adv-body"><form data-form="ip" class="st3-ip"><label class="note" for="ip">Or type its IP address</label>
-            <input id="ip" class="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50">
+            <input id="ip" class="ip" inputmode="decimal" autocomplete="off" placeholder="192.168.1.50" value="${esc(S.ipTyped || '')}">
             <button class="btn" type="submit">Use this address</button></form>
             <p class="note">The PS5 shows its IP address here:</p>${st3Menu(['Settings', 'Network', 'Connection Status', 'View Connection Status'])}</div></details>
         ${returnFile ? '' : `<div class="st3-other"><p class="st3-other-h">No PS5 with you, or a save from somewhere else?</p><div class="row">${localButton()}</div>${localFold()}</div>`}
@@ -26971,6 +26980,7 @@
         ${reachSwitch(st, 'reach-send-help')}
         <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-ipv4-send aria-describedby="ipv4-help" ${S.ipv4 || st.console?.sendIpv4 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over IPv4, the way older versions did</label> ${riskTag('experimental')}
           <p class="help" id="ipv4-help">Try this if the PS5 shows a network error right after you pick Save Garage. Some PS5s ask to get the save over IPv6, which some home networks block.</p>
+          <p class="help ipv4-only-v4">Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.</p>
           ${st.console?.sendIpv4 ? '<p class="help">On for this PS5: Save Garage switched to IPv4 by itself when a send over IPv6 got no data connection. Turn it off to try IPv6 again.</p>' : ''}
           ${running() ? '<p class="help">To change this now, choose Cancel on the send first.</p>' : ''}</div>
         <div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-global-ipv6 aria-describedby="global-ipv6-help" ${S.globalIpv6 ? 'checked' : ''} ${running() ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Send over your main IPv6 address</label> ${riskTag('experimental')}
@@ -28230,6 +28240,14 @@
         <div>Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.</div>
         ${ipv6Ways()}
         <div>After the change, choose Cancel here, turn on Send over your main IPv6 address under If sending fails, and send again.</div>
+        <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
+    }
+    if (hint?.code === 'ipv4_no_ipv6') {
+      // 1.61.0 (sendv4-161): Send over IPv4 is on, the PS5 asked over IPv6 and this computer has no IPv6 address on that
+      // network, so it got the IPv4 answer, which PS5s like this turn down (NW-102265-6). Shown at once, before it does
+      return `<div class="callout ipv6 ipv4-no-ipv6" role="status"><strong>Send over IPv4 is on, but this PS5 asks for the save over IPv6.</strong>
+        <div>${esc(V6_IPV4_ON[1])}</div>
+        <div>Nothing is lost. Your edited save and the original stay on this computer, and you can send again from this page at any time.</div>
         <div class="row">${helpLink('send', 'nw', 'More help')}${guideLink('ipv6')}</div></div>`;
     }
     if (hint?.code === 'ipv6_data_unreached') {
@@ -31110,12 +31128,19 @@
   document.addEventListener('paste', e => { if (e.target.dataset?.half) gaPlatePaste(e); });
   document.addEventListener('compositionend', e => { if (e.target.dataset?.half) gaPlateInput(e.target, true, false); else if (e.target.dataset?.exact !== undefined && e.target.closest?.('.ga-plate')) gaPlateExactInput(e.target, true, false); });
 
+  // 1.61.0 (sendv4-161, anime037 on a Mac: "i typed [the IP] but it wont stay there, it will just disappear"): Connect is
+  // drawn new when the state poll changes what it shows, and the PS5's IP address field had no value of its own, so what
+  // was typed went with each drawing. It is kept here as it is typed (S.ipTyped) and drawn back in, and renderMain puts
+  // the caret back where it was; it is checked only when sent (submit below), never while it is typed
+  document.addEventListener('input', e => { if (e.target.id === 'ip' && e.target.closest?.('[data-form="ip"]')) S.ipTyped = e.target.value; });
+
   document.addEventListener('submit', e => {
     const f = e.target;
     if (f.dataset.eqForm !== undefined || f.dataset.icForm !== undefined) { e.preventDefault(); return; }   // the item-hash and item-code forms: Enter clicks their button (no inline handler: the page's CSP)
     if (f.dataset.form !== 'ip') return;
     e.preventDefault();
-    const host = $('#ip').value.trim();
+    S.ipTyped = $('#ip').value;
+    const host = S.ipTyped.trim();
     if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) { S.localError = {code: 'console_not_found', detail: '', at: Date.now()}; renderJob(); return; }
     act('/api/console', {host}, st => { S.manualView = null; onState(st); autoPackReturn(st); });
   });

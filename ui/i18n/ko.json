@@ -10044,5 +10044,7 @@
 "From {0} on, Save Garage needs no administrator rights for this.": "{0}부터는 Save Garage에 이 작업을 위한 관리자 권한이 필요 없습니다.",
 "Save Garage’s backup service couldn’t be reached": "Save Garage 백업 서비스에 연결할 수 없었어요",
 "GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves가 이 작업을 하지 못했고, Save Garage 백업 서비스 앞의 웹 서버도 Save Garage가 시도할 때마다 서버 오류로 응답해서 아무것도 처리되지 않았어요. 서버 쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요.",
-"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garage 백업 서비스에 연결할 수 없었어요. 그 앞의 웹 서버가 계속 서버 오류로 응답했어요. 그쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮으며 세이브는 이 컴퓨터에 안전하게 있어요. 몇 분 기다린 뒤 다시 시도하세요."
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garage 백업 서비스에 연결할 수 없었어요. 그 앞의 웹 서버가 계속 서버 오류로 응답했어요. 그쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮으며 세이브는 이 컴퓨터에 안전하게 있어요. 몇 분 기다린 뒤 다시 시도하세요.",
+"Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.": "IPv4로 요청하는 PS5에만 해당돼요. PS5가 IPv6로 요청하면 Save Garage는 이 스위치를 무시해요.",
+"Send over IPv4 is on, but this PS5 asks for the save over IPv6.": "IPv4로 보내기가 켜져 있지만, 이 PS5는 IPv6로 세이브를 요청해요."
 }

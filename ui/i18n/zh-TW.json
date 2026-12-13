@@ -10044,5 +10044,7 @@
 "From {0} on, Save Garage needs no administrator rights for this.": "從 {0} 起，Save Garage 不再需要管理者權限來做這件事。",
 "Save Garage’s backup service couldn’t be reached": "無法連線到 Save Garage 的備用服務",
 "GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 無法完成這項工作，而 Save Garage 每次嘗試時，Save Garage 備用服務前面的網頁伺服器都回傳了伺服器錯誤，所以什麼都沒有做。問題出在伺服器那邊：你的 PS5、網路和 Save Garage 都沒有問題。你的存檔安全地保存在這台電腦上。",
-"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "無法連線到 Save Garage 的備用服務：它前面的網頁伺服器一直回傳伺服器錯誤。問題出在它那邊：你的 PS5、網路和 Save Garage 都沒有問題，你的存檔安全地保存在這台電腦上。請等幾分鐘，然後再試一次。"
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "無法連線到 Save Garage 的備用服務：它前面的網頁伺服器一直回傳伺服器錯誤。問題出在它那邊：你的 PS5、網路和 Save Garage 都沒有問題，你的存檔安全地保存在這台電腦上。請等幾分鐘，然後再試一次。",
+"Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.": "僅適用於透過 IPv4 要求的 PS5。如果你的 PS5 透過 IPv6 要求，Save Garage 會忽略此開關。",
+"Send over IPv4 is on, but this PS5 asks for the save over IPv6.": "「透過 IPv4 傳送」已開啟，但這臺 PS5 要透過 IPv6 接收存檔。"
 }
