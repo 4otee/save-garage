@@ -93,7 +93,10 @@ class AutosaveEdits(unittest.TestCase):
         self.assertIn("${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}", view)
         self.assertLess(view.index("autosaveWarn('send')"), view.index('<ol class="how">', view.index("autosaveWarn('send')")))
         pending = JS[JS.index('function renderPending()'):JS.index('const barHeight')]
-        self.assertIn("s.file === AUTOSAVE && !st.localEdit && !big ? autosaveWarn('save') : ''", pending)
+        # 1.61.0 (qolsaves-161): the warning still shows at save time unless a local edit or a too-big note is shown; a
+        # one-time tip comes first at the very first edit
+        self.assertIn("const auto = st.localEdit || big ? '' : isDirty && isAuto(s) && autoHintOn() ? autoHint(st)", pending)
+        self.assertIn(": s.file === AUTOSAVE ? autosaveWarn('save') : '';", pending)
         self.assertIn('+ auto +', pending)
 
     def test_look_repair_tested(self):
