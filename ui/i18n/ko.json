@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "지금, 보내기 직전에 하세요. 백업은 확인을 마쳤고 이 컴퓨터에 보관돼 있어요.",
 "Tick “I understand” in the box above first.": "먼저 위 상자에서 ‘이해했어요’를 체크하세요.",
 "Not decrypted yet": "아직 복호화 안 됨",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "이 다운로드는 아직 복호화되지 않았어요. 원본 세이브는 이 컴퓨터의 폴더에 안전하게 있어요. 편집하려면 연결 단계에서 이 다운로드를 받은 PS5를 찾은 다음, 이 목록에서 다운로드를 여세요.",
 "The folder is open in a new window.": "새 창에서 폴더를 열었어요.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "모든 다운로드는 어느 PS5에서 받았든 다시 시작한 뒤에도 이 폴더에 보관돼요:",
 "Your downloads are safe on this computer.": "다운로드는 이 컴퓨터에 안전하게 있어요.",
@@ -10162,5 +10161,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "이 외형에는 필요 없어요. 피부가 게임에서 작동하는 세이브에서 왔어요.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "이 외형에는 필요 없어요. 다른 캐릭터의 피부 톤, 팔, 다리를 가져오지 않아서 Lucia는 자신의 것을 유지해요.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "이 외형에는 필요 없어요. 다른 캐릭터의 피부 톤, 팔, 다리를 가져오지 않아서 Jason은 자신의 것을 유지해요.",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5가 Save Garage를 찾아서 어디로 연결할지 물었지만, 연결이 이 컴퓨터에 끝내 도착하지 않았어요. 보통 이 컴퓨터의 방화벽이나 기기끼리 분리하는 네트워크(게스트 Wi-Fi, VPN)가 막아요."
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5가 Save Garage를 찾아서 어디로 연결할지 물었지만, 연결이 이 컴퓨터에 끝내 도착하지 않았어요. 보통 이 컴퓨터의 방화벽이나 기기끼리 분리하는 네트워크(게스트 Wi-Fi, VPN)가 막아요.",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "이 다운로드는 아직 복호화되지 않았어요. 원본 세이브는 이 컴퓨터의 폴더에 안전하게 있어요. PS5 없이 여기서 복호화를 다시 시도하세요.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "이 세이브들은 아직 복호화되지 않았어요. 하나를 고르면 PS5 없이 여기서 복호화해요.",
+"Your save is decrypted": "세이브가 복호화되었어요",
+"Choose it in the list to edit it.": "편집하려면 목록에서 고르세요.",
+"Retry decrypting": "복호화 다시 시도"
 }

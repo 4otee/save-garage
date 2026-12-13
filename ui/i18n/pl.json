@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "Zrób to teraz, tuż przed wysłaniem. Kopia zapasowa jest sprawdzona i zapisana na tym komputerze.",
 "Tick “I understand” in the box above first.": "Najpierw zaznacz „Rozumiem” w ramce powyżej.",
 "Not decrypted yet": "Jeszcze nieodszyfrowane",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "To pobranie nie jest jeszcze odszyfrowane. Jego oryginalny zapis jest bezpieczny w swoim folderze na tym komputerze. Aby go edytować, znajdź w kroku Połącz konsolę PS5, z której pochodzi, a potem otwórz pobranie z tej listy.",
 "The folder is open in a new window.": "Folder jest otwarty w nowym oknie.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "Każde pobranie jest przechowywane w tym folderze, z każdej PS5, także po ponownym uruchomieniu:",
 "Your downloads are safe on this computer.": "Twoje pobrania są bezpieczne na tym komputerze.",
@@ -10162,5 +10161,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "Niepotrzebne przy tym wyglądzie: jego skóra pochodzi z zapisu, który działa w grze.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "Niepotrzebne przy tym wyglądzie: nie wnosi odcienia skóry, rąk ani nóg innej postaci, więc Lucia zachowuje własne.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "Niepotrzebne przy tym wyglądzie: nie wnosi odcienia skóry, rąk ani nóg innej postaci, więc Jason zachowuje własne.",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 znalazła Save Garage i zapytała, gdzie się połączyć, ale jej połączenie nigdy nie dotarło do tego komputera. Zwykle blokuje je zapora tego komputera albo sieć, która oddziela urządzenia od siebie (Wi-Fi dla gości, VPN)."
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 znalazła Save Garage i zapytała, gdzie się połączyć, ale jej połączenie nigdy nie dotarło do tego komputera. Zwykle blokuje je zapora tego komputera albo sieć, która oddziela urządzenia od siebie (Wi-Fi dla gości, VPN).",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "To pobranie nie jest jeszcze odszyfrowane. Jego oryginalny zapis jest bezpieczny w swoim folderze na tym komputerze. Spróbuj odszyfrować go ponownie tutaj, bez konsoli PS5.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "Te zapisy nie są jeszcze odszyfrowane. Wybierz jeden, aby odszyfrować go tutaj, bez konsoli PS5.",
+"Your save is decrypted": "Twój zapis jest odszyfrowany",
+"Choose it in the list to edit it.": "Wybierz go z listy, aby go edytować.",
+"Retry decrypting": "Ponów odszyfrowanie"
 }

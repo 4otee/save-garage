@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "Doe het nu, vlak voor het versturen. Je back-up is gecontroleerd en staat op deze computer.",
 "Tick “I understand” in the box above first.": "Vink eerst ‘Ik begrijp het’ aan in het vak hierboven.",
 "Not decrypted yet": "Nog niet ontsleuteld",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "Deze download is nog niet ontsleuteld. De originele savegame staat veilig in de map ervan op deze computer. Om hem te bewerken, zoek je bij de stap Verbinden de PS5 waar hij vandaan komt en open je daarna de download uit deze lijst.",
 "The folder is open in a new window.": "De map is geopend in een nieuw venster.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "Elke download wordt in deze map bewaard, van elke PS5, ook na een herstart:",
 "Your downloads are safe on this computer.": "Je downloads zijn veilig op deze computer.",
@@ -10162,5 +10161,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "Niet nodig bij deze look: de huid komt uit een save die in de game werkt.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "Niet nodig bij deze look: die brengt geen huidskleur, armen of benen van een ander personage mee, dus Lucia houdt haar eigen.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "Niet nodig bij deze look: die brengt geen huidskleur, armen of benen van een ander personage mee, dus Jason houdt zijn eigen.",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "De PS5 heeft Save Garage gevonden en gevraagd waarmee hij moet verbinden, maar zijn verbinding is nooit op deze computer aangekomen. Meestal blokkeert de firewall van deze computer die, of een netwerk dat apparaten van elkaar scheidt (gastwifi, een vpn)."
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "De PS5 heeft Save Garage gevonden en gevraagd waarmee hij moet verbinden, maar zijn verbinding is nooit op deze computer aangekomen. Meestal blokkeert de firewall van deze computer die, of een netwerk dat apparaten van elkaar scheidt (gastwifi, een vpn).",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "Deze download is nog niet ontsleuteld. De originele savegame staat veilig in de map ervan op deze computer. Probeer hem hier opnieuw te ontsleutelen, zonder je PS5.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "Deze savegames zijn nog niet ontsleuteld. Kies er een om hem hier te ontsleutelen, zonder je PS5.",
+"Your save is decrypted": "Je savegame is ontsleuteld",
+"Choose it in the list to edit it.": "Kies hem in de lijst om hem te bewerken.",
+"Retry decrypting": "Opnieuw ontsleutelen"
 }

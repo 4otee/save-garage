@@ -221,11 +221,12 @@ class EveryList(unittest.TestCase):
         self.assertIn('saved(x.savedAt, newest)', view)
 
     def test_a_downloads_saves(self):
-        h = block("    if (a === 'choose-backup') {", "    if (a === 'backup-slot')")
-        self.assertIn('({slots, notes, savedAt})', h)
+        self.assertIn('backupSaves(box, id);', block("    if (a === 'choose-backup') {", "    if (a === 'backup-slot')"))
+        h = block('  function backupSaves(box, id) {', '  function retryBackup(b) {')     # retrydec-161: its own function
+        self.assertIn('({slots, notes, savedAt, waiting})', h)
         self.assertIn("${name === 'memory.dat' ? `<span class=\"slot-tag is-auto\">${AUTO_TAG}</span>` : slotLabel(name)}${slotIdTag(name)}", h)
         self.assertIn('saved(times[name], newest)', h)
-        self.assertIn('newestOf(names.map(name => ({savedAt: times[name]})))', h)
+        self.assertIn('newestOf([...names.map(name => ({savedAt: times[name]})), ...later.map(name => ({savedAt: left[name]}))])', h)
 
     def test_saves_edited_on_this_computer(self):
         h = block('  function recentList(st, history, files) {', '  // permanently delete a download')

@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "Bunu şimdi, göndermeden hemen önce yapın. Yedeğiniz denetlendi ve bu bilgisayarda saklanıyor.",
 "Tick “I understand” in the box above first.": "Önce yukarıdaki kutuda “Anladım” seçeneğini işaretleyin.",
 "Not decrypted yet": "Şifresi henüz çözülmedi",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "Bu indirmenin şifresi henüz çözülmedi. Orijinal kaydı bu bilgisayarda kendi klasöründe güvende. Düzenlemek için Bağlan adımında geldiği PS5’i bulun, sonra indirmeyi bu listeden açın.",
 "The folder is open in a new window.": "Klasör yeni bir pencerede açık.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "Her PS5’ten gelen her indirme, yeniden başlatmadan sonra da bu klasörde saklanır:",
 "Your downloads are safe on this computer.": "İndirmeleriniz bu bilgisayarda güvende.",
@@ -10162,5 +10161,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "Bu görünüm için gerekmez: teni, oyunda çalışan bir kayıttan gelir.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "Bu görünüm için gerekmez: başka bir karakterin ten rengini, kollarını veya bacaklarını getirmez, bu yüzden Lucia kendininkileri korur.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "Bu görünüm için gerekmez: başka bir karakterin ten rengini, kollarını veya bacaklarını getirmez, bu yüzden Jason kendininkileri korur.",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 Save Garage’ı buldu ve nereye bağlanacağını sordu, ancak bağlantısı bu bilgisayara hiç ulaşmadı. Bunu genellikle bu bilgisayarın güvenlik duvarı veya cihazları birbirinden ayıran bir ağ (misafir Wi-Fi, VPN) engeller."
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 Save Garage’ı buldu ve nereye bağlanacağını sordu, ancak bağlantısı bu bilgisayara hiç ulaşmadı. Bunu genellikle bu bilgisayarın güvenlik duvarı veya cihazları birbirinden ayıran bir ağ (misafir Wi-Fi, VPN) engeller.",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "Bu indirmenin şifresi henüz çözülmedi. Orijinal kaydı bu bilgisayarda kendi klasöründe güvende. Şifresini burada, PS5’iniz olmadan yeniden çözmeyi deneyin.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "Bu kayıtların şifresi henüz çözülmedi. Şifresini burada, PS5’iniz olmadan çözmek için birini seçin.",
+"Your save is decrypted": "Kaydınızın şifresi çözüldü",
+"Choose it in the list to edit it.": "Düzenlemek için listeden seçin.",
+"Retry decrypting": "Şifre çözmeyi yeniden dene"
 }

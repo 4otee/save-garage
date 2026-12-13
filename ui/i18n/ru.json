@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "Сделай это сейчас, прямо перед отправкой. Резервная копия проверена и хранится на этом компьютере.",
 "Tick “I understand” in the box above first.": "Сначала отметь «Понятно» в рамке выше.",
 "Not decrypted yet": "Ещё не расшифровано",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "Эта загрузка ещё не расшифрована. Её оригинальное сохранение в безопасности в своей папке на этом компьютере. Чтобы отредактировать его, найди на шаге «Подключить» PS5, с которой оно пришло, а затем открой загрузку из этого списка.",
 "The folder is open in a new window.": "Папка открыта в новом окне.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "Каждая загрузка хранится в этой папке, с любой PS5, в том числе после перезапуска:",
 "Your downloads are safe on this computer.": "Твои загрузки в безопасности на этом компьютере.",
@@ -10162,5 +10161,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "Для этой внешности не нужно: её кожа взята из сохранения, которое работает в игре.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "Для этой внешности не нужно: она не приносит тон кожи, руки или ноги другого персонажа, так что у Lucia остаются свои.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "Для этой внешности не нужно: она не приносит тон кожи, руки или ноги другого персонажа, так что у Jason остаются свои.",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 нашла Save Garage и спросила, куда подключаться, но её подключение так и не дошло до этого компьютера. Обычно его блокирует брандмауэр этого компьютера или сеть, которая изолирует устройства друг от друга (гостевой Wi-Fi, VPN)."
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 нашла Save Garage и спросила, куда подключаться, но её подключение так и не дошло до этого компьютера. Обычно его блокирует брандмауэр этого компьютера или сеть, которая изолирует устройства друг от друга (гостевой Wi-Fi, VPN).",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "Эта загрузка ещё не расшифрована. Её оригинальное сохранение в безопасности в своей папке на этом компьютере. Попробуй расшифровать её снова здесь, без PS5.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "Эти сохранения ещё не расшифрованы. Выбери одно, чтобы расшифровать его здесь, без PS5.",
+"Your save is decrypted": "Твоё сохранение расшифровано",
+"Choose it in the list to edit it.": "Выбери его в списке, чтобы изменить.",
+"Retry decrypting": "Повторить расшифровку"
 }

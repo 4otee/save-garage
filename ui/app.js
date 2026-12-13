@@ -215,6 +215,7 @@
     // 1.60.0 (sendkeys-160): a send-back waiting, before its PS5 step, until GarlicSaves can give the keys at once
     key_gate: 'Waiting for GarlicSaves before we start the PS5 step',
     choose_account: 'Choose the PS5 account', downloading: 'Downloading your save', decrypting: 'Decrypting your save', ready: 'Your save is ready to edit',
+    decrypted: 'Your save is decrypted',
     patching: 'Applying your edits', encrypting: 'Encrypting the edited save', importing: 'Getting the save ready to send',
     repacking: 'Re-packing the save for PS Plus cloud',
     local_saved: 'Edits saved on this computer', recover_check: 'Checking your file and this download’s backup',
@@ -749,7 +750,7 @@
   const END_SEND_STUCK = 'Save Garage couldn’t end its earlier send. Restart this computer, then try again.';   // portleft-160
   const PB_STORY = 'Check that it is a story save: the Autosave or a save you made in the game.';
   const PB_SETTING = 'Save Garage couldn’t change this setting';
-  const PB_RETRY = {pair: ['pair', 'Start pairing again'], download: ['download', 'Download again'], 'retry-decrypt': ['retry-decrypt', 'Try again'],
+  const PB_RETRY = {pair: ['pair', 'Start pairing again'], download: ['download', 'Download again'], 'retry-decrypt': ['retry-decrypt', 'Try again'], redecrypt: ['retry-decrypt', 'Try again'],
     upload: ['upload', 'Send again'], connect: ['discover', 'Find my PS5 again'], signin: ['signin', 'Sign in again'], repack: ['cloud-check', 'Check my saves again']};
   const PB_HOME = 'Go to the PS5 home screen.';
   const PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];
@@ -1917,7 +1918,8 @@
     // shows in the check's own job box (1.52.0: it went to the Edit step, where nothing showed it)
     // 1.57.0 (pendslot-157): one save's edits undone from the Edit step's bar (state.job.slotFiles) stay on the Edit step
     if (job.status === 'running' && job.kind === 'restore' && Array.isArray(job.slotFiles) && S.manualView !== 'send') return 'edit';
-    if (job.status === 'running') return {pair: 'pair', download: 'download', patch: 'edit', restore: 'send', upload: 'send', repack: 'send', 'send-prep': 'send'}[job.kind] || 'edit';
+    // retrydec-161: a download decrypted from Open a save on this computer runs where that list is, on the step shown
+    if (job.status === 'running' && job.kind !== 'redecrypt') return {pair: 'pair', download: 'download', patch: 'edit', restore: 'send', upload: 'send', repack: 'send', 'send-prep': 'send'}[job.kind] || 'edit';
     const ok = id => available(id, st), mv = SIDE.includes(S.manualView) ? S.sideFrom : S.manualView;   // under Credits or Help: the step it was opened from
     if (mv && ok(mv)) return mv;
     if (!st.console) return 'connect';
@@ -2108,6 +2110,9 @@
       S.manualView = 'send'; S.mainKey = '';
       api('/api/state?verifyBackup=1').then(st => { if (S.manualView === 'send') onState(st); }).catch(() => {});
       passed('Ready to send to your PS5', 'Your edited save is packed and ready to send back');
+    } else if (job.kind === 'redecrypt') {       // retrydec-161: a download decrypted from the list: its saves, to choose from
+      passed('Save decrypted', 'Choose it in the list to edit it.');
+      backupsAgain(job.target?.backup);
     } else if (job.kind === 'patch') { if (!autoSkipped(job)) passed('Edits saved', 'Ready to send back to your PS5'); }   // else its card in the bar says (1.57.0)
     else if (job.kind === 'upload') passed('Save delivered', 'Load it in GTA VI to check your changes');
     else if (msg) toast(msg);
@@ -2803,6 +2808,9 @@
       if (!box.isConnected) return;
       box.innerHTML = recentList(st, history, library.files || []);
       box.dataset.filled = '1';
+      const job = S.state?.job, at = job?.kind === 'redecrypt' && ['running', 'error'].includes(job.status) ? job.target?.backup : null;
+      const mine = at && [...box.querySelectorAll('[data-backup-slots]')].find(el => el.dataset.backupSlots === at);
+      if (mine) backupSaves(mine, at);
     } catch (e) {
       if (box.isConnected) box.innerHTML = problemCard(e, {level: 3});
     } finally { delete box.dataset.busy; }
@@ -2868,6 +2876,57 @@
       rest.length ? more('dlEarlier', 'Earlier downloads', rest.map((id, i) => download(id, i + 1)), false) : '',
       recs.length ? more('dlRecovered', 'Recovered copies', recs.map(recovered), false) : '',
       files.length ? more('dlEdited', 'Saves edited on this computer', files.map(edited), !downloads.length) : ''].join('');
+  }
+
+  // a download's saves, opened as files before a PS5 is chosen (or another PS5's): the decrypted ones to choose from,
+  // and (retrydec-161, GitHub #411) Retry decrypting for one not decrypted yet. Until then the note sent the player to
+  // the Connect step for the PS5, then the Download step's Retry decrypting, while GarlicSaves' free queue was paused
+  // and many downloads ended undecrypted. Now it is the Download step's retry (POST /api/retry-decrypt with backup), run
+  // here with no PS5, its progress, waits and cards in the job box under it (the redecrypt job, state.job.target):
+  // the save the page opens first, or one of those still waiting (waiting) when some are decrypted already.
+  function backupSaves(box, id) {
+    box.innerHTML = '<p class="loading" role="status">Reading the saves on this computer…</p>';
+    return api('/api/offline-backups?' + new URLSearchParams({backup: id})).then(({slots, notes, savedAt, waiting}) => {
+      if (!box.isConnected) return;
+      const autoLast = list => [...list.filter(n => n !== 'memory.dat'), ...list.filter(n => n === 'memory.dat')];   // 1.61.0: the Autosave last
+      const names = autoLast(Object.keys(slots || {})), times = savedAt || {}, left = waiting || {}, later = autoLast(Object.keys(left));
+      const newest = newestOf([...names.map(name => ({savedAt: times[name]})), ...later.map(name => ({savedAt: left[name]}))]);
+      const off = running() ? 'disabled' : '';
+      const label = name => `<span class="k">${name === 'memory.dat' ? `<span class="slot-tag is-auto">${AUTO_TAG}</span>` : slotLabel(name)}${slotIdTag(name)}</span>`;
+      const jobHere = `<div class="fp-slots" data-job="redecrypt" data-job-for="${esc(id)}"></div>`;
+      const waitingHtml = later.length ? `<p class="note">These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.</p><div class="saves wrap">${later.map(name => `
+            <button class="save" type="button" data-act="retry-decrypt" data-id="${esc(id)}" data-name="${esc(name)}" ${off}>${label(name)}
+              <span class="t"><span class="dl-tag raw">Not decrypted yet</span></span>${saved(left[name], newest)}</button>`).join('')}</div>` : '';
+      box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
+            <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}">${label(name)}
+              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>${waitingHtml}${jobHere}`
+          : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.</p>
+            <div class="row"><button class="btn small primary" type="button" data-act="retry-decrypt" data-id="${esc(id)}" ${off}>${ic('refresh')}Retry decrypting</button>${folderButton(id)}</div>${jobHere}`;
+      renderJob();
+    }).catch(e => { if (box.isConnected) box.innerHTML = problemCard(e, {level: 3}); });
+  }
+  // the Retry decrypting of a download in that list: the download (data-id, or the job box the button is in, for a
+  // problem card's Try again) and the save asked for (data-name; Try again asks for the same one again)
+  function retryBackup(b) {
+    if (running()) return;
+    const forBox = b.closest('[data-job-for]')?.dataset.jobFor, job = S.state?.job;
+    const id = b.dataset.id || forBox;
+    if (!id) return;
+    const name = b.dataset.name || (forBox && job?.kind === 'redecrypt' && job.target?.backup === forBox ? job.target.save : null);
+    pickSay(null);
+    api('/api/retry-decrypt', {backup: id, ...(name ? {name} : {})}).then(() => api('/api/state')).then(onState)
+      .catch(e => problemNear(b, {code: e.code || 'internal', detail: e.detail || ''}));
+  }
+
+  // once a download is decrypted there: the lists read again (its "Not decrypted yet" goes), its saves shown under it
+  function backupsAgain(id) {
+    for (const box of $$('[data-local-recent]')) {
+      delete box.dataset.filled;
+      showRecent(box).then(() => {
+        const el = id && [...box.querySelectorAll('[data-backup-slots]')].find(x => x.dataset.backupSlots === id);
+        if (el) backupSaves(el, id);
+      });
+    }
   }
 
   // permanently delete a download, recovered copy or saved local edit from this computer
@@ -29017,7 +29076,7 @@
   }
   const oeFixButton = e => oeErrFix(e).replace(/^<div class="row">|<\/div>$/g, '');
   // how long a running job usually takes, in plain words, in its job box (1.53.0, st3)
-  const JOB_TIME = {pair: 'Pairing waits up to 5 minutes for you.', download: 'Usually a few minutes. Keep this page open.',
+  const JOB_TIME = {pair: 'Pairing waits up to 5 minutes for you.', download: 'Usually a few minutes. Keep this page open.', redecrypt: 'Usually a few minutes. Keep this page open.',
     upload: 'Usually a few minutes. Keep this page open until it says Done.', 'send-prep': 'Usually a few minutes. Keep this page open.'};
   // 1.56.0 (kingdesta: the press did nothing on a PS5 just reset; swetoon: a beep, then the PS5's own wait ran out): when the
   // power step hasn't moved on for a while (state.job.stageElapsed), what to check, before the PS5 gives up by itself
@@ -29035,9 +29094,13 @@
     const job = st.job || {};
     for (const box of $$('[data-job]')) {
       const kinds = box.dataset.job.split(' ');
-      const err = S.localError;
+      // retrydec-161: a download's own box (data-job-for) shows its redecrypt job only, and no error of another step
+      const forOther = box.dataset.jobFor != null && job.target?.backup !== box.dataset.jobFor;
+      const err = box.dataset.jobFor != null ? null : S.localError;
       let html = '';
-      if (err) {
+      if (forOther) {
+        html = '';
+      } else if (err) {
         html = jobProblem(err, kinds[0], 'local|' + (err.at || ''));
       } else if (kinds.includes(job.kind) && job.status !== 'idle') {
         const stage = STAGE[job.stage] || job.stage || '';
@@ -29108,7 +29171,8 @@
     'send-prep': ['encrypting', 'preparing', 'send_ready'],
     recover: ['recover_check', 'ready_to_upload'],
     repack: ['repacking', 'ready_to_upload'],
-    'enc-open': ['enc_decrypting', 'enc_checking', 'enc_opened'], 'enc-export': ['enc_preparing', 'encrypting', 'enc_checking', 'enc_exported']};
+    'enc-open': ['enc_decrypting', 'enc_checking', 'enc_opened'], 'enc-export': ['enc_preparing', 'encrypting', 'enc_checking', 'enc_exported'],
+    redecrypt: ['decrypting', 'decrypted']};
   // waiting_receipts: the PS5 closed its side before the last files were confirmed, still part of sending (PR #32)
   const STAGE_AT = {key_retry: 'connecting', key_rate_wait: 'connecting', key_queue_wait: 'connecting', pair_key_retry: 'pair_waiting_console', choose_account: 'reading_list', resigning: 'preparing', resign_check: 'preparing',
     key_gate: 'preparing',
@@ -29278,7 +29342,7 @@
     const st = S.state;
     if (!st || !job || st.localEdit || st.xboxCloudSession || xboxUI() || !onThisComputer()) return '';
     const code = failed ? String(job.error?.code || '') : '', crypto = Object.keys(job.crypto || {}).length > 0;
-    const ok = job.kind === 'download'
+    const ok = job.kind === 'download' || job.kind === 'redecrypt'
       ? (failed ? /^decrypt/.test(code) : job.stage === 'decrypting' || crypto || (!!job.line && job.line.lane !== 'transfer'))
       : ['patch', 'send-prep'].includes(job.kind) && !!st.hasSession && (failed ? CRYPTO_FAIL.test(code) : crypto || !!job.line || !!job.queue);
     return ok ? closeOkLine() : '';
@@ -30042,16 +30106,7 @@
       const box = b.closest('li')?.querySelector('[data-backup-slots]');      // before a PS5 is chosen: its saves, to open one on its own
       if (!box) return;
       for (const other of $$('[data-backup-slots]')) if (other !== box) other.innerHTML = '';
-      box.innerHTML = '<p class="loading" role="status">Reading the saves on this computer…</p>';
-      api('/api/offline-backups?' + new URLSearchParams({backup: id})).then(({slots, notes, savedAt}) => {
-        if (!box.isConnected) return;
-        const all = Object.keys(slots || {}), names = [...all.filter(n => n !== 'memory.dat'), ...all.filter(n => n === 'memory.dat')], times = savedAt || {};   // 1.61.0: the Autosave last
-        const newest = newestOf(names.map(name => ({savedAt: times[name]})));
-        box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
-            <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}"><span class="k">${name === 'memory.dat' ? `<span class="slot-tag is-auto">${AUTO_TAG}</span>` : slotLabel(name)}${slotIdTag(name)}</span>
-              <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>`
-          : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.</p><div class="row">${folderButton(id)}</div>`;
-      }).catch(e => { if (box.isConnected) box.innerHTML = problemCard(e, {level: 3}); });
+      backupSaves(box, id);
       return;
     }
     if (a === 'backup-slot') { openLocalSave('/api/open-backup-slot', {backup: b.dataset.id, name: b.dataset.name}); return; }
@@ -30091,7 +30146,7 @@
       act('/api/restore', {selectionId: S.state.selectionId});
       return;
     }
-    if (a === 'retry-decrypt') { act('/api/retry-decrypt'); return; }
+    if (a === 'retry-decrypt') { if (b.dataset.id || b.closest('[data-job-for]')) retryBackup(b); else act('/api/retry-decrypt'); return; }
     if (a === 'choose-account') { act('/api/choose-account', {owner: b.dataset.owner, ...(b.dataset.title ? {title: b.dataset.title} : {})}); return; }
     if (a === 'cancel') { act('/api/cancel'); return; }
     if (a === 'line-skip') { act('/api/line/skip'); return; }    // leave the Save Garage line: a fallback does the job

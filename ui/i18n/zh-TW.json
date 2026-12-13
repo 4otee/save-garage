@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "現在就刪除，就在傳送之前。你的備份已檢查過，並保存在這台電腦上。",
 "Tick “I understand” in the box above first.": "請先勾選上方方框中的「我了解」。",
 "Not decrypted yet": "尚未解密",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "這個下載尚未解密。它的原始存檔安全地保存在這台電腦上它的資料夾裡。要編輯它，請在「連線」步驟中找到它來源的那台 PS5，然後從這個清單開啟這個下載。",
 "The folder is open in a new window.": "資料夾已在新視窗中開啟。",
 "Every download is kept in this folder, from every PS5, also after a restart:": "來自每台 PS5 的每個下載都保存在這個資料夾裡，重新啟動後也還在：",
 "Your downloads are safe on this computer.": "你的下載安全地保存在這台電腦上。",
@@ -10162,5 +10161,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "這個造型不需要：它的皮膚來自一個在遊戲中可用的存檔。",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "這個造型不需要：它不會帶來其他角色的膚色、手臂或腿，所以 Lucia 保留自己的。",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "這個造型不需要：它不會帶來其他角色的膚色、手臂或腿，所以 Jason 保留自己的。",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 找到了 Save Garage 並詢問要連線到哪裡，但它的連線始終沒有到達這台電腦。通常是這台電腦的防火牆，或是把裝置彼此隔開的網路（訪客 Wi-Fi、VPN）擋住了它。"
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 找到了 Save Garage 並詢問要連線到哪裡，但它的連線始終沒有到達這台電腦。通常是這台電腦的防火牆，或是把裝置彼此隔開的網路（訪客 Wi-Fi、VPN）擋住了它。",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "這個下載尚未解密。它的原始存檔安全地保存在這台電腦上它的資料夾裡。可以在這裡重新嘗試解密，不需要 PS5。",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "這些存檔尚未解密。選擇一個，即可在這裡解密，不需要 PS5。",
+"Your save is decrypted": "你的存檔已解密",
+"Choose it in the list to edit it.": "在清單中選擇它即可修改。",
+"Retry decrypting": "重新嘗試解密"
 }

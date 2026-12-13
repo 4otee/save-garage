@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "今、送信する直前に行ってください。バックアップは確認済みで、このコンピューターに保存されています。",
 "Tick “I understand” in the box above first.": "まず上の枠の「理解しました」にチェックを入れてください。",
 "Not decrypted yet": "未復号",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "このダウンロードはまだ復号されていません。元のセーブデータは、このコンピューターのフォルダーに安全に残っています。編集するには、「接続」の手順でダウンロード元のPS5を探してから、この一覧からダウンロードを開いてください。",
 "The folder is open in a new window.": "フォルダーを新しいウィンドウで開きました。",
 "Every download is kept in this folder, from every PS5, also after a restart:": "すべてのダウンロードは、どのPS5のものも、再起動した後もこのフォルダーに保存されています:",
 "Your downloads are safe on this computer.": "ダウンロードはこのコンピューターに安全に残っています。",
@@ -10162,5 +10161,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "この外観では不要です。肌はゲームで動作するセーブデータのものです。",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "この外観では不要です。ほかのキャラクターの肌の色、腕、脚は入らないため、Luciaは自分のものを残します。",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "この外観では不要です。ほかのキャラクターの肌の色、腕、脚は入らないため、Jasonは自分のものを残します。",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5はSave Garageを見つけて接続先を尋ねましたが、その接続はこのコンピューターに届きませんでした。たいていは、このコンピューターのファイアウォールか、機器どうしを分けるネットワーク（ゲストWi-Fi、VPN）が止めています。"
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5はSave Garageを見つけて接続先を尋ねましたが、その接続はこのコンピューターに届きませんでした。たいていは、このコンピューターのファイアウォールか、機器どうしを分けるネットワーク（ゲストWi-Fi、VPN）が止めています。",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "このダウンロードはまだ復号されていません。元のセーブデータは、このコンピューターのフォルダーに安全に残っています。PS5なしで、ここで復号を再試行できます。",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "これらのセーブデータはまだ復号されていません。1つ選ぶと、PS5なしでここで復号します。",
+"Your save is decrypted": "セーブデータは復号済みです",
+"Choose it in the list to edit it.": "編集するには一覧から選んでください。",
+"Retry decrypting": "復号を再試行"
 }
