@@ -2222,6 +2222,10 @@ button.w3e-wpic { cursor: pointer; }
   border: 1px solid var(--sg-input-border); background: var(--sg-input-bg); color: var(--sg-text-1); font: 650 var(--sg-text-small)/1.2 var(--sg-font-mono);
   letter-spacing: .14em; text-transform: uppercase; text-align: left; transition: border-color var(--sg-dur-fast) var(--sg-ease-out), box-shadow var(--sg-dur-base) var(--sg-ease-out); }
 .ga-plate input.is-long { width: 4.9rem; }                         /* a block across the emblem: up to 5 in the right box */
+/* 1.61.0 the 8 positions box (spaces kept) on a line of its own, its help under it */
+.ga-plate-x { display: inline-flex; align-items: center; gap: .4rem; flex-basis: 100%; color: var(--sg-text-2); font-size: var(--sg-text-label); }
+.ga-plate input[data-exact] { width: 8.6rem; white-space: pre; }
+.ga-plate-xh { flex-basis: 100%; margin: 0; }
 .ga-plate input::placeholder { color: var(--sg-text-3); letter-spacing: .14em; }
 @media (hover: hover) and (pointer: fine) { .ga-plate input:hover { border-color: var(--sg-input-border-hover); } }
 .ga-plate input:focus-visible { outline: none; border-color: var(--sg-input-border-focus); box-shadow: 0 0 0 3px rgb(255 104 155 / .3); }

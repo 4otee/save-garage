@@ -10018,5 +10018,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "Bu bilgisayarın bu ağda ana IPv6 adresi yok ve bu PS5 kaydı IPv6 üzerinden istiyor. Yönlendiricinin ayarlarında IPv6’yı Yerel (Native), Otomatik veya Açık olarak ayarlayın, sonra yönlendiriciyi, PS5’i ve bu bilgisayarı yeniden başlatın.",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "IPv4 üzerinden gönder zaten açık ve bu PS5 kaydı hâlâ almadı.",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "Bu PS5 kaydı IPv6 üzerinden istiyor, bu yüzden IPv4 onun için yanlış anahtar ve bu bilgisayarın bu ağda ana IPv6 adresi yok. Yönlendiricinizde IPv6’yı açın veya IPv6 veren bir telefon erişim noktası kullanın. Ardından bu geri gönderme hâlâ bekliyorsa İptal’i seçin. Gönderme başarısız olursa bölümünde IPv4 üzerinden gönder’i kapatıp Ana IPv6 adresiniz üzerinden gönder’i açın, sonra yeniden gönderin.",
-"Open If sending fails": "Gönderme başarısız olursa bölümünü aç"
+"Open If sending fails": "Gönderme başarısız olursa bölümünü aç",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "8 konumun hepsini görünmesi gerektiği gibi yazın: boşluk, sonuncusu dışında her yerde boş bir konumdur.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Yalnızca boşluk, boş bir plaka yapar: deneysel, PS5’te test edilmedi. Oyun bunun yerine arabanın kayıtlı plakasını gösterebilir.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Boş plaka deneyseldir: bir tane yazmak için Garaj sekmesinin en üstünde Deneysel’i açın.",
+"All 8 positions": "8 konumun hepsi",
+"Blank plate": "Boş plaka",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "Plakanın son konumu boş olamaz, yoksa oyun bunun yerine arabanın kayıtlı plakasını gösterir. 8 konumun hepsini yazın, her boş konum için bir boşluk.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Boşlukları kendiniz yerleştirmek için 8 konumun hepsini yazın: boşluk, sonuncusu dışında her yerde boş bir konumdur.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Eklenmekte olan bir araba, plaka tasarımını ve çerçevesini kendi Mod dükkânında alır.",
+"being added": "ekleniyor",
+"Change the plate on 1 car?": "1 arabanın plakası değiştirilsin mi?",
+"Change the plate on {0} cars?": "{0} arabanın plakası değiştirilsin mi?",
+"Nothing is written until you save, and Undo puts the plates back.": "Siz kaydedene kadar hiçbir şey yazılmaz ve Geri al plakaları eski hâline getirir."
 }

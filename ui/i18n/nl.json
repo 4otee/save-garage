@@ -10018,5 +10018,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "Deze computer heeft op dit netwerk geen hoofd-IPv6-adres, en deze PS5 vraagt de savegame via IPv6. Zet in de instellingen van de router IPv6 op Native, Automatisch of Aan en start daarna de router, de PS5 en deze computer opnieuw op.",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "Via IPv4 sturen staat al aan, en deze PS5 heeft de savegame nog steeds niet genomen.",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "Deze PS5 vraagt de savegame via IPv6, dus IPv4 is voor hem de verkeerde schakelaar, en deze computer heeft op dit netwerk geen hoofd-IPv6-adres. Zet IPv6 aan in je router of gebruik een telefoonhotspot die IPv6 geeft. Kies daarna Annuleren als dit terugsturen nog wacht. Zet onder Als het verzenden mislukt Via IPv4 sturen uit en Versturen via je hoofd-IPv6-adres aan, en verstuur opnieuw.",
-"Open If sending fails": "Als het verzenden mislukt openen"
+"Open If sending fails": "Als het verzenden mislukt openen",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Typ alle 8 posities zoals ze eruit moeten zien: een spatie is een lege positie, overal behalve de laatste.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Alleen spaties maakt een leeg kenteken: experimenteel, niet getest op een PS5. Het spel toont misschien in plaats daarvan het geregistreerde kenteken van de auto.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Een leeg kenteken is experimenteel: zet Experimenteel bovenaan het tabblad Garage aan om er een te typen.",
+"All 8 positions": "Alle 8 posities",
+"Blank plate": "Leeg kenteken",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "De laatste positie van een kenteken mag niet leeg zijn, anders toont het spel in plaats daarvan het geregistreerde kenteken van de auto. Typ alle 8 posities, een spatie voor elke lege.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Om spaties zelf te plaatsen, typ je alle 8 posities: een spatie is een lege positie, overal behalve de laatste.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Een auto die wordt toegevoegd krijgt zijn kentekenontwerp en -rand in zijn eigen modshop.",
+"being added": "wordt toegevoegd",
+"Change the plate on 1 car?": "Het kenteken van 1 auto wijzigen?",
+"Change the plate on {0} cars?": "Het kenteken van {0} auto’s wijzigen?",
+"Nothing is written until you save, and Undo puts the plates back.": "Er wordt niets geschreven tot je opslaat, en Ongedaan maken zet de kentekens terug."
 }

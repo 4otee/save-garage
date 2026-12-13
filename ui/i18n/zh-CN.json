@@ -10021,5 +10021,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "这台电脑在这个网络上没有主 IPv6 地址，而这台 PS5 要求通过 IPv6 获取存档。在路由器设置中把 IPv6 设为原生、自动或开启，然后重启路由器、PS5 和这台电脑。",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "“通过 IPv4 发送”已经打开，但这台 PS5 仍然没有接收存档。",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "这台 PS5 要求通过 IPv6 获取存档，所以 IPv4 对它来说是错误的开关，而且这台电脑在这个网络上没有主 IPv6 地址。在路由器中开启 IPv6，或使用提供 IPv6 的手机热点。之后，如果这次传回仍在等待，请选择“取消”。在“如果发送失败”中关闭“通过 IPv4 发送”，打开“通过你的主 IPv6 地址发送”，然后再发送一次。",
-"Open If sending fails": "打开“如果发送失败”"
+"Open If sending fails": "打开“如果发送失败”",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "按想要的样子输入全部 8 个位置：空格表示空位，除最后一位外哪里都可以。",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "只输入空格就是空白车牌：实验性，未在 PS5 上测试。游戏可能改为显示这辆车的登记车牌。",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "空白车牌是实验性的：在车库选项卡顶部打开实验性后才能输入。",
+"All 8 positions": "全部 8 个位置",
+"Blank plate": "空白车牌",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "车牌的最后一位不能是空位，否则游戏会改为显示这辆车的登记车牌。请输入全部 8 个位置，每个空位输入一个空格。",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "要自己放空格，请输入全部 8 个位置：空格表示空位，除最后一位外哪里都可以。",
+"A car being added takes its plate design and frame in its own Mod shop.": "正在添加的车辆在它自己的改装店里设置车牌图案和车牌框。",
+"being added": "正在添加",
+"Change the plate on 1 car?": "更改 1 辆车的车牌？",
+"Change the plate on {0} cars?": "更改 {0} 辆车的车牌？",
+"Nothing is written until you save, and Undo puts the plates back.": "保存前不会写入任何内容，“撤销”可以恢复车牌。"
 }

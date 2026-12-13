@@ -78,8 +78,9 @@ class Plates(unittest.TestCase):
         self.assertEqual(garage.plate_text(b'VBFIGHTR'), 'VBFIGHTR')
         self.assertEqual(garage.plate_text(b'AB   CDE'), 'AB   CDE')
         self.assertEqual(garage.plate_text(b'ABC  DE '), 'ABC  DE')
-        for b8 in (b'BOB  RU\0', b'BOB  RU ', b'        ', b'\0' * 8, b'ab   cd ', b'A-B     '):
+        for b8 in (b'BOB  RU\0', b'BOB  RU ', b'\0' * 8, b'ab   cd ', b'A-B     ', b'       \0'):
             self.assertIsNone(garage.plate_text(b8), b8)
+        self.assertEqual(garage.plate_text(b'        '), '        ')          # 1.61.0 BLANK PLATE: 8 spaces, as they are
 
     def test_the_game_layout(self):
         # 3, the two positions under the state emblem, 3: the game's registrations and vanity plates as they are
@@ -144,10 +145,13 @@ class Plates(unittest.TestCase):
                  'plate_too_long': ('LUCIA 1', 'ABCD EF', 'AB CDEF', 'A BCDE', 'PARTYGRLS', 'ABCDEFGHI', 'PAR TYGRL',
                                     'PARTY GRL'),
                  # nothing left of the emblem (3 or fewer without a space), and the placeholder's own halves in any layout
-                 'bad_plate': ('ABC', 'AB', 'A', 'BOB RU', 'BOB  RU', 'BOB   RU',
-                               '', ' ', '  ', ' AB', 'AB ', ' AB CD', 'AB CD ', 'A B C', 'AB CD EF', '  PARTYG', ' PARTYGRL',
-                               ' PARTY G', 'PARTYGR ',
-                               7, None, b'AB', ['AB', 'CD'], {'left': 'AB'})}
+                 'bad_plate': ('ABC', 'AB', 'A', 'BOB RU', 'BOB  RU', 'BOB   RU', ' BOB  RU',
+                               '', ' AB', 'AB ', ' AB CD', 'AB CD ', 'A B C', ' PARTYGRL', 'AB CD EF G',
+                               7, None, b'AB', ['AB', 'CD'], {'left': 'AB'}),
+                 # 1.61.0 EXACT POSITIONS: 8 characters whose 8th is blank (the game shows the registered plate)
+                 'plate_ends_blank': ('PARTYGR ', 'AB CD   ', '  AB CD ', 'BBYZAP  '),
+                 # 1.61.0 BLANK PLATE: only spaces, without the edit's experimental
+                 'experimental_only': (' ', '  ', ' ' * 8)}
         for code, texts in cases.items():
             for t in texts:
                 with self.assertRaises(fl.FeatureError, msg=repr(t)) as e:
@@ -442,7 +446,7 @@ const src = fs.readFileSync(process.argv[1], 'utf8');
 const i = src.indexOf('  const GA_HALF = 3'), j = src.indexOf('  // the plate as the game lays it out');
 eval(src.slice(i, j).replace(/^  const /gm, 'var ').replace(/^  function (\w+)/gm, 'var $1 = function'));
 const [texts, boxes, shown] = JSON.parse(process.argv[2]);
-const lay = h => h.error ? 'ERR:' + h.error : gaLay(h.l, h.r);
+const lay = h => h.error ? 'ERR:' + h.error : h.p8 ?? gaLay(h.l, h.r);
 console.log(JSON.stringify({texts: texts.map(t => lay(gaParsePlate(t))), boxes: boxes.map(([l, r]) => lay({l, r, error: gaPlateProblem(l, r)})),
   shown: shown.map(p => gaHalves(p))}));
 """
@@ -464,7 +468,7 @@ console.log(JSON.stringify({texts: texts.map(t => lay(gaParsePlate(t))), boxes: 
 
         def engine(t):
             try:
-                return garage.plate_bytes(t).decode()
+                return garage.plate_bytes(t, True).decode()
             except fl.FeatureError as e:
                 return 'ERR:' + str(e)
         self.assertEqual(out['texts'], [engine(t) for t in self.TEXTS])

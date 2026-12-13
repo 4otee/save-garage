@@ -492,6 +492,7 @@
     save_bad_plate: 'A plate needs 1 to 3 letters or numbers left of the state emblem, and takes up to 3 right of it.',
     save_plate_too_long: 'A plate takes up to 3 letters or numbers on each side of the state emblem, or 7 or 8 in one row across it.',
     save_plate_characters: 'A plate takes only the letters A to Z and the numbers 0 to 9.',
+    save_plate_ends_blank: 'The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.',
     // the Autosave goes back into a fixed 2 MiB file: an edit that makes it bigger than this is refused (app.py)
     save_autosave_too_big: 'The Autosave (memory.dat) would get too big to send back: at most 2,080,000 bytes fit. Make these edits on a manual save instead, or add fewer items.',
     save_cheats_layout: 'This save’s cheat lists don’t look the way Save Garage expects, so they are left alone.',
@@ -13251,7 +13252,7 @@
       gaPut(g, {model: m, ...(a.edition ? {edition: true} : {}), ...(a.spot && !a.spotAuto ? {spot: String(a.spot)} : {}), ...(a.record ? {record: a.record === 'donor' ? 'donor' : 'none'} : {}),
         // an edit that went in "Without a car record" with Experimental keeps it (gaTidy gives other such picks their record, #196)
         ...(a.record === 'none' && !a.edition && e.experimental === true ? {recordChosen: true} : {}),
-        ...(pl && !pl.error ? {plate: gaPlateText(pl.l, pl.r)} : {}), ...(a.police === true && !a.edition ? {police: true, record: 'donor'} : {}),
+        ...(pl && !pl.error && (!pl.blank || e.experimental === true) ? {plate: gaPlateOut(pl)} : {}), ...(a.police === true && !a.edition ? {police: true, record: 'donor'} : {}),
         ...(a.police === true && !a.edition && /^[0-9a-f]{8}$/.test(String(a.variant || '')) ? {variant: String(a.variant)} : {}),
         ...(a.standout && a.police !== true && !a.edition && /^[0-9a-f]{8}$/.test(String(a.standout)) ? {standout: String(a.standout), record: 'donor'} : {}),
         ...(geModsOk(a.mods) && !a.edition && !a.standout ? {mods: geModsOk(a.mods)} : {}),
@@ -13271,7 +13272,7 @@
     for (const pid of e.properties?.give || []) g.give[String(pid).toLowerCase()] = true;
     for (const p of e.plates || []) {
       const pl = typeof p?.to === 'string' ? gaParsePlate(p.to) : null;
-      if (/^[0-9a-f]{8}$/.test(String(p?.key)) && pl && !pl.error) g.plates[p.key] = {key: p.key, from: String(p.from ?? ''), to: gaPlateText(pl.l, pl.r)};
+      if (/^[0-9a-f]{8}$/.test(String(p?.key)) && pl && !pl.error && (!pl.blank || e.experimental === true)) g.plates[p.key] = {key: p.key, from: String(p.from ?? ''), to: gaPlateOut(pl)};
     }
     for (const u of e.upgrades || []) {
       const k = String(u?.key || '').toLowerCase();
@@ -13386,10 +13387,11 @@
       .map(x => ({car: x.car, ...(x.spot ? {spot: x.spot} : {replace: x.replace}), ...(x.plate ? {plate: x.plate} : {}), ...(x.name ? {name: [...x.name]} : {})}));
     return {...(shared.length ? {shared, experimental: true} : {}), ...(condition.length ? {condition, experimental: true} : {}), ...(specs.length ? {specs} : {}), ...(trunks.length ? {trunks} : {}), ...(mods.length ? {mods} : {}), ...(partSwaps.length ? {partSwaps} : {}), ...(mmSwaps.length ? {mmSwaps} : {}), ...(finishes.length ? {finishes, experimental: true} : {}), ...(sirens.length ? {sirens} : {}), ...(owners.length ? {owners} : {}), ...(moves.length ? {moves} : {}), ...(add.length ? {add} : {}), ...(give.length || unown.length ? {properties: {...(give.length ? {give} : {}), ...(unown.length ? {remove: unown} : {})}} : {}), ...(plates.length ? {plates} : {}),
             ...(upgrades.length ? {upgrades} : {}), ...(remove.length ? {remove} : {}), ...(replace.length ? {replace} : {}),
-            ...(untag.length ? {untag} : {}), ...(untrack.length ? {untrack} : {}), ...(g.tracker ? {tracker: true} : {}), ...(g.renumber ? {renumber: 'all'} : {}), ...(g.exp || unown.length || g.renumber ? {experimental: true} : {})};
+            ...(untag.length ? {untag} : {}), ...(untrack.length ? {untrack} : {}), ...(g.tracker ? {tracker: true} : {}), ...(g.renumber ? {renumber: 'all'} : {}), ...(g.exp || unown.length || g.renumber ? {experimental: true} : {}),
+            ...((Object.values(g?.plates || {}).some(p => /^ +$/.test(p?.to || '')) || Object.values(g?.add || {}).some(a => /^ +$/.test(a?.plate || ''))) ? {experimental: true} : {})};   // 1.61.0 BLANK PLATE: experimental
   }
   // a plate as read() will show it, however it was written ("NZT EST", "NZTEST"), so the same plate is the same edit
-  const gaPlateNorm = t => { if (!t) return ''; const p = gaParsePlate(t); return p.error ? String(t) : gaPlateText(p.l, p.r); };
+  const gaPlateNorm = t => { if (!t) return ''; const p = gaParsePlate(t); return p.error ? String(t) : gaPlateOut(p); };
   // a First free spot pick (spotAuto) is the same pick wherever the page places it: the draft names that spot only once
   // the Garage tab has loaded (gaTidy's a.at), so its spot is left out here, or a saved save read as unsaved until then
   const gaSig = e => e ? JSON.stringify([(e.add || []).map(a => [a.model, a.spotAuto ? '' : a.spot || '', a.record || '', !!a.edition, gaPlateNorm(a.plate), !!a.police, a.variant || '', a.standout || '']).sort(), [...(e.properties?.give || [])].sort(), !!e.experimental,
@@ -13501,6 +13503,8 @@
     // mods and liveries from the 3D garage editor (garage.py MODS: experimental, not tested on a PS5)
     if (Object.keys(g.mods || {}).length || Object.keys(g.swaps || {}).length || Object.keys(g.mm || {}).length || Object.values(g.add).some(a => a.mods && Object.keys(a.mods).length)) return true;
     if (Object.keys(g.finish || {}).length) return true;   // 1.57.0 PAINT FINISH: experimental, not tested on a PS5
+    // 1.61.0 BLANK PLATE (a plate of only spaces, parked or being added): experimental, not tested on a PS5
+    if (Object.values(g?.plates || {}).some(p => /^ +$/.test(p?.to || '')) || Object.values(g?.add || {}).some(a => /^ +$/.test(a?.plate || ''))) return true;
     // the roof light bar and the character a car is registered to (garage.py LIGHTS AND SIREN, OWNERS: experimental)
     if (Object.keys(g.sirens || {}).length || Object.keys(g.owners || {}).length || Object.values(g.add).some(a => gaSirenOk(a.siren) || a.owner)) return true;
     if ((g.moves || []).length) return true;          // a car moved to another spot (garage.py MOVING CARS: experimental)
@@ -15382,9 +15386,7 @@
     : !l || (l === 'BOB' && r === 'RU') ? 'bad_plate' : null;
   // a plate's halves as garage.py reads a plate written as text: split at the spaces, before the last 3 without one, or
   // a block of 7 or 8 (also from position 2, as read() shows a block of 7) as its first 3 and the rest
-  function gaParsePlate(t) {
-    t = String(t ?? '');
-    if (/[^A-Z0-9 ]/.test(t)) return {l: '', r: '', error: 'plate_characters'};
+  function gaParseHalves(t) {
     if (t.length === GA_LEN && t[0] === ' ' && !t.slice(1).includes(' ')) t = t.slice(1);
     const m = /^([A-Z0-9]+)(?: +([A-Z0-9]+))?$/.exec(t);
     if (!m) return {l: '', r: '', error: 'bad_plate'};
@@ -15393,6 +15395,31 @@
       : [m[1].slice(0, Math.max(0, n - GA_HALF)), m[1].slice(Math.max(0, n - GA_HALF))];
     return {l, r, error: m[2] !== undefined && r.length > GA_HALF ? 'plate_too_long' : gaPlateProblem(l, r)};
   }
+  // 1.61.0 (Discord: spaces and blank plates; garage.py EXACT POSITIONS and BLANK PLATE): 8 characters are the plate's 8
+  // positions as typed, a space a blank one anywhere but the 8th (plate_ends_blank); only spaces is the blank plate
+  // (blank: Experimental only, as garage.py takes it). p8 is the plate's 8 positions; exact, a plate the halves can't make
+  const GA_BLANK = ' '.repeat(GA_LEN);
+  function gaParsePlate(t) {
+    t = String(t ?? '');
+    if (/[^A-Z0-9 ]/.test(t)) return {l: '', r: '', error: 'plate_characters'};
+    if (t && !t.trim()) return {l: '', r: '', p8: GA_BLANK, blank: true, error: null};
+    if (t.length === GA_LEN) {
+      if (t[GA_LEN - 1] === ' ') return {l: '', r: '', error: 'plate_ends_blank'};
+      if (t.trim().split(/ +/).join(' ') === 'BOB RU') return {l: '', r: '', error: 'bad_plate'};
+      const h = gaParseHalves(t);
+      return !h.error && gaLay(h.l, h.r) === t ? {...h, p8: t} : {l: '', r: '', p8: t, exact: true, error: null};
+    }
+    const h = gaParseHalves(t);
+    return h.error ? h : {...h, p8: gaLay(h.l, h.r)};
+  }
+  // a parsed plate as the draft keeps it: as read() will show it (a blank plate is its 8 spaces)
+  const gaPlateOut = h => h.blank ? GA_BLANK : h.p8.replace(/ +$/, '');
+  const gaIsBlank = p => typeof p === 'string' && p.length > 0 && !p.trim();
+  // a plate in a list or a badge: a blank plate says so
+  const gaPlateSay = p => gaIsBlank(p) ? T('Blank plate') : p;
+  // a plate typed in a box that keeps spaces (the 8 positions, the bulk tool): 8 characters or only spaces as typed,
+  // anything shorter as before (its spaces between the halves)
+  const gaParseTyped = t => { t = String(t ?? '').toUpperCase(); return !t ? null : t.length === GA_LEN || !t.trim() ? gaParsePlate(t) : gaParsePlate(t.replace(/\s+/g, ' ').trim()); };
   // the halves of a plate read() gave, when it is in a layout the plate boxes write (null for a story plate, or one
   // another editor wrote with a gap the boxes can't make)
   function gaHalves(plate) {
@@ -15413,9 +15440,15 @@
     const {id, data, l, r, pic, describe, hold = ''} = o;
     const half = (side, value, label, ph) => `<label><span class="vh">${label}</span><input type="text" id="${id}-${side}" ${data} data-half="${side}" value="${esc(value)}"
         ${ph ? `placeholder="${ph}"` : ''} maxlength="${side === 'r' ? GA_HALF + GA_GAP : GA_HALF}" size="${GA_HALF}"${side === 'r' && value.length > GA_HALF ? ' class="is-long"' : ''} autocomplete="off" autocapitalize="characters" spellcheck="false" data-no-i18n aria-describedby="${describe}"></label>`;
-    return `<div class="ga-plate${o.pick ? ' ga-pplate' : ''}" role="group" aria-labelledby="${id}-lbl"><span class="ga-plate-lbl" id="${id}-lbl">Plate</span>
+    // 1.61.0 EXACT POSITIONS: the plate's 8 positions in one box, spaces kept; only spaces is a blank plate (Experimental)
+    const xh = T('Type all 8 positions as they should look: a space is a blank position, anywhere but the last.') + ' '
+      + T(gaExpSaved() ? 'Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.'
+        : 'A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.');
+    return `<div class="ga-plate${o.pick ? ' ga-pplate' : ''}"${o.exact ? ' data-exact="1"' : ''} role="group" aria-labelledby="${id}-lbl"><span class="ga-plate-lbl" id="${id}-lbl">Plate</span>
         <span class="ga-plate-row"><span class="ga-plate-in" dir="ltr">${half('l', l, 'Left of the state emblem', hold.slice(0, GA_HALF))}<span class="ga-plate-gap" aria-hidden="true"></span>${half('r', r, 'Right of the state emblem', hold.slice(GA_HALF + GA_GAP).trim())}</span>
-        <span class="ga-plate-pv" id="${id}-pv" data-no-i18n dir="ltr" title="${esc(T(o.pick ? 'As written into the car record' : 'As the game shows it'))}">${gaPlatePic(pic)}</span></span></div>`;
+        <span class="ga-plate-pv" id="${id}-pv" data-no-i18n dir="ltr" title="${esc(T(o.pick ? 'As written into the car record' : 'As the game shows it'))}">${gaPlatePic(pic)}</span></span>
+        <label class="ga-plate-x"><span>${esc(T('All 8 positions'))}</span><input type="text" id="${id}-x" ${data} data-exact value="${esc(o.x || '')}" maxlength="${GA_LEN}" size="${GA_LEN}" autocomplete="off" autocapitalize="characters" spellcheck="false" data-no-i18n dir="ltr" aria-describedby="${id}-xh ${describe}"></label>
+        <span class="ga-plate-xh ge-fine" id="${id}-xh">${esc(xh)}</span></div>`;
   }
   const gaPlateErr = id => `<span class="ga-plate-err" id="${id}" role="status" hidden></span>`;
   // a car whose record holds no plate (garage.py plateState): the game's placeholder, or no record yet (1.51.0, NeoK182:
@@ -15449,12 +15482,19 @@
     return out;
   }
   // what the bulk tool does to one car: {text, design, frame} (the edit, or null) and why each part it can't take is skipped
-  function gbPlan(file, v, B, designs) {
+  // 1.61.0: a car being added (a, with a record, so it takes a plate) gets the text as its add's plate; its plate design
+  // and frame are its own Mod shop's. The text keeps its spaces as typed when it is 8 characters (EXACT POSITIONS), and
+  // only spaces is a blank plate (BLANK PLATE, Experimental only)
+  function gbPlan(file, v, B, designs, a = null) {
     const out = {text: null, design: null, frame: null, why: []};
-    const pl = B.text.trim() ? gaParsePlate(B.text.toUpperCase().replace(/\s+/g, ' ').trim()) : null;
+    const pl = gbText(file, B);
     if (pl && !pl.error) {
-      if (v.plateEdit && v.key) out.text = gaPlateText(pl.l, pl.r);
+      if (a ? a.record === 'donor' : v.plateEdit && v.key) out.text = gaPlateOut(pl);
       else out.why.push(T('Its plate text can’t be changed here.'));
+    }
+    if (a) {
+      if (B.design || B.frame) out.why.push(T('A car being added takes its plate design and frame in its own Mod shop.'));
+      return out;
     }
     if (B.design || B.frame) {
       const slots = geSlots(file, v.model) || [], mods = v.modEdit && v.key && gaExpOn(file);
@@ -15478,23 +15518,32 @@
     return out;
   }
   // the cars the tool can pick: every car of the save with a record (a key), with its class for the filter
-  function gbCars(file) {
-    const G = S.garage[file], X = gaIndex(G);
-    return (G.vehicles || []).filter(v => v.key).map(v => ({v, m: X.byId.get(v.model), cls: X.byId.get(v.model)?.class || ''}));
+  // and (1.61.0) every car being added with a record, by its add's key ('add:' + key)
+  function gbCars(file, adds = false) {
+    const G = S.garage[file], X = gaIndex(G), g = gaDraft(file);
+    return [...(G.vehicles || []).filter(v => v.key).map(v => ({v, a: null, key: v.key, m: X.byId.get(v.model), cls: X.byId.get(v.model)?.class || ''})),
+      ...Object.entries(adds ? g.add || {} : {}).filter(([, a]) => a?.record === 'donor').map(([k, a]) => ({v: {key: 'add:' + k, model: a.model, plate: a.plate || ''}, a, ak: k, key: 'add:' + k,
+        m: X.byId.get(a.model), cls: X.byId.get(a.model)?.class || ''}))];
   }
+  // the bulk tool's text, parsed (gaParseTyped), or null when the box is empty; a blank plate with Experimental off is an error
+  function gbText(file, B) {
+    const pl = gaParseTyped(B.text);
+    return pl?.blank && !gaExpSaved() ? {...pl, error: 'plate_blank_exp'} : pl;
+  }
+  const gbName = c => (c.m?.label || c.v.label || c.v.model) + (c.a ? ` (${T('being added')})` : '');
   function gaBulkPlates(s) {
     const file = s.file, G = S.garage[file], B = GB();
     if (!G?.vehicles?.length) return '';
     const designs = gbDesigns(file), ds = Object.values(designs), exp = gaExpOn(file);
-    const cars = gbCars(file), classes = [...new Set(cars.map(c => c.cls).filter(Boolean))].sort();
+    const cars = gbCars(file, true), classes = [...new Set(cars.map(c => c.cls).filter(Boolean))].sort();
     const shown = cars.filter(c => !B.cls || c.cls === B.cls);
-    const chosen = shown.filter(c => !B.off[c.v.key]);
-    const plans = chosen.map(c => ({c, p: gbPlan(file, c.v, B, designs)}));
+    const chosen = shown.filter(c => !B.off[c.key]);
+    const plans = chosen.map(c => ({c, p: gbPlan(file, c.v, B, designs, c.a)}));
     const doing = plans.filter(x => x.p.text || x.p.design || x.p.frame);
     const skipped = plans.filter(x => x.p.why.length);
-    const pl = B.text.trim() ? gaParsePlate(B.text.toUpperCase().replace(/\s+/g, ' ').trim()) : null;
-    const textErr = pl?.error ? ERR['save_' + pl.error] || '' : '';
-    const nothing = !B.text.trim() && !B.design && !B.frame;
+    const pl = gbText(file, B);
+    const textErr = pl?.error === 'plate_blank_exp' ? T('A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.') : pl?.error ? ERR['save_' + pl.error] || '' : '';
+    const nothing = !B.text && !B.design && !B.frame;
     // the design pictures: a search and a group filter, as the Mod shop's plate pictures
     const q = B.q.trim().toLowerCase(), groups = gePlateGroups(file).filter(g => ds.some(d => d.group === g.key));
     const tiles = ds.filter(d => (!B.grp || d.group === B.grp) && (!q || d.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name, 'en'))
@@ -15504,13 +15553,15 @@
       .map(p => ({p, n: geName(file, p)})).filter(x => x.n).sort((a, b) => a.n.localeCompare(b.n, 'en'));
     const seenName = new Set(), frameOpts = frames.filter(x => !seenName.has(x.n) && seenName.add(x.n));
     const designName = B.design ? designs[B.design]?.name || '' : '';
-    const what = [B.text.trim() && !textErr ? T('plate text') : '', B.design ? T('plate design') : '', B.frame ? T('plate frame') : ''].filter(Boolean).join(', ');
+    const what = [B.text && !textErr ? T('plate text') : '', B.design ? T('plate design') : '', B.frame ? T('plate frame') : ''].filter(Boolean).join(', ');
     const count = doing.length === 1 ? T('Changes the plate on 1 car') : T('Changes the plate on {0} cars').replace('{0}', nf.format(doing.length));
     return `<details class="ga-bulk-d" data-gb-d${B.open ? ' open' : ''}><summary>${ic('tag')}<span>Change plates on many cars</span></summary>
       <div class="ga-bulk">
         <p class="ge-fine">${esc(T('Pick a plate text, a plate design or a frame once, then apply it to all your cars or the ones you tick. Each car gets the same change its own plate controls make. Nothing is written until you save, and Undo puts the plates back.'))}</p>
         <p class="ge-fine">${esc(T(GB_TEXT))}</p>
         <label class="ga-sel"><span>Plate text</span><input type="text" class="in" data-gb-text value="${esc(B.text)}" maxlength="8" placeholder="${esc(T('Leave empty to keep each car’s text'))}" autocomplete="off" spellcheck="false" dir="ltr"></label>
+        <p class="ge-fine">${esc(T('To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.') + ' ' + T(exp ? 'Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.' : 'A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.'))}</p>
+        ${pl && !pl.error ? `<span class="ga-plate-pv" data-no-i18n dir="ltr">${gaPlatePic(pl.p8)}</span>` : ''}
         ${textErr ? `<p class="callout warn" role="status">${esc(textErr)}</p>` : ''}
         <h5 class="ge-pl-h">${esc(T('Plate design'))} ${riskTag('experimental')}${designName ? ` <span class="ge-pl-c" data-no-i18n>${esc(designName)}</span>` : ''}</h5>
         ${exp ? '' : `<p class="ge-fine">${esc(T('Turn on Experimental at the top of the Garage tab to change plate designs and frames.'))}</p>`}
@@ -15522,22 +15573,23 @@
         <div class="ga-bulk-bar"><label class="ga-sel"><span>Class</span><select data-gb-sel="cls"><option value="">${esc(T('All classes'))}</option>${classes.map(c => `<option value="${esc(c)}"${c === B.cls ? ' selected' : ''}>${esc(T(c))}</option>`).join('')}</select></label>
           <button type="button" class="btn small quiet" data-gb="all">${esc(T('Select all'))}</button><button type="button" class="btn small quiet" data-gb="none">${esc(T('Select none'))}</button>
           <span class="ge-fine">${esc(T('{0} of {1} cars ticked').replace('{0}', nf.format(chosen.length)).replace('{1}', nf.format(shown.length)))}</span></div>
-        <ul class="ga-bulk-cars">${shown.map(c => `<li><label><input type="checkbox" data-gb-car="${esc(c.v.key)}"${B.off[c.v.key] ? '' : ' checked'}><span data-no-i18n>${esc(c.m?.label || c.v.label || c.v.model)}</span>${c.v.plate ? ` <span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(c.v.plate)}</span>` : ''}</label></li>`).join('')}</ul>
+        <ul class="ga-bulk-cars">${shown.map(c => `<li><label><input type="checkbox" data-gb-car="${esc(c.key)}"${B.off[c.key] ? '' : ' checked'}><span data-no-i18n>${esc(gbName(c))}</span>${c.v.plate ? ` <span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(gaPlateSay(c.v.plate))}</span>` : ''}</label></li>`).join('')}</ul>
         <div class="ga-bulk-bar"><button type="button" class="btn small primary" data-gb="apply"${nothing || textErr || !doing.length ? ' disabled' : ''}>${ic('check')}${esc(nothing ? T('Pick a plate text, design or frame') : count)}</button>
           ${B.undo ? `<button type="button" class="btn small quiet" data-gb="undo">${ic('restore')}${esc(T('Undo'))}</button>` : ''}
           ${B.done ? `<span class="ga-flag new" role="status">${esc((B.done === 1 ? T('Changed on 1 car') : T('Changed on {0} cars').replace('{0}', nf.format(B.done))) + '. ' + T('Not saved yet.'))}</span>` : ''}</div>
         ${!nothing && what ? `<p class="ge-fine" data-no-i18n>${esc(`${T('Applies')}: ${what}`)}</p>` : ''}
-        ${skipped.length ? `<details class="ga-bulk-skipd"><summary>${esc(skipped.length === 1 ? T('1 car skipped') : T('{0} cars skipped').replace('{0}', nf.format(skipped.length)))}</summary><ul class="ga-bulk-skip">${skipped.map(x => `<li><span data-no-i18n>${esc(x.c.m?.label || x.c.v.label || x.c.v.model)}</span>: ${esc(x.p.why.join(' '))}</li>`).join('')}</ul></details>` : ''}
+        ${skipped.length ? `<details class="ga-bulk-skipd"><summary>${esc(skipped.length === 1 ? T('1 car skipped') : T('{0} cars skipped').replace('{0}', nf.format(skipped.length)))}</summary><ul class="ga-bulk-skip">${skipped.map(x => `<li><span data-no-i18n>${esc(gbName(x.c))}</span>: ${esc(x.p.why.join(' '))}</li>`).join('')}</ul></details>` : ''}
       </div></details>`;
   }
   // Apply: each ticked car's plate edits, kept for Undo first (its plate edit and its Mod shop picks as they were)
   function gbApply(file) {
-    const B = GB(), g = gaDraft(file), designs = gbDesigns(file), undo = {plates: {}, mods: {}};
+    const B = GB(), g = gaDraft(file), designs = gbDesigns(file), undo = {plates: {}, mods: {}, adds: {}};
     let n = 0;
-    for (const c of gbCars(file)) {
-      if ((B.cls && c.cls !== B.cls) || B.off[c.v.key]) continue;
-      const v = c.v, p = gbPlan(file, v, B, designs);
+    for (const c of gbCars(file, true)) {
+      if ((B.cls && c.cls !== B.cls) || B.off[c.key]) continue;
+      const v = c.v, p = gbPlan(file, v, B, designs, c.a);
       if (!p.text && !p.design && !p.frame) continue;
+      if (c.a) { undo.adds[c.ak] = c.a.plate ?? null; c.a.plate = p.text; n++; continue; }   // a car being added: its plate
       undo.plates[v.key] = g.plates[v.key] ? {...g.plates[v.key]} : null;
       undo.mods[v.key] = g.mods[v.key] ? {...g.mods[v.key]} : null;
       if (p.text) { if (p.text === v.plate) delete g.plates[v.key]; else g.plates[v.key] = {key: v.key, from: v.plate || '', to: p.text}; }
@@ -15552,11 +15604,24 @@
     B.undo = n ? undo : null; B.done = n;
     gaTidy(file); gaRender(); renderPending(); renderCounts();
   }
+  // 1.61.0 (Discord 1580345770614202480, change every plate at once): Apply asks first, with the count and the skipped
+  function gbAsk(file) {
+    const B = GB(), designs = gbDesigns(file), plans = gbCars(file, true).filter(c => (!B.cls || c.cls === B.cls) && !B.off[c.key]).map(c => gbPlan(file, c.v, B, designs, c.a));
+    const n = plans.filter(p => p.text || p.design || p.frame).length, skip = plans.filter(p => p.why.length).length;
+    if (!n) return false;
+    const pl = gbText(file, B);
+    const msg = [n === 1 ? T('Change the plate on 1 car?') : T('Change the plate on {0} cars?').replace('{0}', nf.format(n))];
+    if (pl && !pl.error) msg.push(`${T('Plate text')}: ${pl.blank ? T('Blank plate') : pl.p8.trim() === pl.p8 ? pl.p8 : '"' + pl.p8 + '"'}`);
+    if (skip) msg.push(skip === 1 ? T('1 car skipped') : T('{0} cars skipped').replace('{0}', nf.format(skip)));
+    msg.push(T('Nothing is written until you save, and Undo puts the plates back.'));
+    return confirm(msg.join('\n\n'));
+  }
   function gbUndo(file) {
     const B = GB(), g = gaDraft(file), u = B.undo;
     if (!u) return;
     for (const [k, x] of Object.entries(u.plates)) { if (x) g.plates[k] = x; else delete g.plates[k]; }
     for (const [k, x] of Object.entries(u.mods)) { if (x) g.mods[k] = x; else delete g.mods[k]; }
+    for (const [k, x] of Object.entries(u.adds || {})) { const a = g.add[k]; if (!a) continue; if (x) a.plate = x; else delete a.plate; }
     B.undo = null; B.done = 0;
     gaTidy(file); gaRender(); renderPending(); renderCounts();
   }
@@ -15572,10 +15637,10 @@
     if (k === 'design') { B.design = B.design === b.dataset.d ? '' : b.dataset.d; B.done = 0; gbRefocus(`[data-gb="design"][data-d="${CSS.escape(b.dataset.d)}"]`); }
     else if (k === 'nodesign') { B.design = ''; B.done = 0; gbRefocus('[data-gb-q]'); }
     else if (k === 'all' || k === 'none') {
-      for (const c of gbCars(s.file)) if (!B.cls || c.cls === B.cls) { if (k === 'all') delete B.off[c.v.key]; else B.off[c.v.key] = true; }
+      for (const c of gbCars(s.file, true)) if (!B.cls || c.cls === B.cls) { if (k === 'all') delete B.off[c.key]; else B.off[c.key] = true; }
       B.done = 0; gbRefocus(`[data-gb="${k}"]`);
     }
-    else if (k === 'apply') { gbApply(s.file); main.querySelector('[data-gb="undo"]')?.focus({preventScroll: true}); }
+    else if (k === 'apply') { if (!gbAsk(s.file)) return; gbApply(s.file); main.querySelector('[data-gb="undo"]')?.focus({preventScroll: true}); }
     else if (k === 'undo') { gbUndo(s.file); main.querySelector('[data-gb="apply"]')?.focus({preventScroll: true}); }
   });
   document.addEventListener('input', e => {
@@ -15767,6 +15832,7 @@
   function gaPlateCtl(file, v, sid) {
     if (!v.plateEdit || !v.key) return '';
     const p = gaDraft(file).plates[v.key], k = esc(v.key), h = p ? gaParsePlate(p.to) : gaHalves(v.plate) || {l: '', r: ''};
+    const x8 = p && !h.error ? h.p8 : v.plate ? String(v.plate).padEnd(GA_LEN) : '';     // the 8 positions box
     // the stored plate is too short to stay (its last spot is blank): the game shows the car's registered plate instead,
     // so warn until the player sets one that sticks. Clears once they type a new plate.
     // 1.51.0: a placeholder plate or a street-form record can be changed too, not tested on a PS5 yet
@@ -15775,8 +15841,8 @@
     const warn = (untested ? `<p class="note" id="ga-plate-untested-${k}">${untested}</p>` : '') + (v.plateReverts && !p ? `<p class="note warn" id="ga-plate-revert-${k}">This plate ends in a blank, so in game the car keeps its own registered plate instead. A plate typed here ends at the last position and stays, for example “AB CD”.</p>` : '');
     // the error's id goes last: the typing handler finds the error box as the last of them
     const desc = [`${sid}-n`, untested ? `ga-plate-untested-${k}` : '', v.plateReverts && !p ? `ga-plate-revert-${k}` : '', `ga-plate-err-${k}`].filter(Boolean).join(' ');
-    return gaPlateField({id: `ga-plate-${k}`, data: `data-ga-plate="${k}"`, l: h.l, r: h.r, pic: p && !h.error ? gaLay(h.l, h.r) : v.plate || '',
-      describe: desc}) + gaPlateErr('ga-plate-err-' + k) + warn;
+    return gaPlateField({id: `ga-plate-${k}`, data: `data-ga-plate="${k}"`, l: h.l, r: h.r, pic: p && !h.error ? h.p8 : v.plate || '',
+      x: x8, exact: !!(p && (h.exact || h.blank)), describe: desc}) + gaPlateErr('ga-plate-err-' + k) + warn;
   }
   function gaUpgradeCtl(file, v, sid) {
     const G = S.garage[file], items = G?.upgrades?.items;
@@ -15949,8 +16015,8 @@
   const gaPickPlate = (key, a, plate = GA_DONOR) => {
     if (a.record !== 'donor') return '';
     const h = a.plate ? gaParsePlate(a.plate) : {l: '', r: ''};
-    return gaPlateField({id: `ga-pplate-${a.uid}`, data: `data-ga-pick-plate="${esc(key)}"`, l: h.l, r: h.r, pic: a.plate && !h.error ? gaLay(h.l, h.r) : plate,
-      pick: true, hold: plate, describe: `${key.startsWith('e:') ? 'ga-eplate-note' : 'ga-pplate-note'} ga-pplate-err-${a.uid}`});
+    return gaPlateField({id: `ga-pplate-${a.uid}`, data: `data-ga-pick-plate="${esc(key)}"`, l: h.l, r: h.r, pic: a.plate && !h.error ? h.p8 : plate,
+      x: a.plate && !h.error ? h.p8 : '', exact: !!(a.plate && (h.exact || h.blank)), pick: true, hold: plate, describe: `${key.startsWith('e:') ? 'ga-eplate-note' : 'ga-pplate-note'} ga-pplate-err-${a.uid}`});
   };
   // a plate for a car the Garage adds (garage.py PLATE WORD, pull request #149): a record's plate_text word made the game
   // show its own plate (PS5, 30 Nov 2026: a Banshee added with HGM  TST); the word is now taken out when a plate is given,
@@ -23249,6 +23315,12 @@
     }
     const g = gaDraft(s.file), pick = el.dataset.gaPickPlate !== undefined, l = L.value.toUpperCase(), r = R.value.toUpperCase();
     const none = !l && !r, problem = none ? null : gaPlateProblem(l, r);
+    // a plate typed in the 8 positions box that the halves can't show (EXACT POSITIONS, BLANK PLATE) stays when the halves
+    // are left empty; typing in the halves makes them the plate again
+    if (none && !typing && box.dataset.exact === '1') return;
+    if (typing) delete box.dataset.exact;
+    const X = box.querySelector('input[data-exact]');
+    if (X && typing && !problem) X.value = none ? '' : gaLay(l, r);
     R.classList.toggle('is-long', r.length > GA_HALF);                  // a block across the emblem: room for 5
     L.setAttribute('aria-invalid', String(!!problem && (problem !== 'plate_characters' || /[^A-Z0-9]/.test(l))));
     R.setAttribute('aria-invalid', String(problem === 'plate_characters' && /[^A-Z0-9]/.test(r)));
@@ -23263,9 +23335,53 @@
     } else if (!problem && a) {
       if (none) delete a.plate; else a.plate = gaPlateText(l, r);
     }
+    gaPlateShow(s.file, box, v, a, none ? null : gaLay(l, r));
+    if (next) { R.focus(); R.select(); }
+    if (typing) { renderPending(); renderCounts(); }
+  }
+  // the 8 positions box (EXACT POSITIONS; BLANK PLATE with Experimental on): the plate as typed, spaces kept. The halves
+  // show it when they can make it, else they are left empty and the box is the plate (box.dataset.exact)
+  function gaPlateExactInput(el, typing, composing) {
+    const s = slotOf(S.slot), G = s && S.garage[s.file];
+    if (!G || G.failed || G.problem) return;
+    const box = el.closest('.ga-plate'), [, L, R] = gaPlateHalves(el);
+    if (!box || !L || !R) return;
+    if (typing && !composing) {
+      const t = el.value.toUpperCase();
+      if (t !== el.value) { const p = el.selectionStart; el.value = t; el.setSelectionRange(p, p); }
+    }
+    const t = el.value, g = gaDraft(s.file), pick = el.dataset.gaPickPlate !== undefined;
+    const v = pick ? null : (G.vehicles || []).find(x => x.key === el.dataset.gaPlate), a = pick ? g.add[el.dataset.gaPickPlate] : null;
+    let h = t ? gaParsePlate(t.length < GA_LEN && t.trim() ? t.padEnd(GA_LEN) : t) : null;   // fewer than 8: the last position is blank
+    const expOff = h && h.blank && !gaExpSaved();
+    const problem = h?.error || (expOff ? 'plate_blank_exp' : null);
+    el.setAttribute('aria-invalid', String(!!problem));
+    const err = document.getElementById(L.getAttribute('aria-describedby')?.split(' ').pop() || '');
+    if (err) {
+      const say = problem === 'plate_blank_exp' ? T('A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.') : problem ? ERR['save_' + problem] : '';
+      if (err.textContent !== say) err.textContent = say; err.hidden = !problem || !typing;
+    }
+    if (problem) { gaPlateShow(s.file, box, v, a, t.padEnd(GA_LEN).slice(0, GA_LEN)); return; }
+    if (!h) { delete box.dataset.exact; L.value = ''; R.value = ''; }
+    else if (h.exact || h.blank) { box.dataset.exact = '1'; L.value = ''; R.value = ''; }
+    else { delete box.dataset.exact; L.value = h.l; R.value = h.r; R.classList.toggle('is-long', h.r.length > GA_HALF); }
+    L.setAttribute('aria-invalid', 'false'); R.setAttribute('aria-invalid', 'false');
+    if (v) {
+      const to = h ? gaPlateOut(h) : null;
+      if (!to || to === v.plate) delete g.plates[v.key]; else g.plates[v.key] = {key: v.key, from: v.plate || '', to};
+    } else if (a) {
+      if (h) a.plate = gaPlateOut(h); else delete a.plate;
+    }
+    gaPlateShow(s.file, box, v, a, h ? h.p8 : null);
+    if (typing) { renderPending(); renderCounts(); }
+  }
+  // the plate preview (pic: the 8 positions typed, or null for the car's own), and a parked car's badges, mini plate,
+  // Reset button and Customize count as the draft now has them
+  function gaPlateShow(file, box, v, a, pic) {
+    const G = S.garage[file], g = gaDraft(file);
     // the plate the game will show: the one typed, else the save's (a parked car) or Save Garage's (a car added)
     const pv = box.querySelector('.ga-plate-pv');
-    if (pv) pv.innerHTML = gaPlatePic(none ? (v ? v.plate || '' : (a && gaStandout(gaIndex(G), a)?.plate) || GA_DONOR) : gaLay(l, r));
+    if (pv) pv.innerHTML = gaPlatePic(pic == null ? (v ? v.plate || '' : (a && gaStandout(gaIndex(G), a)?.plate) || GA_DONOR) : pic);
     if (v) {                                    // Will be changed, mini plate badge, Reset button and Customize edit count
       const li = box.closest('li'), media = li?.querySelector('.ga-vcard-media');
       const dirtyCar = !!(g.plates[v.key] || (g.upgrades?.[v.key] || []).length || g.untag?.[v.key] || g.untrack?.[v.key]);
@@ -23281,7 +23397,7 @@
       const mp = document.getElementById('ga-mp-' + v.key);
       if (mp) {                                 // a car with no plate in its record shows "No plate saved" until one is typed
         const pe = g.plates[v.key], none = !pe && !v.plate;
-        mp.textContent = pe ? pe.to : v.plate || T(GA_NO_PLATE[gaNoPlateKind(v)]);
+        mp.textContent = pe ? gaPlateSay(pe.to) : v.plate ? gaPlateSay(v.plate) : T(GA_NO_PLATE[gaNoPlateKind(v)]);
         mp.classList.toggle('is-edited', !!pe); mp.classList.toggle('is-none', none);
         if (none) mp.removeAttribute('data-no-i18n'); else mp.setAttribute('data-no-i18n', '');
       }
@@ -23289,15 +23405,13 @@
       if (rst) rst.hidden = !g.plates[v.key];
       const cust = li?.querySelector('.ga-cust-btn');
       if (cust) {
-        const n = ga3CarCount(s.file, v);
+        const n = ga3CarCount(file, v);
         cust.classList.toggle('has-edits', n > 0);
         let badge = cust.querySelector('.ga-cust-n');
         if (n > 0) { if (!badge) { badge = document.createElement('span'); badge.className = 'ga-cust-n'; cust.append(badge); } badge.textContent = String(n); }
         else if (badge) badge.remove();
       }
     }
-    if (next) { R.focus(); R.select(); }
-    if (typing) { renderPending(); renderCounts(); }
   }
   // the plate left (the keyboard went somewhere else than its other half): the last good plate back in its halves
   function gaPlateLeave(el, to) {
@@ -23347,8 +23461,10 @@
   function gaExpOff(file) {
     const G = S.garage[file], g = gaDraft(file), X = gaIndex(G), P = X.props;
     for (const pid of Object.keys(g.give)) if (GA_EXP.has(P.get(pid)?.kind)) delete g.give[pid];
+    for (const [k, p] of Object.entries(g.plates || {})) if (/^ +$/.test(p?.to || '')) delete g.plates[k];   // BLANK PLATE (1.61.0)
     for (const [k, a] of Object.entries(g.add)) {
       const m = !a.edition && X.byId.get(a.model);
+      if (/^ +$/.test(a.plate || '')) delete a.plate;
       delete a.mods; delete a.siren; delete a.owner; delete a.slotModel; delete a.armed;   // experimental: mods and liveries (garage.py MODS), the roof
       // light bar (LIGHTS AND SIREN) and the character (OWNERS)
       if (a.standout || /:ambient:/.test(a.spot || '') || (m && m.tag === 'garage_unseen' && !m.special && !a.police) || gaBare(m) || (m?.editionMissing && !a.edition) || gaPickExp(X, a)) delete g.add[k];
@@ -23385,7 +23501,7 @@
     }),
     ...gives.map(pid => ({label: `Property given: ${prop(pid)}`, value: '', newValue: 'owned'})),
     ...Object.keys(g.unown || {}).map(pid => ({label: `Garage removed (experimental): ${prop(pid)}`, value: 'owned', newValue: 'not owned'})),
-    ...Object.values(g.plates || {}).map(p => { const v = (G.vehicles || []).find(x => x.key === p.key); return {label: `Plate: ${v ? name(v.model) : p.key}`, value: p.from, newValue: p.to}; }),
+    ...Object.values(g.plates || {}).map(p => { const v = (G.vehicles || []).find(x => x.key === p.key); return {label: `Plate: ${v ? name(v.model) : p.key}`, value: gaPlateSay(p.from), newValue: gaPlateSay(p.to)}; }),
     ...Object.entries(g.upgrades || {}).filter(([, a]) => a?.length).map(([k, a]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Upgrades: ${v ? name(v.model) : k}`, value: '', newValue: a.map(id => GA_UP_LABELS[id] || id).join(', ')}; }),
     ...Object.entries(g.sirens || {}).filter(([, sp]) => sp && 'bar' in sp).map(([k, sp]) => { const v = (G.vehicles || []).find(x => x.key === k), bar = h => h ? ((G.sirens?.options || []).find(o => o.hash === h)?.name || h) : 'none'; return {label: `Roof light bar: ${v ? name(v.model) : k}`, value: bar(v?.siren?.bar), newValue: bar(sp.bar)}; }),
     ...Object.entries(g.mods || {}).filter(([, m]) => m && Object.keys(m).length).map(([k, m]) => { const v = (G.vehicles || []).find(x => x.key === k); return {label: `Visual mods: ${v ? name(v.model) : k}`, value: '', newValue: `${Object.keys(m).length} slot${Object.keys(m).length === 1 ? '' : 's'}`}; }),
@@ -30742,7 +30858,7 @@
         if (s) { wdRender(true); const n = $('[data-of-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
       }, 160);
     }
-    if (el.dataset.gaPlate !== undefined || el.dataset.gaPickPlate !== undefined) gaPlateInput(el, true, e.isComposing, e.inputType);
+    if (el.dataset.gaPlate !== undefined || el.dataset.gaPickPlate !== undefined) { if (el.dataset.exact !== undefined) gaPlateExactInput(el, true, e.isComposing); else gaPlateInput(el, true, e.isComposing, e.inputType); }
     if (el.dataset.gaQ !== undefined) {
       S.ga.q = el.value; S.ga.limit = GA_PAGE;
       clearTimeout(S.gaT);
@@ -30957,7 +31073,7 @@
   // input method's text, once it is in, is made capitals like typed text
   document.addEventListener('focusout', e => { if (e.target.dataset?.half) gaPlateLeave(e.target, e.relatedTarget); });
   document.addEventListener('paste', e => { if (e.target.dataset?.half) gaPlatePaste(e); });
-  document.addEventListener('compositionend', e => { if (e.target.dataset?.half) gaPlateInput(e.target, true, false); });
+  document.addEventListener('compositionend', e => { if (e.target.dataset?.half) gaPlateInput(e.target, true, false); else if (e.target.dataset?.exact !== undefined && e.target.closest?.('.ga-plate')) gaPlateExactInput(e.target, true, false); });
 
   document.addEventListener('submit', e => {
     const f = e.target;

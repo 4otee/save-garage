@@ -10018,5 +10018,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "У этого компьютера нет основного адреса IPv6 в этой сети, а эта PS5 просит сохранение по IPv6. В настройках роутера выбери для IPv6 Native, Auto или Вкл., затем перезапусти роутер, PS5 и этот компьютер.",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "«Отправлять по IPv4» уже включено, а эта PS5 так и не приняла сохранение.",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "Эта PS5 просит сохранение по IPv6, поэтому IPv4 для неё не тот переключатель, а у этого компьютера нет основного адреса IPv6 в этой сети. Включи IPv6 в роутере или используй точку доступа телефона, которая даёт IPv6. Затем нажми «Отмена», если эта отправка ещё ждёт. В разделе «Если отправка не удаётся» выключи «Отправлять по IPv4» и включи «Отправить через основной адрес IPv6», потом отправь снова.",
-"Open If sending fails": "Открыть «Если отправка не удаётся»"
+"Open If sending fails": "Открыть «Если отправка не удаётся»",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Введите все 8 позиций так, как они должны выглядеть: пробел означает пустую позицию, где угодно, кроме последней.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Только пробелы дают пустой номер: экспериментально, не проверено на PS5. Игра может вместо него показать зарегистрированный номер машины.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Пустой номер экспериментальный: включите Экспериментально вверху вкладки Гараж, чтобы ввести его.",
+"All 8 positions": "Все 8 позиций",
+"Blank plate": "Пустой номер",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "Последняя позиция номера не может быть пустой, иначе игра покажет вместо него зарегистрированный номер машины. Введите все 8 позиций, пробел на месте каждой пустой.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Чтобы самим расставить пробелы, введите все 8 позиций: пробел означает пустую позицию, где угодно, кроме последней.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Добавляемая машина получает дизайн и рамку номера в своей тюнинг-мастерской.",
+"being added": "добавляется",
+"Change the plate on 1 car?": "Изменить номер у 1 машины?",
+"Change the plate on {0} cars?": "Изменить номера у машин: {0}?",
+"Nothing is written until you save, and Undo puts the plates back.": "Ничего не записывается до сохранения, а «Отменить» возвращает номера."
 }

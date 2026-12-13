@@ -10018,5 +10018,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "Dieser Computer hat in diesem Netzwerk keine Haupt-IPv6-Adresse, und diese PS5 will den Spielstand über IPv6. Stelle in den Einstellungen des Routers IPv6 auf Nativ, Automatisch oder Ein und starte dann den Router, die PS5 und diesen Computer neu.",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "„Über IPv4 senden“ ist schon an, und diese PS5 hat den Spielstand trotzdem nicht genommen.",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "Diese PS5 will den Spielstand über IPv6, daher ist IPv4 für sie der falsche Schalter, und dieser Computer hat in diesem Netzwerk keine Haupt-IPv6-Adresse. Schalte IPv6 in deinem Router ein oder nutze einen Handy-Hotspot, der IPv6 bietet. Wähle danach Abbrechen, falls dieses Zurücksenden noch wartet. Schalte unter „Wenn das Senden fehlschlägt“ „Über IPv4 senden“ aus und „Über deine Haupt-IPv6-Adresse senden“ ein, dann sende erneut.",
-"Open If sending fails": "„Wenn das Senden fehlschlägt“ öffnen"
+"Open If sending fails": "„Wenn das Senden fehlschlägt“ öffnen",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Tippe alle 8 Stellen so, wie sie aussehen sollen: Ein Leerzeichen ist eine leere Stelle, überall außer an der letzten.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Nur Leerzeichen ergeben ein leeres Kennzeichen: experimentell, nicht auf einer PS5 getestet. Das Spiel zeigt vielleicht stattdessen das zugelassene Kennzeichen des Autos.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Ein leeres Kennzeichen ist experimentell: Schalte Experimentell oben im Tab Garage ein, um eins zu tippen.",
+"All 8 positions": "Alle 8 Stellen",
+"Blank plate": "Leeres Kennzeichen",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "Die letzte Stelle eines Kennzeichens darf nicht leer sein, sonst zeigt das Spiel stattdessen das zugelassene Kennzeichen des Autos. Tippe alle 8 Stellen, ein Leerzeichen für jede leere.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Um Leerzeichen selbst zu setzen, tippe alle 8 Stellen: Ein Leerzeichen ist eine leere Stelle, überall außer an der letzten.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Ein Auto, das hinzugefügt wird, bekommt Kennzeichendesign und -rahmen in seiner eigenen Tuningwerkstatt.",
+"being added": "wird hinzugefügt",
+"Change the plate on 1 car?": "Das Kennzeichen von 1 Auto ändern?",
+"Change the plate on {0} cars?": "Die Kennzeichen von {0} Autos ändern?",
+"Nothing is written until you save, and Undo puts the plates back.": "Nichts wird geschrieben, bevor du speicherst, und Rückgängig stellt die Kennzeichen wieder her."
 }

@@ -10018,5 +10018,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "Este equipo no tiene una dirección IPv6 principal en esta red, y esta PS5 pide la partida por IPv6. En los ajustes del router, pon IPv6 en Nativo, Automático o Activado, y luego reinicia el router, la PS5 y este equipo.",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "Enviar por IPv4 ya está activado, y esta PS5 sigue sin aceptar la partida.",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "Esta PS5 pide la partida por IPv6, así que IPv4 no es la opción correcta para ella, y este equipo no tiene una dirección IPv6 principal en esta red. Activa IPv6 en tu router o usa un punto de acceso del móvil que dé IPv6. Después, elige Cancelar si este envío sigue esperando. En Si el envío falla, desactiva Enviar por IPv4 y activa Enviar por tu dirección IPv6 principal, y vuelve a enviar.",
-"Open If sending fails": "Abrir Si el envío falla"
+"Open If sending fails": "Abrir Si el envío falla",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Escribe las 8 posiciones tal como deben verse: un espacio es una posición vacía, en cualquier sitio menos en la última.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Solo espacios crea una matrícula en blanco: experimental, no probado en una PS5. Puede que el juego muestre en su lugar la matrícula registrada del coche.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Una matrícula en blanco es experimental: activa Experimental en la parte superior de la pestaña Garaje para escribir una.",
+"All 8 positions": "Las 8 posiciones",
+"Blank plate": "Matrícula en blanco",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "La última posición de una matrícula no puede quedar vacía, o el juego muestra en su lugar la matrícula registrada del coche. Escribe las 8 posiciones, un espacio por cada posición vacía.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Para poner los espacios tú mismo, escribe las 8 posiciones: un espacio es una posición vacía, en cualquier sitio menos en la última.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Un coche que se está añadiendo recibe el diseño y el marco de matrícula en su propio taller de modificaciones.",
+"being added": "se está añadiendo",
+"Change the plate on 1 car?": "¿Cambiar la matrícula de 1 coche?",
+"Change the plate on {0} cars?": "¿Cambiar la matrícula de {0} coches?",
+"Nothing is written until you save, and Undo puts the plates back.": "No se escribe nada hasta que guardes, y Deshacer devuelve las matrículas."
 }

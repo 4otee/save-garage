@@ -258,6 +258,17 @@ PLATES (how the game lays one out, and what a plate written here may be)
   ("PARTYGRL"); 1 to 3 characters left of the emblem and 1 to 3 right of it. A car the Garage adds with a record gets
   DONOR_PLATE "SAV  GAR" (Save Garage) unless the add names a plate: garagedata.py's donor records hold "SGARAGE " as a
   template, and a plate is always written over it.
+  EXACT POSITIONS (1.61.0; Discord 1577829112821583902, 1580131031313547345: spaces and blank plates, neok182's
+  "2F# #2F" showed in the game with the # as a space): a plate given as 8 characters is the plate's 8 positions as
+  typed, a space a blank position anywhere but the 8th ("  AB  CD", " 1986  F" as the zombie bike's game plate, "ODQ
+  2250" as the game's own). The 8th blank is plate_ends_blank (the game shows the car's registered plate instead, as
+  above). Every 8-character plate the halves rules take lays out the same 8 bytes, so nothing written before changes;
+  a character under the emblem is allowed, as the game's own "ODQ 2250" and the PS5-tested "PARTYGRL" have one.
+  BLANK PLATE (1.61.0, EXPERIMENTAL): a plate of only spaces is written as 8 spaces (PLATE_BLANK), only with the
+  edit's "experimental": true (experimental_only without it). No game-written save has one (the owner's 20 saves, 6
+  session backups and the community saves of research/swapsaves-159: every record holds a plate, the placeholder or
+  a plate word's plate; none is all spaces), and the 8th position is blank, so the game may show the car's registered
+  plate instead: not tested on a PS5. read() shows it as 8 spaces, state 'set', reverts true.
   PLATE WORD (6 Dec 2026, PS5 Pro, system software 14.40.00.05): a record's tag-1 word list can hold a plate_text word
   (slot a622a940, the game's 923 words are garageplates.PLATE_TEXT_WORDS, from the item database), each standing for a
   fixed plate string (8ef0e7d4 = "BN8  21X"). The game shows that plate and writes it back over the tag-7 bytes, so a
@@ -328,7 +339,9 @@ CHECKED BEFORE AND AFTER (refused with FeatureError, nothing written)
     not_supported_yet: upgrades (engine, transmission, turbo, nitrous ...) and trunk sizes other than the model's own. Plates (PLATES above): plate_characters, a character other than A-Z, 0-9 and the spaces between the
     halves (lower case too); plate_too_long, more than 3 characters on a side of the emblem (or more than 8 without a
     space); bad_plate, any other plate that doesn't fit the layout: not a string, nothing left of the emblem, a space at
-    the start or the end, a third group, or the game's placeholder "BOB  RU" (its halves BOB and RU in any layout).
+    the start or the end, a third group, or the game's placeholder "BOB  RU" (its halves BOB and RU in any layout);
+    plate_ends_blank, 8 characters whose 8th is a space (EXACT POSITIONS); experimental_only, a blank plate without
+    "experimental": true (BLANK PLATE).
     read_only: a plate edit of a car whose plate the save doesn't hold as above. stale_item: a plate edit whose car or
     old plate isn't in this save. guid_overflow: no room for new GUIDs under the save's own prefix. autosave_too_big:
     with "autosave": true, the result would pass savedit.AUTOSAVE_MAX (2,080,000 bytes), the limit app.py holds every
@@ -1670,6 +1683,8 @@ PLATE_GAP = PLATE_LEN - 2 * PLATE_HALF
 PLATE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 PLACEHOLDER = b'BOB  RU'
 DONOR_PLATE = 'SAV  GAR'
+PLATE_BLANK = ' ' * PLATE_LEN                       # BLANK PLATE: experimental
+BLANK_BYTES = PLATE_BLANK.encode('ascii')
 _PLATE_BYTES = re.compile(rb'[A-Z0-9 ]{8}')
 _PLATE_TEXT = re.compile(r'([A-Z0-9]+)(?: +([A-Z0-9]+))?')    # a group, then maybe spaces and a second one
 # the cars whose plate can be changed (_plates' why): parked in a garage spot with the plate in a garage-form record
@@ -2096,12 +2111,15 @@ def record_set_words(raw, words):
 
 def plate_text(b8):
     """A plate's 8 bytes as the game shows them (the padding off), or None for the placeholder and for bytes no plate has.
-    Trailing NULs are padding, as the placeholder's is ("BOB  RU\\0")."""
+    Trailing NULs are padding, as the placeholder's is ("BOB  RU\\0"). A blank plate (8 spaces, BLANK PLATE) is
+    PLATE_BLANK, 8 spaces, so it reads as a plate the record holds."""
     if b8.rstrip(b' \0') == PLACEHOLDER:
         return None
-    b8 = b8.rstrip(b'\0').ljust(PLATE_LEN)
+    raw, b8 = b8, b8.rstrip(b'\0').ljust(PLATE_LEN)
     if not _PLATE_BYTES.fullmatch(b8):
         return None
+    if b8 == BLANK_BYTES and not raw.endswith(b'\0'):
+        return PLATE_BLANK                              # BLANK PLATE: 8 spaces, shown as they are
     return b8.decode('ascii').rstrip(' ') or None
 
 
@@ -2156,9 +2174,25 @@ def plate_layout(left, right):
     return (left.ljust(PLATE_HALF) + ' ' * PLATE_GAP + right.rjust(PLATE_HALF)).encode('ascii')
 
 
-def plate_bytes(text):
-    """The 8 bytes of a plate the player wrote, in the game's layout (plate_halves; bad_plate for the placeholder)."""
-    b8 = plate_layout(*plate_halves(text))
+def plate_bytes(text, blank=False):
+    """The 8 bytes of a plate the player wrote (bad_plate for the placeholder). 8 characters are the plate's 8 positions
+    as typed, spaces kept (EXACT POSITIONS in the module notes), as long as the 8th isn't blank (plate_ends_blank);
+    only spaces is the blank plate, written only with blank True (the edit's "experimental": true; experimental_only
+    without it); anything else is laid out from its halves as the game lays out its plates (plate_halves)."""
+    if isinstance(text, str) and text and not text.strip(' '):
+        if not blank:
+            raise fl.FeatureError('experimental_only')    # BLANK PLATE: not tested on a PS5
+        return BLANK_BYTES
+    if isinstance(text, str) and len(text) == PLATE_LEN:
+        if any(c not in PLATE_CHARS and c != ' ' for c in text):
+            raise fl.FeatureError('plate_characters')
+        if text[-1] == ' ':
+            raise fl.FeatureError('plate_ends_blank')   # the game shows the car's registered plate instead (#161)
+        if text.split() == ['BOB', 'RU']:
+            raise fl.FeatureError('bad_plate')
+        b8 = text.encode('ascii')
+    else:
+        b8 = plate_layout(*plate_halves(text))
     if b8.rstrip(b' \0') == PLACEHOLDER:
         raise fl.FeatureError('bad_plate')
     return b8
@@ -4066,6 +4100,7 @@ def _choice(choice):
     plates = [] if plates is None else plates
     if not isinstance(plates, list):
         raise fl.FeatureError('bad_request')
+    blank = choice.get('experimental') is True          # a blank plate (BLANK PLATE) only with experimental
     edits = []
     for x in plates:
         if not isinstance(x, dict) or set(x) != {'key', 'from', 'to'} or not isinstance(x['from'], str):
@@ -4073,7 +4108,7 @@ def _choice(choice):
         key = _hexid(x['key'], 'bad_request')
         if not key or any(e['key'] == key for e in edits):
             raise fl.FeatureError('bad_request')
-        new = plate_bytes(x['to'])
+        new = plate_bytes(x['to'], blank)
         edits.append({'key': key, 'from': x['from'], 'to': plate_text(new), 'new': new})   # to: the plate as read() will show it
     up_raw = choice.get('upgrades')
     up_raw = [] if up_raw is None else up_raw
@@ -4292,7 +4327,7 @@ def _choice(choice):
         record = a.get('record', 'auto')
         spot = a.get('spot')
         trunk = a.get('trunk')
-        plate = plate_bytes(a['plate']) if a.get('plate') is not None else None
+        plate = plate_bytes(a['plate'], blank) if a.get('plate') is not None else None
         if not isinstance(edition, bool) or record not in ('auto', 'donor', 'none') or not (spot is None or isinstance(spot, str)):
             raise fl.FeatureError('bad_request')
         spot_auto = a.get('spotAuto', False)           # FIRST FREE SPOT: the spot the page showed, else another free one
@@ -4462,7 +4497,7 @@ def _choice(choice):
             raise fl.FeatureError('unknown_model')
         if mh in HELD_BACK:
             raise fl.FeatureError('model_held_back')
-        plate = plate_bytes(x['plate']) if x.get('plate') is not None else None
+        plate = plate_bytes(x['plate'], blank) if x.get('plate') is not None else None
         if 'standout' in x:
             # a Standout Vehicle or game configuration look (STANDOUT VEHICLES, GAME CONFIGURATION LOOKS) as the
             # replacement: the add's standout path builds it and _replace_add fills the freed spot with it, with the

@@ -10018,5 +10018,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "Cet ordinateur n’a pas d’adresse IPv6 principale sur ce réseau, et cette PS5 demande la sauvegarde en IPv6. Dans les réglages du routeur, règle IPv6 sur Natif, Auto ou Activé, puis redémarre le routeur, la PS5 et cet ordinateur.",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "Envoyer en IPv4 est déjà activé, et cette PS5 n’a toujours pas pris la sauvegarde.",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "Cette PS5 demande la sauvegarde en IPv6, donc IPv4 n’est pas le bon réglage pour elle, et cet ordinateur n’a pas d’adresse IPv6 principale sur ce réseau. Active l’IPv6 dans ton routeur, ou utilise un partage de connexion du téléphone qui fournit l’IPv6. Ensuite, choisis Annuler si ce renvoi attend encore. Sous Si l’envoi échoue, désactive Envoyer en IPv4 et active Envoyer via ton adresse IPv6 principale, puis envoie à nouveau.",
-"Open If sending fails": "Ouvrir Si l’envoi échoue"
+"Open If sending fails": "Ouvrir Si l’envoi échoue",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Tapez les 8 positions telles qu’elles doivent apparaître : une espace est une position vide, partout sauf à la dernière.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Uniquement des espaces donne une plaque vide : expérimental, pas testé sur une PS5. Le jeu peut afficher à la place la plaque d’immatriculation de la voiture.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Une plaque vide est expérimentale : activez Expérimental en haut de l’onglet Garage pour en taper une.",
+"All 8 positions": "Les 8 positions",
+"Blank plate": "Plaque vide",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "La dernière position d’une plaque ne peut pas être vide, sinon le jeu affiche à la place la plaque d’immatriculation de la voiture. Tapez les 8 positions, une espace pour chaque position vide.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Pour placer les espaces vous-même, tapez les 8 positions : une espace est une position vide, partout sauf à la dernière.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Une voiture en cours d’ajout prend son motif et son cadre de plaque dans son propre atelier de modifs.",
+"being added": "en cours d’ajout",
+"Change the plate on 1 car?": "Changer la plaque de 1 voiture ?",
+"Change the plate on {0} cars?": "Changer la plaque de {0} voitures ?",
+"Nothing is written until you save, and Undo puts the plates back.": "Rien n’est écrit avant l’enregistrement, et Annuler remet les plaques."
 }

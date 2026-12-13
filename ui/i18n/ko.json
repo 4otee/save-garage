@@ -10018,5 +10018,17 @@
 "This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.": "이 컴퓨터에는 이 네트워크의 기본 IPv6 주소가 없고, 이 PS5는 IPv6로 세이브를 요청해요. 공유기 설정에서 IPv6를 Native, 자동 또는 켜기로 설정한 다음 공유기, PS5, 이 컴퓨터를 다시 시작하세요.",
 "Send over IPv4 is already on, and this PS5 still didn’t take the save.": "IPv4로 보내기가 이미 켜져 있는데도 이 PS5가 아직 세이브를 받지 않았어요.",
 "This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.": "이 PS5는 IPv6로 세이브를 요청하므로 IPv4는 이 PS5에 맞지 않는 스위치이고, 이 컴퓨터에는 이 네트워크의 기본 IPv6 주소가 없어요. 공유기에서 IPv6를 켜거나 IPv6를 제공하는 휴대폰 핫스팟을 사용하세요. 그다음 이 돌려보내기가 아직 기다리는 중이면 취소를 선택하세요. 보내기가 실패하면 항목에서 IPv4로 보내기를 끄고 기본 IPv6 주소로 보내기를 켠 다음 다시 보내세요.",
-"Open If sending fails": "보내기가 실패하면 열기"
+"Open If sending fails": "보내기가 실패하면 열기",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "8자리를 모두 보이게 할 모양 그대로 입력하세요. 공백은 빈 자리이며, 마지막 자리만 빼고 어디든 넣을 수 있어요.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "공백만 입력하면 빈 번호판이 돼요. 실험적이며 PS5에서 테스트되지 않았어요. 게임이 대신 차의 등록 번호판을 보여줄 수도 있어요.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "빈 번호판은 실험적이에요. 입력하려면 차고 탭 상단에서 실험적을 켜세요.",
+"All 8 positions": "8자리 전체",
+"Blank plate": "빈 번호판",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "번호판의 마지막 자리는 비워 둘 수 없어요. 비워 두면 게임이 대신 차의 등록 번호판을 보여줘요. 8자리를 모두 입력하고, 빈 자리마다 공백을 넣으세요.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "공백을 직접 넣으려면 8자리를 모두 입력하세요. 공백은 빈 자리이며, 마지막 자리만 빼고 어디든 넣을 수 있어요.",
+"A car being added takes its plate design and frame in its own Mod shop.": "추가 중인 차는 번호판 디자인과 프레임을 그 차의 튜닝 숍에서 정해요.",
+"being added": "추가 중",
+"Change the plate on 1 car?": "차 1대의 번호판을 바꿀까요?",
+"Change the plate on {0} cars?": "차 {0}대의 번호판을 바꿀까요?",
+"Nothing is written until you save, and Undo puts the plates back.": "저장하기 전까지는 아무것도 기록되지 않고, 되돌리기로 번호판을 되돌릴 수 있어요."
 }
