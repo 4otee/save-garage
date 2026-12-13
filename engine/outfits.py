@@ -343,6 +343,38 @@ def armour_ids():
     return _ARMOUR_IDS
 
 
+# VEST TIP (1.61.0; agtit, knm8 and thoro550 on Discord, 13 Dec 2026: "vests and body armour disappear", "the soldier
+# outfit vest disappears", "the armoured vest sticks to the next outfit when changing at the trunk"). The shop's Body
+# Armor vest and the costume colours of the same model (armortorsomilitary: Jason's Soldier and Operation Savage Glory
+# hold 82c4094b, Lucia's story armour 156cf7e4, none of them an item) are the one model the game keeps armour for, at
+# its armour place (ARMOUR TIP above, which leaves them out). The game manages that piece itself: in 34 game-written
+# saves (68 character states, player.py) a vest is worn only with armour kept for it (3 states), never with none, and
+# 27 keep armour with the vest off, so the game takes it off on its own; it writes a worn vest into whatever outfit is
+# on (equip.py, player.py), so it stays on over the next outfit. Save Garage takes one out of an outfit only when asked
+# (Remove body armour, a look with its 'outfit' part) or leaves out a vest the character doesn't own from a ready-made
+# outfit (left_out, which the page says); Remove clothes never touches it (removeclothes.py). For the page's
+# notes only: nothing written to a save reads it.
+def vest_piece(g):
+    """Whether this garment (int or hex) is the Body Armor model (VEST TIP): the shop's vest in any colour or a costume
+    colour of it, by its internal name's kind or its garment family's model kind."""
+    g = int(g, 16) if isinstance(g, str) else g
+    kind, _ = _kind(g)
+    return kind == 'armortorsomilitary'
+
+
+_VEST_IDS = None
+
+
+def vest_ids():
+    """Every known garment (hex, sorted) vest_piece names (the same candidates as armour_ids)."""
+    global _VEST_IDS
+    if _VEST_IDS is None:
+        cand = (set(items.ITEMS) | {int(x, 16) for x in garmentdata.FOUND} | {int(x, 16) for x in D.NAMES}
+                | {int(x, 16) for x in items.FAMILIES_PAGE['vars']})
+        _VEST_IDS = sorted('%08x' % g for g in cand if vest_piece(g))
+    return _VEST_IDS
+
+
 def record_text(slot, kits, label, flag):
     """A SavedOutfits record as the game writes it: kits [(garment, state)], all hashes as ints."""
     k = b','.join(b'{"$0x65121749":{"$data":"0x%08x"},"$0x3eaddcd7":{"$data":"0x%08x"}}' % (g, s) for g, s in kits)
@@ -628,7 +660,7 @@ def read(b):
     'tested' (confirmed on a PS5: every 'leonida' one, and the bundled ones outfitdata marks), 'notes' (what that
     testing showed, short English phrases, or []), 'trunkPieces' (1.53.0: the garments Saved Outfits takes off and a
     car trunk keeps, trunk_piece; the page's trunk tip), 'gameOutfit' (the game's own outfit id it was built from, for the
-    whole look in 3D; None for the others), 'leftOut' (1.57.0: the OWNED_ONLY pieces it is written without, since the
+    whole look in 3D; None for the others), 'vestPieces' (1.61.0: its Body Armor vest pieces, VEST TIP), 'leftOut' (1.57.0: the OWNED_ONLY pieces it is written without, since the
     character doesn't own them, PIECES ONLY AN OWNER CAN WEAR) and the garments it is written with, each with
     'catalog' (clothing the Wardrobe can add to this character), 'owned' (in its inventory; None when the inventory can't
     be read) and the name a hash search found ('n', for garments the catalogue doesn't name). Per character also the
@@ -703,7 +735,8 @@ def read(b):
                                      'descWords': o['descWords'], 'storyNumber': o['number']} if o.get('story') else
                                     {'group': o['group'], 'chapter': o.get('chapter')} if o.get('group') else {}),
                                  'state': _state(recs, o) if recs else None, 'at': None if at is None else '%08x' % at,
-                                 'trunkPieces': trunk_pieces(o['kits']), 'leftOut': gone, 'garments': garments})
+                                 'trunkPieces': trunk_pieces(o['kits']), 'leftOut': gone, 'garments': garments,
+                                 'vestPieces': [x['id'] for x in garments if vest_piece(x['id'])]})
         if recs:                                            # each outfit slot's occupancy, for the clear/replace controls
             has_by_slot = {}
             for o in c['outfits']:
