@@ -10041,5 +10041,12 @@
 "Afterwards, quit and start Save Garage the usual way.": "完成後，退出並照平常方式啟動 Save Garage。",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage 會把它建立的檔案還給你，這樣它不需要管理者權限也能再次正常運作。",
 "Or update macOS to {0} or later, if this Mac can.": "或者，如果這台 Mac 支援，將 macOS 更新到 {0} 或更新版本。",
-"From {0} on, Save Garage needs no administrator rights for this.": "從 {0} 起，Save Garage 不再需要管理者權限來做這件事。"
+"From {0} on, Save Garage needs no administrator rights for this.": "從 {0} 起，Save Garage 不再需要管理者權限來做這件事。",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "此外，這臺電腦的網路被設為公用。私人網路的規則不適用於它，所以在這個網路上無法讓 PS5 連進來。",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "開啟「同時在公用網路上允許 Save Garage」，然後選擇「再次新增規則」。",
+"Or set the network to Private, as the next card shows. That is the better fix.": "或者依下一張卡片所示，把網路設為專用。這是更好的辦法。",
+"Add the rules again": "再次新增規則",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows 會再次請求你的許可。然後 Save Garage 為私人和公用網路新增缺少的規則，僅限 Save Garage，且僅限來自你的家庭網路。",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage 尋找了為此程式在私人和公用網路上允許 TCP 連接埠 {0} 和 {1} 以及 UDP 連接埠 {2} 的輸入規則：",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "你的網路被設為公用，所以只有私人網路的規則無法讓 PS5 連進來。請依下方所示設為專用，或開啟「同時在公用網路上允許 Save Garage」。"
 }

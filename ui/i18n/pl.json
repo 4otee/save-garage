@@ -10041,5 +10041,12 @@
 "Afterwards, quit and start Save Garage the usual way.": "Potem zamknij go i uruchom Save Garage jak zwykle.",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage oddaje ci pliki, które utworzył, więc znów działa bez uprawnień administratora.",
 "Or update macOS to {0} or later, if this Mac can.": "Albo zaktualizuj macOS do wersji {0} lub nowszej, jeśli ten Mac na to pozwala.",
-"From {0} on, Save Garage needs no administrator rights for this.": "Od wersji {0} Save Garage nie potrzebuje do tego uprawnień administratora."
+"From {0} on, Save Garage needs no administrator rights for this.": "Od wersji {0} Save Garage nie potrzebuje do tego uprawnień administratora.",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "Sieć tego komputera jest też ustawiona jako publiczna. Reguły dla sieci prywatnych jej nie obejmują, więc nie wpuszczą PS5 w tej sieci.",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "Włącz „Zezwól na Save Garage także w sieciach publicznych”, a potem wybierz „Dodaj reguły ponownie”.",
+"Or set the network to Private, as the next card shows. That is the better fix.": "Albo ustaw sieć jako prywatną, jak pokazuje następna karta. To lepsze rozwiązanie.",
+"Add the rules again": "Dodaj reguły ponownie",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows ponownie prosi o zgodę. Potem Save Garage dodaje brakujące reguły dla sieci prywatnych i publicznych, tylko dla Save Garage i tylko z twojej sieci domowej.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage szukał reguł przychodzących, które zezwalają na porty TCP {0} i {1} oraz port UDP {2} w sieciach prywatnych i publicznych dla tego programu:",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "Twoja sieć jest ustawiona jako publiczna, więc same reguły dla sieci prywatnych nie wpuszczą PS5. Ustaw ją jako prywatną, jak pokazano poniżej, albo włącz „Zezwól na Save Garage także w sieciach publicznych”."
 }

@@ -10041,5 +10041,12 @@
 "Afterwards, quit and start Save Garage the usual way.": "その後、終了していつもどおりSave Garageを起動してください。",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garageは作成したファイルをあなたに戻すので、管理者権限なしでまた使えます。",
 "Or update macOS to {0} or later, if this Mac can.": "またはこのMacで可能なら、macOSを{0}以降にアップデートしてください。",
-"From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。"
+"From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "さらに、このコンピューターのネットワークはパブリックに設定されています。プライベートネットワーク用のルールはパブリックネットワークには適用されないため、このネットワークではPS5を通せません。",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "「パブリックネットワークでもSave Garageを許可する」をオンにしてから、「ルールをもう一度追加」を選んでください。",
+"Or set the network to Private, as the next card shows. That is the better fix.": "または、次のカードのとおりネットワークをプライベートにしてください。そのほうがよい解決方法です。",
+"Add the rules again": "ルールをもう一度追加",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windowsがもう一度許可を求めます。そのあとSave Garageが、足りないルールをプライベートとパブリックのネットワーク用に追加します。Save Garageのみ、ホームネットワークからのみです。",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garageは、このプログラムに対してプライベートとパブリックのネットワークでTCPポート{0}と{1}、UDPポート{2}を許可する受信の規則を探しました：",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "ネットワークがパブリックに設定されているため、プライベートネットワーク用のルールだけではPS5を通せません。下のとおりプライベートにするか、「パブリックネットワークでもSave Garageを許可する」をオンにしてください。"
 }

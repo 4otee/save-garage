@@ -10041,5 +10041,12 @@
 "Afterwards, quit and start Save Garage the usual way.": "Ensuite, quitte et relance Save Garage comme d’habitude.",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage te rend les fichiers qu’il a créés, pour qu’il fonctionne à nouveau sans droits d’administrateur.",
 "Or update macOS to {0} or later, if this Mac can.": "Ou mets à jour macOS vers {0} ou une version ultérieure, si ce Mac le permet.",
-"From {0} on, Save Garage needs no administrator rights for this.": "À partir de {0}, Save Garage n’a plus besoin des droits d’administrateur pour cela."
+"From {0} on, Save Garage needs no administrator rights for this.": "À partir de {0}, Save Garage n’a plus besoin des droits d’administrateur pour cela.",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "Le réseau de cet ordinateur est aussi réglé sur Public. Les règles pour les réseaux privés ne s’y appliquent pas, donc elles ne peuvent pas laisser passer la PS5 sur ce réseau.",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "Active « Autoriser aussi Save Garage sur les réseaux publics », puis choisis « Ajouter de nouveau les règles ».",
+"Or set the network to Private, as the next card shows. That is the better fix.": "Ou règle le réseau sur Privé, comme le montre la carte suivante. C’est la meilleure solution.",
+"Add the rules again": "Ajouter de nouveau les règles",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows te demande de nouveau ton autorisation. Save Garage ajoute alors les règles manquantes pour les réseaux privés et publics, pour Save Garage seulement et depuis ton réseau domestique seulement.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage a cherché des règles de trafic entrant qui autorisent les ports TCP {0} et {1} et le port UDP {2} sur les réseaux privés et publics pour ce programme :",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "Ton réseau est réglé sur Public, donc des règles pour les seuls réseaux privés ne laissent pas passer la PS5. Règle-le sur Privé, comme indiqué plus bas, ou active « Autoriser aussi Save Garage sur les réseaux publics »."
 }

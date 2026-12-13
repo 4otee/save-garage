@@ -10041,5 +10041,12 @@
 "Afterwards, quit and start Save Garage the usual way.": "بعد ذلك، أنهِه وشغّل Save Garage بالطريقة المعتادة.",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "يعيد Save Garage إليك الملفات التي أنشأها، فيعمل من جديد دون صلاحيات المسؤول.",
 "Or update macOS to {0} or later, if this Mac can.": "أو حدّث macOS إلى {0} أو أحدث، إن كان جهاز Mac هذا يدعم ذلك.",
-"From {0} on, Save Garage needs no administrator rights for this.": "بدءًا من {0}، لا يحتاج Save Garage إلى صلاحيات المسؤول لهذا."
+"From {0} on, Save Garage needs no administrator rights for this.": "بدءًا من {0}، لا يحتاج Save Garage إلى صلاحيات المسؤول لهذا.",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "كما أن شبكة هذا الكمبيوتر مضبوطة على عامة. قواعد الشبكات الخاصة لا تنطبق عليها، لذا لا يمكنها أن تسمح بدخول PS5 على هذه الشبكة.",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "شغّل «السماح لـ Save Garage على الشبكات العامة أيضًا»، ثم اختر «إضافة القواعد مرة أخرى».",
+"Or set the network to Private, as the next card shows. That is the better fix.": "أو اضبط الشبكة على خاصة، كما تعرض البطاقة التالية. هذا هو الحل الأفضل.",
+"Add the rules again": "إضافة القواعد مرة أخرى",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "يطلب Windows إذنك مرة أخرى. ثم يضيف Save Garage القواعد الناقصة للشبكات الخاصة والعامة، لـ Save Garage فقط ومن شبكتك المنزلية فقط.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "بحث Save Garage عن قواعد وارد تسمح بمنفذي TCP {0} و{1} ومنفذ UDP {2} على الشبكات الخاصة والعامة لهذا البرنامج:",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "شبكتك مضبوطة على عامة، لذا لا تسمح قواعد الشبكات الخاصة وحدها بدخول PS5. اضبطها على خاصة، كما هو موضح أدناه، أو شغّل «السماح لـ Save Garage على الشبكات العامة أيضًا»."
 }

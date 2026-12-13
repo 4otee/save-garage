@@ -10041,5 +10041,12 @@
 "Afterwards, quit and start Save Garage the usual way.": "Ardından çıkın ve Save Garage’ı her zamanki gibi başlatın.",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage oluşturduğu dosyaları size geri verir, böylece yönetici hakları olmadan yeniden çalışır.",
 "Or update macOS to {0} or later, if this Mac can.": "Ya da bu Mac destekliyorsa macOS’u {0} veya sonrasına güncelleyin.",
-"From {0} on, Save Garage needs no administrator rights for this.": "{0} ve sonrasında Save Garage bunun için yönetici haklarına ihtiyaç duymaz."
+"From {0} on, Save Garage needs no administrator rights for this.": "{0} ve sonrasında Save Garage bunun için yönetici haklarına ihtiyaç duymaz.",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "Bu bilgisayarın ağı ayrıca Genel olarak ayarlı. Özel ağlar için kurallar bu ağa uygulanmaz, bu yüzden PS5’i bu ağda içeri alamazlar.",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "“Ayrıca Save Garage’a Genel ağlarda da izin ver” seçeneğini açın, ardından “Kuralları yeniden ekle” düğmesini seçin.",
+"Or set the network to Private, as the next card shows. That is the better fix.": "Ya da sonraki kartta gösterildiği gibi ağı Özel olarak ayarlayın. Bu daha iyi düzeltmedir.",
+"Add the rules again": "Kuralları yeniden ekle",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows yeniden izninizi ister. Sonra Save Garage özel ve Genel ağlar için eksik kuralları ekler, yalnızca Save Garage için ve yalnızca ev ağınızdan.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage, bu program için özel ve Genel ağlarda TCP {0} ve {1} bağlantı noktalarına ve UDP {2} bağlantı noktasına izin veren gelen kurallarını aradı:",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "Ağınız Genel olarak ayarlı, bu yüzden yalnızca özel ağlar için kurallar PS5’i içeri almaz. Aşağıda gösterildiği gibi Özel olarak ayarlayın ya da “Ayrıca Save Garage’a Genel ağlarda da izin ver” seçeneğini açın."
 }
