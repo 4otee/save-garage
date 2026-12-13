@@ -588,7 +588,21 @@ LOOK_PIECES = {
                                   'look in the Outfit editor.'},
 }
 PIECE_KITS = frozenset(k for d in LOOK_PIECES.values() for k, _ in d['kits'])
-GEN_CACHE = {k: v.encode() for k, v in CC.entries().items()}
+# 1.61.0 (bones; Discord: "I wanna add bones tats", "Get Bones save"): a look whose tattoos are body decals of the
+# character's own outfit, not tattoo kits (tools/gen_charlooksnpc.py BALD has the data: Bones' skin set is one 160
+# models share, so his tattoos aren't drawn into his skin). {(who, id): {'tattoos': the decals, 'note': the look's
+# row}}. The decals go into the look records with the face group like any look's decals, so the Tattoos list's rows
+# never hold them; look_tattoos() counts them, so the Tattoos list says they come with the look, and putting the own
+# look back takes them out with the rest of it. Not tested on a PS5.
+LOOK_NOTES = {
+    ('jason', 'bones'): {'tattoos': frozenset({'2d3ce30b', 'cd07ec63', '7981f253', 'e7a05f8b', 'f53f0f66'}),
+                         'note': 'Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as '
+                                 'part of his look, not written as tattoos, so the Tattoos list doesn’t show them and '
+                                 'putting Jason’s own look back takes them off. Bones is bald in the game’s data, so '
+                                 'the Hair part gives Jason his own shaved buzz cut.'},
+}
+LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos'])
+GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
 # JASON, tools/gen_charlooksworn.py --jason): no rule of the built ones gives the Hulk save's head, brows or body decal
 SAVE_CACHE = {k: v.encode() for d in getattr(CW, 'JASON', {}).values() for k, v in d['cache'].items()}
@@ -1911,7 +1925,7 @@ def npc_only(who, kits):
 def _short(p):
     """read()'s entry for a generated look (1.58.0), short (a thousand of them): its outfit's kits as one string ('item'
     or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count, and (1.60.0,
-    npcslot) how many of its pieces only NPCs can wear (npc_only) as 'npcOnly'."""
+    npcslot) how many of its pieces only NPCs can wear (npc_only) as 'npcOnly', and (1.61.0) 'lookNote' (look_note)."""
     kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
     return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
             'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p), **({'skinUnsure': True} if skin_unsure(p) else {}),
@@ -1919,7 +1933,13 @@ def _short(p):
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
             'left': sum(1 for k in p['outfit'] if k[1] not in OUTFIT_STATES),
-            'npcOnly': len(npc_only(p['who'], kits)), **pieces_entry(p)}
+            'npcOnly': len(npc_only(p['who'], kits)), **pieces_entry(p), **look_note(p)}
+
+
+def look_note(p):
+    """read()'s 'lookNote' of a look with LOOK_NOTES (1.61.0, bones: how its tattoos come), {} for every other look."""
+    d = LOOK_NOTES.get((p['who'], p['id']))
+    return {'lookNote': d['note']} if d else {}
 
 
 def pieces_entry(p):
@@ -1972,7 +1992,8 @@ def read(b, lazy=False):
     'kind': 'cast' | 'people', 'tested': proven on a console (PROVEN, 1.59.0), 'skinUnsure': True when the look's skin
     may not match its character and 'ownSkin' is offered (skin_unsure, 1.60.0; absent otherwise), 'playerConfirmed': {'platform', 'note',
     'source'} when players reported it working (PLAYER_CONFIRMED, 1.59.0; absent otherwise), 'fromSave': True for a
-    community save's look (COMMUNITY, 1.59.1; absent otherwise)}]}, 'characters': {who:
+    community save's look (COMMUNITY, 1.59.1; absent otherwise), 'lookNote': how the look's tattoos come (LOOK_NOTES,
+    1.61.0; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
     (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
@@ -1997,7 +2018,8 @@ def read(b, lazy=False):
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
                                     'faceOnly': bool(p.get('faceOnly')),
                                     **({'skinUnsure': True} if skin_unsure(p) else {}),
-                                    **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p)}, p))
+                                    **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p),
+                                    **look_note(p)}, p))
     try:
         t = fl.Save(b).text(LOOKS)
     except Exception:
@@ -2057,9 +2079,10 @@ def look_tattoos(who, recs):
     (ROLES: the looks' own tattoos, none of them a parlour or catalogue tattoo) in the character's look records that
     aren't the character's own (C.OWN), sorted. The Tattoos list and the Remove button never see them (tattoos.read
     lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
-    them out with the rest of the look (the group 'body'), so the page points there. Read only."""
+    them out with the rest of the look (the group 'body'), so the page points there. 1.61.0 (bones): and a look's
+    tattoos that are body decals of its outfit (LOOK_TATTOOS, Bones'). Read only."""
     return sorted({k for _, _, kits in recs for k, _ in kits or ()
-                   if ROLES.get(k) == 'tattoo' and k not in C.OWN[who]})
+                   if (ROLES.get(k) == 'tattoo' or k in LOOK_TATTOOS) and k not in C.OWN[who]})
 
 
 # 1.60.0 (piercings): the shop's face piercings the character owns (barber.py PIERCINGS_MAX has why the page counts them)

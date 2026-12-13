@@ -10119,5 +10119,6 @@
 "The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "Przechowywanej kopii własnego wyglądu nie da się przywrócić: nie zawiera własnej twarzy postaci. Użyj zamiast tego „Przywróć wygląd, który gra daje”.",
 "The police standouts (Law & Order) are under Police & emergency.": "Policyjne wersje standout (Law & Order) są w sekcji Policja i służby ratunkowe.",
 "The vehicle count below leaves out these {0}:": "Liczba pojazdów poniżej nie obejmuje tych pojazdów ({0}):",
-"The vehicle count below leaves out this one:": "Liczba pojazdów poniżej nie obejmuje tego pojazdu:"
+"The vehicle count below leaves out this one:": "Liczba pojazdów poniżej nie obejmuje tego pojazdu:",
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Tatuaże postaci Bones przychodzą z częścią Twarz i makijaż: są narysowane na jego skórze jako część wyglądu i nie są zapisywane jako tatuaże, więc lista tatuaży ich nie pokazuje, a przywrócenie własnego wyglądu postaci Jason je usuwa. W danych gry Bones jest łysy, więc część Włosy daje postaci Jason jego własną krótko ogoloną fryzurę."
 }
