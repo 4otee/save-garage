@@ -10627,13 +10627,18 @@
       return {label: own ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
         : T(`${whoName(who)} will look like ${p?.name || (who === 'lucia' ? paName(file, v.preset) : v.preset)}`), plain: T(own || clProven(p) ? 'Experimental' : clPlayers(p) ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')}; }));
   }
+  const clSentSl = (who, n) => ({label: T(`${whoName(who)}: ${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'}`), value: T(CL_SL_STATUS)});
   function clSent(c) {
     if (c?.feature !== 'charlooks' || !['lucia', 'jason'].includes(c.character)) return null;
-    if (c.look === 'sliders') return {label: T(`${whoName(c.character)}: ${nf.format(c.sliders || 0)} body ${c.sliders === 1 ? 'slider' : 'sliders'}`), value: T(CL_SL_STATUS)};
+    if (c.look === 'sliders') return clSentSl(c.character, c.sliders || 0);
     const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));
     return {label: c.look === 'restore' || !m ? T(c.character === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back') : T(`${whoName(c.character)} will look like ${m[1]}`),
       value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') && c.confirmed !== false ? 'With her clothes' : c.tested === true ? 'Experimental' : c.players === true ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')};
   }
+  // 1.61.0 (sendsum, Discord idomhim): a look picked together with body sliders is one engine line (look: the look's
+  // id, sliders: how many sliders were set), so What's being sent showed the look and dropped the sliders. The sliders
+  // get a line of their own there, as on the Review list (clReview)
+  const clSentSliders = c => clSent(c) && c.look !== 'sliders' && c.sliders > 0 ? clSentSl(c.character, c.sliders) : null;
 
   // ---- Dress an NPC look (1.60.0, npcdress; the owner: "on the old wardrobe and the new one can you have it so you
   // can use the models from the npc swap so people can dress them on the wardrobe too"). Both wardrobes say which model
@@ -25606,12 +25611,14 @@
       <div class="inputs">${!swept.length ? '' : !exp ? off : rep.includes('wyman_shells') ? '<span class="note">Will be undone. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="wyman_shells">Undo</button>'
         : '<button class="btn small" data-act="coll-repair" data-value="wyman_shells">Undo the shells</button>'}</div></div>`;
     // 1.60.0 (collectibles2 KENTON'S MISSIONS): the treasures a bulk edit marked, back at their wrecks while his missions wait
+    // 1.61.0 (GitHub #215, Lozz1e): a player on an Xbox confirmed in the game that the undo makes the Island Dreams
+    // treasure scan work again; still not tested on a PS5, so the experimental tag stays
     const kb = C.repairs?.kentonBack || {}, kn = kb.treasures || 0, kOn = (kb.swept || []).length > 0;
     const kentonField = `<div class="field"><div class="name">Undo a sweep of Kenton’s treasures ${riskTag('experimental')}
         <span class="help">Kenton’s missions move on when you bring each wreck’s treasures back to his shop. A bulk edit that marked them all found means they don’t appear at the wrecks any more, so Treasure Hunter - Rivals and Maritime Disputes can’t start.</span>
         <span class="help">${kOn ? `${kn === 1 ? '1 of Kenton’s 30 treasures is' : `${nf.format(kn)} of Kenton’s 30 treasures are`} marked by a bulk edit while his missions wait. This puts them back to not found, with any N.S. del Ocio doubloon pickup the edit marked, and lowers Kenton sets completed to what the treasures still found count for. Treasures you brought back yourself keep their own time and stay as they are.`
           : 'No Kenton treasure in this save was marked by a bulk edit while his missions wait, so there is nothing to undo.'}</span>
-        <span class="help">Experimental and not tested on a PS5: whether the treasures appear at their wrecks again and Kenton takes them hasn’t been seen yet. Keep a copy of your save.</span></div>
+        <span class="help">Tested by a player on an Xbox: after this undo, the Island Dreams treasure scan worked again in the game. Not tested on a PS5 yet. Keep a copy of your save.</span></div>
       <div class="inputs">${!kOn ? '' : !exp ? off : rep.includes('kenton_back') ? '<span class="note">Will be undone. Save edits to apply it.</span> <button class="btn small" data-act="coll-repair-undo" data-value="kenton_back">Undo</button>'
         : '<button class="btn small" data-act="coll-repair" data-value="kenton_back">Put the treasures back</button>'}</div></div>`;
     return `<div class="group"><div class="fields">${cardsBackField(s, cards, exp, off)}${setsField}${shellField}${kentonField}</div></div>`;
@@ -27422,7 +27429,7 @@
     const summary = edited.length ? `<div class="panel"><h2 class="h3">What’s being sent</h2>${clSkipNote(edited.flatMap(x => x.changes || []))}<ul class="review" style="max-height:none">${edited.map(x => { const ch = sentChanges(x.changes);
       if (x.recovered && !ch.length) return `<li><span>${esc(missionName(x))}</span><span>your file from this computer</span></li>`;
       return ch.slice(0, 60).map(c => { const cl = clSent(c);   // a Character look: "Lucia will look like Mandy" (playas)
-        return cl ? `<li class="is-look"><span>${esc(missionName(x))}: ${esc(cl.label)}</span><span>${esc(cl.value)}</span></li>`
+        return cl ? [cl, clSentSliders(c)].filter(Boolean).map(l => `<li class="is-look"><span>${esc(missionName(x))}: ${esc(l.label)}</span><span>${esc(l.value)}</span></li>`).join('')
           : `<li><span>${esc(missionName(x))}: ${esc(changeLabel(c))}</span><span>${c.count > 1 ? `${nf.format(c.count)} changes` : c.from === '' || c.from == null ? esc(fmtChange(c.to)) : `${esc(fmtChange(c.from))} to ${esc(fmtChange(c.to))}`}</span></li>`; }).join('')
       + (ch.length > 60 ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - 60)} more changes</span><span></span></li>` : '') ||
       `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
