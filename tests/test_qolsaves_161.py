@@ -175,7 +175,9 @@ console.log(JSON.stringify({order: manualFirst(list).map(x => x.file), auto: pic
         self.assertEqual(out['auto'], '<span class="slot-tag is-auto">Autosave: loaded with Continue</span>')
         self.assertEqual(out['manual'], '<span class="slot-tag">Manual save 5</span>')
         self.assertIn('${manualFirst(sortedSlots(st)).map(x => `', JS)                                  # the Edit step's row
-        self.assertIn("names = [...all.filter(n => n !== 'memory.dat'), ...all.filter(n => n === 'memory.dat')]", JS)   # a download's
+        # a download's list (retrydec-161 moved it into autoLast, used for its decrypted and waiting saves alike)
+        self.assertIn("const autoLast = list => [...list.filter(n => n !== 'memory.dat'), ...list.filter(n => n === 'memory.dat')];", JS)
+        self.assertIn("const names = autoLast(Object.keys(slots || {}))", JS)
 
     def test_one_time_tip(self):
         src = (STUBS + "const isAuto = s => s.file === 'sdimg_sce_sdmemory';\nconst S = {};\nconst store = {};\n"
