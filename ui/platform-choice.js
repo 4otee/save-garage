@@ -3,6 +3,8 @@
 // until a platform is chosen (kept in this browser). Everywhere else getPlatform() is 'playstation' and the PS5 flow
 // is exactly as before. 1.60.1 (pcport-160, GitHub #394): app.js passes the screen a third way in, Open a save file from
 // this computer (a PC port of the game, or a save from elsewhere), shown under the two consoles; it chooses no console.
+// 1.61.0 (pairhints-161): a choice of Xbox kept in this browser where the Xbox transfer can't work (a Mac or Linux) is
+// never used; wantedXbox() tells the Connect step, which then says Xbox saves need Save Garage on Windows.
 (function (window, document) {
   'use strict';
   const KEY = 'save-garage-platform';
@@ -50,6 +52,7 @@
     // 'xbox' only on Windows, after the user chose it; otherwise 'playstation' (or null while the choice is open)
     getPlatform: () => !supported ? 'playstation' : platform,
     needsChoice: () => supported && !platform,
+    wantedXbox: () => !supported && platform === 'xbox',      // Xbox chosen in this browser, where it can't work
     isSupported: () => supported,
     setSupported: value => { supported = value === true; },
     setRefresh: fn => { if (typeof fn !== 'function') throw new TypeError('refresh must be a function'); refresh = fn; },
