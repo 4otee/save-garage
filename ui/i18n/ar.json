@@ -9476,7 +9476,7 @@
 "Weight: upper arm": "الوزن: أعلى الذراع",
 "GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "أنهى GarlicSaves المهمة، لكن النتيجة لم تصل. اضغط إعادة المحاولة لجلبها (لا حاجة إلى مهمة جديدة).",
 "GarlicSaves finished, but the result didn’t come through": "أنهى GarlicSaves المهمة، لكن النتيجة لم تصل",
-"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "أنجز GarlicSaves المهمة، لكن تنزيل نتيجتها فشل: انقطع الاتصال، أو ردّ GarlicSaves بخطأ في الخادم. حفظاتك آمنة على هذا الحاسوب.",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "أنجز GarlicSaves المهمة، لكن تنزيل نتيجتها فشل: انقطع الاتصال أو توقّف، أو ردّ GarlicSaves بخطأ في الخادم. حفظاتك آمنة على هذا الحاسوب.",
 "Press Try again to fetch it (no new job needed).": "اضغط إعادة المحاولة لجلبها (لا حاجة إلى مهمة جديدة).",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "قد يُنهي GarlicSaves هذه المهمة بعد. اضغط إعادة المحاولة: يتحقق Save Garage من تلك المهمة أولًا بدل إرسال مهمة جديدة.",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "الخدمة الاحتياطية مشغولة، لذلك عاد Save Garage إلى GarlicSaves الذي يقبل المهام من جديد",

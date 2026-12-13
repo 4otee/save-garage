@@ -9476,7 +9476,7 @@
 "Weight: upper arm": "體重: 上臂",
 "GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "GarlicSaves 已完成，但結果沒有傳回來。按「重試」即可取回（不需要新任務）。",
 "GarlicSaves finished, but the result didn’t come through": "GarlicSaves 已完成，但結果沒有傳回來",
-"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves 完成了任務，但下載結果失敗：連線中斷了，或 GarlicSaves 回應了伺服器錯誤。你的存檔安全地保存在這台電腦上。",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves 完成了任務，但下載結果失敗：連線中斷或卡住了，或 GarlicSaves 回應了伺服器錯誤。你的存檔安全地保存在這台電腦上。",
 "Press Try again to fetch it (no new job needed).": "按「重試」即可取回（不需要新任務）。",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves 可能仍會完成這個任務。按「重試」：Save Garage 會先檢查那個任務，而不是傳送新任務。",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "備用服務正忙，所以 Save Garage 回到了 GarlicSaves，它又開始接受任務了",

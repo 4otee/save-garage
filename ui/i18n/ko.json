@@ -9476,7 +9476,7 @@
 "Weight: upper arm": "체중: 위팔",
 "GarlicSaves finished, but the result didn’t come through. Press Try again to fetch it (no new job needed).": "GarlicSaves는 작업을 마쳤지만 결과가 오지 않았어요. 다시 시도를 누르면 가져와요(새 작업은 필요 없어요).",
 "GarlicSaves finished, but the result didn’t come through": "GarlicSaves는 작업을 마쳤지만 결과가 오지 않았어요",
-"GarlicSaves did the job, but downloading its result failed: the connection dropped, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves가 작업을 마쳤지만 결과 다운로드에 실패했어요. 연결이 끊겼거나 GarlicSaves가 서버 오류로 응답했어요. 세이브는 이 컴퓨터에 안전하게 있어요.",
+"GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.": "GarlicSaves가 작업을 마쳤지만 결과 다운로드에 실패했어요. 연결이 끊겼거나 멈췄거나, GarlicSaves가 서버 오류로 응답했어요. 세이브는 이 컴퓨터에 안전하게 있어요.",
 "Press Try again to fetch it (no new job needed).": "다시 시도를 누르면 가져와요(새 작업은 필요 없어요).",
 "GarlicSaves may still finish this job. Press Try again: Save Garage checks that job first instead of sending a new one.": "GarlicSaves가 아직 이 작업을 마칠 수도 있어요. 다시 시도를 누르세요. Save Garage가 새 작업을 보내는 대신 그 작업부터 확인해요.",
 "The backup service is busy, so Save Garage went back to GarlicSaves, which is taking jobs again": "백업 서비스가 바빠서 Save Garage가 다시 작업을 받고 있는 GarlicSaves로 돌아갔어요",
