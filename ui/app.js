@@ -17718,6 +17718,7 @@
           ${trunk ? `<button type="button" class="st-row" data-act="st-exit" data-to="trunks" data-guid="${esc(car.v.guid || '')}"><span class="st-row-n">${ic('trunk')}${esc(T('Trunk'))}</span><span class="st-row-v">${esc(T('Opens the Trunks tab'))}</span>${ic('chevron-right')}</button>` : ''}
           ${stHandUi(car)}
           ${stHmvUi(s, car, X)}
+          ${stArmorUi(s, car)}
           <p class="st-note">${esc(T(GE_EXP))} ${esc(T('Save edits, at the bottom of the page, writes them.'))}</p>
           <p class="st-note">${PM_BADGE} ${esc(T(ST_MINE))}</p>`,
         paint: (sw.length ? `<h4 class="st-gh">${esc(T('Paint'))} <span class="st-only">${esc(T('Shown only, not written'))}</span></h4><div class="st-sw">${sw.map(c => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(`${T('Paint colour')} ${c}`)}" title="${c}"></button>`).join('')}</div>` : '') + geFinishUi(s.file, car, true),
@@ -17937,7 +17938,11 @@
       <p class="vs-fit">${fitted.length ? fitted.map(f => `<span class="ga-mod-chip">${esc(f)}</span>`).join('') : esc(T('No performance upgrades fitted.'))}${L.boost ? ` <span class="vs-boost">${esc(T('A boost is a short burst, not on the bars.'))}</span>` : ''}</p>
       <p class="st-card-s">${esc(T(VS_NOTE))} ${esc(T(VS_TRACTION))}</p></div>`;
   }
-  // #370. A protected category can be either grade. Let the engine choose the word.
+  // BULLETPROOF (GitHub #370; PR #397 by LeeXDA21, garage.py PROTECTION; EXPERIMENTAL): glass, run-flat tyres and body
+  // armour, the game's own armour parts on a parked car or a car being added. A category can be either grade; the engine
+  // picks the word. The studio's Car tab shows the same pick (stArmorUi, after PR #395 by RH-J3)
+  const GA_BP_WHAT = 'Bullets don’t break the windows, and a window let down or shot open can’t be put up again, as on the game’s own bulletproof cars. Shot tyres go flat but the car keeps rolling on them, and spike strips still deflate them. The body stops bullets, but explosions can still wreck the car.';
+  const GA_BP_TESTED = 'Tested on an Xbox by players, not yet on a PS5. Keep a backup of your save.';
   const GA_PROTECTION = {glass: 'Bulletproof windows', tyres: 'Run-flat tyres', body: 'Body armour'};
   function gaProtectionSummary(v, on = null) {
     if (on === 'stack' || (on == null && v?.protectionStacked)) return T('Windows and both tyre and armour grades (5 parts)');
@@ -17968,7 +17973,7 @@
       : wasStacked && on === true ? 'Keeps the first tyre and armour grades in the record.'
       : full ? 'Uncheck to remove all three parts.' : 'Check to fit the missing parts.';
     const stackHelp = !edit ? '' : (stacked ? '' : ' ' + T('Stacking fits windows and both tyre and armour grades.'))
-      + ' ' + T('In PS5 tests, the vehicle strength stat was higher with all five parts than with one grade per category.');
+      + ' ' + T('Players saw a higher strength rating with all five parts than with one grade of each.');
     const pills = parts ? all.map(k => {
       const has = parts.includes(k), next = changed ? !!on : has;
       const paired = k !== 'glass' && stacked;
@@ -17982,13 +17987,13 @@
     return `<div class="ga-mod-sec ga-bulletproof">
       <div class="ga-mod-sec-head"><label class="ga-mod-sec-title ga-bp-option">
         <input type="checkbox" id="ga-bp-${target}" data-ga-bulletproof="${target}" aria-describedby="ga-bp-note-${target}"${full ? ' checked' : partial ? ' data-partial' : ''}${edit ? '' : ' disabled'}>
-        <span>Make Bulletproof</span></label>
+        <span>Make Bulletproof</span></label>${riskTag('experimental')}
         ${pills ? `<span class="ga-flag${stacked || partial ? ' new' : full ? ' free' : ''}">${esc(T(stacked ? 'Stacked' : full ? 'Full' : partial ? 'Partial' : 'None'))} · ${count}/${stacked ? 5 : 3}</span>` : ''}
         ${edit ? `<button type="button" class="btn small" id="ga-bp-grades-${target}" data-act="ga-bulletproof-grades" data-key="${target}" data-mode="${stacked ? 'single' : 'stack'}" aria-describedby="ga-bp-note-${target}">${esc(T(stacked ? 'Use one grade' : 'Stack both grades'))}</button>` : ''}
         ${changed ? `<button type="button" class="btn small quiet" data-act="ga-bulletproof-reset" data-key="${target}">${ic('restore')}Reset</button>` : ''}</div>
       <div id="ga-bp-note-${target}">${pills ? `<div class="ga-parts-list">${pills}</div>` : ''}
         <p class="ga-mod-note note">${esc(T(detail) + stackHelp)}</p>
-        ${edit ? `<p class="ga-mod-note note">${esc(T('Run-flat tyres can still deflate on spikes. Damaged windows may stay open.'))}</p>` : ''}</div>
+        ${edit ? `<p class="ga-mod-note note">${esc(T(GA_BP_WHAT))}</p><p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p>` : ''}</div>
     </div>`;
   }
   function gaBulletproofPick(file, target, on) {
@@ -18001,6 +18006,39 @@
     const store = a || g.bulletproof, key = a ? 'bulletproof' : v.key;
     if (on == null || count === gaProtectionSize(on)) delete store[key];
     else store[key] = on;
+  }
+  // BULLETPROOF in the Car Editor Studio (PR #395 by RH-J3): one row in the Car tab for the Garage's Make Bulletproof, the
+  // same pick (gaDraft().bulletproof, or the car being added's own), so the studio and Your garages show and write one
+  // choice through garage.py's "bulletproof" (PR #397). Grades and stacking stay in Your garages
+  function stArmorOf(s, car) {
+    if (car.kind === 'car' && car.v) return {v: car.v, t: 'car-' + car.v.guid, edit: !!(car.v.key && car.v.protectionEdit), on: gaDraft(s.file).bulletproof?.[car.v.key]};
+    if (car.kind === 'add' && car.a && !car.a.edition) return {a: car.a, t: 'add-' + car.a.uid, edit: car.a.record === 'donor', on: car.a.bulletproof};
+    return null;
+  }
+  // parts on the car after the pick: a pick (true, false or 'stack', the only values gaBulletproofPick keeps), else the save's
+  const stArmorN = (s, x) => x.on != null ? (x.on === 'stack' ? 5 : x.on ? 3 : 0)
+    : x.a ? (x.edit ? gaBuildProtection(s.file, x.a).length : 0) : x.v.protectionStacked ? 5 : (x.v.protection || []).length;
+  function stArmorPick(s, car) {
+    const x = stArmorOf(s, car);
+    if (!x || !x.edit || !gaExpOn(s.file)) return false;
+    const n = stArmorN(s, x);
+    gaBulletproofPick(s.file, x.t, n < 3);
+    gaTidy(s.file);
+    return true;
+  }
+  function stArmorUi(s, car) {
+    const x = stArmorOf(s, car);
+    if (!x) return '';
+    const exp = gaExpOn(s.file), pending = x.on != null, n = stArmorN(s, x);
+    const parts = pending ? [] : x.a ? (x.edit ? gaBuildProtection(s.file, x.a) : []) : x.v.protection || [];
+    const val = pending ? `${gaProtectionSummary(null, x.on)} · ${T('not saved yet')}`
+      : x.v?.protectionStacked ? gaProtectionSummary(x.v) : parts.map(k => T(GA_PROTECTION[k])).join(', ') || T('None');
+    const why = !exp ? 'Turn on Experimental at the top of the Garage tab to make this car bulletproof.'
+      : !x.edit ? (x.a ? 'Choose a car record to edit protection.' : 'This record cannot be edited safely.') : '';
+    return `<h4 class="st-gh">${esc(T('Bulletproof'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
+      <p class="st-note">${esc(T(GA_BP_WHAT))} ${esc(T(GA_BP_TESTED))}</p>
+      <button type="button" class="st-row st-row-wide${pending ? ' is-changed' : n ? ' is-mod' : ''}" data-act="st-armor" aria-pressed="${n >= 3}"${why ? ' disabled' : ''}><span class="st-row-n">${esc(T('Make Bulletproof'))}</span><span class="st-row-v" data-no-i18n>${esc(val)}</span></button>
+      <p class="st-note">${esc(T(why || 'Both grades of tyres and armour can be stacked from this car in Your garages.'))}</p>`;
   }
   function gaBulletproofMount(root) {
     // HTML has no indeterminate attribute. Leave mixed boxes unchecked so Space completes the set.
@@ -18614,15 +18652,24 @@
     return {file, car: car?.id || '', mods: JSON.stringify(g.mods || {}), swaps: JSON.stringify(g.swaps || {}), mm: JSON.stringify(g.mm || {}), finish: JSON.stringify(g.finish || {}),
       look: JSON.stringify(S.ga.ge.look || {}), pm: JSON.stringify(S.ga.ge.pm || {}),
       force: JSON.stringify(g.modsForce || {}), ps: JSON.stringify(S.ga.ge.psLook || {}),   // 1.57.0 (studiomerge): the Mod shop's Force and tried-on parts
-      adds: JSON.stringify(Object.fromEntries(Object.entries(g.add || {}).map(([k, a]) => [k, a.mods || null])))};
+      adds: JSON.stringify(Object.fromEntries(Object.entries(g.add || {}).map(([k, a]) => [k, a.mods || null]))), bp: stBpSnap(g)};
   }
-  const stSame = (a, b) => ['mods', 'swaps', 'mm', 'finish', 'look', 'pm', 'adds', 'force', 'ps'].every(k => a[k] === b[k]);
+  // BULLETPROOF (stArmorUi): the picks on parked cars and on cars being added, for Undo
+  const stBpSnap = g => JSON.stringify({car: g.bulletproof || {}, add: Object.fromEntries(Object.entries(g.add || {}).map(([k, a]) => [k, a.bulletproof ?? null]))});
+  function stBpRestore(g, x) {
+    if (x == null) return;
+    const b = JSON.parse(x);
+    g.bulletproof = b.car || {};
+    for (const [k, on] of Object.entries(b.add || {})) if (g.add[k]) { if (on == null) delete g.add[k].bulletproof; else g.add[k].bulletproof = on; }
+  }
+  const stSame = (a, b) => ['mods', 'swaps', 'mm', 'finish', 'look', 'pm', 'adds', 'force', 'ps', 'bp'].every(k => a[k] === b[k]);
   function stRestore(x) {
     const g = gaDraft(x.file);
     g.mods = JSON.parse(x.mods); g.swaps = JSON.parse(x.swaps); g.mm = JSON.parse(x.mm); g.finish = JSON.parse(x.finish || '{}'); S.ga.ge.look = JSON.parse(x.look); S.ga.ge.pm = JSON.parse(x.pm);
     if (x.force != null) g.modsForce = JSON.parse(x.force);
     if (x.ps != null) S.ga.ge.psLook = JSON.parse(x.ps);
     for (const [k, m] of Object.entries(JSON.parse(x.adds))) if (g.add[k]) { if (m) g.add[k].mods = m; else delete g.add[k].mods; }
+    stBpRestore(g, x.bp);
     gaTidy(x.file); gaRender();
   }
   function stSay(text, plain) {
@@ -18668,6 +18715,14 @@
     if (a === 'st-pickcar') { S.ga.ge.sel = 'm:' + b.dataset.m; ST.all = false; ST.slot = ''; ST.q = ''; ST.y = 0; geRefresh(); return; }
     if (a === 'st-car') { ST.all = false; ST.hmv = ''; ST.mgFrom = ''; ST.mgCat = ''; S.ga.ge.sel = b.dataset.car; ST.slot = ''; ST.q = ''; geRefresh(); return; }
     if (a === 'st-open') { keepY(); ST.back = ST.y; ST.slot = b.dataset.slot; ST.q = ''; ST.y = 0; geRefresh(); main.querySelector('.st-opt.is-on')?.scrollIntoView({block: 'center'}); return; }
+    if (a === 'st-armor') {             // BULLETPROOF (stArmorUi): the Garage's Make Bulletproof on or off, one Undo step
+      const car = geCar();
+      if (!car) return;
+      keepY();
+      stChange(s, car, () => stArmorPick(s, car), T('Make Bulletproof'));
+      geRefresh();
+      return;
+    }
     if (a === 'st-hmv') { keepY(); if (b.dataset.k) ST.back = ST.y; ST.hmv = b.dataset.k || ''; ST.q = ''; ST.y = b.dataset.k ? 0 : ST.back || 0; geRefresh(); return; }
     if (a === 'st-hmv-pick') {          // 1.57.0: HANDLING FROM OTHER CARS (EXPERIMENTAL), one Undo step
       const car = geCar();
@@ -19813,7 +19868,7 @@
           (CH && MMHQ.game?.tint ? '' : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`),
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
-      }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '');
+      }[k] || '') + (k === 'car' && CH ? stHandUiHq(s, car, CH, X) : '') + (k === 'car' ? stArmorUi(s, car) : '');
       panel = `<div class="st-list">${k === 'paint' || k === 'lights' || k === 'plate' || k === 'wheels' ? extra + groups : groups + extra}${!groups && !extra ? `<p class="st-note">${esc(T(info.slots.length ? 'Nothing to change here on this car.' : 'Looking up this car’s parts…'))}</p>` : ''}</div>`;
     }
     const strip = cars.map(c => { const n = c.kind === 'model' ? 0 : stCountHq(s, c);
@@ -21315,13 +21370,14 @@
   function stSnapHq(file) {
     const g = gaDraft(file);
     return {file, mods: JSON.stringify(g.mods || {}), swaps: JSON.stringify(g.mm || {}), look: JSON.stringify(S.ga.ge.look || {}),
-      adds: JSON.stringify(Object.fromEntries(Object.entries(g.add || {}).map(([k, a]) => [k, {mods: a.mods || null, mm: a.mm || null}])))};
+      adds: JSON.stringify(Object.fromEntries(Object.entries(g.add || {}).map(([k, a]) => [k, {mods: a.mods || null, mm: a.mm || null}]))), bp: stBpSnap(g)};
   }
   function stRestoreHq(x) {
     const g = gaDraft(x.file);
     g.mods = JSON.parse(x.mods); g.mm = JSON.parse(x.swaps); S.ga.ge.look = JSON.parse(x.look);
     for (const [k, m] of Object.entries(JSON.parse(x.adds))) if (g.add[k]) { for (const f of ['mods', 'mm']) if (m?.[f]) g.add[k][f] = m[f]; else delete g.add[k][f]; }
     if (x.car && x.pm != null) { S.ga.ge.pm ||= {}; S.ga.ge.pm[x.car] = JSON.parse(x.pm); }   // a car that is shown only
+    stBpRestore(g, x.bp);
     gaTidy(x.file); gaRender();
   }
   function stActHq(b) {
@@ -21398,6 +21454,16 @@
       return;
     }
     if (a === 'st-light') { keepY(); if (b.dataset.k) ST.back = ST.y; ST.light = b.dataset.k || ''; ST.q = ''; ST.y = b.dataset.k ? 0 : ST.back || 0; geRefresh(); return; }
+    if (a === 'st-armor') {             // BULLETPROOF (stArmorUi), one Undo step
+      GE.pick = null;
+      const car = geCar();
+      if (!car) return;
+      keepY();
+      const before = stSnapHq(s.file);
+      if (stArmorPick(s, car) && before.bp !== stSnapHq(s.file).bp) { ST.hist.push({...before, car: car.id}); if (ST.hist.length > 100) ST.hist.shift(); ST.fut = []; }
+      geRefresh();
+      return;
+    }
     if (a === 'st-light-pick') {
       GE.pick = null;
       const car = geCar();

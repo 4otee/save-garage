@@ -2653,9 +2653,14 @@ def _swap_changes(st, sw):
     return kept, remove
 
 
-# Garage #370. Tag-1 parts, preferred grade first. Keep the original grade when present.
-# The PS5 Furia test used the older tyres and body. Tyres 02 and body 03 were reported on Xbox.
-PROTECTION = {'glass': (0xb8f23806,), 'tyres': (0x701436fd, 0x814a5969), 'body': (0xf9951ee2, 0x06f8b9a9)}
+# BULLETPROOF (GitHub #370; PR #397 by LeeXDA21, with PR #395 by RH-J3; EXPERIMENTAL). The game's own armour parts, words
+# of the car's record, the grade written first in each group: cmn_windows_statmod_bulletproof_01 b8f23806 (glass, on the
+# Devil's Rope Gauntlet, Bourbon Windsor and Emancipator Stallion), cmn_tyre_armour_statmod_bulletproof_01 814a5969
+# (run-flats, on the Tsunami Zorrusso, Windsor, Stallion, Beast Chino and '92 Patriot) and _02 701436fd, and
+# cmn_body_armour_statmod_bulletproof_03 f9951ee2 (the body stops bullets) and _04 06f8b9a9 (Beast Chino; a higher
+# strength rating). Tested on an Xbox Series X by players (RH-J3, ViolenTech #385, KillerBoy001); not yet on a PS5 by
+# Save Garage. A grade the car has already is kept.
+PROTECTION = {'glass': (0xb8f23806,), 'tyres': (0x814a5969, 0x701436fd), 'body': (0xf9951ee2, 0x06f8b9a9)}
 PROTECTION_WORDS = frozenset(w for group in PROTECTION.values() for w in group)
 
 

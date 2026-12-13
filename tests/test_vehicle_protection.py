@@ -16,8 +16,8 @@ import copyedits
 import featurelib as fl
 import garage as g
 
-GLASS, TYRES, BODY = 0xb8f23806, 0x701436fd, 0xf9951ee2
-OLD_TYRES, OLD_BODY = 0x814a5969, 0x06f8b9a9
+GLASS, TYRES, BODY = 0xb8f23806, 0x814a5969, 0xf9951ee2           # the grade written first in each group
+OLD_TYRES, OLD_BODY = 0x701436fd, 0x06f8b9a9                       # the other grades (kept when the car has them)
 OTHER = (0x11111111, 0xc34221e6, 0x859bdb84, 0x22222222)
 FURIA = fl.hexid(g.J('furia'))
 
@@ -98,7 +98,7 @@ class Bulletproof(unittest.TestCase):
         src = base_save()
         model = fl.hexid(g.J('zorrusso'))
         tsunami, = [s for s in g.read(src)['standouts'] if s['model'] == model and s['name'] == 'Tsunami Zorrusso']
-        for extra, first in (({}, TYRES), (dict(standout=tsunami['preset']), OLD_TYRES)):
+        for extra, first in (({}, TYRES), (dict(standout=tsunami['preset']), TYRES)):   # the Tsunami's own run-flats
             with self.subTest(build=extra):
                 add = dict(model=model, record='donor', spot='72254fb4:0', **extra)
                 def build(mode):
@@ -223,18 +223,19 @@ const assert = require('node:assert/strict'), js = require('fs').readFileSync(pr
 const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b, js.indexOf(a)));
 const v = {key: '00001001', guid: 'old', protectionEdit: true};
 const S = {ga: {}, drafts: {}, garage: {f: {vehicles: [v]}}}, draftOf = f => S.drafts[f] ||= {};
-const esc = String, T = String, ic = String, geModsOk = () => null;
+const esc = String, T = String, ic = String, geModsOk = () => null, riskTag = () => '<span>Experimental, not tested on a PS5 yet</span>';
 const gaIndex = () => ({byId: new Map([['3e3d1f59', {donor: {protection: ['tyres']}}]])});
 let exp = true;
 const gaExpOn = () => exp;
 eval(take('  const gaDraft =', '  // a plate as read()') +
-     take('  const GA_PROTECTION =', '  function gaLooseMore') + `
+     take('  const GA_BP_WHAT =', '  function gaLooseMore') + `
 const g = gaDraft('f'), draw = () => gaBulletproofCtl('f', v);
 for (let mask = 0; mask < 8; mask++) {
   v.protection = ['glass', 'tyres', 'body'].filter((k, i) => mask & (1 << i));
   assert.equal((draw().match(/type="checkbox"/g) || []).length, 1);
   for (const label of ['Bulletproof windows', 'Run-flat tyres', 'Body armour']) assert.ok(draw().includes(label));
-  assert.ok(draw().includes('In PS5 tests, the vehicle strength stat was higher'));
+  assert.ok(draw().includes('Tested on an Xbox by players, not yet on a PS5.'));
+  assert.ok(draw().includes('Experimental, not tested'));
   assert.equal(draw().includes(' checked'), mask === 7);
   assert.equal(draw().includes(' data-partial'), mask > 0 && mask < 7);
   for (const on of [true, false, 'stack']) {
@@ -243,7 +244,7 @@ for (let mask = 0; mask < 8; mask++) {
     if (on === 'stack') {
       assert.ok(draw().includes('Stacked · 5/5'));
       assert.ok(draw().includes('Use one grade'));
-      assert.ok(draw().includes('higher with all five parts than with one grade per category'));
+      assert.ok(draw().includes('higher strength rating with all five parts than with one grade of each'));
       assert.equal((draw().match(/×2/g) || []).length, 2);
     }
     if (on !== 'stack' && mask === (on ? 7 : 0)) assert.equal(edit, null);
@@ -293,7 +294,7 @@ assert.ok(!('bulletproof' in gaEdit(g).add[0]));
 a.record = 'none';
 assert.ok(gaBulletproofCtl('f', null, a).includes(' disabled'));
 assert.ok(!gaBulletproofCtl('f', null, a).includes('Stack both grades'));
-assert.ok(!gaBulletproofCtl('f', null, a).includes('In PS5 tests'));
+assert.ok(!gaBulletproofCtl('f', null, a).includes('higher strength rating'));
 exp = false;
 assert.equal(draw(), '');
 assert.equal(gaBulletproofCtl('f', null, a), '');
@@ -301,3 +302,93 @@ assert.equal(gaBulletproofCtl('f', null, a), '');
 """
         result = nodescript.run(['node', '-e', script, str(ROOT / 'ui/app.js')], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_studio_row_is_the_garage_pick(self):
+        """The Car Editor Studio's Bulletproof row (after PR #395 by RH-J3) writes the Garage's own pick, with Undo."""
+        script = r"""
+const assert = require('node:assert/strict'), js = require('fs').readFileSync(process.argv[1], 'utf8');
+const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b, js.indexOf(a)));
+const v = {key: '00001001', guid: 'old', protectionEdit: true, protection: ['tyres']};
+const S = {ga: {}, drafts: {}, garage: {f: {vehicles: [v]}}}, draftOf = f => S.drafts[f] ||= {};
+const esc = String, T = String, ic = String, geModsOk = () => null, riskTag = () => '', gaTidy = () => {};
+const gaIndex = () => ({byId: new Map([['3e3d1f59', {donor: {protection: []}}]])});
+let exp = true;
+const gaExpOn = () => exp;
+eval(take('  const gaDraft =', '  // a plate as read()') + take('  const GA_BP_WHAT =', '  function gaLooseMore') +
+     take('  const stBpSnap =', '  const stSame =') + `
+const s = {file: 'f'}, car = {kind: 'car', v}, g = gaDraft('f');
+assert.match(stArmorUi(s, car), /data-act="st-armor" aria-pressed="false">/);
+assert.ok(stArmorUi(s, car).includes('Tested on an Xbox by players, not yet on a PS5.'));
+const before = stBpSnap(g);
+assert.equal(stArmorPick(s, car), true);
+assert.equal(g.bulletproof[v.key], true);
+assert.match(stArmorUi(s, car), /is-changed[^>]*aria-pressed="true"/);
+assert.deepEqual(gaEdit(g), {bulletproof: [{key: v.key, on: true}], experimental: true});
+stBpRestore(g, before);                                   // Undo
+assert.equal(gaEdit(g), null);
+v.protection = ['glass', 'tyres', 'body'];               // fully protected: the row takes it all off
+stArmorPick(s, car);
+assert.equal(g.bulletproof[v.key], false);
+stArmorPick(s, car);                                      // and back to what the save has
+assert.equal(v.key in g.bulletproof, false);
+const a = gaPut(g, {model: '3e3d1f59', record: 'donor'}), add = {kind: 'add', a};
+stArmorPick(s, add);
+assert.equal(gaEdit(g).add[0].bulletproof, true);
+a.record = 'none';
+assert.ok(stArmorUi(s, add).includes(' disabled'));
+assert.equal(stArmorPick(s, add), false);
+exp = false;
+assert.ok(stArmorUi(s, car).includes('Turn on Experimental'));
+assert.equal(stArmorPick(s, car), false);
+assert.equal(stArmorUi(s, {kind: 'model'}), '');
+`);
+"""
+        result = nodescript.run(['node', '-e', script, str(ROOT / 'ui/app.js')], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_studio_wiring(self):
+        app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
+        self.assertIn('${stHmvUi(s, car, X)}\n          ${stArmorUi(s, car)}', app)                  # the studio's Car tab
+        self.assertIn("(k === 'car' ? stArmorUi(s, car) : '')", app)                              # and the high-quality one
+        self.assertEqual(app.count("if (a === 'st-armor') {"), 2)                                 # each studio's own Undo
+        self.assertIn("'ps', 'bp'].every", app)
+
+
+class Parts(unittest.TestCase):
+    """The words are the game's own part names (PR #395 by RH-J3, tests/test_bulletproof_160.py there)."""
+    NAMES = {0xb8f23806: 'cmn_windows_statmod_bulletproof_01', 0x814a5969: 'cmn_tyre_armour_statmod_bulletproof_01',
+             0x701436fd: 'cmn_tyre_armour_statmod_bulletproof_02', 0xf9951ee2: 'cmn_body_armour_statmod_bulletproof_03',
+             0x06f8b9a9: 'cmn_body_armour_statmod_bulletproof_04'}
+
+    def test_words_are_the_game_names(self):
+        self.assertEqual(set(self.NAMES), set(g.PROTECTION_WORDS))
+        for w, name in self.NAMES.items():
+            self.assertEqual(g.J(name) & g.M32, w, name)
+        self.assertEqual([grp[0] for grp in g.PROTECTION.values()], [GLASS, TYRES, BODY])
+
+
+class Languages(unittest.TestCase):
+    def test_every_language(self):
+        """The control's words in all 14 languages (dev_scratch/i18n/delta_161_bulletproof.py)."""
+        import json
+        import re
+        app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
+        consts = dict(re.findall(r"const (GA_BP_WHAT|GA_BP_TESTED) = '([^']+)';", app))
+        self.assertEqual(len(consts), 2)
+        keys = [*consts.values(), 'Make Bulletproof', 'Bulletproof', 'Bulletproof windows', 'Run-flat tyres', 'Body armour',
+                'Stack both grades', 'Use one grade', 'Will install', 'Will remove', 'Protection',
+                'Players saw a higher strength rating with all five parts than with one grade of each.',
+                'Turn on Experimental at the top of the Garage tab to make this car bulletproof.',
+                'Both grades of tyres and armour can be stacked from this car in Your garages.']
+        files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
+        self.assertEqual(len(files), 14)
+        for f in files:
+            d = json.loads(f.read_text(encoding='utf-8'))
+            for k in keys:
+                with self.subTest(lang=f.stem, key=k[:30]):
+                    self.assertTrue(d.get(k), k)
+                    self.assertNotIn('\u2014', d[k])
+
+
+if __name__ == '__main__':
+    unittest.main()
