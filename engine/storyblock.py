@@ -105,7 +105,7 @@ NOT LISTED YET (1.61.0; Discord: artthebum, a Chapter 2 mission stuck after ever
 XBOX (1.61.0, GitHub #381: Bird in the Hand still stuck on Xbox after the fix)
   An Xbox session edits the JSAV inside the ASAV container (platforms.py, xboxsave.decode), the same bytes a PS5 save
   holds, so read() and apply() see the same completion records, inventories and unlock lists, and nothing here or in
-  app.py gates this feature by platform (only Record optional tasks is PS5-only). tests/test_storyclothes_161.py runs
+  app.py gates this feature by console type (only Record optional tasks is PS5-only). tests/test_storyclothes_161.py runs
   the fix inside an Xbox container. What #381's save holds is still to be seen (its Show details).
 """
 import featurelib as fl
