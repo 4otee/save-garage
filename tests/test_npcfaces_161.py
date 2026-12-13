@@ -53,6 +53,7 @@ out.key = names.map(n => F.key(n)).concat([F.key('0x1A2B3C4D'), F.key('1a2b3c4d'
 const man = {format: 'save-garage-thumbs/1', items: {lucia: ['aaaaaaaa'], jason: [], npc: [F.key('cs_andrea'), '0xBBBBBBBB', 'nothex!', 12, null, 'abc']}};
 out.faces = [...F.faces(man)];
 out.top = [...F.faces({format: 'save-garage-thumbs/1', npc: [F.key('cs_mandy')]})];
+out.own = [...F.faces({format: 'save-garage-npc-thumbs/1', size: 256, items: [F.key('cs_vicki'), 'zz']})];
 out.none = [F.faces(null).size, F.faces({}).size, F.faces({format: 'save-garage-thumbs/1', items: {lucia: ['aaaaaaaa']}}).size,
             F.faces({format: 'other/1', items: {npc: [F.key('cs_andrea')]}}).size, F.faces({format: 'save-garage-thumbs/1', items: {npc: 'cs_andrea'}}).size];
 const set = F.faces(man);
@@ -110,6 +111,7 @@ class Module(unittest.TestCase):
         """thumbs/manifest.json's "npc" (under items, or at the top): 8-hex-digit hashes only; anything else is empty."""
         self.assertEqual(self.r['faces'], [h('cs_andrea'), 'bbbbbbbb'])
         self.assertEqual(self.r['top'], [h('cs_mandy')])
+        self.assertEqual(self.r['own'], [h('cs_vicki')])           # thumbs/npc/manifest.json, render.mjs --npc
         self.assertEqual(self.r['none'], [0, 0, 0, 0, 0])
 
     def test_path(self):
@@ -235,7 +237,7 @@ class Page(unittest.TestCase):
         c = cards(self.r['zeroAfter'])
         self.assertIn('<span class="pa-av" data-pa-av="andrea" aria-hidden="true">A</span>', c['andrea'])
         self.assertIn('<span class="pa-av" data-pa-av="andrea" aria-hidden="true">A</span>', rows(self.r['zeroCl'])['andrea'])
-        self.assertEqual(self.r['zeroCalls'], ['api:/api/models3d', f'fetch:{BASE}thumbs/manifest.json'])
+        self.assertEqual(self.r['zeroCalls'], ['api:/api/models3d', f'fetch:{BASE}thumbs/manifest.json', f'fetch:{BASE}thumbs/npc/manifest.json'])
 
     def test_one_picture(self):
         url = f'{BASE}thumbs/npc/{h("cs_andrea")}.webp'

@@ -29,12 +29,15 @@
     if (HEX8.test(h)) return h;
     return /^[a-z0-9_.-]+$/.test(s) ? joaat(s) : '';
   }
-  // thumbs/manifest.json -> the Set of model hashes with a face picture (empty for anything else: no list, an older
+  // thumbs/manifest.json (or the faces' own thumbs/npc/manifest.json) -> the Set of model hashes with a face picture (empty for anything else: no list, an older
   // list without "npc", another format, a malformed entry)
   function faces(manifest) {
     const out = new Set();
-    if (!manifest || typeof manifest !== 'object' || !String(manifest.format || '').startsWith('save-garage-thumbs/')) return out;
-    const list = Array.isArray(manifest.items?.npc) ? manifest.items.npc : Array.isArray(manifest.npc) ? manifest.npc : [];
+    const f = String(manifest?.format || '');
+    if (!manifest || typeof manifest !== 'object' || !(f.startsWith('save-garage-thumbs/') || f.startsWith('save-garage-npc-thumbs/'))) return out;
+    // thumbs/manifest.json: items.npc (or npc); thumbs/npc/manifest.json (tools/thumbs3d render.mjs --npc): items
+    const list = f.startsWith('save-garage-npc-thumbs/') ? (Array.isArray(manifest.items) ? manifest.items : [])
+      : Array.isArray(manifest.items?.npc) ? manifest.items.npc : Array.isArray(manifest.npc) ? manifest.npc : [];
     for (const x of list.slice(0, MAX)) {
       const h = typeof x === 'string' ? x.trim().toLowerCase().replace(/^0x/, '') : '';
       if (HEX8.test(h)) out.add(h);

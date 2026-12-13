@@ -6332,6 +6332,7 @@
         if (tj?.format === 'save-garage-thumbs/1') for (const w of ['lucia', 'jason']) out.thumbs[w] = new Set((tj.items?.[w] || []).filter(id => hex(id, 8)));
         // the faces of the game's people (1.61.0, npcfaces: ui/npcfaces.js), by model hash; none: the looks keep their initials
         out.npcFaces = globalThis.SGNpcFaces?.faces(tj) || new Set();
+        if (globalThis.SGNpcFaces && !out.npcFaces.size) out.npcFaces = globalThis.SGNpcFaces.faces(await side('thumbs/npc/manifest.json', null));   // their own list, if not merged in
         // the hairstyles' pictures (tools/thumbs3d --hair: each hair kit on the character's head), for Story hairstyles
         // (none: the cards show the scissors)
         out.hairThumbs = {lucia: new Set(), jason: new Set()};
@@ -10525,6 +10526,7 @@
       try {
         try { base = (await api('/api/models3d'))?.assets?.base || ''; } catch { base = new URL('/assets3d/', location.href).href; }   // no engine (the demo): the site's own
         if (base) set = NF.faces(await m3dFetchJson(new URL('thumbs/manifest.json', base).href, {waits: [1500]}));
+        if (base && !set.size) set = NF.faces(await m3dFetchJson(new URL('thumbs/npc/manifest.json', base).href, {waits: [1500]}));   // their own list
       } catch { /* no faces: the initials */ }
       Object.assign(NPCF, {base, set, busy: false});
       if (set.size && S.tab === 'npcswap') { S.mainKey = ''; renderMain(); }
