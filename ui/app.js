@@ -750,6 +750,23 @@
   const REACH_PAIR = 'Reach out to the PS5 and pair again', REACH_SEND = 'Reach out to the PS5 and send again';
   // ctx.reachOut (state.reachOut): offered on Windows, while it is off
   const reachOffer = ctx => ctx.os === 'win' && ctx.reachOut?.available === true && ctx.reachOut.on !== true;
+  // 1.61.0 (pairhints-161: sluvzzz, geminiark): a send-back waiting for a PS5 that asks for its data over IPv6 (the newer
+  // answer), on a computer with no global IPv6 address on that network. Show details says both (the engine's
+  // data_address_note and ipv6_path lines), or state.console.ipv6Path does (ctx.ipv6Path). Send over IPv4 off: IPv6 on in
+  // the router first (what is known to work), then Send over IPv4 to try. On already (the switch, the PS5 remembered for
+  // IPv4, or the answer it got was the older one): IPv4 is the wrong switch for this PS5 (as stallV6 says), so IPv6 in
+  // the router or a hotspot, then Send over IPv4 off and Send over your main IPv6 address on
+  const V6_ROUTER = ['Turn on IPv6 in your router.', 'This computer has no main IPv6 address on this network, and this PS5 asks for the save over IPv6. In the router’s settings, set IPv6 to Native, Auto or On, then restart the router, the PS5 and this computer.'];
+  const V6_IPV4_ON = ['Send over IPv4 is already on, and this PS5 still didn’t take the save.',
+    'This PS5 asks for the save over IPv6, so IPv4 is the wrong switch for it, and this computer has no main IPv6 address on this network. Turn on IPv6 in your router, or use a phone hotspot that gives IPv6. After that, choose Cancel if this send-back is still waiting. Turn Send over IPv4 off and Send over your main IPv6 address on under If sending fails, then send again.'];
+  const V6_OPEN = {go: {view: 'send', open: 'sendAdvanced', find: 'If sending fails'}, label: 'Open If sending fails'};
+  // 'off' or 'on' (Send over IPv4) for such a send-back, from Show details' text and ctx (ipv6Path, ipv4); null otherwise
+  function v6Need(text, ctx = {}) {
+    const need = (/newer kind of answer/.test(text) && /no global IPv6 address/.test(text)) || ctx.ipv6Path === true;
+    if (!need) return null;
+    return /IPv4 send-back is on|Sending over IPv4 for this PS5|got the older one/.test(text) || ctx.ipv4 === true ? 'on' : 'off';
+  }
+  const logText = e => [e?.detail || '', ...(Array.isArray(e?.log) ? e.log.map(l => typeof l === 'string' ? l : l?.m || '') : [])].join('\n');
   // send_permission's texts (1.59.0, #333; sendPermCard). {0} is the port's number
   const SP_SAFE = 'Nothing was sent, and your save is safe on this computer.';
   const SP_NOT_NETWORK = 'This isn’t a network problem, so a cable or another Wi-Fi won’t help.';
@@ -786,6 +803,14 @@
   // Windows only: problemOf leaves the step out of a failed pairing's card on any other system
   const WIN_SHARING_HOW = 'Settings, then Network & internet, then Advanced network settings, then Advanced sharing settings. Turn both on under Private networks. On Windows 10, it is in Control Panel, then Network and Sharing Center, then Change advanced sharing settings.';
   const PAIR_SHARING = ['Turn on Network discovery and File and printer sharing for this network.', WIN_SHARING_HOW];
+  // 1.61.0 (pairhints-161: CE-112069-9 and "can't transfer data" on the PS5, and pair_failed's TimeoutError "no search from
+  // the PS5 reached this computer", 8+ players): a failed pairing's first step names the pick in Data Transfer (Save
+  // Garage Pairing, not another PS5) and the PS5's own words, its network step one router, the same Wi-Fi and no VPN.
+  // Help's CE-112069-9 answer (HELP, 'ce-112069') has the same network step
+  const PAIR_START = ['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “Save Garage Pairing”, not another PS5.',
+    `${PS5_TRANSFER}. If the PS5 shows CE-112025-1 or CE-112069-9, or says it can’t transfer data before Save Garage shows Paired, go back and open Data Transfer again.`];
+  const PAIR_NETWORK = ['Connect the PS5 and this computer to the same router, with no VPN on this computer.',
+    'Not guest, school, college or hotel Wi-Fi: those keep devices apart. On Wi-Fi, join the same network name on both, as some routers keep their 2.4 GHz and 5 GHz networks apart, and so can an extender. Quick test: connect both to your phone’s hotspot and try there.'];
   // 1.60.0 (Discord, signin_bad_answer with HTTP 303 on 1.59.5): a redirect answered for GarlicSaves (garlic.Redirected),
   // from a captive portal, a VPN or proxy, a security suite's web protection or a DNS filter. Save Garage never follows it
   const PB_REDIRECT_STEPS = ['On Wi-Fi with a login page, such as at a hotel, school or café, open a web browser first and log in.',
@@ -867,9 +892,7 @@
     // 1.56.0 (CE-112025-1, about 5 players on 7 Dec): what helped them, in order. The firewall step is the computer's own
     // (PAIR_FIREWALL by ctx.os: a Mac was shown the Windows steps); the details say how far the PS5 got (vendor/poc/dt_pair.py)
     pair_failed: {title: 'Pairing didn’t finish', why: 'Your PS5 didn’t pair with Save Garage in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.',
-      steps: [['Click Start pairing first, then open Data Transfer on the PS5 within 5 minutes and pick “Save Garage Pairing”.', `${PS5_TRANSFER}. If the PS5 already shows CE-112025-1, go back and open Data Transfer again.`],
-        PAIR_FIREWALL[''], PAIR_SHARING,
-        ['Use your home network, not guest, school, college or hotel Wi-Fi.', 'Those keep devices apart (client isolation). Quick test: connect the PS5 and this computer to your phone’s hotspot and pair there.'],
+      steps: [PAIR_START, PAIR_FIREWALL[''], PAIR_SHARING, PAIR_NETWORK,
         ['Still not working? Restart the PS5 and Save Garage, then pair again.', 'If this step shows Forget pairing, choose it first.']], fix: {retry: true}, help: ['connect', 'ce-112025']},
     console_rejected: {title: 'Your PS5 said no', why: 'The PS5 turned down the request. Most often the pairing belongs to another PS5 user.',
       steps: ['On the PS5, sign in as the user who paired.', 'Or pair again on the Pair step.', 'Try again.'], fix: {go: {view: 'pair'}, label: 'Go to Pair'}},
@@ -1349,6 +1372,17 @@
     if (raw === 'pair_failed' && reachOffer(ctx) && /no search from the PS5 reached this computer/.test(e.detail || '')) {
       p.steps.unshift(REACH_STEP_PAIR);
       p.fix = {act: 'reach-out-pair', label: REACH_PAIR};
+    }
+    // pairhints-161: a send-back that ended waiting for a PS5 that asks for IPv6, on a computer with no main IPv6 address:
+    // IPv6 in the router before Send over IPv4, or, with IPv4 on already, the switches the other way round (V6_IPV4_ON)
+    const v6 = /^upload_(no_ps5|stalled)$/.test(raw) ? v6Need(logText(e), ctx) : null;
+    if (v6) {
+      const at = p.steps.findIndex(s => Array.isArray(s) && s[0] === 'Turn on Send over IPv4 and send again.');
+      if (v6 === 'off') p.steps.splice(at < 0 ? p.steps.length : at, 0, V6_ROUTER);
+      else {
+        if (at < 0) p.steps.push(V6_IPV4_ON); else p.steps[at] = V6_IPV4_ON;
+        if (p.fix?.act === 'upload-ipv4') p.fix = V6_OPEN;
+      }
     }
     // ... and a send-back no PS5 connected to (app.idle_detail): IPv4 can't help before a connection, so it goes second
     if (raw === 'upload_no_ps5' && reachOffer(ctx) && /no PS5 connected/.test(e.detail || '')) {
@@ -3513,6 +3547,18 @@
         <span class="sgpm-note">For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.</span>
       </button>${localFold()}</div>` : '';
 
+  // 1.61.0 (pairhints-161: mkadmax, motorspor, bigbearzy, GitHub #310, itsgoobie on Linux): on a Mac or Linux the Xbox
+  // transfer can't work (it goes through the Xbox app on Windows: state.xboxCloud.supported is false), so Connect is the
+  // PS5's and Open a save file's, as before, and one line says why there is no Xbox. A choice of Xbox kept in this
+  // browser (SGPlatformChoice.wantedXbox) is not used there: the same line says so, in a callout
+  const XBOX_NEEDS_WIN = 'Xbox saves need Save Garage on Windows (it uses the Xbox app).';
+  function xboxWinNote() {
+    if (!(IS_MAC || IS_LINUX) || window.SGPlatformChoice?.isSupported?.() === true) return '';
+    return window.SGPlatformChoice?.wantedXbox?.()
+      ? `<div class="callout info xbox-needs-win" role="status"><strong>Xbox isn’t available on this computer.</strong> <span>${XBOX_NEEDS_WIN}</span> <span>Here you can use a PS5, or open a save file from this computer.</span></div>`
+      : `<p class="note xbox-needs-win">${XBOX_NEEDS_WIN}</p>`;
+  }
+
   function viewConnect() {
     if (window.SGPlatformChoice.needsChoice()) return window.SGPlatformChoice.platformChoiceHTML(pcLocalChoice());
     return (window.SGPlatformChoice.isSupported() ? '<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-sgpm-choice="reset">Choose your console</button></div>' : '') + viewPSConnect();
@@ -3524,6 +3570,7 @@
       <section class="title-card st3-head">${stepChip('connect', S.state)}<h1>Find your PS5</h1>
         <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p></section>
       <div class="stack st3-body">
+        ${xboxWinNote()}
         ${returnFile ? returnNote() : ''}
         ${savesSafe(S.state)}
         ${st3Ready(['The PS5 is on and shows its home screen.', 'The PS5 and this computer are on the same home network.'])}
@@ -3876,6 +3923,7 @@
         </div>
         ${running() ? '' : st3Time(JOB_TIME.pair)}
         ${st3Trap(`<span>Save Garage Pairing isn’t in the list?</span> ${helpLink('connect', 'not-listed', 'Check the firewall and network')}`)}
+        ${st3Trap(`<span>The PS5 says it can’t transfer data, and this step doesn’t show Paired?</span> ${helpLink('connect', 'ce-112069', 'What to check')}`)}
         ${IS_MAC ? st3Trap(`<span>On a Mac, the PS5 doesn’t find Save Garage?</span> ${helpLink('connect', 'mac', 'The Mac’s firewall and Local Network')}`) : ''}
         <div data-fw-check></div>
         ${jobBox('pair')}
@@ -26908,6 +26956,14 @@
           ['Use your home network, not guest, school, college or hotel Wi-Fi.', 'Those networks, and routers with client isolation or AP isolation on, keep devices apart, so the PS5 can’t see this computer. Turn off any VPN on this computer too.'],
           ['Test with your phone’s hotspot.', 'Connect the PS5 and this computer to it and pair there. If that works, the router or the network is the cause. Pairing only has to work once.'],
           ['Pair again from the start.', 'If the Pair step shows Forget pairing, choose it. Restart the PS5 and Save Garage, then click Start pairing.']])],
+      // 1.61.0 (pairhints-161: reconot, 6kaine, GitHub #206 and #190): the PS5's CE-112069-9, "can't transfer data"
+      ['ce-112069', 'The PS5 says it can’t transfer data (CE-112069-9)',
+        para('Right after you pick Save Garage Pairing, this is expected once the Pair step shows Paired. At any other time, the PS5 couldn’t reach Save Garage on this computer. Check these, in this order:')
+        + howList([['Pick Save Garage in Data Transfer, not another PS5.', 'Save Garage Pairing on the Pair step, and Save Garage when you download or send back. Start the step in Save Garage first, so it waits for the PS5. Data Transfer also lists other PS5 consoles nearby.'],
+          ['Let Save Garage through this computer’s firewall.', 'Windows: set the network to Private, then use Allow Save Garage through Windows Firewall on the Pair step. Mac: see the answer below about the Mac’s firewall and Local Network. Linux: allow TCP ports 1004 and 1005 and UDP port 1006.'],
+          ['On Windows, turn on Network discovery and File and printer sharing.', esc(WIN_SHARING_HOW)],
+          PAIR_NETWORK,
+          ['A Chromebook can’t do this.', 'Its Linux runs on a network of its own inside the Chromebook, which the PS5 can’t reach. Use a Windows PC, a Mac or a Linux PC on the same network.']])],
       ['mac', 'On a Mac, the PS5 doesn’t find Save Garage',
         para('macOS has two settings that can keep the PS5 away from Save Garage. Check both, then click Start pairing again:')
         + howList([['Firewall: open System Settings, then Network, then Firewall.', 'If it is on, click Options. Turn off Block all incoming connections, and set Save Garage to Allow incoming connections. With the zip version, allow Python. If it isn’t listed, add it with the + button. On macOS 12 and older this is in System Preferences, Security & Privacy, Firewall.'],
@@ -28065,14 +28121,20 @@
       : job.ps5 ? 'The PS5 connected, then stopped before the save.' : 'No PS5 has connected yet.';
     const mac = IS_MAC ? `<li><strong>A firewall on this computer.</strong><span class="path">${esc(MAC_FIREWALL)}</span></li>`
       : `<li><strong>A firewall on this computer.</strong><span class="path">Allow Save Garage through the firewall or antivirus on this computer for private networks.</span></li>`;
+    // pairhints-161: a PS5 that asks for IPv6, on a computer with no main IPv6 address there (v6Need): the router's IPv6
+    // first, then Send over IPv4; with IPv4 on already, what to change instead
+    const v6 = v6Need(logText(job), pbCtx('upload'));
+    const item = ([lead, more]) => `<li><strong>${esc(lead)}</strong><span class="path">${esc(more)}</span></li>`;
+    const ipv6 = v6 === 'on' ? item(V6_IPV4_ON) : v6 === 'off' ? item(V6_ROUTER) + ipv4Step(false)
+      : `<li><strong>IPv6.</strong><span class="path">Some PS5s ask to get the save over IPv6, which some home networks block.</span></li>
+        ${ipv4Step(!!S.ipv4)}`;
     return `<div class="callout wait-help" role="status"><strong>${esc(lead)}</strong>
       <div>The usual causes:</div>
       <ol class="how">${!job.ps5 && reachOffer(pbCtx('upload')) ? `<li><strong>${esc(REACH_STEP_SEND[0])}</strong><span class="path">${esc(REACH_STEP_SEND[1])}</span>
           <button type="button" class="btn small primary" data-act="reach-out-send">${esc(REACH_SEND)}</button></li>` : ''}
         <li><strong>The PS5 isn’t on the same network as this computer.</strong><span class="path">${esc(PB_NETWORK)} No VPN on this computer.</span></li>
         ${mac}
-        <li><strong>IPv6.</strong><span class="path">Some PS5s ask to get the save over IPv6, which some home networks block.</span></li>
-        ${ipv4Step(!!S.ipv4)}</ol>
+        ${ipv6}</ol>
       <div>On the PS5: ${esc(PS5_TRANSFER)}. Pick Save Garage when it appears.</div>
       <div class="row">${helpLink('send', 'nw', 'More help')}</div></div>`;
   }
@@ -28221,7 +28283,7 @@
   // a job's error, or one a request ended with (S.localError), as a problem card in the step's job box. The keys make the
   // card come into view and take focus once, when it first appears, not on every redraw.
   const pbCtx = (kind, e) => ({kind, os: IS_WIN ? 'win' : IS_MAC ? 'mac' : IS_LINUX ? 'linux' : '', firmware: fw(S.state?.console?.firmware || ''), perm: /PermissionError/.test(e?.detail || ''),
-    reachOut: S.state?.reachOut || null});
+    reachOut: S.state?.reachOut || null, ipv6Path: !!S.state?.console?.ipv6Path, ipv4: !!S.ipv4 || (!!S.state?.console?.sendIpv4 && !S.globalIpv6)});
   function jobProblem(e, kind, key) {
     const oe = oeErrHtml(e);                       // an outfit the Outfit editor refused: which one, and the way to it
     return `<div class="job err pb-job" data-pb-key="${esc(key)}">${problemCard(e, {ctx: pbCtx(kind, e), whyHtml: oe, fixHtml: oe ? oeFixButton(e) : ''})}</div>`;
