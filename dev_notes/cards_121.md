@@ -140,3 +140,25 @@ PS5 test that would settle it: on a swept save, put three sets back, load it, ch
 each one up, and watch Don't Touch My Deck (and the card sets line of the 100% checklist, which the edit leaves as it
 is but the game may write again from its own count).
 
+
+## 1.61.0: the names the game shows for three sets (GitHub #403)
+
+PchTraffic on Xbox (1.60.0), card sets pick: picking up the cards left completed JOH, Eduni and N1N and gave the
+trophy, so the keys left are the right ones. But the game's Collections menu showed them as other players: JOH kelly
+keys (Kelly Purple/Pink/Red) as Zaria "RI RI" Luckett, Eduni effects (Side Effect Blue/Pink/Orange) as Right Wing,
+N1N serena (Serena Silver/Gold/Bronze) as Meghan.
+
+What the game files and saves say (read only):
+
+- The item database is consistent for all six players: key name, item id (joaat('collectible_card_' + team + '_' +
+  player + '_' + colour)), name label, card front text ("MEGHAN ... NINE1NINE", "ZARIA LUCKETT") and prop all name the
+  same player. No placement data that pairs a pickup with its key, beyond the 13 container layouts, is in the files here.
+- SARC0001 (game-written): key n1nmeghanbronze was picked up at 1796422283 and the Meghan - Bronze item was added in
+  the same place of the pickup order (pocket rows follow the 41 pickup timestamps one for one). So the meghan key does
+  give Meghan's item, which speaks against a plain Serena/Meghan swap.
+
+So only what the player saw is applied: carddata.SHOWN names the nine cards "<player> (n of 3)" (the colour each key
+shows in game is not known; Kelly and Side Effect are colour cards, Zaria and Right Wing metal ones), and the lists of
+cards left (card_sets_left_open, setsButOne, CARDS BACK) use it. Keys, items, item labels and hash names are
+unchanged, and the partners (luckett, rightwing, meghan keys) keep their names. Still open: what the game shows for
+those partner keys, and which colour each of the nine shows.

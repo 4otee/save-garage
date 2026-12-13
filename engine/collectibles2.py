@@ -152,6 +152,12 @@ CARD SETS (1.55.0, experimental 'cardsets'; choice['cards'] = 'sets_but_one', ne
   real pickup, which then completes the set, in case Don't Touch My Deck only counts at a pickup. In five teams (amhero,
   eduni, joh, n1n, ratface) every player has three or more colours, so three cards stay. A team where every player has a
   card touched is left as it is (no player left). Logged as card_sets_left_open with the cards left on the map.
+  Tested on an Xbox (GitHub #403, 1.60.0): picking up the cards left completed JOH, Eduni and N1N and gave the trophy.
+  The names: the lists of cards left (and CARDS BACK's) use CARD_SHOWN, the name the game's Collections menu shows.
+  For the cards left in those three sets the game shows another player than the card item's name: JOH kelly keys
+  show as Zaria, Eduni effects as Right Wing, N1N serena as Meghan (carddata.SHOWN, "<player> (n of 3)", the colour
+  per key not known). The partners are not swapped: SARC0001 (game-written) picked up n1nmeghanbronze and got the
+  Meghan - Bronze item, in pickup order. The keys, items and item labels are unchanged.
 
 CARDS BACK (1.56.0, GitHub #121, experimental 'cardsback'; choice['repair'] 'cards_back' with choice['card_sets'])
   Players whose cards an older bulk edit marked all found can't earn Don't Touch My Deck: every pickup "completes" a
@@ -540,6 +546,9 @@ CARD_ITEM = {k: i for k, i, _, _, _ in carddata.CARDS}
 CARD_TEAM = {k: t for k, _, t, _, _ in carddata.CARDS}
 CARD_PLAYER = {k: p for k, _, _, p, _ in carddata.CARDS}
 CARD_LABEL = {k: lb for k, _, _, _, lb in carddata.CARDS}
+# GitHub #403: the name a player looks for in the game (the Collections menu), used by the lists of cards left on the
+# map; for three players the game shows another player than the card item's own name (carddata.SHOWN)
+CARD_SHOWN = {k: carddata.SHOWN.get(k, lb) for k, lb in CARD_LABEL.items()}
 CARD_TEAMS = tuple(dict.fromkeys(t for _, _, t, _, _ in carddata.CARDS))
 CARD_CHARACTERS = ('lucia', 'jason')
 
@@ -1057,7 +1066,7 @@ def read(b):
     back = None if back_rows is None else _back_plan(tabs, stamps, back_rows)
     back_read = None if back is None else {
         'teams': [{'team': x['team'], 'name': x['name'], 'status': x['status'], 'player': x['player'],
-                   'cards': [CARD_LABEL[k] for k in x['keys']], 'keys': [fl.hexid(k) for k in x['keys']],
+                   'cards': [CARD_SHOWN[k] for k in x['keys']], 'keys': [fl.hexid(k) for k in x['keys']],
                    'pockets': x['pockets']} for x in back],
         'ready': [x['team'] for x in back if x['status'] == 'ready'],
         'open': [x['team'] for x in back if x['status'] == 'open'],
@@ -1076,7 +1085,7 @@ def read(b):
          'needs': "choice['card_items'] = 'skip' or 'give' (with card_character: one pocket row per card found)",
          'items': card_items, 'activeCharacter': active,
          'setsButOne': {'teams': [{'team': p['team'], 'name': p['name'], 'player': p['player'],
-                                   'leftOut': [CARD_LABEL[k] for k in p['leftOut']],
+                                   'leftOut': [CARD_SHOWN[k] for k in p['leftOut']],
                                    'toMark': sum(1 for k in p['mark'] if not any(_entry(tabs, I, tabs[I]['pos'][k][0])))}
                                   for p in plan],
                         'open': sum(1 for p in plan if p['player']),
@@ -1472,7 +1481,7 @@ def apply(b, choice=None):
     if plan is not None:
         log.append({'what': 'card_sets_left_open', 'experimental': True,
                     'teams': [{'team': p['team'], 'name': p['name'], 'player': p['player'],
-                               'leftOut': [CARD_LABEL[k] for k in p['leftOut']]} for p in plan]})
+                               'leftOut': [CARD_SHOWN[k] for k in p['leftOut']]} for p in plan]})
 
     # the repairs: entries back to (0, 0)
     unmarked = {'styles': 0, 'collectibles': 0}
@@ -1543,7 +1552,7 @@ def apply(b, choice=None):
             back_log = {'what': 'card_sets_back', 'experimental': True, 'label': 'Collectible cards put back on the map',
                         'from': len(reset), 'to': 0, 'reset': len(reset),
                         'sets': [{'team': x['team'], 'name': x['name'], 'player': x['player'],
-                                  'cards': [CARD_LABEL[k] for k in x['keys']], 'pockets': x['pockets']} for x in done],
+                                  'cards': [CARD_SHOWN[k] for k in x['keys']], 'pockets': x['pockets']} for x in done],
                         'counterLowered': back_cards, 'setsCompleted': st.value(*CARD_SETS_DONE),
                         'cardSetPercent': st.value(TP, 'soldsportscards')}
             log.append(back_log)
