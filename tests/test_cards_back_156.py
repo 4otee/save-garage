@@ -99,7 +99,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(sum(len(t['keys']) for t in teams.values()), 13 + 5 * 3)   # 13 one-card players, 5 three-colour
         for t in teams.values():
             self.assertEqual({K.CARD_PLAYER[int(k, 16)] for k in t['keys']}, {t['player']})
-            self.assertEqual(t['cards'], [K.CARD_LABEL[int(k, 16)] for k in t['keys']])
+            self.assertEqual(t['cards'], [K.CARD_SHOWN[int(k, 16)] for k in t['keys']])   # #403: the game's names
         self.assertEqual(K.read(card_save())['repairs']['cardsBack']['ready'], list(K.CARD_TEAMS))
 
     def test_a_player_with_a_card_of_their_own_is_never_put_back(self):

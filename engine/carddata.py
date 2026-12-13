@@ -6,6 +6,9 @@ joaat('collectiblecards' + team + player + colour); the item is the one the game
 picked up (four pairs seen in game-written saves agree); the label is the game's name for the card item.
 A team is one of the 18 card sets: 12 players each (Delights 18), each player in one to six colours.
 TEAM_NAMES: the team as the page shows it.
+SHOWN: {key: name} for the cards whose player the game's Collections menu shows differently from the item's
+name (GitHub #403, seen in game; the colour per key is not known, so "<player> (n of 3)"). The lists of cards a
+player goes to pick up use this name; the label in CARDS stays the card item's own.
 """
 TEAM_NAMES = {
     'amhero': 'Am Hero',
@@ -509,3 +512,14 @@ CARDS = (
     (0xff938ecf, 0x515304c0, 'manatees', 'ross', 'Anthony Ross (Green)'),
     (0xfff7d795, 0xe7257da8, 'n1n', 'lenora', 'Lenora (Red)'),
 )
+SHOWN = {
+    0x0343c784: 'Zaria “RI RI” Luckett (1 of 3)',
+    0x06c445b2: 'Right Wing (1 of 3)',
+    0x092176f0: 'Meghan (1 of 3)',
+    0x0da43565: 'Meghan (2 of 3)',
+    0x19d57817: 'Meghan (3 of 3)',
+    0x2e5df19d: 'Right Wing (2 of 3)',
+    0x331a3317: 'Zaria “RI RI” Luckett (2 of 3)',
+    0x4ee46f64: 'Zaria “RI RI” Luckett (3 of 3)',
+    0xce5e68e1: 'Right Wing (3 of 3)',
+}
