@@ -9,7 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-NOTE = ('Then in the game, start a challenge at each range and quit it (or finish it). Each range’s rewards (the '
+NOTE = ('Then in the game, start a challenge at each range and quit it or fail it. Don’t finish it: a finished run '
+        'below gold sets the medal back down. Each range’s rewards (the '
         'exclusive guns like the Pocketblast DSG, the silver and gold finishes and the Hillinger M306 TMR) unlock after '
         'that, one range at a time. A range you’ve never opened gets no medals: '
         'open it once, then Apply again.')
@@ -42,10 +43,27 @@ class RangeRewards(unittest.TestCase):
         row = next(x for x in (ROOT / 'README.md').read_text('utf-8').splitlines() if x.startswith('| **Completion** |'))
         self.assertIn('tested on a PS5 by sauronshotdogs and .88888: the map shows gold', row)
         self.assertIn(".88888 saw gold medal icons on every course on the map on a PS5", row)
-        self.assertIn('start a challenge at each range and quit it (or finish it): each range', row)
+        self.assertIn("start a challenge at each range and quit it or fail it, but don't finish it (a finished run below gold "
+                      "sets the medal back down): each range", row)
         self.assertIn('unlock after that, one range at a time', row)
         self.assertNotIn('even if you fail it', row)
         self.assertNotIn("the reward gun didn't unlock in that test", row)
+
+    def test_quit_or_fail_not_finish(self):
+        # GitHub #390: a finished run below gold sets the medal back down (#278), so the advice is quit or fail, never
+        # "or finish it", in the app, the README and every language's keys
+        new = 'quit it or fail it. Don’t finish it: a finished run below gold sets the medal back down.'
+        self.assertNotIn('or finish it', JS)
+        self.assertEqual(JS.count(new), 3)
+        self.assertNotIn('or finish it', (ROOT / 'README.md').read_text('utf-8'))
+        for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json')):
+            d = json.loads(f.read_text('utf-8'))
+            self.assertFalse([k for k in d if 'or finish it' in k], f.name)
+            keys = [k for k in d if new in k]
+            self.assertEqual(len(keys), 4, f.name)
+            for k in keys:
+                self.assertTrue(d[k] and d[k] != k, (f.name, k[:40]))
+                self.assertNotIn('—', d[k])
 
     def test_engine_docstring(self):
         doc = (ROOT / 'engine' / 'activities2.py').read_text('utf-8').split('"""')[1]

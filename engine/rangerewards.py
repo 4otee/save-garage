@@ -11,7 +11,8 @@ THE GAP
   challenge at each range. A player who doesn't do that has gold everywhere and none of the rewards.
   It is per range (1.61.0, GitHub #378 howard929, #117, #278): each range's rewards (its exclusive gun, finishes,
   wraps, the TMR) come once a challenge is started at THAT range and then quit or finished, a failed run counting too.
-  So after Save Garage's golds the page says: in the game, start a challenge at each range and quit it (or finish it);
+  So after Save Garage's golds the page says: in the game, start a challenge at each range and quit it or fail it, not
+  finish it (GitHub #390: a finished run below gold becomes the record and sets the medal back down, as #278 found);
   each range's rewards unlock after that, one range at a time.
 
 WHAT THE REWARDS ARE (the game's award catalogue, catalog_awards_sp: root 94f14fc3, map 43b7248b)
