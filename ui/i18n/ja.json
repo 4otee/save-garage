@@ -10098,5 +10098,6 @@
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "このキャラクターはNPCスワップで別のキャラクターの外観になっていて、理髪店ではどの部分が髪なのか判別できないため、髪はそのままになります。",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "この衣装を着ている間、ゲームはフォトスタジオをロックします。使うには衣装を着替えてください。",
 "costume cap": "コスチュームキャップ",
-"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "プレイヤーのテストでは、この車のボディアーマーのグレードは弾が貫通しました。「防弾にする」で弾を止めるグレードを付けます。"
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "プレイヤーのテストでは、この車のボディアーマーのグレードは弾が貫通しました。「防弾にする」で弾を止めるグレードを付けます。",
+"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "チェックリストのカウントを設定します。Save Garage がチャレンジの金メダルを書き込む場合でも、金の目標タイムが分かっていないため、ベストタイムは一緒に書き込めません。そのため、ゲーム内でそのチャレンジを金より遅いタイムで完走すると、ゲームがメダルを下げ直し、マップ上でも下がります。金を保つには、完走せずにチャレンジを中断するか失敗してください。"
 }

@@ -10098,5 +10098,6 @@
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "這個角色穿著 NPC 換裝中另一個角色的造型，理髮店無法分辨其中哪一部分是頭髮，所以頭髮保持原樣。",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "穿著這套服裝時，遊戲會鎖定照相館。換一套服裝即可使用。",
 "costume cap": "服裝帽",
-"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "在玩家的測試中，子彈穿過了這輛車現有等級的車身裝甲。「設為防彈」會裝上能擋住子彈的等級。"
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "在玩家的測試中，子彈穿過了這輛車現有等級的車身裝甲。「設為防彈」會裝上能擋住子彈的等級。",
+"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "設定清單計數。Save Garage 寫入某項挑戰的金牌時，無法同時寫入最佳時間，因為金牌的目標時間未知。所以如果你在遊戲中以慢於金牌的成績完成該挑戰，遊戲會把它的獎牌重新降下來，地圖上也一樣。想保住金牌，請退出挑戰或讓它失敗，而不是完成它。"
 }
