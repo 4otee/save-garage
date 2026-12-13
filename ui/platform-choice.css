@@ -9,6 +9,8 @@
 .sgpm-choice > .icon { width: 2rem; height: 2rem; color: var(--sg-text-2); }
 .sgpm-name { font-family: var(--sg-font-display, inherit); font-size: 1.35rem; font-weight: 700; }
 .sgpm-note { color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.sgpm-sub { font-weight: 600; }
+.sgpm-xnote { margin: 0; }
 @media (hover: hover) and (pointer: fine) { .sgpm-choice:hover { background: var(--sg-surface-2); border-color: rgb(255 255 255 / .24); } }
 .sgpm-choice:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
 .sgpm-other { display: grid; gap: var(--sg-space-3, .75rem); margin-top: var(--sg-space-4, 1rem); }

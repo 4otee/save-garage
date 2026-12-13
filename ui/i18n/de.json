@@ -10126,5 +10126,22 @@
 "Dardan’s skin decal (a tattoo or skin mark) comes with the Face and make-up part: it is drawn on his skin as part of his look, not written as a tattoo, so the Tattoos list doesn’t show it and putting Jason’s own look back takes it off. Dardan has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Das Hautdecal von Dardan (ein Tattoo oder Hautmal) kommt mit dem Teil Gesicht und Make-up: Es ist als Teil seines Looks auf seine Haut gezeichnet und wird nicht als Tattoo geschrieben, daher zeigt die Tattoo-Liste es nicht, und wenn du Jasons eigenen Look wieder einsetzt, verschwindet es. Dardan hat in den Spieldaten keine Frisur, daher gibt der Teil Haare Jason seinen eigenen rasierten Buzzcut.",
 "Jermaine Dukes’s skin decals (his tattoos or skin marks) come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Jermaine Dukes has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Die Hautdecals von Jermaine Dukes (seine Tattoos oder Hautmale) kommen mit dem Teil Gesicht und Make-up: Sie sind als Teil seines Looks auf seine Haut gezeichnet und werden nicht als Tattoos geschrieben, daher zeigt die Tattoo-Liste sie nicht, und wenn du Jasons eigenen Look wieder einsetzt, verschwinden sie. Jermaine Dukes hat in den Spieldaten keine Frisur, daher gibt der Teil Haare Jason seinen eigenen rasierten Buzzcut.",
 "Face preview": "Gesichtsvorschau",
-"Point at a face, tap it or move to it with Tab to see it bigger.": "Zeig auf ein Gesicht, tipp es an oder geh mit Tab dorthin, um es größer zu sehen."
+"Point at a face, tap it or move to it with Tab to see it bigger.": "Zeig auf ein Gesicht, tipp es an oder geh mit Tab dorthin, um es größer zu sehen.",
+"Open a save someone sent you": "Einen Spielstand öffnen, den dir jemand geschickt hat",
+"Import this car code": "Diesen Fahrzeugcode importieren",
+"Use this outfit code": "Diesen Outfit-Code verwenden",
+"Look up this item code": "Diesen Gegenstandscode nachschlagen",
+"Find this car by its model hash": "Dieses Auto über seinen Modell-Hash suchen",
+"Use this hash as the player model": "Diesen Hash als Spielermodell verwenden",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "Öffnet Geteiltes Fahrzeug importieren mit dem Code im Feld. Nichts ändert sich, bis du ihn liest und das Auto hinzufügst.",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "Öffnet Geteiltes Outfit importieren mit dem Code im Feld. Nichts ändert sich, bis du ihn liest und das Outfit einsetzt.",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "Kleidung, Haare, Waffen und Teile anderer Figuren, unter Per Gegenstandscode hinzufügen.",
+"Searches Add a car for this model.": "Sucht dieses Modell unter Ein Auto hinzufügen.",
+"An NPC by its model hash, in Player model swap. Experimental.": "Ein NPC über seinen Modell-Hash, unter Spielermodell tauschen. Experimentell.",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "Füge einen Fahrzeugcode, einen Outfit-Code oder einen Gegenstands-Hash ein, um zu sehen, wohin er gehört.",
+"Got a save file someone sent you? Open it here.": "Hat dir jemand einen Spielstand geschickt? Öffne ihn hier.",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Für eine Xbox wähle oben Xbox und nutze auf der Xbox-Seite deren eigenes Spielstand von diesem Computer öffnen.",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "freund freunde freundin gemoddet mod jemand geschickt anderer spielstand fremder spielstand discord webseite geteilt heruntergeladen",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "teilen code einfügen fahrzeug auto wagen freund importieren datei",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "regler schieberegler körperform muskeln muskel dick größer kurvig fett dünn gewicht po hintern brust hüften körpergröße"
 }

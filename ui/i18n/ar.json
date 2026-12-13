@@ -10126,5 +10126,22 @@
 "Dardan’s skin decal (a tattoo or skin mark) comes with the Face and make-up part: it is drawn on his skin as part of his look, not written as a tattoo, so the Tattoos list doesn’t show it and putting Jason’s own look back takes it off. Dardan has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "ملصق جلد Dardan (وشم أو علامة على الجلد) يأتي مع جزء الوجه والمكياج: فهو مرسوم على جلده كجزء من مظهره ولا يُكتب كوشم، لذلك لا يظهر في قائمة الوشوم، وإعادة مظهر Jason الأصلي تزيله. ليس لدى Dardan تسريحة شعر في بيانات اللعبة، لذا يعطي جزء الشعر Jason قصته القصيرة جدًا الأصلية.",
 "Jermaine Dukes’s skin decals (his tattoos or skin marks) come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Jermaine Dukes has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "ملصقات جلد Jermaine Dukes (وشومه أو علامات على جلده) تأتي مع جزء الوجه والمكياج: فهي مرسومة على جلده كجزء من مظهره ولا تُكتب كوشوم، لذلك لا تظهر في قائمة الوشوم، وإعادة مظهر Jason الأصلي تزيلها. ليس لدى Jermaine Dukes تسريحة شعر في بيانات اللعبة، لذا يعطي جزء الشعر Jason قصته القصيرة جدًا الأصلية.",
 "Face preview": "معاينة الوجه",
-"Point at a face, tap it or move to it with Tab to see it bigger.": "أشِر إلى وجه أو المسه أو انتقل إليه بمفتاح Tab لتراه أكبر."
+"Point at a face, tap it or move to it with Tab to see it bigger.": "أشِر إلى وجه أو المسه أو انتقل إليه بمفتاح Tab لتراه أكبر.",
+"Open a save someone sent you": "افتح ملف حفظ أرسله لك شخص آخر",
+"Import this car code": "استيراد رمز السيارة هذا",
+"Use this outfit code": "استخدام رمز الزي هذا",
+"Look up this item code": "البحث عن رمز العنصر هذا",
+"Find this car by its model hash": "البحث عن هذه السيارة بهاش نموذجها",
+"Use this hash as the player model": "استخدام هذا الهاش كنموذج اللاعب",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "يفتح استيراد سيارة مُشارَكة والرمز في المربع. لا يتغير شيء حتى تقرأه وتضيف السيارة.",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "يفتح استيراد زي مُشارَك والرمز في المربع. لا يتغير شيء حتى تقرأه وتضع الزي.",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "الملابس والشعر والأسلحة وقطع الشخصيات الأخرى، في إضافة برمز العنصر.",
+"Searches Add a car for this model.": "يبحث في إضافة سيارة عن هذا النموذج.",
+"An NPC by its model hash, in Player model swap. Experimental.": "شخصية NPC بهاش نموذجها، في تبديل نموذج اللاعب. تجريبي.",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "الصق رمز سيارة أو رمز زي أو هاش عنصر لترى أين يذهب.",
+"Got a save file someone sent you? Open it here.": "وصلك ملف حفظ من شخص آخر؟ افتحه هنا.",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "لجهاز Xbox، اختر Xbox في الأعلى واستخدم خانة فتح ملف حفظ من هذا الكمبيوتر الخاصة بصفحة Xbox.",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "صديق أصدقاء معدل مود شخص أرسل حفظ آخر حفظ شخص آخر ديسكورد موقع مشارك محمل",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "مشاركة رمز لصق سيارة مركبة صديق استيراد ملف",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "منزلق منزلقات شكل الجسم عضلات سمين أكبر منحنيات نحيف وزن مؤخرة صدر أرداف طول حجم"
 }

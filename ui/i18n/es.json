@@ -10126,5 +10126,22 @@
 "Dardan’s skin decal (a tattoo or skin mark) comes with the Face and make-up part: it is drawn on his skin as part of his look, not written as a tattoo, so the Tattoos list doesn’t show it and putting Jason’s own look back takes it off. Dardan has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "La calcomanía de piel de Dardan (un tatuaje o una marca en la piel) viene con la parte Cara y maquillaje: está dibujada en su piel como parte de su aspecto y no se escribe como tatuaje, así que la lista de tatuajes no la muestra y devolver a Jason su propio aspecto la quita. Dardan no tiene peinado en los datos del juego, así que la parte del pelo le da a Jason su propio rapado al cero.",
 "Jermaine Dukes’s skin decals (his tattoos or skin marks) come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Jermaine Dukes has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Las calcomanías de piel de Jermaine Dukes (sus tatuajes o marcas en la piel) vienen con la parte Cara y maquillaje: están dibujadas en su piel como parte de su aspecto y no se escriben como tatuajes, así que la lista de tatuajes no las muestra y devolver a Jason su propio aspecto las quita. Jermaine Dukes no tiene peinado en los datos del juego, así que la parte del pelo le da a Jason su propio rapado al cero.",
 "Face preview": "Vista previa de la cara",
-"Point at a face, tap it or move to it with Tab to see it bigger.": "Señala una cara, tócala o llega a ella con Tab para verla más grande."
+"Point at a face, tap it or move to it with Tab to see it bigger.": "Señala una cara, tócala o llega a ella con Tab para verla más grande.",
+"Open a save someone sent you": "Abrir una partida que te envió otra persona",
+"Import this car code": "Importar este código de coche",
+"Use this outfit code": "Usar este código de atuendo",
+"Look up this item code": "Buscar este código de objeto",
+"Find this car by its model hash": "Buscar este coche por el hash de su modelo",
+"Use this hash as the player model": "Usar este hash como modelo del jugador",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "Abre Importar un coche compartido con el código en el cuadro. Nada cambia hasta que lo leas y añadas el coche.",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "Abre Importar un atuendo compartido con el código en el cuadro. Nada cambia hasta que lo leas y pongas el atuendo.",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "Ropa, pelo, armas y piezas de otros personajes, en Añadir por código de objeto.",
+"Searches Add a car for this model.": "Busca este modelo en Añadir un coche.",
+"An NPC by its model hash, in Player model swap. Experimental.": "Un NPC por el hash de su modelo, en Cambio del modelo del jugador. Experimental.",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "Pega un código de coche, un código de atuendo o un hash de objeto para ver dónde va.",
+"Got a save file someone sent you? Open it here.": "¿Alguien te envió una partida? Ábrela aquí.",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Para una Xbox, elige Xbox arriba y usa el propio Abrir una partida de este ordenador de la página de Xbox.",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "amigo amiga amigos modificada modeada mod alguien envió otra partida partida de otra persona discord web compartida descargada",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "compartir código pegar coche carro vehículo amigo importar archivo",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "controles deslizador forma del cuerpo músculos músculo grueso más grande curvas gordo delgado peso trasero pecho caderas altura tamaño"
 }

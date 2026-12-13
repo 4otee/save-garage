@@ -10126,5 +10126,22 @@
 "Dardan’s skin decal (a tattoo or skin mark) comes with the Face and make-up part: it is drawn on his skin as part of his look, not written as a tattoo, so the Tattoos list doesn’t show it and putting Jason’s own look back takes it off. Dardan has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Dardanの肌のデカール（タトゥーまたは肌の模様）は「顔とメイク」と一緒に入ります。外観の一部として肌に描かれていて、タトゥーとしては書き込まれないため、タトゥーの一覧には出ません。Jason本人の外観に戻すと消えます。ゲームのデータではDardanに髪型がないので、髪の部分ではJason本人の短く剃ったバズカットになります。",
 "Jermaine Dukes’s skin decals (his tattoos or skin marks) come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Jermaine Dukes has no hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Jermaine Dukesの肌のデカール（タトゥーや肌の模様）は「顔とメイク」と一緒に入ります。外観の一部として肌に描かれていて、タトゥーとしては書き込まれないため、タトゥーの一覧には出ません。Jason本人の外観に戻すと消えます。ゲームのデータではJermaine Dukesに髪型がないので、髪の部分ではJason本人の短く剃ったバズカットになります。",
 "Face preview": "顔のプレビュー",
-"Point at a face, tap it or move to it with Tab to see it bigger.": "顔にポインターを合わせるか、タップするか、Tabキーで移動すると大きく表示されます。"
+"Point at a face, tap it or move to it with Tab to see it bigger.": "顔にポインターを合わせるか、タップするか、Tabキーで移動すると大きく表示されます。",
+"Open a save someone sent you": "他の人から送られたセーブを開く",
+"Import this car code": "この車のコードをインポート",
+"Use this outfit code": "この衣装コードを使う",
+"Look up this item code": "このアイテムコードを調べる",
+"Find this car by its model hash": "モデルハッシュでこの車を探す",
+"Use this hash as the player model": "このハッシュをプレイヤーモデルに使う",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "コードが入った状態で「共有された車をインポート」を開きます。コードを読み取って車を追加するまで何も変わりません。",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "コードが入った状態で「共有された衣装をインポート」を開きます。コードを読み取って衣装を入れるまで何も変わりません。",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "服、髪、銃、他のキャラクターのパーツは「アイテムコードで追加」にあります。",
+"Searches Add a car for this model.": "「車を追加」でこのモデルを検索します。",
+"An NPC by its model hash, in Player model swap. Experimental.": "モデルハッシュで指定するNPCは「プレイヤーモデルの入れ替え」にあります。実験的です。",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "車のコード、衣装コード、アイテムのハッシュを貼り付けると、どこで使うかが分かります。",
+"Got a save file someone sent you? Open it here.": "誰かから送られたセーブがありますか？ここで開けます。",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Xboxの場合は上でXboxを選び、Xboxのページにある「このコンピューターのセーブを開く」を使ってください。",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "友達 フレンド 改造 モッド mod 誰か 送られた 他のセーブ 他人のセーブ ディスコード discord サイト 共有 ダウンロード",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "共有 コード 貼り付け 車 車両 友達 インポート ファイル",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "スライダー 体型 筋肉 太い 大きく 曲線 太め 細い 体重 お尻 胸 腰 身長 サイズ"
 }
