@@ -10202,10 +10202,11 @@
 "How Save Garage reads this": "Save Garage の読み取り方",
 "A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.": "ミッションは、ゲームの完了記録がセーブにあるとき、または記録が書かれない一部のミッションでは、その統計がクリア済みを示すときに完了となります。今いるチャプターはセーブのストーリー進行から取得しています。",
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "チャプター内の順番は通常のプレイ順です。別の順番でプレイできるミッションもあり、ストーリーに含まれると表示されたサイドミッションもロードメニューの割合に加算されます。",
-"Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "ミッション名と説明はゲーム自体のテキスト（英語）です。チャプターの画像はゲームのロード画面です。",
+"Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.": "ミッション名はゲーム自体のテキスト（英語）で、ほとんどの説明も同様です。ゲームに説明がないミッションでは、GTABase.comのミッションガイドをもとに書いた短い要約を表示します。チャプターの画像はゲームのロード画面です。",
 "{0} of {1} story missions done": "ストーリーミッション {1} 件中 {0} 件完了",
 "{0} of {1} side missions done": "サイドミッション {1} 件中 {0} 件完了",
-"Mission images:": "ミッション画像:",
-"Mission images": "ミッション画像",
-"The mission pictures on the Missions tab are from GTABase.com, resized.": "ミッションタブのミッション画像はGTABase.comのものを縮小して使用しています。"
+"Mission images and some descriptions:": "ミッション画像と一部の説明:",
+"Mission images and descriptions": "ミッション画像と説明",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "ミッションタブのミッション画像はGTABase.comのものを縮小して使用しています。",
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "一部のミッションの説明は、GTABase.comのミッションガイドをもとにSave Garageのために書いた短い要約（英語）です。それ以外はゲーム自体のテキストです。"
 }

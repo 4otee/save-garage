@@ -10202,10 +10202,11 @@
 "How Save Garage reads this": "Hoe Save Garage dit leest",
 "A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.": "Een missie is gedaan als de save het voltooiingsgegeven van het spel ervoor heeft, of, voor de paar waarvoor het spel geen gegeven schrijft, als de statistieken zeggen dat ze gehaald is. Het hoofdstuk waarin je zit komt uit het verhaalverloop van de save.",
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "De volgorde in een hoofdstuk is de gewone speelvolgorde. Sommige missies kun je in een andere volgorde spelen, en zijmissies die als meetellend voor het verhaal gemarkeerd zijn, tellen ook mee voor het percentage in het laadmenu.",
-"Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "Missietitels en beschrijvingen zijn de eigen tekst van het spel, in het Engels. De hoofdstukafbeeldingen zijn de laadschermen van het spel.",
+"Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.": "Missietitels zijn de eigen tekst van het spel, in het Engels, en de meeste beschrijvingen ook. Waar het spel er geen heeft, is de beschrijving een korte samenvatting, geschreven op basis van de missiegids van GTABase.com. De hoofdstukafbeeldingen zijn de laadschermen van het spel.",
 "{0} of {1} story missions done": "{0} van {1} verhaalmissies gedaan",
 "{0} of {1} side missions done": "{0} van {1} zijmissies gedaan",
-"Mission images:": "Missieafbeeldingen:",
-"Mission images": "Missieafbeeldingen",
-"The mission pictures on the Missions tab are from GTABase.com, resized.": "De missieafbeeldingen op het tabblad Missies komen van GTABase.com, verkleind."
+"Mission images and some descriptions:": "Missieafbeeldingen en enkele beschrijvingen:",
+"Mission images and descriptions": "Missieafbeeldingen en beschrijvingen",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "De missieafbeeldingen op het tabblad Missies komen van GTABase.com, verkleind.",
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Sommige missiebeschrijvingen zijn korte samenvattingen, voor Save Garage geschreven op basis van de missiegidsen van GTABase.com, in het Engels. De andere zijn de eigen tekst van het spel."
 }

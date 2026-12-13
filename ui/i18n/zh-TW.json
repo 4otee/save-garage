@@ -10202,10 +10202,11 @@
 "How Save Garage reads this": "Save Garage 如何讀取",
 "A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.": "當存檔裡有遊戲為某個任務寫下的完成紀錄時，這個任務就算完成；對於少數遊戲不寫紀錄的任務，則看它的統計是否顯示已通過。你所在的章節來自存檔的故事流程。",
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "章節內的順序是通常的遊玩順序。有些任務可以按別的順序玩，標為計入故事的支線任務也會加到載入選單的百分比裡。",
-"Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "任務名稱和描述是遊戲自己的文字，為英文。章節圖片是遊戲的載入畫面。",
+"Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.": "任務名稱是遊戲自己的文字，為英文，大多數描述也是如此。遊戲沒有描述的任務，顯示的是根據 GTABase.com 任務攻略撰寫的簡短摘要。章節圖片是遊戲的載入畫面。",
 "{0} of {1} story missions done": "{1} 個劇情任務中已完成 {0} 個",
 "{0} of {1} side missions done": "{1} 個支線任務中已完成 {0} 個",
-"Mission images:": "任務圖片：",
-"Mission images": "任務圖片",
-"The mission pictures on the Missions tab are from GTABase.com, resized.": "「任務」分頁中的任務圖片來自 GTABase.com，已縮小。"
+"Mission images and some descriptions:": "任務圖片和部分描述：",
+"Mission images and descriptions": "任務圖片和描述",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "「任務」分頁中的任務圖片來自 GTABase.com，已縮小。",
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "部分任務描述是根據 GTABase.com 的任務攻略為 Save Garage 撰寫的簡短英文摘要，其餘是遊戲自己的文字。"
 }

@@ -10202,10 +10202,11 @@
 "How Save Garage reads this": "Come lo legge Save Garage",
 "A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.": "Una missione è fatta quando il salvataggio contiene il record di completamento del gioco per quella missione o, per le poche di cui il gioco non scrive un record, quando le sue statistiche dicono che è stata superata. Il capitolo in cui sei viene dal flusso della storia del salvataggio.",
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "L’ordine in un capitolo è il solito ordine di gioco. Alcune missioni si possono giocare in un altro ordine, e le missioni secondarie segnate come valide per la storia aumentano anche la percentuale del menu di caricamento.",
-"Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "I titoli e le descrizioni delle missioni sono il testo del gioco stesso, in inglese. Le immagini dei capitoli sono le schermate di caricamento del gioco.",
+"Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.": "I titoli delle missioni sono il testo del gioco stesso, in inglese, così come la maggior parte delle descrizioni. Dove il gioco non ne ha una, la descrizione è un breve riassunto scritto in base alla guida alle missioni di GTABase.com. Le immagini dei capitoli sono le schermate di caricamento del gioco.",
 "{0} of {1} story missions done": "{0} di {1} missioni della storia fatte",
 "{0} of {1} side missions done": "{0} di {1} missioni secondarie fatte",
-"Mission images:": "Immagini delle missioni:",
-"Mission images": "Immagini delle missioni",
-"The mission pictures on the Missions tab are from GTABase.com, resized.": "Le immagini delle missioni nella scheda Missioni provengono da GTABase.com, in formato ridotto."
+"Mission images and some descriptions:": "Immagini delle missioni e alcune descrizioni:",
+"Mission images and descriptions": "Immagini e descrizioni delle missioni",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "Le immagini delle missioni nella scheda Missioni provengono da GTABase.com, in formato ridotto.",
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Alcune descrizioni delle missioni sono brevi riassunti scritti per Save Garage in base alle guide alle missioni di GTABase.com, in inglese. Le altre sono il testo del gioco stesso."
 }

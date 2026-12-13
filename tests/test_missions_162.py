@@ -12,7 +12,11 @@ and the load menu's story percentage, read only (engine/missions.py, ui/app.js p
   of translation; the new words in all 14 languages; the tab in Find a feature and the API.
 - The missions' pictures (GTABase.com's, tools/gen_missionimages.py): the mapping names only missions the list has, no
   picture twice, every mission accounted for; a card shows its picture (16:9, lazy, alt the title) for a mission done
-  or not, and its drawn band without one or when it fails; the credit line at the bottom of the tab and in Credits."""
+  or not, and its drawn band without one or when it fails; the credit line at the bottom of the tab and in Credits.
+- Descriptions: every mission has the game's replay text or a short summary written from its GTABase.com page
+  (engine/missionbios_gtabase.py), or is on the no-description list with a reason; the game's text kept, the source
+  recorded (bioSource, data-bio-src), short plain text with no em dash or smart quotes, hidden until played unless the
+  switch is on; the credit says "Mission images and some descriptions"; the words in all 14 languages, old ones gone."""
 import json
 import os
 import pathlib
@@ -30,6 +34,7 @@ import nodescript  # noqa: E402
 
 import gamelabels  # noqa: E402
 import missionbios  # noqa: E402
+import missionbios_gtabase as G  # noqa: E402
 import missions as MS  # noqa: E402
 import tasks  # noqa: E402
 
@@ -46,8 +51,15 @@ NEW = ('Missions', 'The chapter you’re in', 'Up next:', '{0} of {1} story miss
        'No mission here matches that search.', 'How Save Garage reads this',
        'Save Garage can’t read this save’s mission records, so no mission is marked done.',
        '{0} story records in this save aren’t named here yet.', '{0} of {1} story missions done', '{0} of {1} side missions done',
-       'Mission images:')
-NEW_CREDITS = ('Mission images', 'The mission pictures on the Missions tab are from GTABase.com, resized.')   # the Credits view
+       'Mission images and some descriptions:',
+       'Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the '
+       'description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.')
+NEW_CREDITS = ('Mission images and descriptions', 'The mission pictures on the Missions tab are from GTABase.com, resized.',
+               'Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in '
+               'English. The others are the game’s own text.')   # the Credits view
+GONE = ('Mission images:', 'Mission images',                     # replaced by the words above (descriptions credited too)
+        'Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.')
+NO_BIO = {'com_dlr_cook', 'ant_recov'}   # neither the game's replay text nor a GTABase.com page to write from
 MAPPING = ROOT / 'tools' / 'missionimages_gtabase.json'
 STAGED = pathlib.Path('/home/helm/sandbox/gamefiles/web3d/staging162/missions')
 CREDIT_URL = 'https://www.gtabase.com/gta-6/missions/'
@@ -105,6 +117,61 @@ class List(unittest.TestCase):
         self.assertTrue(bios['mtl_cont'].startswith('Vicki has figured out Jason and Lucia'))
         for f in ('missions.py', 'missionbios.py'):
             self.assertNotIn('—', (ROOT / 'engine' / f).read_text(encoding='utf-8'))
+
+
+class Descriptions(unittest.TestCase):
+    """Every mission has a description (the game's replay text, else a summary written from GTABase.com's page) or is
+    listed in missionbios_gtabase.NO_BIO with the reason; the game's own text is never replaced."""
+    def test_every_mission_has_one_or_a_reason(self):
+        game, summ = missionbios.BIOS, G.SUMMARIES
+        for m in MS.MISSIONS:
+            with self.subTest(m=m['id']):
+                has = m['bio'] in game or m['bio'] in summ
+                self.assertNotEqual(has, m['id'] in G.NO_BIO)
+        self.assertEqual(set(G.NO_BIO), NO_BIO)
+        for k, why in G.NO_BIO.items():
+            self.assertIn(k, MS.BY_ID)
+            self.assertGreater(len(why), 40)
+            self.assertIn('GTABase', why)
+        self.assertEqual(len(MS.MISSIONS), 101)
+        self.assertEqual(sum(1 for m in MS.MISSIONS if m['bio'] in game), 59)
+        self.assertEqual(sum(1 for m in MS.MISSIONS if m['bio'] not in game and m['bio'] in summ), 40)
+
+    def test_the_games_text_is_kept(self):
+        self.assertEqual(set(G.SUMMARIES) & set(missionbios.BIOS), set())   # a summary only where the game has none
+        self.assertLessEqual(set(G.SUMMARIES), {m['bio'] for m in MS.MISSIONS})
+
+    def test_sources_recorded(self):
+        self.assertEqual(G.SOURCE, {'name': 'GTABase.com', 'url': CREDIT_URL, 'kind': 'gtabase-summary'})
+        slugs = {k: v['slug'] for k, v in json.loads(MAPPING.read_text(encoding='utf-8'))['missions'].items()}
+        for k, v in G.SUMMARIES.items():
+            with self.subTest(k=k):
+                self.assertEqual(set(v), {'text', 'slug'})
+                self.assertEqual(v['slug'], slugs[k])                  # the page the images map names for it
+        r = _by(_read(recs={}))
+        self.assertEqual((r['mtl_cont']['bioSource'], r['mtl_cont']['bio']), ('game', missionbios.BIOS['mtl_cont']))
+        self.assertEqual(r['ban_pkbmb']['bioSource'], 'game')            # Hidden Charges: ft_ban_distr's text
+        self.assertEqual((r['int_chase']['bioSource'], r['int_chase']['bio']), ('gtabase-summary', G.SUMMARIES['int_chase']['text']))
+        for k in NO_BIO:
+            self.assertEqual((r[k]['bio'], r[k]['bioSource']), (None, None))
+        src = [x['bioSource'] for x in r.values()]
+        self.assertEqual((src.count('game'), src.count('gtabase-summary'), src.count(None)), (59, 40, 2))
+
+    def test_short_plain_and_clean(self):
+        for k, v in G.SUMMARIES.items():
+            t = v['text']
+            with self.subTest(k=k):
+                self.assertEqual(t, t.strip())
+                self.assertEqual(t, ' '.join(t.split()))
+                self.assertTrue(25 <= len(t.split()) <= 45, len(t.split()))
+                self.assertLessEqual(len(re.findall(r'[.!?](?=\s|$)', t.replace('Inc.', 'Inc'))), 2)   # one or two sentences
+                self.assertTrue(t.endswith('.'))
+                for c in '—–‘’“”~<>"':                                # no dashes, smart quotes, markup or game codes
+                    self.assertNotIn(c, t)
+        for f in ('missionbios_gtabase.py', 'missions.py', 'missionbios.py'):
+            self.assertNotIn('—', (ROOT / 'engine' / f).read_text(encoding='utf-8'))
+        for v in missionbios.BIOS.values():
+            self.assertNotIn('—', v)
 
 
 class Read(unittest.TestCase):
@@ -366,6 +433,15 @@ class Page(unittest.TestCase):
         played = missionbios.BIOS['mtl_wake'] if 'mtl_wake' in missionbios.BIOS else None
         if played:
             self.assertIn(played.replace("'", '&#39;')[:40], self.r['full'])
+        # a GTABase summary follows the same switch: What's in the Bag? is done (shown), Breakfast Run isn't (hidden)
+        wake = G.SUMMARIES['mtl_wake']['text'].replace("'", '&#39;')
+        self.assertIn('id="ms-bio-mtl_wake" data-bio-src="gtabase-summary" data-no-i18n>' + wake + '</p>', self.r['full'])
+        mont = G.SUMMARIES['mtl_mont']['text'].replace("'", '&#39;')
+        self.assertNotIn(mont, self.r['full'])
+        self.assertIn('data-bio-src="gtabase-summary" data-no-i18n>' + mont + '</p>', self.r['spoil'])
+        self.assertIn('id="ms-bio-mtl_drive" data-bio-src="game" data-no-i18n>', self.r['spoil'])
+        for t in re.findall(r'<p class="ms-bio[^"]*"[^>]*>', self.r['spoil']):
+            self.assertRegex(t, r'data-bio-src="(game|gtabase-summary)" data-no-i18n')
 
     def test_pictures_and_fallback(self):
         self.assertNotIn('<img', self.r['full'])                              # no pictures: the drawn skies
@@ -404,7 +480,7 @@ class Page(unittest.TestCase):
         self.assertEqual(f['band'], ['ms-band'])
 
     def test_credit_line(self):
-        line = f'<p class="ms-credit">Mission images: <a href="{CREDIT_URL}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTABase.com</a></p>'
+        line = f'<p class="ms-credit">Mission images and some descriptions: <a href="{CREDIT_URL}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTABase.com</a></p>'
         for k in ('full', 'pics', 'unknown', 'finished', 'ch3'):
             with self.subTest(k=k):
                 h = self.r[k]
@@ -414,11 +490,15 @@ class Page(unittest.TestCase):
         block = APP[APP.index('  // ---- Missions (1.62.0'):APP.index('  // ---- after the edit view renders')]
         self.assertEqual(set(re.findall(r'https?://[^\s\'"`<]+', block)) - {CREDIT_URL}, set())
         cr = APP[APP.index('  function viewCredits()'):APP.index('  // ---- Help (issue #31)')]
-        self.assertIn('<h2 id="cr-missions">Mission images</h2>', cr)
+        self.assertIn('<h2 id="cr-missions">Mission images and descriptions</h2>', cr)
+        self.assertIn('<p>Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides', cr)
         self.assertIn("outLink(MS_CREDIT, 'gtabase.com/gta-6/missions')", cr)
         self.assertIn("const MS_CREDIT = 'https://www.gtabase.com/gta-6/missions/';", APP)
         credits = (ROOT / 'CREDITS.md').read_text(encoding='utf-8')
         self.assertIn(f"[GTABase.com's GTA 6 missions guide]({CREDIT_URL})", credits)
+        self.assertIn('the Missions tab says "Mission images and some descriptions: GTABase.com"', credits)
+        self.assertIn('| **Mission descriptions** for the 40 story missions the game has no replay text for '
+                      '(`engine/missionbios_gtabase.py`) | Short summaries written for Save Garage', credits)
 
     def test_unreadable_and_finished(self):
         self.assertIn('Save Garage can’t read this save’s mission records, so no mission is marked done.', self.r['unknown'])
@@ -484,6 +564,8 @@ class Words(unittest.TestCase):
     def test_strings_in_every_language(self):
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text(encoding='utf-8'))
+            for k in GONE:
+                self.assertNotIn(k, d, code)                         # no stale entry left behind
             for k in NEW + NEW_CREDITS:
                 with self.subTest(lang=code, k=k[:40]):
                     v = d.get(k)

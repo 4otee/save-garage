@@ -27142,8 +27142,10 @@
   // manifest's "missions" key, credited at the bottom of the tab and in Credits): shown for every mission, done or not
   // (a picture alone isn't a spoiler), dimmed for one not played yet; without one, or when it doesn't load, the card
   // keeps its drawn band with the mission's number.
-  // Mission titles and bios are the game's own English text (data-no-i18n). A bio is a mission's replay text, so it
-  // gives the story away: shown for missions done, and for the rest only when the player asks.
+  // Mission titles and bios are English (data-no-i18n). A bio is the game's replay text, or, where the game has none, a
+  // short summary written from GTABase.com's mission page (engine/missionbios_gtabase.py; bioSource 'gtabase-summary',
+  // on the card as data-bio-src; credited at the bottom of the tab and in Credits). Either one gives the story away:
+  // shown for missions done, and for the rest only when the player asks.
   const MS = {ch: {}, f: 'all', q: '', sort: 'order', spoil: false, open: new Set(), art: null, pics: {}, artBase: '', artBusy: false, drawn: new Set()};
   const MS_CREDIT = 'https://www.gtabase.com/gta-6/missions/';
   const msOf = file => S.missions?.[file];
@@ -27202,7 +27204,7 @@
     const pill = m.done ? `<span class="ms-pill is-done">${ic('check')}<span>Done</span></span>`
       : next ? `<span class="ms-pill is-next">${ic('flag')}<span>Up next</span></span>` : `<span class="ms-pill">${ic('lock')}<span>Not played yet</span></span>`;
     const open = MS.open.has(m.id), long = (m.bio || '').length > 160;
-    const bio = m.bio && (m.done || MS.spoil) ? `<p class="ms-bio${long && !open ? ' is-clamped' : ''}" id="ms-bio-${esc(m.id)}" data-no-i18n>${esc(m.bio)}</p>${long
+    const bio = m.bio && (m.done || MS.spoil) ? `<p class="ms-bio${long && !open ? ' is-clamped' : ''}" id="ms-bio-${esc(m.id)}" data-bio-src="${esc(m.bioSource || 'game')}" data-no-i18n>${esc(m.bio)}</p>${long
       ? `<button type="button" class="ms-more" data-ms-act="more" data-id="${esc(m.id)}" aria-expanded="${open}" aria-controls="ms-bio-${esc(m.id)}">${open ? 'Less' : 'More'}</button>` : ''}` : '';
     const meta = [m.optional ? '<span class="ms-side">Side mission, counts for the story</span>' : '',
       m.parts > 1 && !m.done && m.partsDone ? `<span>${esc(`${m.partsDone} of ${m.parts} parts done`)}</span>` : '',
@@ -27261,14 +27263,14 @@
     const how = `<details class="ms-how" data-keep="msHow" ${S.keep.msHow ? 'open' : ''}><summary>How Save Garage reads this</summary>
         <p>A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.</p>
         <p>The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.</p>
-        <p>Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.</p></details>`;
+        <p>Mission titles are the game’s own text, in English, and so are most descriptions. Where the game has none, the description is a short summary written from GTABase.com’s mission guide. The chapter pictures are the game’s loading screens.</p></details>`;
     return `<div class="section-head"><h2>Missions</h2><p>Each chapter of the story, the missions this save has done and what comes next. Nothing here changes your save.</p></div>
       ${warn}${hero}${road}
       <section class="ms-ch" id="ms-ch" role="tabpanel" aria-labelledby="ms-tab-${C.n}" data-ms-file="${esc(s.file)}">
         <div class="ms-ch-head"><h3 class="ms-ch-t">${esc(`Chapter ${C.n}`)}</h3><p class="ms-ch-c"><span>${esc(`${C.done} of ${C.of} story missions done`)}</span>${C.optionalOf ? `<span>${esc(`${C.optionalDone} of ${C.optionalOf} side missions done`)}</span>` : ''}</p></div>
         <div data-ms-body>${msChapterBody(d, C.n)}</div>
       </section>${unknown}${how}
-      <p class="ms-credit">Mission images: <a href="${MS_CREDIT}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTABase.com</a></p>`;
+      <p class="ms-credit">Mission images and some descriptions: <a href="${MS_CREDIT}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTABase.com</a></p>`;
   }
   // after a filter, search or sort: only the chapter's list, so the focus stays where it was
   function msRefresh(bodyOnly) {
@@ -27852,8 +27854,9 @@
           <h3>Weapons</h3>${pics('weapons', ART.credits.weapons)}
           <h3>Vehicles</h3>${pics('vehicles', ART.credits.vehicles)}
           <p>Standout vehicle photos: DKSus17’s own, taken on his PS5.</p></section>
-        <section aria-labelledby="cr-missions"><h2 id="cr-missions">Mission images</h2>
+        <section aria-labelledby="cr-missions"><h2 id="cr-missions">Mission images and descriptions</h2>
           <p>The mission pictures on the Missions tab are from GTABase.com, resized.</p>
+          <p>Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.</p>
           <ul class="src-links" data-no-i18n><li>${outLink(MS_CREDIT, 'gtabase.com/gta-6/missions')}</li></ul></section>
         <section aria-labelledby="cr-3d"><h2 id="cr-3d">3D models</h2>
           <p>The 3D views use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev, not bundled with the app. The viewer uses three.js, MIT licence, and meshoptimizer by Arseny Kapoulkine, MIT licence. The Teleport map’s city models come from GTA VI Explorer (six.mics.dev) by Mic Scripts, a fan website about the game’s files.</p>

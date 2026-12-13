@@ -16,6 +16,8 @@ WHERE THE TEXT IS
   in the decoded American tables; a mission without one has no bio (none is written for it). Only the American tables
   decode with vicerpf 0.2.1 for this table (the other languages' global table fails), so the bios are English, like the
   titles. Formatting codes (~n~ line breaks, ~o~ colours) are taken out; the words stay as the game writes them.
+  The missions without one get a short summary written from GTABase.com's mission page instead, kept apart in
+  engine/missionbios_gtabase.py (written by hand, not by this tool); engine/missions.py prefers the game's text.
 """
 import json
 import re
