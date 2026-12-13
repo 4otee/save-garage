@@ -6106,7 +6106,7 @@
     }
     if (!again && S.models3d.assets?.gate?.state === 'ok' && m3dRefused(S.models3d)) return m3dLoad(true, true);
     M3X = null;
-    if (S.manualView === 'help' || (['wardrobe', 'garage'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
+    if (S.manualView === 'help' || (['wardrobe', 'garage', 'npcswap'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
   }
   // 1.57.0: the grant the models are read under (/api/models3d assets.gate, engine/assetgrant.py) lasts one to two
   // days; once it is half way through (renewAt) the engine has the next one. A page left open that long takes it, and
@@ -6330,6 +6330,9 @@
         out.thumbs = {lucia: new Set(), jason: new Set()};
         const tj = await side('thumbs/manifest.json', null);
         if (tj?.format === 'save-garage-thumbs/1') for (const w of ['lucia', 'jason']) out.thumbs[w] = new Set((tj.items?.[w] || []).filter(id => hex(id, 8)));
+        // the faces of the game's people (1.61.0, npcfaces: ui/npcfaces.js), by model hash; none: the looks keep their initials
+        out.npcFaces = globalThis.SGNpcFaces?.faces(tj) || new Set();
+        if (globalThis.SGNpcFaces && !out.npcFaces.size) out.npcFaces = globalThis.SGNpcFaces.faces(await side('thumbs/npc/manifest.json', null));   // their own list, if not merged in
         // the hairstyles' pictures (tools/thumbs3d --hair: each hair kit on the character's head), for Story hairstyles
         // (none: the cards show the scissors)
         out.hairThumbs = {lucia: new Set(), jason: new Set()};
@@ -6796,7 +6799,8 @@
       out.who[who] = {now: named ? 'preset' : c.now || null, nowName: named ? named.name : null, nowId: named ? named.id : null, problem: c.problem || null, picked: pick[who] || null,
         // in Character looks' order (1.58.0, npcall: confirmed, story characters, other people, each A to Z)
         presets: clSort(list).map(p => ({id: p.id, name: p.name, about: p.about || '', src: p.src || '', pieces: (p.kits?.face || 0) + (p.kits?.hair || 0) + (p.kits?.body || 0),
-          outfit: clOutfitN(p), confirmed: !!p.confirmed, tested: clProven(p), players: clPlayers(p), gen: !!p.gen, playersLabel: clPlayers(p) ? clPlayersLabel(p) : '', whole: clWhole(p), kind: p.kind || 'cast', faceOnly: !!p.faceOnly, skinUnsure: clSkinU(p), note: clNote(p), aka: clAka(p), model: p.model || ''}))};
+          outfit: clOutfitN(p), confirmed: !!p.confirmed, tested: clProven(p), players: clPlayers(p), gen: !!p.gen, playersLabel: clPlayers(p) ? clPlayersLabel(p) : '', whole: clWhole(p), kind: p.kind || 'cast', faceOnly: !!p.faceOnly, skinUnsure: clSkinU(p), note: clNote(p), aka: clAka(p), model: p.model || '',
+          face: npcfUrl(p.model)}))};   // 1.61.0 (npcfaces): the face picture, '' for none
     }
     return out;
   }
@@ -10023,7 +10027,7 @@
     if (npc) notes.push(`<li class="cl-npcslot">${esc(CL_NPC_SLOT)}</li>`);
     const nLeft = npc ? 0 : clLeftN(p);           // what the free slot leaves out: said only when the slot is offered
     if (nLeft) notes.push(`<li>${esc(nLeft === 1 ? 'One piece of the outfit is left out: the game wears it in a way it never writes for the player.' : `${nf.format(nLeft)} pieces of the outfit are left out: the game wears them in a way it never writes for the player.`)}</li>`);
-    return `<li class="of-srow${picked ? ' on' : ''}" data-clid="${esc(p.id)}"><span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span>${clProven(p) ? '' : ` ${CL_TAG[clStatus(p)](p)}`}</span>
+    return `<li class="of-srow cl-row${picked ? ' on' : ''}" data-clid="${esc(p.id)}">${npcfFace(p, paAv(p.id, p.name))}<span class="of-srow-main"><span class="of-srow-title"><b data-no-i18n>${esc(p.name)}</b> <span class="wd-tag of-tag-exp">${esc('Experimental')}</span>${clProven(p) ? '' : ` ${CL_TAG[clStatus(p)](p)}`}</span>
         <span class="of-slot-kits">${esc(`${nf.format(n)} look pieces from the game’s data`)}${p.outfit ? ` <span aria-hidden="true">·</span> ${esc(`outfit of ${nf.format(clOutfitN(p))} pieces`)}` : ''}</span>
         ${notes.length ? `<ul class="of-tips">${notes.join('')}</ul>` : ''}</span>
       <span class="of-slot-acts">${outfit}${use}</span></li>`;
@@ -10075,7 +10079,7 @@
       return sep + clRow(s, who, p, pick, on, room);
     }).join('');
     const more = total > page.length ? `<div class="row"><button type="button" class="btn small quiet" data-act="cl-more" data-who="${who}">${esc(`Show more (${nf.format(total - page.length)} left)`)}</button></div>` : '';
-    return tools + (page.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${rows}</ul>` : `<p class="note">${esc('No character matches that search.')}</p>`) + more;
+    return tools + npcfNote(page) + (page.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${rows}</ul>` : `<p class="note">${esc('No character matches that search.')}</p>`) + more;
   }
   const clHowFold = (R, who) => wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
         <p>${esc(CL_PIERCE_OFF)}</p>
@@ -10506,6 +10510,39 @@
   const paList = file => (S.items[file]?.charLooks?.presets?.lucia || []).filter(p => p.confirmed && p.id !== 'own');
   const paName = (file, id) => paList(file).find(p => p.id === id)?.name || PA_LOOKS.find(x => x[0] === id)?.[1] || id;
   const paAv = (id, name) => `<span class="pa-av" data-pa-av="${esc(id)}" aria-hidden="true">${esc(String(name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  // ---- NPC faces (1.61.0, npcfaces; Discord: "is there not a way to preview NPC model faces before selecting?"): a
+  // face picture on each look to pick (NPC swap's cards, Character looks' rows, the new Wardrobe's sheet), from the
+  // assets' thumbs/npc, by the look's model (ui/npcfaces.js: the path, the button, the bigger picture on hover, focus
+  // and tap, the fallback). The list comes with the 3D models' (m3dManifest: npcFaces); NPC swap, which doesn't read
+  // the models, reads thumbs/manifest.json alone (npcfLoad). No list, or no picture for a look: its round initial, as
+  // before (the default: everything works with no picture at all)
+  const NF = globalThis.SGNpcFaces || null;
+  const NPCF = {base: '', set: null, busy: false};
+  function npcfLoad() {
+    if (!NF || NPCF.busy || NPCF.set || S.models3d) return;   // the models' list has them, or is on its way
+    NPCF.busy = true;
+    (async () => {
+      let base = '', set = new Set();
+      try {
+        try { base = (await api('/api/models3d'))?.assets?.base || ''; } catch { base = new URL('/assets3d/', location.href).href; }   // no engine (the demo): the site's own
+        if (base) set = NF.faces(await m3dFetchJson(new URL('thumbs/manifest.json', base).href, {waits: [1500]}));
+        if (base && !set.size) set = NF.faces(await m3dFetchJson(new URL('thumbs/npc/manifest.json', base).href, {waits: [1500]}));   // their own list
+      } catch { /* no faces: the initials */ }
+      Object.assign(NPCF, {base, set, busy: false});
+      if (set.size && S.tab === 'npcswap') { S.mainKey = ''; renderMain(); }
+    })();
+  }
+  // a model's face picture ('' for none)
+  function npcfUrl(model) {
+    const M = S.models3d, own = M?.manifest?.npcFaces;
+    if (!NF || !model) return '';
+    return own?.size ? NF.url(model, own, M.assets?.base) : NPCF.set?.size ? NF.url(model, NPCF.set, NPCF.base) : '';
+  }
+  // a look's portrait: the picture as a button that shows it bigger, else the fallback (its round initial)
+  const npcfFace = (p, fallback) => (NF ? NF.html({name: p.name, url: npcfUrl(p.model), fallback, label: T('Face preview')}) : fallback);
+  // the note over a list with any face: how to see one bigger
+  const NPCF_NOTE = 'Point at a face, tap it or move to it with Tab to see it bigger.';
+  const npcfNote = list => (list.some(p => npcfUrl(p.model)) ? `<p class="note npcf-note"><b>${esc('Preview')}</b> <span>${esc(NPCF_NOTE)}</span></p>` : '');
   // the pick for Lucia (and Jason) as one line: a look (with its name), the own look going back, or nothing
   function paPicked(file) {
     const all = clEdit(draftOf(file).charLooks), line = who => { const pick = all[who];
@@ -10786,7 +10823,7 @@
     const act = picked
       ? `<span class="pa-tile-s">${ic('check')}<span>${esc('Picked')}</span></span><button type="button" class="btn small quiet" data-act="ns-unpick" data-who="${who}" data-id="${esc(p.id)}">${esc('Remove pick')}</button>`
       : `<button type="button" class="btn small${st === 'untested' ? '' : ' primary'}" data-act="ns-use" data-who="${who}" data-id="${esc(p.id)}" aria-label="${esc(T('Select'))}: ${esc(p.name)}" ${on ? '' : 'disabled'}>${esc('Select')}</button>`;
-    return `<li class="ns-card is-${st}${picked ? ' is-picked' : ''}" data-nsid="${esc(p.id)}">${paAv(p.id, p.name)}
+    return `<li class="ns-card is-${st}${picked ? ' is-picked' : ''}" data-nsid="${esc(p.id)}">${npcfFace(p, paAv(p.id, p.name))}
         <span class="ns-card-txt"><b class="ns-card-n" data-no-i18n>${esc(p.name)}</b>${nowId === p.id ? ` <span class="ns-card-now">${esc('Look now')}</span>` : ''}
           <span class="ns-card-from">${nsFrom(p, who)}</span><span class="ns-card-tag">${CL_TAG[st](p)}</span>${pc}${clSkinU(p) ? `<span class="ns-card-skin">${esc(CL_SKIN)}</span>` : ''}${clNote(p) ? `<span class="ns-card-note">${esc(clNote(p))}</span>` : ''}</span>
         <span class="ns-card-act">${act}</span></li>`;
@@ -10813,7 +10850,7 @@
     if (open) html += '</ul>';
     const empty = f === 'players' && !q.trim() ? 'No player reports yet. Looks players confirm working in the game show here.' : 'No character matches that search.';
     const more = total > lim ? `<div class="row"><button type="button" class="btn small quiet" data-act="ns-more" data-who="${who}">${esc(`Show more (${nf.format(total - lim)} left)`)}</button></div>` : '';
-    return tools + `<p class="note ns-count" role="status">${esc(`${nf.format(total)} characters`)}</p>`
+    return tools + `<p class="note ns-count" role="status">${esc(`${nf.format(total)} characters`)}</p>` + npcfNote(page)
       + (page.length ? `<div class="ns-cards" aria-label="${esc(T('Characters you can play as'))}" role="region">${html}</div>` : `<p class="note">${esc(empty)}</p>`) + more;
   }
   // Advanced: the player model swap, Character glitches' own controls, behind the same Experimental gate
@@ -10833,6 +10870,7 @@
   }
   function panelNpcSwap(s) {
     const R = S.items[s.file]?.charLooks, W = S.wd, who = W.who === 'jason' ? 'jason' : 'lucia';
+    npcfLoad();                                // the looks' face pictures (npcfaces), when the assets have them
     const on = wdExp(), c = R?.characters?.[who];
     const head = `<div class="section-head ns-head"><h2>NPC swap</h2>${riskTag('experimental')}
         <p class="wd3-lead">${esc('Play as another character: give Lucia or Jason the face, hair and body of Mandy, Vicki or one of the game’s other people. Nothing changes in your save until you save your edits.')}</p></div>`;

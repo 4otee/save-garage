@@ -2716,6 +2716,38 @@ button.w3e-wpic { cursor: pointer; }
 .cl-parts .cl-ownskin-note { flex-basis: 100%; margin: 0; }
 .ns-card-act { grid-area: act; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2); }
 .ns-card-act .pa-tile-s { margin-inline-start: 0; }
+/* 1.61.0 (npcfaces, ui/npcfaces.js): a look's face picture over its round initial (NPC swap's cards, Character looks'
+   rows, the new Wardrobe's sheet), a button that shows it bigger on hover, keyboard focus and tap. The initial stays
+   underneath until the picture is in (is-in), so a slow or missing picture never shows as a broken image */
+.npcf {
+  position: relative; display: grid; flex: none; align-self: start; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  background: none; color: inherit; cursor: zoom-in; min-inline-size: 2.75rem; min-block-size: 2.75rem;   /* 44 px: a finger's size */
+  inline-size: 2.75rem; block-size: 2.75rem; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.npcf > * { grid-area: 1 / 1; }
+.npcf-img {
+  inline-size: 100%; block-size: 100%; border-radius: 50%; object-fit: cover; object-position: 50% 30%; opacity: 0;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--pa-c, var(--sg-tube-lucia)) 60%, transparent); background: var(--sg-surface-3);
+  transition: opacity var(--sg-dur-fast, .15s);
+}
+.npcf-img.is-in { opacity: 1; }
+.npcf:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+.npcf-big {
+  position: absolute; inset-block-start: 0; inset-inline-start: calc(100% + .6rem); z-index: 40; display: none; gap: .35rem;
+  inline-size: 10rem; padding: .4rem .4rem .5rem; border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2);
+  background: var(--sg-surface-1); box-shadow: var(--sg-elev-2); pointer-events: none; cursor: default;
+}
+.npcf-big img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; border-radius: calc(var(--sg-radius-md) - 4px); object-fit: cover; background: var(--sg-surface-3); }
+.npcf-big-n { font-size: var(--sg-text-label); font-weight: 700; color: var(--sg-text-1); text-align: center; overflow-wrap: anywhere; }
+.npcf:focus-visible .npcf-big, .npcf[aria-expanded="true"] .npcf-big { display: grid; }
+@media (hover: hover) and (pointer: fine) { .npcf:hover .npcf-big { display: grid; } }
+.npcf[data-npcf-hide] .npcf-big { display: none; }
+.npcf-note { margin: 0; }
+.npcf-note b { margin-inline-end: .3rem; color: var(--sg-text-1); }
+.ns-card > .npcf { grid-area: av; }
+.cl-row > .pa-av, .cl-row > .npcf { flex: none; align-self: flex-start; }
+:is(.ns-card, .cl-row) > .npcf .pa-av, .cl-row > .pa-av { grid-area: 1 / 1; inline-size: 2.75rem; block-size: 2.75rem; font-size: 1.15rem; }
+@media (prefers-reduced-motion: reduce) { .npcf-img { transition: none; } }
 .ns-adv { margin-block-start: var(--sg-space-6); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2);
   border-inline-start: 3px solid var(--sg-sign-red-text); background: var(--sg-surface-1); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-2); }
 .ns-adv > *, .ns-pick > * { min-width: 0; }
