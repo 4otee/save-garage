@@ -2929,6 +2929,36 @@ in a draft that names a credential (token, password, secret, cookie, auth) is le
 localStorage (`save-garage-drafts`, at most 12) and offers a kept draft back with Keep them or Discard; it drops one
 once nothing in it is left unsaved, since the save holds what was saved.
 
+## A save taken out of the send-back (1.60.1)
+
+A player's game crashed on one save of seven, and every send-back (and every older download opened again) carried it
+back to the PS5. A download's saves go back as one Data Transfer entry, one encrypted image per save, and the PS5 takes
+that transfer only once its GTA VI save is deleted (the Send back step's delete step; it "has nothing to receive"
+otherwise). So after a send-back the PS5 holds exactly the images sent, and a save left out of the send is gone from the
+PS5. The game finds its saves by their images; no index lists the slots. engine/removedsaves.py has the details.
+
+- `POST /api/remove-save` with `{"file": "sdimg_SAVEDATASARCnnnn", "selectionId"}` takes a manual save of the open
+  download out of its send-back. The download itself is never changed (`orig/`, the original copies, `dec/`, `mod/` and
+  `lib/` stay as they are, so the backup check and Undo all edits work as before): a record is written in the
+  download's own `removed/<file>.json`. The save leaves `state.slots` (or `state.skipped`, for one that couldn't be
+  read), so nothing edits it, and `readyToUpload` becomes true. Answers the state.
+- `POST /api/put-back-save` with `{"file", "selectionId"}` deletes the record and lists the save again. Answers the
+  state.
+- `state.removedSaves`: `[{"file", "inner", "subtitle", "savedAt", "removedAt", "skipped"}]`, the saves taken out of
+  the open download's send-back. They stay out when the download is opened again, after a restart, and in a recovered
+  copy made from it. Undo all edits forgets their edits too.
+- The send-back (`/api/upload`) sends from `upload/send-lib/`, a copy of the library whose manifests list only the
+  other images (hard links to them, or copies), and logs which saves were left out. The account catalogue is still
+  made from the download's own `metadata.db`. With Try replacing without deleting the save on the PS5 on, the PS5 may
+  keep a save that isn't sent, and the log and the Send back step say so.
+
+Refused, with nothing changed: `remove_autosave` (the Autosave: Continue loads it), `remove_last_save` (no other story
+save would be sent), `bad_slot` (not a manual save of the open download: the profile and settings images, a name with
+a path in it, a save already out, or for a put back one that isn't), `removed_folder` (a link or a file where the
+`removed` folder should be), `busy` (a job runs), `no_session` (no PS5 download open, or a file opened on its own) and
+`selection_changed`. Restoring a backup is opening an older download (`POST /api/open-history`); a save can be taken
+out of it the same way before it is sent.
+
 ## A save's own name and note (1.58.0, GitHub #306)
 
 A short name (at most 40 characters) and a note (at most 200) for a save, kept only in Save Garage on this computer, in
