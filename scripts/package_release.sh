@@ -184,6 +184,26 @@ if ! "$VENV/bin/python" -c 'import psutil, cryptography' 2>/dev/null; then
     fi
   fi
 fi
+# GitHub #374: before macOS 10.14 only an administrator may use ports below 1024, and the PS5 needs 1004 to 1006 for
+# pairing and sending back. On such a Mac the player can start with administrator rights (sudo asks for the password).
+# HOME stays the player's, so the data folder is theirs, and Save Garage gives what it makes there back to them
+# (engine/privports.py: sudo sets SUDO_UID and SUDO_GID). Any other Mac never sees this.
+MACVER="$(sw_vers -productVersion 2>/dev/null)"
+MAJOR="${MACVER%%.*}"; MINOR="${MACVER#*.}"; MINOR="${MINOR%%.*}"
+if [ "$MAJOR" = 10 ] && [[ "$MINOR" =~ ^[0-9]+$ ]] && [ "$MINOR" -lt 14 ] && [ "$(id -u 2>/dev/null)" != 0 ]; then
+  echo "This Mac runs macOS $MACVER. Before macOS 10.14, pairing with the PS5 and sending a save back need administrator rights."
+  echo "To pair or send back, type a and press Return, then type your Mac password. Save Garage gives its files back to you."
+  echo "To download and edit saves, just press Return."
+  read -r -p "> " ANSWER
+  case "$ANSWER" in
+    a|A)
+      if sudo -v; then
+        echo "Save Garage is running with administrator rights. Keep this window open while you use it. Close it, or click Quit in the page, to stop. Start it the usual way once you are done sending back."
+        exec sudo /usr/bin/env HOME="$HOME" SAVEGARAGE_DESKTOP=1 "$VENV/bin/python" "$APP/engine/main.py" --open
+      fi
+      echo "Starting without administrator rights.";;
+  esac
+fi
 echo "Save Garage is running. Keep this window open while you use it. Close it, or click Quit in the page, to stop."
 SAVEGARAGE_DESKTOP=1 exec "$VENV/bin/python" "$APP/engine/main.py" --open
 SH
