@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Colocado de volta. Ele vai para o seu PS5 com os outros saves.",
 "The Autosave can’t be removed: Continue in the game loads it.": "O save automático não pode ser removido: a opção Continuar do jogo o carrega.",
 "This is the last save left to send, so it can’t be removed.": "Este é o último save que resta para enviar, então ele não pode ser removido.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "O Save Garage não conseguiu guardar a lista de saves removidos na pasta deste download. Nada mudou."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "O Save Garage não conseguiu guardar a lista de saves removidos na pasta deste download. Nada mudou.",
+"You get it later in the story, from this mission:": "Você recebe isso mais tarde na história, nesta missão:",
+"You get them later in the story, from these missions:": "Você recebe isso mais tarde na história, nestas missões:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Travado numa etapa de loja de roupas que não aparece aqui, como comprar uma roupa na Nola em Watch It (Capítulo {0})? O Save Garage ainda não sabe quais roupas essas lojas vendem para a missão, então não consegue listá-las nem deixá-las de fora de Desbloquear todas as roupas para os dois.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Remover roupas que você tem tira as roupas que foram adicionadas, assim a loja volta a ter o que vender. As roupas que a história dá ficam. Depois jogue a missão de novo desde o início.",
+"Open Remove owned clothing": "Abrir Remover roupas que você tem"
 }

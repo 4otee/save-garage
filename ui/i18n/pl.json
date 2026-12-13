@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Przywrócono. Trafi na PS5 razem z innymi zapisami.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Autozapisu nie można usunąć: wczytuje go opcja Kontynuuj w grze.",
 "This is the last save left to send, so it can’t be removed.": "To ostatni zapis do wysłania, więc nie można go usunąć.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło.",
+"You get it later in the story, from this mission:": "Dostaniesz to później w fabule, w tej misji:",
+"You get them later in the story, from these missions:": "Dostaniesz je później w fabule, w tych misjach:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Utknąłeś na kroku w sklepie z ubraniami, którego tu nie ma, na przykład przy kupnie stroju w Nola w Watch It (Rozdział {0})? Save Garage jeszcze nie wie, jakie ubrania te sklepy sprzedają w misji, więc nie może ich tu pokazać ani pominąć w Odblokuj wszystkie ubrania dla obojga.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Usuń posiadane ubrania wyjmuje dodane ubrania, więc sklep znów ma co sprzedać. Ubrania, które daje fabuła, zostają. Potem zagraj misję od jej początku.",
+"Open Remove owned clothing": "Otwórz Usuń posiadane ubrania"
 }

@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Puesta de nuevo. Va a tu PS5 con las demás partidas.",
 "The Autosave can’t be removed: Continue in the game loads it.": "El guardado automático no se puede quitar: la opción Continuar del juego lo carga.",
 "This is the last save left to send, so it can’t be removed.": "Es la última partida que queda por enviar, así que no se puede quitar.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage no pudo guardar la lista de partidas quitadas en la carpeta de esta descarga. No ha cambiado nada."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage no pudo guardar la lista de partidas quitadas en la carpeta de esta descarga. No ha cambiado nada.",
+"You get it later in the story, from this mission:": "Lo consigues más adelante en la historia, en esta misión:",
+"You get them later in the story, from these missions:": "Los consigues más adelante en la historia, en estas misiones:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "¿Atascado en un paso de tienda de ropa que no aparece aquí, como comprar un conjunto en Nola en Watch It (Capítulo {0})? Save Garage aún no sabe qué ropa venden esas tiendas para la misión, así que no puede listarla ni dejarla fuera de Desbloquear toda la ropa para ambos.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Quitar ropa que tienes saca la ropa que se añadió, así la tienda vuelve a tener algo que vender. La ropa que da la historia se queda. Luego vuelve a jugar la misión desde su inicio.",
+"Open Remove owned clothing": "Abrir Quitar ropa que tienes"
 }

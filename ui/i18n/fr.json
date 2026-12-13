@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Remise. Elle part vers ta PS5 avec les autres sauvegardes.",
 "The Autosave can’t be removed: Continue in the game loads it.": "La sauvegarde automatique ne peut pas être retirée : l’option Continuer du jeu la charge.",
 "This is the last save left to send, so it can’t be removed.": "C’est la dernière sauvegarde à envoyer, elle ne peut donc pas être retirée.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage n’a pas pu garder la liste des sauvegardes retirées dans le dossier de ce téléchargement. Rien n’a changé."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage n’a pas pu garder la liste des sauvegardes retirées dans le dossier de ce téléchargement. Rien n’a changé.",
+"You get it later in the story, from this mission:": "Tu l’obtiens plus tard dans l’histoire, dans cette mission :",
+"You get them later in the story, from these missions:": "Tu les obtiens plus tard dans l’histoire, dans ces missions :",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Bloqué à une étape de magasin de vêtements qui n’est pas listée ici, comme acheter une tenue chez Nola dans Watch It (Chapitre {0}) ? Save Garage ne sait pas encore quels vêtements ces magasins vendent pour la mission, il ne peut donc ni les lister ni les exclure de Débloquer tous les vêtements pour les deux.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Retirer des vêtements possédés enlève les vêtements ajoutés, pour que le magasin ait de nouveau quelque chose à vendre. Les vêtements que l’histoire donne restent. Puis rejoue la mission depuis son début.",
+"Open Remove owned clothing": "Ouvrir Retirer des vêtements possédés"
 }

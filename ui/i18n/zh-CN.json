@@ -9997,5 +9997,10 @@
 "Put back. It goes to your PS5 with the other saves.": "已放回。它会和其他存档一起传回 PS5。",
 "The Autosave can’t be removed: Continue in the game loads it.": "自动存档不能移除：游戏中的“继续”会读取它。",
 "This is the last save left to send, so it can’t be removed.": "这是最后一个要传回的存档，所以不能移除。",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 无法在这次下载的文件夹中保存已移除存档的列表。没有任何更改。"
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 无法在这次下载的文件夹中保存已移除存档的列表。没有任何更改。",
+"You get it later in the story, from this mission:": "你会在之后的剧情中从这个任务获得：",
+"You get them later in the story, from these missions:": "你会在之后的剧情中从这些任务获得：",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "卡在这里没有列出的服装店步骤上？例如在 Watch It（第 {0} 章）中去 Nola 买一套服装。Save Garage 还不知道这些商店在任务中卖哪些服装，所以无法在这里列出，也无法在为两人解锁全部服装时跳过它们。",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "移除已拥有的服装会拿走添加的服装，这样商店就又有东西可卖了。剧情给的服装会保留。然后从头重玩该任务。",
+"Open Remove owned clothing": "打开移除已拥有的服装"
 }
