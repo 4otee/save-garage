@@ -10041,5 +10041,7 @@
 "Afterwards, quit and start Save Garage the usual way.": "完成後，退出並照平常方式啟動 Save Garage。",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage 會把它建立的檔案還給你，這樣它不需要管理者權限也能再次正常運作。",
 "Or update macOS to {0} or later, if this Mac can.": "或者，如果這台 Mac 支援，將 macOS 更新到 {0} 或更新版本。",
-"From {0} on, Save Garage needs no administrator rights for this.": "從 {0} 起，Save Garage 不再需要管理者權限來做這件事。"
+"From {0} on, Save Garage needs no administrator rights for this.": "從 {0} 起，Save Garage 不再需要管理者權限來做這件事。",
+"Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.": "僅適用於透過 IPv4 要求的 PS5。如果你的 PS5 透過 IPv6 要求，Save Garage 會忽略此開關。",
+"Send over IPv4 is on, but this PS5 asks for the save over IPv6.": "「透過 IPv4 傳送」已開啟，但這臺 PS5 要透過 IPv6 接收存檔。"
 }

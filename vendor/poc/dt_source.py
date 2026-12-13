@@ -905,6 +905,39 @@ def legacy_data_address(sock):
     return DATA_ADDRESS
 
 
+# 1.61.0 (sendv4-161, 8 players: NW-102265-6 and "can't transfer data" with Send over IPv4 on): the Send over IPv4 switch
+# (DT_V6_FIRST=1 with DT_FORCE_LEGACY=1: the player's switch, not an IPv4 answer remembered for this PS5) gave the legacy
+# console info to every PS5, and the PS5s that ask for the newer one turn the legacy one down (#7, GitHub #286). Such a
+# PS5 now gets the answer it would get with the switch off whenever this computer can give it: the IPv6 address its last
+# data connection reached, or an IPv6 address on the adapter carrying this command connection (link-local, as the
+# default answer gives, or a global one when that answer would want it). The automatic IPv4 fallback (V4_FALLBACK) still
+# follows an IPv6 answer that gets no data connection, as with the switch off. With no IPv6 address there at all the
+# legacy answer stays (nothing else can be given), and the engine shows the IPv6 card before the PS5 turns it down. A
+# PS5 that asks for the legacy console info gets it either way, as before. A pinned data address (DT_ADVERTISE) is the
+# helper's or relay's to choose: the switch keeps its old meaning there.
+def ipv4_switch_holds(sock):
+    """Whether Send over IPv4 still gives the legacy console info to this PS5, which asked for the newer one. Says why."""
+    if ADDRESS_PINNED:
+        return True
+    if DATA_REACHED["ipv6"] is None:
+        try:
+            try:
+                local_link_local(sock)
+            except LocalIPv6Unavailable:
+                routable = adapter_global_ipv6(sock)[1]
+                if not (routable and should_advertise_global(sock.getpeername()[0])[0]):
+                    print("[compat] send over ipv4 is on and the PS5 asked over IPv6, but this computer has no IPv6 "
+                          "address on the adapter facing the PS5: the legacy console info", flush=True)
+                    return True
+        except (ValueError, OSError):
+            print("[compat] send over ipv4 is on and the PS5 asked over IPv6, and this computer's network adapters "
+                  "couldn't be read: the legacy console info", flush=True)
+            return True
+    print("[compat] send over ipv4 is on, but the PS5 asked over IPv6: the newer console info, as with the switch off",
+          flush=True)
+    return False
+
+
 def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_attempts=None):
     if address_attempts is None:
         address_attempts = {}
@@ -941,6 +974,8 @@ def serve_command(sock, oracle_host, oracle_port, prepare_ipv6=None, address_att
             extended = wants_extended(body)
             # IPv4 send-back (issue #48): the answer 1.30.0 gave every console, so the data comes over IPv4
             forced = extended and os.environ.get("DT_FORCE_LEGACY") == "1"
+            if forced and os.environ.get("DT_V6_FIRST") == "1":
+                forced = ipv4_switch_holds(sock)
             # A pinned IPv4 data address (a helper or relay in front of a phone, nopc/04) can't go in the newer console
             # info, whose data comes over IPv6: such a PS5 gets the legacy one instead, as Send over IPv4 gives it
             pinned_ipv4 = extended and not forced and ADDRESS_PINNED and address_kind(DATA_ADDRESS) == "IPv4"

@@ -10041,5 +10041,7 @@
 "Afterwards, quit and start Save Garage the usual way.": "Ardından çıkın ve Save Garage’ı her zamanki gibi başlatın.",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage oluşturduğu dosyaları size geri verir, böylece yönetici hakları olmadan yeniden çalışır.",
 "Or update macOS to {0} or later, if this Mac can.": "Ya da bu Mac destekliyorsa macOS’u {0} veya sonrasına güncelleyin.",
-"From {0} on, Save Garage needs no administrator rights for this.": "{0} ve sonrasında Save Garage bunun için yönetici haklarına ihtiyaç duymaz."
+"From {0} on, Save Garage needs no administrator rights for this.": "{0} ve sonrasında Save Garage bunun için yönetici haklarına ihtiyaç duymaz.",
+"Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.": "Yalnızca IPv4 üzerinden isteyen PS5’ler için. PS5’iniz IPv6 üzerinden istiyorsa Save Garage bu anahtarı yok sayar.",
+"Send over IPv4 is on, but this PS5 asks for the save over IPv6.": "IPv4 üzerinden gönder açık, ancak bu PS5 kaydı IPv6 üzerinden istiyor."
 }

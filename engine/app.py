@@ -7430,7 +7430,24 @@ def transfer_path_note(line):
         return 'The PS5 asked for the newer kind of answer and got the older one (IPv4 send-back): its data comes over IPv4.'
     if low.startswith('[compat] legacy console info'):
         return 'The PS5 got the older kind of answer: its data comes over IPv4.'
+    # 1.61.0 (sendv4-161): Send over IPv4 on, and the PS5 asked over IPv6 (dt_source ipv4_switch_holds)
+    if low.startswith(IPV4_SWITCH_IGNORED):
+        return ('Send over IPv4 is on, but this PS5 asked over IPv6, so Save Garage answered over IPv6 as it would with '
+                'the switch off (IPv4 answers are turned down by PS5s like this).')
+    if low.startswith(IPV4_SWITCH_NO_IPV6):
+        # "newer kind of answer" and "no global IPv6 address": the page's v6Need reads these (pairhints-161)
+        return ('Send over IPv4 is on and this PS5 asked over IPv6 (the newer kind of answer), but this computer has no '
+                'IPv6 address on the network it uses for the PS5 (no global IPv6 address, and no link-local one), so it '
+                'gets the IPv4 answer. PS5s like this usually turn it down (NW-102265-6).')
+    if low.startswith(IPV4_SWITCH_UNREAD):
+        return ('Send over IPv4 is on and this PS5 asked over IPv6, but this computer\'s network adapters couldn\'t be '
+                'read, so it gets the IPv4 answer.')
     return None
+
+
+IPV4_SWITCH_IGNORED = '[compat] send over ipv4 is on, but the ps5 asked over ipv6'
+IPV4_SWITCH_NO_IPV6 = '[compat] send over ipv4 is on and the ps5 asked over ipv6, but this computer has no ipv6 address'
+IPV4_SWITCH_UNREAD = '[compat] send over ipv4 is on and the ps5 asked over ipv6, and this computer\'s network adapters'
 
 
 def ps5_answer(low):
@@ -8004,8 +8021,14 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         ipv4 = True
         log('Sending over IPv4 for this PS5: an earlier send over IPv6 got no data connection from it, so Save Garage '
             'remembers IPv4 for it. Turn off Send over IPv4 on the Send back step to try IPv6 again.')
-    elif ipv4:                  # IPv4 send-back (issue #48): every PS5 gets the answer 1.30.0 gave, the data comes over IPv4
-        log('IPv4 send-back is on (Experimental): the PS5 gets the older kind of answer, with its data over IPv4.')
+    elif ipv4:                  # IPv4 send-back (issue #48): the answer 1.30.0 gave, the data comes over IPv4
+        # 1.61.0 (sendv4-161): only for a PS5 that asks for the older answer, or one this computer has no IPv6 address
+        # for: a PS5 that asks over IPv6 turns the IPv4 answer down (#7, NW-102265-6), so it gets the answer it would get
+        # with the switch off (dt_source ipv4_switch_holds). The remembered IPv4 answer above stays as it was: that PS5
+        # needed the IPv4 fallback before
+        env['DT_V6_FIRST'] = '1'
+        log('IPv4 send-back is on (Experimental): a PS5 that asks for the older kind of answer gets its data over IPv4. '
+            'A PS5 that asks over IPv6 gets the IPv6 answer when this computer has an IPv6 address on that network.')
     if ipv4:
         env['DT_FORCE_LEGACY'] = '1'
     if global_ipv6:             # global IPv6 send-back (issue #56): advertise a global IPv6 data address, not link-local
@@ -8087,6 +8110,10 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     # show it is stuck there: a PS5 that reaches the link-local address connects within a second and never sees it.
     no_global_known = False
     link_local_answer = False
+    # 1.61.0 (sendv4-161): Send over IPv4 is on, the PS5 asked over IPv6 and this computer has no IPv6 address for it, so
+    # the IPv4 answer stays: the card (ipv4_no_ipv6) shows at once, before the PS5 turns that answer down, and stays over
+    # its connections until a file comes
+    v4_card = None
 
     def no_global_card():
         nonlocal no_global_ipv6
@@ -8215,6 +8242,12 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             remember_ipv6_answer(c, 'reached')
         if low.startswith(NO_GLOBAL_IPV6[0]):
             no_global_known = True
+        if low.startswith(IPV4_SWITCH_NO_IPV6) and not files:
+            v4_card = {'code': 'ipv4_no_ipv6', 'platform': sys.platform}
+            with LOCK:
+                JOB['hint'] = v4_card
+        elif low.startswith(IPV4_SWITCH_IGNORED):
+            v4_card = None                      # this computer has an IPv6 address for the PS5 now
         if (low.startswith('[compat] no data connection ') and not data_seen
                 and ('after the answer: it advertised a link-local' in low
                      or 'after the answer: it advertised a local-only' in low)):
@@ -8273,7 +8306,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
                 remember_ipv4(c, worked=True)
                 if fell_back:
                     log('The PS5 opened its data connection over IPv4 after the switch.')
-            stage('console_connected', hint=None)
+            stage('console_connected', hint=v4_card)
         elif waiting_for_data and not files and '[cmd] session ended: connection closed' in low:
             waiting_for_data = False
             disconnects += 1
@@ -8304,7 +8337,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             transfer_logged = False
             drain_until = None
             if disconnects < 2:
-                stage('console_connected', hint=None)
+                stage('console_connected', hint=v4_card)
         elif 'gfp5 id=' in low and ' path=' in low and files == 0:
             if ' type=3 ' in low:
                 if not stat_seen:

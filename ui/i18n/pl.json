@@ -10041,5 +10041,7 @@
 "Afterwards, quit and start Save Garage the usual way.": "Potem zamknij go i uruchom Save Garage jak zwykle.",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage oddaje ci pliki, które utworzył, więc znów działa bez uprawnień administratora.",
 "Or update macOS to {0} or later, if this Mac can.": "Albo zaktualizuj macOS do wersji {0} lub nowszej, jeśli ten Mac na to pozwala.",
-"From {0} on, Save Garage needs no administrator rights for this.": "Od wersji {0} Save Garage nie potrzebuje do tego uprawnień administratora."
+"From {0} on, Save Garage needs no administrator rights for this.": "Od wersji {0} Save Garage nie potrzebuje do tego uprawnień administratora.",
+"Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.": "Tylko dla konsol PS5, które pytają przez IPv4. Jeśli twoja PS5 pyta przez IPv6, Save Garage ignoruje ten przełącznik.",
+"Send over IPv4 is on, but this PS5 asks for the save over IPv6.": "Wyślij przez IPv4 jest włączone, ale ta PS5 prosi o zapis przez IPv6."
 }

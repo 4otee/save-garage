@@ -10041,5 +10041,7 @@
 "Afterwards, quit and start Save Garage the usual way.": "その後、終了していつもどおりSave Garageを起動してください。",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garageは作成したファイルをあなたに戻すので、管理者権限なしでまた使えます。",
 "Or update macOS to {0} or later, if this Mac can.": "またはこのMacで可能なら、macOSを{0}以降にアップデートしてください。",
-"From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。"
+"From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。",
+"Only for PS5s that ask over IPv4. If your PS5 asks over IPv6, Save Garage ignores this switch.": "IPv4 で要求する PS5 専用です。PS5 が IPv6 で要求する場合、Save Garage はこのスイッチを無視します。",
+"Send over IPv4 is on, but this PS5 asks for the save over IPv6.": "「IPv4で送る」はオンですが、この PS5 は IPv6 でセーブを要求しています。"
 }
