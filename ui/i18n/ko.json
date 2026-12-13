@@ -10119,5 +10119,6 @@
 "The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "보관해 둔 본인 외형 사본은 되돌릴 수 없어요. 캐릭터 본인의 얼굴이 들어 있지 않아요. 대신 ‘게임이 주는 외형으로 되돌리기’를 사용하세요.",
 "The police standouts (Law & Order) are under Police & emergency.": "경찰 스탠드아웃(Law & Order)은 경찰 및 긴급 차량에 있습니다.",
 "The vehicle count below leaves out these {0}:": "아래 차량 수에는 다음 {0}대가 포함되지 않습니다:",
-"The vehicle count below leaves out this one:": "아래 차량 수에는 다음 차량이 포함되지 않습니다:"
+"The vehicle count below leaves out this one:": "아래 차량 수에는 다음 차량이 포함되지 않습니다:",
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Bones의 타투는 얼굴과 메이크업 부분과 함께 들어가요. 외형의 일부로 피부에 그려져 있고 타투로 기록되지 않아서 타투 목록에는 보이지 않으며, Jason 본인의 외형으로 되돌리면 지워져요. 게임 데이터에서 Bones는 대머리라서 머리 부분은 Jason 본인의 짧게 민 버즈컷을 줘요."
 }

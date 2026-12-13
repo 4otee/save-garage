@@ -677,7 +677,9 @@ function drawChars(ctx) {
         : `<span class="wdx-ch-sub wdx-ch-gen">${icon('sign-caution')}<span>Not tested yet</span></span>`;
       const people = (p.kind === 'people' || p.faceOnly ? `<span class="wdx-ch-sub">${w === 'jason' ? 'Face and hair only: Jason’s own body stays.' : 'Face and hair only: Lucia’s own body stays.'}</span>` : '')
         // 1.60.0 (npcskin): the host's 'skinUnsure' (charlooks.skin_unsure); Keep the own skin is in NPC swap
-        + (p.skinUnsure ? '<span class="wdx-ch-sub wdx-ch-skin">Skin may not match this character in game (not confirmed on a PS5).</span>' : '');
+        + (p.skinUnsure ? '<span class="wdx-ch-sub wdx-ch-skin">Skin may not match this character in game (not confirmed on a PS5).</span>' : '')
+        // 1.61.0 (bones): the host's 'note', how the look's tattoos come with it (charlooks.LOOK_NOTES)
+        + (p.note ? `<span class="wdx-ch-sub wdx-ch-note">${E(p.note)}</span>` : '');
       return `<li class="wdx-ch-card${picked ? ' wdx-is-on' : ''}">${mono(p.name)}<span class="wdx-ch-txt"><span class="wdx-ch-name" id="${id}" data-no-i18n>${E(p.name)}</span><span class="wdx-ch-sub">${Number(p.pieces) | 0} look pieces from the game’s data</span>${p.confirmed ? `<span class="wdx-ch-ok">${icon('check')}<span>Matches a save confirmed working on PS5 and Xbox.</span></span>` : ''}${people}${gen}</span>
         ${picked ? `<span class="wdx-ch-state">${icon('check')}<span>Picked</span></span><button type="button" class="btn small quiet" data-wdx-chars-unpick="${w}" aria-describedby="${id}">Remove pick</button>`
           : `<button type="button" class="btn small" data-wdx-chars-use="${w}" data-wdx-chars-id="${E(p.id)}" aria-describedby="${id}"${exp ? '' : ' disabled'}>Use this look</button>`}</li>`;

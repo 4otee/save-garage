@@ -495,8 +495,10 @@ class GameData(unittest.TestCase):
             jo = p['model'][2:] if p['model'].startswith('0x') else by_name[p['model']]
             vs = data[res[jo]]
             have = {it['item'] for v in vs for it in v['items']}
+            # 1.61.0 (bones): a bald character's look keeps the player's own hair (gen_charlooksnpc BALD, OWN_HAIR)
+            own = set(N.OWN_HAIR[p['who']]) if p['model'] in N.BALD else set()
             for g in ('face', 'hair', 'body', 'outfit'):
-                self.assertFalse([k for k, _ in p[g] if k not in have and k not in fill], (p['id'], g))
+                self.assertFalse([k for k, _ in p[g] if k not in have and k not in fill | own], (p['id'], g))
             # no beard or stubble of Jason's that isn't the character's own (GitHub #312)
             self.assertFalse([k for k, _ in p['face'] if int(k, 16) in L._BEARD and k not in have], p['id'])
             kinds = G.classify(vs, {})

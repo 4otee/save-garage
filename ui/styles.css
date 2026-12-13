@@ -2712,7 +2712,7 @@ button.w3e-wpic { cursor: pointer; }
 .ns-card-from { font-size: var(--sg-text-label); color: var(--sg-text-3); }
 .ns-card-pc { font-size: var(--sg-text-label); color: var(--sg-text-2); }
 /* 1.60.0 (npcskin): a look whose skin may not match its character, and Keep the own skin under What to change */
-.ns-card-skin { font-size: var(--sg-text-label); color: var(--sg-text-2); }
+.ns-card-skin, .ns-card-note { font-size: var(--sg-text-label); color: var(--sg-text-2); }
 .cl-parts .cl-ownskin-note { flex-basis: 100%; margin: 0; }
 .ns-card-act { grid-area: act; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2); }
 .ns-card-act .pa-tile-s { margin-inline-start: 0; }
