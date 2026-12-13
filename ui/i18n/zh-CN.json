@@ -10107,5 +10107,17 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage 响应时间较长。请稍等片刻，然后重试。",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "它没有及时响应。通常它仍在工作：缓慢或繁忙的硬盘（杀毒软件扫描、与云端同步的文件夹、大量下载）可能会拖慢它。你的存档没有任何更改。",
 "Wait a moment, then try again.": "请稍等片刻，然后重试。",
-"If it keeps happening, close Save Garage completely and start it again.": "如果反复出现，请完全关闭 Save Garage 并重新启动。"
+"If it keeps happening, close Save Garage completely and start it again.": "如果反复出现，请完全关闭 Save Garage 并重新启动。",
+"The kept copy of Lucia’s own look doesn’t match this save any more.": "保留的 Lucia 自身外观副本已与此存档不匹配。",
+"The kept copy of Jason’s own look doesn’t match this save any more.": "保留的 Jason 自身外观副本已与此存档不匹配。",
+"The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:": "换装后游戏保存时重写了外观记录（此后获得的衣服、纹身或妆容也算在内），所以副本无法原样恢复。恢复方法：",
+"Put Lucia’s own look back anyway": "仍然恢复 Lucia 自己的外观",
+"Put Jason’s own look back anyway": "仍然恢复 Jason 自己的外观",
+"The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.": "保留副本中的脸、头发和身体会替换当前的外观。衣服和此后购买的东西保持不变。",
+"Or the face, hair and body the game gives the character at the start.": "或者恢复游戏一开始给角色的脸、头发和身体。",
+"Or open a download from before the swap under Earlier downloads and send that save back. Anything played since then isn’t in it.": "或者在“之前的下载”中打开换装之前的下载，把那个存档发送回去。此后玩过的内容不在其中。",
+"Or rebuild the look by hand: the Barber for hair and beard, Take every slider out of the save under Body sliders for the body, and Character looks.": "或者手动重建外观：头发和胡子用“理发店”，身体用“身体滑块”下的“把所有滑块从存档中移除”，以及“角色外观”。",
+"Put Lucia’s own look back anyway? The face, hair and body from the kept copy replace the look she has now. Her clothes and what she got since stay. Experimental: keep a backup of your save.": "仍然恢复 Lucia 自己的外观吗？保留副本中的脸、头发和身体会替换她现在的外观。她的衣服和此后获得的东西会保留。实验性：请保留存档的备份。",
+"Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.": "仍然恢复 Jason 自己的外观吗？保留副本中的脸、头发和身体会替换他现在的外观。他的衣服和此后获得的东西会保留。实验性：请保留存档的备份。",
+"The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "保留的角色自身外观副本无法恢复：其中没有角色自己的脸。请改用“恢复游戏给的外观”。"
 }

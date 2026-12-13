@@ -216,6 +216,10 @@ Mandy's. It is **Experimental**: keep a backup of your save.
 Before the first look is written, Save Garage keeps a copy of the character's own look in your browser, and Put back
 restores it byte for byte. On another browser or computer it puts back the look the game gives the character at the
 start. Or send back your original save with **Put the originals back**.
+If the game saved after the swap, the kept copy may no longer match the save exactly. Character looks then says so and
+offers **Put Lucia's own look back anyway** (her own face, hair and body from the copy, with what she got since kept),
+the look the game gives her, or an earlier download from before the swap. Body sliders come off with **Take every
+slider out of the save**.
 
 **What a save can and can't do**
 - **Looks only.** You still play Lucia's or Jason's story, with their voice, missions, phone, stats and abilities.

@@ -706,6 +706,15 @@ each `{id, name, model, src: 'gen', gen: true, kind: 'cast' | 'people', kits: {f
 `item.state`, the state 44e21c90 when left out), `left` the number of outfit pieces left out. A 'people' look is one
 face of a model of many people, face and hair only. Never tried on a console: the page says "Not tested yet".
 
+## POST /api/charlooks/check
+
+`{"file", "who": "lucia" | "jason", "restore": <the kept copy of the own look, as the page sends it with the edit>}`.
+Nothing written (1.61.0, lookback). Whether the kept copy can go back into this save: `{match, anyway, problem}`.
+`match`: "Put back" writes it exactly. When not (`problem`: `restore_mismatch` when the game rewrote the look records
+since the copy was kept), `anyway` says whether the copy's own face, hair and body can be written over the save's
+records as they are now (the edit's `restore` with `"anyway": true`; refused `restore_invalid` otherwise). `{refused}`
+for a request it can't read (`bad_request`).
+
 ## GET /api/wardrobe-check
 
 Whether the clothes an earlier clothing edit gave Lucia or Jason are in the saves of the open PS5 download

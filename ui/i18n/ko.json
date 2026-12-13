@@ -10104,5 +10104,17 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage의 응답이 오래 걸리고 있어요. 잠시 기다린 다음 다시 시도하세요.",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "제때 응답하지 않았어요. 보통은 아직 작업 중이에요: 느리거나 바쁜 드라이브(백신 검사, 클라우드와 동기화되는 폴더, 많은 다운로드)가 늦출 수 있어요. 세이브는 아무것도 바뀌지 않았어요.",
 "Wait a moment, then try again.": "잠시 기다린 다음 다시 시도하세요.",
-"If it keeps happening, close Save Garage completely and start it again.": "계속 생기면 Save Garage를 완전히 닫고 다시 시작하세요."
+"If it keeps happening, close Save Garage completely and start it again.": "계속 생기면 Save Garage를 완전히 닫고 다시 시작하세요.",
+"The kept copy of Lucia’s own look doesn’t match this save any more.": "보관해 둔 Lucia 본인 외형 사본이 더 이상 이 세이브와 맞지 않아요.",
+"The kept copy of Jason’s own look doesn’t match this save any more.": "보관해 둔 Jason 본인 외형 사본이 더 이상 이 세이브와 맞지 않아요.",
+"The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:": "교체 뒤 게임이 저장하면서 외형 기록을 다시 썼어요(그 뒤로 얻은 옷, 타투, 메이크업도 포함돼요). 그래서 사본을 그대로 되돌릴 수 없어요. 되돌리는 방법:",
+"Put Lucia’s own look back anyway": "그래도 Lucia 본인의 외형으로 되돌리기",
+"Put Jason’s own look back anyway": "그래도 Jason 본인의 외형으로 되돌리기",
+"The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.": "보관한 사본의 얼굴, 머리, 체형이 지금 외형을 대신해요. 옷과 그 뒤로 산 것은 그대로 남아요.",
+"Or the face, hair and body the game gives the character at the start.": "또는 게임이 처음에 캐릭터에게 주는 얼굴, 머리, 체형으로 되돌려요.",
+"Or open a download from before the swap under Earlier downloads and send that save back. Anything played since then isn’t in it.": "또는 ‘이전 다운로드’에서 교체 전의 다운로드를 열고 그 세이브를 돌려보내세요. 그 뒤에 플레이한 내용은 들어 있지 않아요.",
+"Or rebuild the look by hand: the Barber for hair and beard, Take every slider out of the save under Body sliders for the body, and Character looks.": "또는 직접 외형을 다시 만드세요. 머리와 수염은 ‘이발소’, 체형은 ‘체형 슬라이더’의 ‘모든 슬라이더를 세이브에서 빼기’, 그리고 ‘캐릭터 외형’.",
+"Put Lucia’s own look back anyway? The face, hair and body from the kept copy replace the look she has now. Her clothes and what she got since stay. Experimental: keep a backup of your save.": "그래도 Lucia 본인의 외형으로 되돌릴까요? 보관한 사본의 얼굴, 머리, 체형이 지금 외형을 대신해요. 옷과 그 뒤로 얻은 것은 남아요. 실험적: 세이브 백업을 남겨 두세요.",
+"Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.": "그래도 Jason 본인의 외형으로 되돌릴까요? 보관한 사본의 얼굴, 머리, 체형이 지금 외형을 대신해요. 옷과 그 뒤로 얻은 것은 남아요. 실험적: 세이브 백업을 남겨 두세요.",
+"The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "보관해 둔 본인 외형 사본은 되돌릴 수 없어요. 캐릭터 본인의 얼굴이 들어 있지 않아요. 대신 ‘게임이 주는 외형으로 되돌리기’를 사용하세요."
 }

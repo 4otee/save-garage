@@ -351,6 +351,18 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   outside the three groups exactly as in the copy (so it is this save, and the game hasn't changed what she wears
   since), and every kit in the copy is either such a kept kit or one of the groups'. The result is the copy, byte for
   byte (the whole file, when nothing else in the edit changed it). Without a copy, the preset 'own' puts back the look the game gives the character (OWN_LOOK).
+  PUT IT BACK ANYWAY (1.61.0, lookback; Discord thread 1581567596443213937, chcow1: Lucia swapped to Mandy, the game
+  rewrote her look records since, "Put Lucia's own look back" refused with restore_mismatch and she was stuck as Mandy;
+  dari.anis with a Vicki body and luniipaws with body sliders alike). restore_mismatch means the records changed
+  outside the three groups (clothes, tattoos or make-up she got since, a record the game dropped), not that the copy
+  is bad. {'restore': {..., 'anyway': True}} writes the copy's own face, hair and body (kept_look: those groups of its
+  base look record) the way 'own' writes the look the game gives: the same write, already offered without a copy, with
+  the player's own kits in place of OWN_LOOK's; whatever else the records, the worn record and the pointers hold now
+  stays. The kept barber hairstyle row goes back where put_style takes it, else stays out (said in the log). Refused
+  (restore_invalid) when the copy holds no own head or holds another look's kits. Not byte for byte: the file keeps
+  its length. restore_check() tells the page before Save edits which of the two the copy can do (POST
+  /api/charlooks/check), so the card offers "Put it back anyway" (with a confirm), the look the game gives, or the
+  other ways back (an earlier download, the Barber, the body sliders).
 
 WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
                   'ownSkin': True (skin_unsure looks only, 1.60.0)} |
@@ -368,7 +380,7 @@ REFUSED (FeatureError, nothing written)
   experimental_off (the edit doesn't carry 'experimental': true), bad_request, not_offered (an unknown preset, or one
   for the other body: "that look is Jason's"), looks_layout (the character's entry or looks can't be read, or a record to
   change holds a kit not written the game's way; the record as the detail), no_look (no record of theirs holds a head),
-  restore_mismatch, verify_failed.
+  restore_mismatch, restore_invalid (PUT IT BACK ANYWAY), verify_failed.
   Never because of the render cache (1.58.0, looksfix): a cache that is missing, shorter than the game's 23 entries,
   holds an entry not written the game's way, or is laid out so that taking the look off couldn't give it back byte for
   byte is left as it is; the look, the worn record and the pointers are still written, and the log says why
@@ -1115,7 +1127,9 @@ def _choice(who, c):
         raise fl.FeatureError('bad_request', who)
     if 'restore' in c:
         r = c['restore']
-        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber', 'whole'} or not isinstance(r.get('records'), dict) or not r['records']:
+        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber', 'whole', 'anyway'} or not isinstance(r.get('records'), dict) or not r['records']:
+            raise fl.FeatureError('bad_request', who)
+        if 'anyway' in r and r['anyway'] is not True:                  # 1.61.0 (lookback): PUT IT BACK ANYWAY
             raise fl.FeatureError('bad_request', who)
         whole = _whole_copy(who, r['whole']) if r.get('whole') is not None else None     # 1.60.0 (nikolook)
         row = r.get('barber')
@@ -1137,6 +1151,8 @@ def _choice(who, c):
             if not all(isinstance(x, list) and len(x) == 2 and all(isinstance(y, str) and HEX.match(y) for y in x) for x in kits):
                 raise fl.FeatureError('bad_request', who)
             recs[int(slot, 16)] = [tuple(x) for x in kits]
+        if r.get('anyway'):
+            return ('preset', (kept_look(who, recs, row), list(GROUPS)), None, None, None)
         return ('restore', recs, size, ptr, row, whole)
     pid = c['preset']
     p = PRESETS.get((who, pid)) if isinstance(pid, str) else None
@@ -1237,6 +1253,64 @@ def _row_copy_ok(who, c):
             and all(isinstance(x, str) and ROW_TOKEN.match(x) for x in c['row'] + [c['entry']])
             and isinstance(c['item'], str) and HEX.match(c['item']) and isinstance(c['guid'], str)
             and re.fullmatch(r'-?\d{1,20}', c['guid']) is not None)
+
+
+BASE_LOOK = 0x3db5f65a                                    # the base look record (module docstring)
+
+
+def kept_look(who, recs, row=None):
+    """PUT IT BACK ANYWAY (1.61.0, lookback): the kept copy ({slot: [(kit, state)]}) as a look of the player's own, for
+    when the exact restore is refused (restore_mismatch: the game rewrote the look records since the copy was kept).
+    Its face, hair and body kits (by group_of) of the base look record 3db5f65a (else the first record of the copy that
+    holds the player's own head), in the copy's order and states, written the way 'own' writes the look the game gives
+    (id 'own': every kit of those groups in each look record comes out, the copy's go in; everything else the records
+    hold now stays). Refused (restore_invalid) unless the copy is a look of the player's own as read() keeps it: the
+    player's own head, read as 'own' (now()), and no other character's head or eyes anywhere in it. The kept barber row goes with it
+    ('keptRow', put back only where put_style takes it)."""
+    def own_rec(kits):
+        return any(C.OWN[who].get(k) in HEAD_ROLES for k, _ in kits)
+    heads = [s for s, kits in recs.items() if s != WORN and s not in OUTFIT_SLOTS and own_rec(kits)]
+    if not heads:
+        raise fl.FeatureError('restore_invalid', who)
+    # the copy reads as the player's own look, as read() decides it ('own'), with no other character's head or eyes
+    if (now(who, [(s, None, kits) for s, kits in recs.items() if s != WORN]) != 'own'
+            or any(is_head(who, k) and k not in C.OWN[who] for kits in recs.values() for k, _ in kits)):
+        raise fl.FeatureError('restore_invalid', who)
+    src = recs[BASE_LOOK if BASE_LOOK in heads else heads[0]]
+    p = {'id': 'own', 'who': who, 'name': P.NAME[who], 'model': PRESETS[(who, 'own')]['model'], 'src': 'own',
+         'kept': True, 'outfit': [], **{g: [[k, s] for k, s in src if group_of(who, k) == g] for g in GROUPS}}
+    if not p['face'] or not any(is_head(who, k) for k, _ in p['face']):
+        raise fl.FeatureError('restore_invalid', who)
+    # each record the copy holds gets its own groups back (the game keeps fewer kits in 2750d0b2 than in 3db5f65a); a
+    # record the copy doesn't hold gets the base record's
+    p['bySlot'] = {s: {g: [[k, st] for k, st in recs[s] if group_of(who, k) == g] for g in GROUPS} for s in heads}
+    if row is not None:
+        p['keptRow'] = row
+    return p
+
+
+def restore_check(b, who, restore):
+    """(1.61.0, lookback) Whether the kept copy can go back into this save, nothing written: {'match': the exact restore
+    is taken, 'anyway': PUT IT BACK ANYWAY is (kept_look), 'problem': the exact restore's refusal or None}. The page
+    asks before it offers "Put back", so a copy the game's later writes no longer match says so on the card, with the
+    ways back, instead of failing at Save edits."""
+    if who not in WHO or not isinstance(restore, dict):
+        raise fl.FeatureError('bad_request', who)
+    restore = {k: v for k, v in restore.items() if k != 'anyway'}
+    out = {'match': False, 'anyway': False, 'problem': None}
+    try:
+        apply(b, {'experimental': True, who: {'restore': restore}})
+        out['match'] = True
+    except fl.FeatureError as e:
+        out['problem'] = str(e)
+    if out['match']:
+        return out
+    try:
+        apply(b, {'experimental': True, who: {'restore': {**restore, 'anyway': True}}})
+        out['anyway'] = True
+    except fl.FeatureError:
+        pass
+    return out
 
 
 def _kitid(e):
@@ -1799,10 +1873,15 @@ def plan(t, who, choice):
         preset, parts = arg
         parts = [g for g in parts if g in GROUPS]
     out = []
+    by = (preset.get('bySlot') or {}) if kind == 'preset' else {}
     for slot, span, kits in recs:
         if kits is None:
             raise fl.FeatureError('looks_layout', '%08x' % slot)
-        new = body_shape(who, reskin(who, kits, preset, parts) if kind == 'preset' else kits, pick)
+        if kind == 'preset' and preset.get('kept'):    # PUT IT BACK ANYWAY: the copy's groups of this record, or its base
+            pp = {**preset, **by[slot]} if slot in by else preset
+            new = body_shape(who, reskin(who, kits, pp, parts if slot in by else [g for g in parts if preset[g]]), pick)
+        else:
+            new = body_shape(who, reskin(who, kits, preset, parts) if kind == 'preset' else kits, pick)
         if new != kits:
             out.append((slot, span, kits, new))
     return out
@@ -2018,7 +2097,26 @@ def apply(b, choice):
         found = plan(t2, who, ch)
         more, info = extras(t2, who, ch)
         row_kept = row_why = row_done = None
-        if (ch[0] == 'preset' and cuts_style(who, *ch[1])) or (ch[0] == 'restore' and len(ch) > 4 and ch[4]):
+        # PUT IT BACK ANYWAY (1.61.0, lookback): the kept barber row goes back where put_style takes it, else stays out
+        krow = ch[1][0].get('keptRow') if ch[0] == 'preset' else None
+        if krow:
+            try:
+                if inv0 is None:
+                    inv0 = inv2 = s.text(money.SEC_INV)
+            except Exception:
+                row_why = 'layout'
+            if row_why is None and not wears_row(who, {0: [tuple(x) for x in ch[1][0]['hair']]}, krow['item']):
+                row_why = 'mismatch'
+            elif row_why is None:
+                try:
+                    new_inv = put_style(inv2, who, krow)
+                except fl.FeatureError:
+                    new_inv, row_why = inv2, 'changed'
+                if new_inv != inv2:
+                    if put_style(new_inv, who, krow) != new_inv:
+                        raise fl.FeatureError('verify_failed')
+                    row_done, inv2 = 'back', new_inv
+        elif (ch[0] == 'preset' and cuts_style(who, *ch[1])) or (ch[0] == 'restore' and len(ch) > 4 and ch[4]):
             if inv0 is None:
                 try:
                     inv0 = inv2 = s.text(money.SEC_INV)
@@ -2101,32 +2199,43 @@ def apply(b, choice):
         kind, arg, sz = ch[:3]
         size = sz or size
         pick = ch[4] if kind in ('preset', 'shape') else None      # a restore's ch[4] is the kept barber row
+        anyway = kind == 'preset' and bool(arg[0].get('kept'))
         if kind == 'restore':
             label, what = 'Own look put back (%s)' % P.NAME[who], 'restore'
+        elif anyway:                                   # 1.61.0 (lookback): PUT IT BACK ANYWAY
+            label, what = 'Own look put back anyway (%s)' % P.NAME[who], 'restore'
         elif kind == 'shape':
             label, what = 'Body sliders (%s)' % P.NAME[who], 'sliders'
         else:
             label, what = '%s look (%s)' % (arg[0]['name'], P.NAME[who]), arg[0]['id']
         log.append({'what': FEATURE, 'feature': FEATURE, 'character': who, 'label': label, 'look': what,
-                    'parts': arg[1] if kind == 'preset' else [], 'sliders': len(pick or {}), 'records': sorted('%08x' % sl for sl, _, _, _ in found),
+                    'parts': arg[1] if kind == 'preset' and not anyway else [], 'sliders': len(pick or {}), 'records': sorted('%08x' % sl for sl, _, _, _ in found),
                     'from': sum(len(o) for _, _, o, _ in found), 'to': sum(len(n) for _, _, _, n in found),
                     'worn': 'worn' in info, 'cache': 'cache' in info, 'pointers': sorted(info.get('ptr', {})),
                     'confirmed': bool(kind == 'preset' and arg[0].get('confirmed')),
                     'tested': bool(kind == 'preset' and proven(arg[0])),
                     'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
+        if anyway:
+            log[-1]['anyway'] = True
         if kind == 'preset' and arg[0].get('ownSkin'):     # 1.60.0 (npcskin): the player's own skin kept
             log[-1]['ownSkin'] = True
         if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too
             log[-1]['pieces'] = [k for k, _ in look_pieces(arg[0], arg[1])]
         if row_done:                                  # the barber hairstyle row (Jason 1.59.0, Lucia 1.60.0)
             log[-1]['styleRow'] = row_done
-            log[-1]['styleItem'] = (row_kept or ch[4])['item']
+            log[-1]['styleItem'] = (row_kept or krow or ch[4])['item']
             if row_kept and row_kept.get('several'):  # 1.60.0 (piercings): several rows, all of them out
                 log[-1]['styleItems'] = row_kept['items']
                 log[-1]['note'] = BB.several_note(label, who, row_kept)
         elif row_why == 'mismatch':                    # 1.60.0 (piercings): Put back leaves the row out
-            log[-1]['styleRow'], log[-1]['styleItem'] = 'left', ch[4]['item']
-            log[-1]['note'] = ROW_LEFT % (label, BB.name(ch[4]['item']) or ch[4]['item'], P.NAME[who])
+            it = (krow or ch[4])['item']
+            log[-1]['styleRow'], log[-1]['styleItem'] = 'left', it
+            log[-1]['note'] = ROW_LEFT % (label, BB.name(it) or it, P.NAME[who])
+        elif row_why == 'changed':                     # 1.61.0 (lookback): the inventory changed since the copy
+            log[-1]['styleRow'], log[-1]['styleItem'] = 'left', krow['item']
+            log[-1]['note'] = ('%s: the barber hairstyle row (%s) was left as it is, because the inventory changed since '
+                               'the copy was kept. Pick the hairstyle again at the Barber if it is missing.'
+                               % (label, BB.name(krow['item']) or krow['item']))
         elif row_why in ('several', 'kids', 'layout'):
             log[-1]['styleRow'] = 'kept'
             log[-1]['note'] = ('%s: the barber hairstyle row was left as it is, because %s.' % (label, {

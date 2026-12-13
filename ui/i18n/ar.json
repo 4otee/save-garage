@@ -10104,5 +10104,17 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "يستغرق Save Garage وقتًا طويلًا للرد. انتظر لحظة، ثم حاول مرة أخرى.",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "لم يرد في الوقت المحدد. غالبًا ما يزال يعمل: قد يؤخره قرص بطيء أو مشغول (فحص من برنامج مكافحة الفيروسات، أو مجلد متزامن مع السحابة، أو تنزيلات كثيرة). لم يتغير شيء في ملفات حفظك.",
 "Wait a moment, then try again.": "انتظر لحظة، ثم حاول مرة أخرى.",
-"If it keeps happening, close Save Garage completely and start it again.": "إذا استمر ذلك، فأغلق Save Garage تمامًا وشغّله مرة أخرى."
+"If it keeps happening, close Save Garage completely and start it again.": "إذا استمر ذلك، فأغلق Save Garage تمامًا وشغّله مرة أخرى.",
+"The kept copy of Lucia’s own look doesn’t match this save any more.": "النسخة المحفوظة من مظهر Lucia الأصلي لم تعد تطابق ملف الحفظ هذا.",
+"The kept copy of Jason’s own look doesn’t match this save any more.": "النسخة المحفوظة من مظهر Jason الأصلي لم تعد تطابق ملف الحفظ هذا.",
+"The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:": "أعادت اللعبة كتابة سجلات المظهر حين حفظت بعد التبديل (الملابس أو الوشوم أو المكياج المكتسبة منذ ذلك الحين تُحسب أيضًا)، لذا لا يمكن إعادة النسخة كما هي تمامًا. طرق العودة:",
+"Put Lucia’s own look back anyway": "أعِد مظهر Lucia الأصلي على أي حال",
+"Put Jason’s own look back anyway": "أعِد مظهر Jason الأصلي على أي حال",
+"The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.": "يحلّ الوجه والشعر والجسم من النسخة المحفوظة محلّ المظهر الحالي. تبقى الملابس وما اشتُري منذ ذلك الحين كما هي.",
+"Or the face, hair and body the game gives the character at the start.": "أو الوجه والشعر والجسم التي تمنحها اللعبة للشخصية في البداية.",
+"Or open a download from before the swap under Earlier downloads and send that save back. Anything played since then isn’t in it.": "أو افتح تنزيلًا من قبل التبديل ضمن «تنزيلات سابقة» وأعِد إرسال ذلك الحفظ. لا يحتوي على أي شيء لُعب بعد ذلك.",
+"Or rebuild the look by hand: the Barber for hair and beard, Take every slider out of the save under Body sliders for the body, and Character looks.": "أو أعِد بناء المظهر يدويًا: «الحلاق» للشعر واللحية، و«إزالة كل المنزلقات من ملف الحفظ» ضمن «منزلقات الجسم» للجسم، و«مظاهر الشخصيات».",
+"Put Lucia’s own look back anyway? The face, hair and body from the kept copy replace the look she has now. Her clothes and what she got since stay. Experimental: keep a backup of your save.": "إعادة مظهر Lucia الأصلي على أي حال؟ يحلّ الوجه والشعر والجسم من النسخة المحفوظة محلّ مظهرها الحالي. تبقى ملابسها وما حصلت عليه منذ ذلك الحين. تجريبي: احتفظ بنسخة احتياطية من ملف الحفظ.",
+"Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.": "إعادة مظهر Jason الأصلي على أي حال؟ يحلّ الوجه والشعر والجسم من النسخة المحفوظة محلّ مظهره الحالي. تبقى ملابسه وما حصل عليه منذ ذلك الحين. تجريبي: احتفظ بنسخة احتياطية من ملف الحفظ.",
+"The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "لا يمكن إعادة النسخة المحفوظة من المظهر الأصلي: فهي لا تحتوي على وجه الشخصية الأصلي. استخدم «أعِد المظهر الذي تمنحه اللعبة» بدلًا من ذلك."
 }
