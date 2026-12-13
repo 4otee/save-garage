@@ -211,7 +211,7 @@ class RetryDecryptTest(unittest.TestCase):
     def test_api_guards_and_empty_error(self):
         self.assertIn('/api/retry-decrypt', app.NEEDS_SIGNIN)
         with patch.dict(app.STATE, {'console': CONSOLE, 'session': None, 'slots': [], 'localEdit': False}), \
-                patch.object(app.G, 'key', None), patch.object(app, 'start_job') as start:
+                patch.object(app.G, 'key', None), patch.object(app, 'own_alone', lambda: False), patch.object(app, 'start_job') as start:
             self.assertEqual(request('POST', '/api/retry-decrypt'), (409, {'error': 'not_signed_in', 'detail': ''}))
         start.assert_not_called()
 
@@ -343,7 +343,7 @@ class KeptRetryDecryptTest(unittest.TestCase):
 
     def test_api_refusals(self):
         with self.env(), patch.object(app, 'start_job') as start:
-            with patch.object(app.G, 'key', None):
+            with patch.object(app.G, 'key', None), patch.object(app, 'own_alone', lambda: False):
                 self.assertEqual(request('POST', '/api/retry-decrypt', {'backup': self.key}), (409, {'error': 'not_signed_in', 'detail': ''}))
             with patch.object(app.G, 'key', 'k' * 32):
                 for body in ({'backup': CONSOLE['hostId'] + '/20200101-000000'}, {'backup': '../' + self.date},
