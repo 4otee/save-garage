@@ -10044,5 +10044,11 @@
 "From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。",
 "Save Garage’s backup service couldn’t be reached": "Save Garageのバックアップサービスに接続できませんでした",
 "GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesはこの処理を実行できませんでした。Save Garageのバックアップサービスの前にあるWebサーバーも、Save Garageが試すたびにサーバーエラーを返したため、何も行われていません。これはサーバー側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。",
-"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garageのバックアップサービスに接続できませんでした。その前にあるWebサーバーがサーバーエラーを返し続けました。これはサーバー側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。数分待ってから、もう一度お試しください。"
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garageのバックアップサービスに接続できませんでした。その前にあるWebサーバーがサーバーエラーを返し続けました。これはサーバー側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。数分待ってから、もう一度お試しください。",
+"To see the new look in the game:": "新しい外観をゲームで表示するには:",
+"Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "「ゲームをロード」を開き、編集したセーブを選んでください。「コンティニュー」やオートセーブではありません。新しい外観があるのは編集したセーブだけです。",
+"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "まだJasonやLuciaのまま、または元の髪のままですか? 同じセーブをもう一度ロードしてください。ゲームは最初のロードで元の外観を作ることがあります。ロードの間にセーブの中身は変わりません。",
+"Then make a manual save in the game as the new look, and load that save from now on.": "そのあと新しい外観のままゲーム内で手動セーブし、今後はそのセーブをロードしてください。",
+"If anything still looks wrong, put the own look back.": "それでもおかしな点があれば、本人の外観に戻してください。",
+"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "ショップで買った顔のピアスは、ほかのキャラクターの顔にすると外れます。PS5とXboxで動作するセーブと同じです。本人の外観に戻すと元に戻ります。"
 }

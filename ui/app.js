@@ -169,6 +169,10 @@
     if (!edited.length) return '';
     const auto = edited.filter(x => label(x) === 'Autosave'), manual = edited.filter(x => label(x) !== 'Autosave');
     const name = x => /^sdimg_(SAVEDATASARC\d{4}|sce_sdmemory)$/.test(x.file || '') ? encName(x.file) : label(x);
+    // 1.61.0 (npcapply): a save sent with an NPC swap (a Character look put on, or the player model swap) gets the steps
+    // that worked for players (CL_STEPS_H)
+    const swap = edited.filter(x => (x.changes || []).some(c => (c?.feature === 'charlooks' && !['restore', 'sliders'].includes(c.look))
+      || (c?.feature === 'mmchar' && c.label === 'Player model swap')));
     const rows = edited.map(x => `<li><span><span class="k">${esc(name(x))}</span>: <span data-no-i18n>${esc(missionName(x))}</span></span>${S.overwrite ? '' : saved(x.editedAt || x.savedAt)}</li>`).join('');
     // 1.53.0: as numbered steps under What to do next, the save named by its slot, title and save time (players loaded
     // another save with Continue and thought the edit failed)
@@ -180,6 +184,7 @@
         <li><strong>${edited.length > 1 ? 'Load one of the saves you edited' : 'Load the save you edited'}</strong><ul class="review" style="max-height:none">${rows}</ul>
           ${manual.length ? '<span class="path">Go by the save’s name, such as Manual save 2. Load Game may still show the old date: the PS5 can keep a replaced save’s old date in that list.</span>' : ''}</li>
         <li><strong>Check your changes before you play on.</strong><span class="path">${PCT_NOTE}</span></li></ol>
+      ${swap.length ? `<div class="callout info load-swap" role="note">${clSteps(swap.every(x => label(x) === 'Autosave'))}<p>${esc(CL_STEP_WRONG)}</p></div>` : ''}
       ${auto.length ? '<div class="callout danger"><strong>You edited the Autosave.</strong> <span>Load it with Continue before you load anything else. If you load another save first, the game autosaves over it and your edits are gone.</span></div>' : ''}
       <div class="callout"><strong>Turn off PS Plus auto-sync for GTA VI.</strong> <span>If it’s on, it can replace this save with the older copy in cloud storage, and your edits are gone.</span></div></div>`;
   }
@@ -9779,7 +9784,25 @@
   const clPartsFor = (p, parts) => { if (clWhole(p)) return [...CL_PARTS]; const x = CL_PARTS.filter(g => parts.includes(g) && (g !== 'outfit' || clCw(p) || clPieces(p))); return x.length ? x : null; };
   // 1.59.0 (jasonlook): every creator of a working swap save says to load the manual save again (2 to 8 times), and that
   // the Autosave can switch the characters back
-  const CL_LOAD = 'Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.';
+  // 1.61.0 (npcapply; about 11 players, the top report of the 1.61.0 scan: after an NPC swap they loaded in as plain
+  // Jason or Lucia, or with the old hair). What worked for them, in this order: Load Game and the save that was edited
+  // (a look is written into that save only; Continue loads the Autosave, which has it only when it was edited too),
+  // loading that same save again (some needed 2 to 4 loads; nothing in the save changes between loads, so it is the
+  // game that builds the old look on some first loads: research npcreskin 02-mandy-saves.md, open question 1), then a
+  // manual save made in the game as the new look. Said in NPC swap, in Character looks (and their How it works) and on
+  // the Send back Done screen (loadGuide), where a save sent with a look or a model swap is named above the steps.
+  const CL_STEPS_H = 'To see the new look in the game:';
+  const CL_STEP_LOAD = 'Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.';
+  const CL_STEP_AUTO = 'Load it with Continue before you load anything else.';
+  const CL_STEP_AGAIN = 'Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.';
+  const CL_STEP_KEEP = 'Then make a manual save in the game as the new look, and load that save from now on.';
+  const CL_STEP_WRONG = 'If anything still looks wrong, put the own look back.';
+  // 1.61.0 (GitHub #400: Lucia's piercings on Vicki, back after every restart): another character's face takes the
+  // shop's face piercings out of the look records, as the working saves hold none (charlooks.py THE PLAYER'S SHOP PIERCINGS)
+  const CL_PIERCE_OFF = 'Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.';
+  const clAuto = s => s?.file === 'sdimg_sce_sdmemory';         // the Autosave (AUTOSAVE): loaded with Continue
+  const clSteps = auto => `<div class="cl-steps"><p><strong>${esc(CL_STEPS_H)}</strong></p><ol class="how cl-steps-list">${[auto ? CL_STEP_AUTO : CL_STEP_LOAD, CL_STEP_AGAIN, CL_STEP_KEEP]
+    .map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol></div>`;
   // 1.59.0 (jasonlook, GitHub #328): a look written without its render-cache entries (charlooks 'cacheSkipped' in the
   // change list, read()'s 'cacheMissing'): said where the result shows, not only under Show details
   const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.',
@@ -9975,11 +9998,12 @@
     return tools + (page.length ? `<ul class="of-slot-list cl-list" aria-label="${esc(T('Character looks'))}">${rows}</ul>` : `<p class="note">${esc('No character matches that search.')}</p>`) + more;
   }
   const clHowFold = (R, who) => wd3Fold('wd3-cl-how', 'How it works', `<p>${esc('The look goes into the character’s own look records, the place the game keeps their face, hair and body, written the way the game writes them. Clothes, tattoos and make-up bought in the game, nails and the first-person hands stay as they are. The outfit is a separate button: it goes into a free saved-outfit slot through the Outfit editor.')}</p>
+        <p>${esc(CL_PIERCE_OFF)}</p>
         <p>${esc('Other characters’ pieces haven’t stayed on the player in earlier tests: the game swapped clothes from other characters for the player’s own after a reload. If the look doesn’t show, or looks broken, put the own look back.')}</p>
         <p>${esc('Every look also puts the other character’s face, hair and skin pieces into the outfit the character has on, with the game’s data for drawing them, the way saves that work on PS5 and Xbox hold a look. Only the looks confirmed by working saves have been seen in the game.')}</p>
         ${who === 'lucia' && (R?.presets?.lucia || []).some(p => p.confirmed) ? `<p>${esc('A look that matches a save confirmed working on PS5 and Xbox is written the way that save holds it: the face, hair and body, the outfit she wears, and the game’s own data for drawing those pieces. Leave out her clothes to keep the ones Lucia has on.')}</p>
         <ul>${CL_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-        <p>${esc(CL_LOAD)}</p>
+        ${clSteps(false)}
         <p>${esc('While another character’s look is on, the Barber and Story hairstyles can’t change the hair: put the own look back first.')}</p>
         <p>${esc('Before the first look is saved, Save Garage keeps a copy of the character’s own look in this browser, and “Put back” writes it back exactly. Without that copy (another browser or computer), it puts back the look the game gives the character at the start.')}</p>`);
   // which parts a pick changes (face, hair, body, and her clothes where a confirmed look is offered), in Character looks
@@ -10075,7 +10099,7 @@
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
     return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + clSliders(s, who, R, c, pick, on)
       + (list.length ? clList(s, who, list, pick, on, room) : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
-      + `<p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
+      + `<div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>`;
   }
   // BODY SLIDERS (from expcodes' fork, PR #332, experimental, tested on PS5 by players; charlooks.py BODY SLIDERS): the game's own body controls as sliders.
   // 1.60.0 (slidertested): confirmed working on a PS5 by Hasta187 (GitHub #312) and MartinXJason (GitHub #202, Jason's
@@ -10692,7 +10716,7 @@
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
         ${back}${clPartsHtml(who, list, pick, on || !!pick, c)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
-        <p class="note">${esc('After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.')}</p></section>`;
+        <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too
     const sliders = `<section class="group ns-sliders">${clSliders(s, who, R, c, pick, on || !!pick)}</section>`;
     return top + whoHtml + pickHtml + sliders + nsAdvanced(s, who);
@@ -27176,7 +27200,9 @@
           + howList([['Open your save, then click Choose a character under Play as Mandy, Vicki and more.', 'It is at the top of the Edit step, under What do you want to change?'],
             ['In NPC swap, pick Lucia or Jason, turn on Experimental options if it asks, then click Select on a character.', 'Leave Her clothes, in the outfit she wears ticked to wear her outfit too.'],
             ['Save your edits, then send the save back.'],
-            ['Load the save as Jason, then switch to Lucia.', 'If the look doesn’t show, load the save a second time. Another save slot may keep the look until you load that slot again.']])
+            ['Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.', 'Load the save as Jason, then switch to Lucia.'],
+            ['Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.', 'Another save slot may keep the look until you load that slot again.'],
+            ['Then make a manual save in the game as the new look, and load that save from now on.']])
           + para('To undo it, open NPC swap again and click Put Lucia’s own look back, then save and send the save back.')
           + `<div class="row"><button type="button" class="btn small" data-act="pa-open">${ic('user')}Play as another character</button></div>`],
       ['not-in-game', 'My edits don’t show when the game starts',

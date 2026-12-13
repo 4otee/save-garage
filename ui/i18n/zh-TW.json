@@ -10044,5 +10044,11 @@
 "From {0} on, Save Garage needs no administrator rights for this.": "從 {0} 起，Save Garage 不再需要管理者權限來做這件事。",
 "Save Garage’s backup service couldn’t be reached": "無法連線到 Save Garage 的備用服務",
 "GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 無法完成這項工作，而 Save Garage 每次嘗試時，Save Garage 備用服務前面的網頁伺服器都回傳了伺服器錯誤，所以什麼都沒有做。問題出在伺服器那邊：你的 PS5、網路和 Save Garage 都沒有問題。你的存檔安全地保存在這台電腦上。",
-"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "無法連線到 Save Garage 的備用服務：它前面的網頁伺服器一直回傳伺服器錯誤。問題出在它那邊：你的 PS5、網路和 Save Garage 都沒有問題，你的存檔安全地保存在這台電腦上。請等幾分鐘，然後再試一次。"
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "無法連線到 Save Garage 的備用服務：它前面的網頁伺服器一直回傳伺服器錯誤。問題出在它那邊：你的 PS5、網路和 Save Garage 都沒有問題，你的存檔安全地保存在這台電腦上。請等幾分鐘，然後再試一次。",
+"To see the new look in the game:": "要在遊戲中看到新造型：",
+"Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "打開「讀取遊戲」，選你編輯過的存檔。不要用「繼續」，也不要用自動存檔：只有你編輯過的存檔有新造型。",
+"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "看起來還是 Jason 或 Lucia，或者還是原本的頭髮？再讀取一次同一個存檔。遊戲有時會在第一次讀取時建立舊造型。兩次讀取之間存檔的內容沒有任何變化。",
+"Then make a manual save in the game as the new look, and load that save from now on.": "然後以新造型在遊戲中手動存檔，之後都讀取那個存檔。",
+"If anything still looks wrong, put the own look back.": "如果還有任何地方不對，請換回原本的造型。",
+"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "在商店買的臉部穿孔會隨另一個角色的臉一起拿掉，和在 PS5 和 Xbox 上可用的存檔一樣。換回原本的造型會把它們帶回來。"
 }

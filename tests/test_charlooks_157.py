@@ -456,7 +456,7 @@ class Page(unittest.TestCase):
           'Put Jason’s own look back', 'Put Lucia’s own look back',
           'Put back the look the game gives Jason', 'Put back the look the game gives Lucia',
           'No character looks for this body yet.',
-          'After loading the save, check the face, hair and body, save in the game, load again and check them again. If anything looks wrong, put the own look back.',
+          'To see the new look in the game:', 'If anything still looks wrong, put the own look back.',
           'Pick at least one part to change.', 'Look picked. It is written when you save.',
           'The look from a community outfit file, checked piece by piece against the game’s data for this character.',
           'The game’s own disguise for Jason in a story look, made only of his own pieces.',

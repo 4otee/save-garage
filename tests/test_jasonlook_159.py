@@ -48,7 +48,8 @@ if not KEYS.exists():
 PICKLE = pathlib.Path('/home/helm/sandbox/gamefiles/work/playaswrite158/records.pkl')
 # game-written saves whose Jason has one barber hairstyle row (and his own look on)
 ROWS = [DEV / 'SARC0001', DEV / 'SARC0005', DEV / 'SARC0002']
-LOAD = 'Load this manual save, not the Autosave. If the look doesn’t show at first, load the same manual save again.'
+# 1.61.0 (npcapply): the load words are now three steps (test_npcapply_161); the second is the "load it again" one
+LOAD = 'Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.'
 SKIP = {w: '%s’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in '
            'a way Save Garage hasn’t seen. The game may not show it. Keep a backup.' % P.NAME[w] for w in L.WHO}
 NOW_WARN = 'Written without the game’s drawing data'
@@ -424,8 +425,8 @@ class Page(unittest.TestCase):
     def test_words(self):
         """The page says to load the manual save again (How it works, shared by NPC swap and Character looks) and warns
         where a look was written without its render-cache entries; every language has the words."""
-        self.assertIn("const CL_LOAD = '%s';" % LOAD, APP)
-        self.assertIn('<p>${esc(CL_LOAD)}</p>', APP[APP.index('const clHowFold'):APP.index('const clHowFold') + 3000])
+        self.assertIn("const CL_STEP_AGAIN = '%s';" % LOAD, APP)
+        self.assertIn('${clSteps(false)}', APP[APP.index('const clHowFold'):APP.index('const clHowFold') + 3000])
         for w in L.WHO:
             self.assertIn("'%s'" % SKIP[w], APP)
         self.assertIn('clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes)', APP)

@@ -10044,5 +10044,11 @@
 "From {0} on, Save Garage needs no administrator rights for this.": "{0}부터는 Save Garage에 이 작업을 위한 관리자 권한이 필요 없습니다.",
 "Save Garage’s backup service couldn’t be reached": "Save Garage 백업 서비스에 연결할 수 없었어요",
 "GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves가 이 작업을 하지 못했고, Save Garage 백업 서비스 앞의 웹 서버도 Save Garage가 시도할 때마다 서버 오류로 응답해서 아무것도 처리되지 않았어요. 서버 쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮아요. 세이브는 이 컴퓨터에 안전하게 있어요.",
-"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garage 백업 서비스에 연결할 수 없었어요. 그 앞의 웹 서버가 계속 서버 오류로 응답했어요. 그쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮으며 세이브는 이 컴퓨터에 안전하게 있어요. 몇 분 기다린 뒤 다시 시도하세요."
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garage 백업 서비스에 연결할 수 없었어요. 그 앞의 웹 서버가 계속 서버 오류로 응답했어요. 그쪽 문제이고, PS5, 네트워크, Save Garage는 괜찮으며 세이브는 이 컴퓨터에 안전하게 있어요. 몇 분 기다린 뒤 다시 시도하세요.",
+"To see the new look in the game:": "새 외형을 게임에서 보려면:",
+"Open Load Game and pick the save you edited. Not Continue, and not the Autosave: only the save you edited has the new look.": "게임 불러오기를 열고 수정한 세이브를 고르세요. 계속하기나 자동 저장이 아닙니다. 새 외형은 수정한 세이브에만 있습니다.",
+"Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "아직 Jason이나 Lucia 모습이거나 머리가 예전 그대로인가요? 같은 세이브를 한 번 더 불러오세요. 게임이 첫 번째 불러오기에서 예전 외형을 만들 때가 있습니다. 불러오는 사이에 세이브는 바뀌지 않습니다.",
+"Then make a manual save in the game as the new look, and load that save from now on.": "그다음 새 외형인 상태로 게임에서 수동 저장하고, 앞으로는 그 세이브를 불러오세요.",
+"If anything still looks wrong, put the own look back.": "그래도 이상해 보이면 본인 외형으로 되돌리세요.",
+"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "상점에서 산 얼굴 피어싱은 다른 캐릭터의 얼굴로 바꾸면 빠집니다. PS5와 Xbox에서 작동하는 세이브와 같습니다. 본인 외형으로 되돌리면 다시 돌아옵니다."
 }
