@@ -9977,5 +9977,22 @@
 "Give your user read and write access to Save Garage’s data folder and everything in it.": "給你的使用者對 Save Garage 資料資料夾及其中所有內容的讀寫權限。",
 "In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "在檔案管理員中打開該資料夾的「內容」，然後打開「權限」。如果資料夾屬於另一位使用者，需要由管理員來變更。",
 "Make the drive that holds Save Garage’s data folder writable.": "讓存放 Save Garage 資料資料夾的磁碟重新可寫入。",
-"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "如果是 USB 隨身碟或記憶卡，請關閉它的防寫保護。如果電腦在磁碟上發現錯誤，請重新啟動電腦。"
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "如果是 USB 隨身碟或記憶卡，請關閉它的防寫保護。如果電腦在磁碟上發現錯誤，請重新啟動電腦。",
+"Remove this save": "移除這個存檔",
+"Removed from the send-back": "已從傳回中移除",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "這些存檔留在這台電腦上，但不會傳回 PS5。放回一個即可再次傳回。",
+"Put it back": "放回",
+"Not sent, as you chose:": "依你的選擇，不傳回：",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "你開啟了「嘗試不刪除 PS5 上的存檔直接替換」，所以這些存檔可能會留在 PS5 上。請關閉它並刪除 PS5 上的 GTA VI 存檔，確保它們被移除。",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "傳回前你會刪除 PS5 上的 GTA VI 存檔，所以之後這些存檔不會再在 PS5 上。它們仍留在這台電腦上。",
+"Put a save back": "放回一個存檔",
+"Remove this save from what Save Garage sends to your PS5?": "要把這個存檔從 Save Garage 傳回 PS5 的內容中移除嗎？",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage 會把它保留在這台電腦上的這次下載中，你隨時可以放回。你的原始副本保持不變。",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "在「傳回」步驟中，你會先刪除 PS5 上的 GTA VI 存檔，然後傳回。之後 PS5 上只有這裡仍列出的存檔，所以這個存檔不會再在 PS5 上。如果你開啟「嘗試不刪除 PS5 上的存檔直接替換」，它可能會留在那裡。",
+"Edits you haven’t saved to this save are lost.": "這個存檔中未儲存的修改將會遺失。",
+"Removed. It won’t be sent to your PS5.": "已移除。它不會傳回 PS5。",
+"Put back. It goes to your PS5 with the other saves.": "已放回。它會和其他存檔一起傳回 PS5。",
+"The Autosave can’t be removed: Continue in the game loads it.": "自動存檔不能移除：遊戲中的「繼續」會讀取它。",
+"This is the last save left to send, so it can’t be removed.": "這是最後一個要傳回的存檔，所以不能移除。",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 無法在這次下載的資料夾中儲存已移除存檔的清單。沒有任何更改。"
 }

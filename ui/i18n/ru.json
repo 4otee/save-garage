@@ -9977,5 +9977,22 @@
 "Give your user read and write access to Save Garage’s data folder and everything in it.": "Дай своему пользователю доступ на чтение и запись к папке данных Save Garage и ко всему, что в ней.",
 "In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "В файловом менеджере открой «Свойства» папки, затем «Права». Если папка принадлежит другому пользователю, изменить это должен администратор.",
 "Make the drive that holds Save Garage’s data folder writable.": "Сделай диск с папкой данных Save Garage снова доступным для записи.",
-"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Если это флешка или карта памяти, сними защиту от записи. Если компьютер нашёл ошибки на диске, перезагрузи его."
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Если это флешка или карта памяти, сними защиту от записи. Если компьютер нашёл ошибки на диске, перезагрузи его.",
+"Remove this save": "Убрать это сохранение",
+"Removed from the send-back": "Убрано из отправки обратно",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "Эти сохранения остаются на этом компьютере, но не отправляются на PS5. Верни одно, чтобы снова его отправить.",
+"Put it back": "Вернуть",
+"Not sent, as you chose:": "Не отправляется, как ты выбрал:",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "Ты включил «Попробовать заменить, не удаляя сохранение на PS5», поэтому эти сохранения могут остаться на PS5. Выключи это и удали сохранение GTA VI на PS5, чтобы они точно исчезли.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "Перед отправкой ты удаляешь сохранение GTA VI на PS5, поэтому после неё этих сохранений на PS5 нет. Они остаются на этом компьютере.",
+"Put a save back": "Вернуть сохранение",
+"Remove this save from what Save Garage sends to your PS5?": "Убрать это сохранение из того, что Save Garage отправляет на PS5?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage оставит его на этом компьютере, в этой загрузке, и ты сможешь вернуть его в любой момент. Твои оригинальные копии останутся как есть.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "На шаге «Отправить обратно» ты удаляешь сохранение GTA VI на PS5, а затем отправляешь. Тогда на PS5 будут только сохранения, которые ещё есть в этом списке, так что этого сохранения на PS5 не будет. Если включить «Попробовать заменить, не удаляя сохранение на PS5», оно может там остаться.",
+"Edits you haven’t saved to this save are lost.": "Несохранённые изменения этого сохранения будут потеряны.",
+"Removed. It won’t be sent to your PS5.": "Убрано. Оно не будет отправлено на PS5.",
+"Put back. It goes to your PS5 with the other saves.": "Возвращено. Оно отправится на PS5 вместе с остальными сохранениями.",
+"The Autosave can’t be removed: Continue in the game loads it.": "Автосохранение нельзя убрать: его загружает «Продолжить» в игре.",
+"This is the last save left to send, so it can’t be removed.": "Это последнее сохранение для отправки, поэтому его нельзя убрать.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage не удалось сохранить список убранных сохранений в папке этой загрузки. Ничего не изменилось."
 }

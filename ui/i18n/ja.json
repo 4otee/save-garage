@@ -9977,5 +9977,22 @@
 "Give your user read and write access to Save Garage’s data folder and everything in it.": "Save Garageのデータフォルダーとその中のすべてに、自分のユーザーの読み書きアクセスを与えてください。",
 "In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "ファイルマネージャーでフォルダーの「プロパティ」を開き、「アクセス権」を開きます。フォルダーが別のユーザーのものなら、管理者が変更する必要があります。",
 "Make the drive that holds Save Garage’s data folder writable.": "Save Garageのデータフォルダーがあるドライブを再び書き込めるようにしてください。",
-"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "USBドライブやメモリーカードなら、書き込み保護をオフにします。コンピューターがドライブにエラーを見つけた場合は、再起動してください。"
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "USBドライブやメモリーカードなら、書き込み保護をオフにします。コンピューターがドライブにエラーを見つけた場合は、再起動してください。",
+"Remove this save": "このセーブデータを外す",
+"Removed from the send-back": "送り返しから外したセーブデータ",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "これらのセーブデータはこのコンピューターに残りますが、PS5には送られません。もう一度送るには、戻してください。",
+"Put it back": "戻す",
+"Not sent, as you chose:": "選んだとおり、送らないもの：",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "「PS5上のセーブデータを削除せずに置き換えを試す」がオンなので、これらのセーブデータはPS5に残ることがあります。確実に消すには、オフにしてPS5上のGTA VIのセーブデータを削除してください。",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "送る前にPS5上のGTA VIのセーブデータを削除するので、送ったあと、これらのセーブデータはPS5にありません。このコンピューターには残ります。",
+"Put a save back": "セーブデータを戻す",
+"Remove this save from what Save Garage sends to your PS5?": "このセーブデータを、Save GarageがPS5に送るものから外しますか？",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garageはこのセーブデータをこのコンピューターのこのダウンロードに残すので、いつでも戻せます。元のコピーはそのままです。",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "「送り返す」のステップで、PS5上のGTA VIのセーブデータを削除してから送ります。PS5にはここに残っているセーブデータだけが入るので、このセーブデータはPS5からなくなります。「PS5上のセーブデータを削除せずに置き換えを試す」をオンにすると、PS5に残ることがあります。",
+"Edits you haven’t saved to this save are lost.": "このセーブデータの保存していない編集は失われます。",
+"Removed. It won’t be sent to your PS5.": "外しました。PS5には送られません。",
+"Put back. It goes to your PS5 with the other saves.": "戻しました。ほかのセーブデータと一緒にPS5に送られます。",
+"The Autosave can’t be removed: Continue in the game loads it.": "オートセーブは外せません。ゲームの「続きから」で読み込まれるためです。",
+"This is the last save left to send, so it can’t be removed.": "送るセーブデータはこれが最後なので、外せません。",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。"
 }

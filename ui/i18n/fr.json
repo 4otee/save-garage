@@ -9977,5 +9977,22 @@
 "Give your user read and write access to Save Garage’s data folder and everything in it.": "Donne à ton utilisateur l’accès en lecture et en écriture au dossier de données de Save Garage et à tout ce qu’il contient.",
 "In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "Dans ton gestionnaire de fichiers, ouvre les Propriétés du dossier, puis Permissions. Si le dossier appartient à un autre utilisateur, un administrateur doit faire la modification.",
 "Make the drive that holds Save Garage’s data folder writable.": "Rends à nouveau inscriptible le disque qui contient le dossier de données de Save Garage.",
-"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Si c’est une clé USB ou une carte mémoire, désactive sa protection en écriture. Si l’ordinateur a trouvé des erreurs sur le disque, redémarre-le."
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Si c’est une clé USB ou une carte mémoire, désactive sa protection en écriture. Si l’ordinateur a trouvé des erreurs sur le disque, redémarre-le.",
+"Remove this save": "Retirer cette sauvegarde",
+"Removed from the send-back": "Retirées du renvoi",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "Ces sauvegardes restent sur cet ordinateur mais ne sont pas envoyées à ta PS5. Remets-en une pour l’envoyer à nouveau.",
+"Put it back": "La remettre",
+"Not sent, as you chose:": "Non envoyées, comme tu l’as choisi :",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "Tu as activé « Essayer de remplacer sans supprimer la sauvegarde sur la PS5 », donc ces sauvegardes peuvent rester sur la PS5. Désactive-le et supprime la sauvegarde GTA VI sur la PS5 pour être sûr qu’elles disparaissent.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "Tu supprimes la sauvegarde GTA VI sur la PS5 avant d’envoyer, donc ces sauvegardes ne sont plus sur la PS5 ensuite. Elles restent sur cet ordinateur.",
+"Put a save back": "Remettre une sauvegarde",
+"Remove this save from what Save Garage sends to your PS5?": "Retirer cette sauvegarde de ce que Save Garage envoie à ta PS5 ?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage la garde sur cet ordinateur, dans ce téléchargement, et tu peux la remettre à tout moment. Tes copies d’origine restent telles quelles.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "À l’étape Renvoyer, tu supprimes la sauvegarde GTA VI sur ta PS5, puis tu envoies. La PS5 n’a alors que les sauvegardes encore listées ici, donc cette sauvegarde n’est plus sur la PS5. Si tu actives « Essayer de remplacer sans supprimer la sauvegarde sur la PS5 », elle peut y rester.",
+"Edits you haven’t saved to this save are lost.": "Les modifications non enregistrées de cette sauvegarde sont perdues.",
+"Removed. It won’t be sent to your PS5.": "Retirée. Elle ne sera pas envoyée à ta PS5.",
+"Put back. It goes to your PS5 with the other saves.": "Remise. Elle part vers ta PS5 avec les autres sauvegardes.",
+"The Autosave can’t be removed: Continue in the game loads it.": "La sauvegarde automatique ne peut pas être retirée : l’option Continuer du jeu la charge.",
+"This is the last save left to send, so it can’t be removed.": "C’est la dernière sauvegarde à envoyer, elle ne peut donc pas être retirée.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage n’a pas pu garder la liste des sauvegardes retirées dans le dossier de ce téléchargement. Rien n’a changé."
 }

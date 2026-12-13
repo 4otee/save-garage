@@ -537,6 +537,10 @@
     recovery_import_failed: 'Your file couldn’t be checked once it was in the save, so nothing changed. Try again.',
     recovery_interrupted: 'Putting your file into the save was stopped, so nothing changed.',
     bad_slot: 'That save isn’t there any more. Reload the page, then choose again.',
+    // 1.60.1: taking a save out of the send-back (engine/removedsaves.py)
+    remove_autosave: 'The Autosave can’t be removed: Continue in the game loads it.',
+    remove_last_save: 'This is the last save left to send, so it can’t be removed.',
+    removed_folder: 'Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.',
     // 1.60.0 (importsend-160): the save of the download a file goes into isn't decrypted yet; the engine starts its decrypt
     recover_not_decrypted: 'That save of the download isn’t decrypted yet. Save Garage is decrypting it now. Your file and its edits stay as they are.',
     delete_failed: 'Could not delete that item right now. Close anything using it and try again.',
@@ -1612,7 +1616,9 @@
   // which download is open: its saves (decrypted or not, or left out) and where it came from. 1.56.0: a save decrypted
   // on demand (state.slots[].decrypt) joins the same download, so it is not part of this; each decrypted save's revision
   // is kept apart (slotRevs), and a save whose revision changes is a new save, as before (revsChanged)
-  const slotsSig = st => [...(st.slots || []), ...(st.skipped || [])].map(s => s.file).sort().join('|') + '|' + st.entryId + '|' + (st.draftSession || '');
+  // 1.60.1: a save taken out of the send-back (state.removedSaves) still counts, so taking one out or putting it back keeps
+  // the unsaved edits of the others
+  const slotsSig = st => [...(st.slots || []), ...(st.skipped || []), ...(st.removedSaves || [])].map(s => s.file).sort().join('|') + '|' + st.entryId + '|' + (st.draftSession || '');
   const legacySig = st => (st.slots || []).map(s => s.file + ':' + s.revision).join('|') + '|' + st.entryId + '|' + (st.draftSession || '');   // before 1.56.0, for drafts kept across an update
   const slotRevs = st => Object.fromEntries((st.slots || []).filter(s => !s.decrypt).map(s => [s.file, s.revision]));
   const revsChanged = (was, now) => Object.entries(now).some(([f, r]) => was && f in was && was[f] !== r);
@@ -4311,6 +4317,71 @@
       .catch(e => { x.decrypt = 'failed'; x.decryptError = {code: e.code || 'request_failed', detail: e.detail || ''}; S.mainKey = ''; renderMain(); renderPending(); });
   }
 
+  // 1.60.1 (Discord #support, flexstore.): a manual save taken out of what this download sends to the PS5 (POST
+  // /api/remove-save, engine/removedsaves.py). The PS5 takes a send-back only once its GTA VI save is deleted, so a save
+  // not sent is gone from it after the send. The download keeps it on this computer, and Put it back undoes it. Never the
+  // Autosave (Continue loads it), never the last save, never a file opened on its own.
+  const canRemoveSave = (s, st) => !!s && !st.localEdit && !!st.user && !isAuto(s) && !s.xboxContainer
+    && /^sdimg_SAVEDATASARC[0-9]{4}$/.test(s.file || '') && (st.slots || []).length + (st.skipped || []).length > 1;
+  const removeSaveBtn = (s, st) => canRemoveSave(s, st) ? `<div class="row remove-save-row"><button type="button" class="btn small quiet" data-act="remove-save" data-file="${esc(s.file)}" ${running() ? 'disabled' : ''}>${ic('trash')}Remove this save</button></div>` : '';
+  const removedLine = x => `${slotTag(x)}${x.subtitle ? ` <span data-no-i18n>${esc(missionName(x))}</span>` : ''}${saved(x.savedAt)}`;
+  function removedList(st) {
+    const out = st.removedSaves || [];
+    if (!out.length || st.localEdit) return '';
+    const busy = running();
+    return `<div class="callout info send-slots removed-saves" role="note"><strong>Removed from the send-back</strong>
+      <span>These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.</span>
+      <ul class="send-slot-list">${out.map(x => `<li><span>${removedLine(x)}</span>
+        <button type="button" class="btn small quiet" data-act="put-back-save" data-file="${esc(x.file)}" ${busy ? 'disabled' : ''}>${ic('restore')}Put it back</button></li>`).join('')}</ul></div>`;
+  }
+  // on the Send back step: what isn't sent, and what that means on the PS5
+  function removedSend(st) {
+    const out = st.removedSaves || [];
+    if (!out.length || st.localEdit) return '';
+    return `<div class="callout info send-slots removed-send" role="note"><strong>Not sent, as you chose:</strong>
+      <ul class="send-slot-list">${out.map(x => `<li><span>${removedLine(x)}</span></li>`).join('')}</ul>
+      <span>${S.overwrite ? 'You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.'
+        : 'You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.'}</span>
+      <div class="row"><button type="button" class="btn small quiet" data-act="go" data-view="edit">Put a save back</button></div></div>`;
+  }
+  async function removeSave(b) {
+    const st = S.state, file = b.dataset.file;
+    if (running() || !st?.selectionId || !file) return;
+    const x = (st.slots || []).find(s => s.file === file) || (st.skipped || []).find(s => s.file === file);
+    if (!x) return;
+    const name = label(x) + (x.subtitle ? ': ' + missionName(x) : '');
+    const msg = [T('Remove this save from what Save Garage sends to your PS5?'), name,
+      T('Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.'),
+      T('At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.')];
+    if (dirtySlots(st).some(s => s.file === file)) msg.push(T('Edits you haven’t saved to this save are lost.'));
+    if (!confirm(msg.join('\n\n'))) return;
+    b.disabled = true;
+    try {
+      const next = await api('/api/remove-save', {file, selectionId: st.selectionId});
+      delete S.drafts[file];
+      S.mainKey = '';
+      onState(next);
+      toast('Removed. It won’t be sent to your PS5.', 'ok');
+    } catch (e) {
+      b.disabled = false;
+      problemNear(b, {code: e.code || 'internal', detail: e.detail || ''});
+    }
+  }
+  async function putBackSave(b) {
+    const st = S.state, file = b.dataset.file;
+    if (running() || !st?.selectionId || !file) return;
+    b.disabled = true;
+    try {
+      const next = await api('/api/put-back-save', {file, selectionId: st.selectionId});
+      S.mainKey = '';
+      onState(next);
+      toast('Put back. It goes to your PS5 with the other saves.', 'ok');
+    } catch (e) {
+      b.disabled = false;
+      problemNear(b, {code: e.code || 'internal', detail: e.detail || ''});
+    }
+  }
+
   function viewEdit() {
     const st = S.state;
     const s = slotOf(S.slot);
@@ -4325,6 +4396,7 @@
         <div class="sh-meta">${slotTag(s)}${slotIdTag(s)}${saved(s.savedAt, newest)}${s.modified && !st.localEdit ? '<span class="m">Edited</span>' : ''}</div>
         ${pendingDec(s) ? `<h1 id="save-h">${esc(label(s))}</h1>` : `<h1 id="save-h" data-no-i18n>${esc(missionName(s))}</h1>`}
         ${noteBlock(s, 'head')}
+        ${home ? removeSaveBtn(s, st) : ''}
         ${home ? saveInfo(s) : ''}
         ${home ? `${st.user?.name ? `<p>PS5 account: <strong>${esc(st.user.name)}</strong></p>` : ''}
         ${st.titleCopy?.several ? `<p>Game copy: <strong>${gtaCopy(st.titleCopy.title, st.titleCopy.region)}</strong></p>` : ''}
@@ -4339,19 +4411,19 @@
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
           <span class="k">${slotTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
-    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}
+    if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}${home ? removedList(st) : ''}
       ${returnFile ? returnPanel(s) : ''}
       <section id="panel" class="dec-panel" aria-live="polite">${decPanel(s)}</section>`;
     // in a section the slim bar names the save (its h1), and the other saves wait one click away under Change save
     return `
-      ${home ? head + stepGuide('edit') + autoNote + (multi ? row : '') : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
+      ${home ? head + stepGuide('edit') + autoNote + (multi ? row : '') + removedList(st) : sectionNav(sel) + (multi ? `<details class="other-save change-save" data-keep="changeSave" ${S.keep.changeSave ? 'open' : ''}><summary>${ic('chevron-down')}Change save</summary>${row}</details>` : '')}
       ${st.reuseSummary?.localGroup ? `<div class="callout info reused">Save Garage used an earlier download again instead of copying the saves from the PS5.${st.reuseSummary.sourceDate ? ` Download date: ${when(st.reuseSummary.sourceDate)}` : ''}</div>` : ''}
       ${snapshotNote(st)}
       ${st.localEdit ? '' : `${WDC_HOST}
       ${returnFile ? returnPanel(s) : ''}
       ${s.recovered && !returnFile ? `<div class="callout info recovered">This save holds your file from this computer now, and it goes to the PS5 with the rest of this download. It keeps its own mission title on the PS5.</div>${S.journeyFrom && st.recoveredSlot === s.file ? `<div class="plat-journey">${journey('send', S.journeyFrom, true)}</div>` : ''}` : ''}`}
       ${(st.skipped || []).length ? `<div class="callout skipped"><div>Save Garage couldn’t read these saves, so they can’t be edited this time. They stay on the PS5 as they are, and you can edit the other saves as usual. Downloading again later may help.<ul class="skipped-list">${st.skipped.map(x => `
-        <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${SKIP_NOTE[x.why] ? ` <span class="note">${SKIP_NOTE[x.why]}</span>` : ''}</li>`).join('')}</ul></div></div>` : ''}
+        <li><span>${label(x)}</span>: <span data-no-i18n>${esc(skippedName(x))}</span>${saved(x.savedAt)}${SKIP_NOTE[x.why] ? ` <span class="note">${SKIP_NOTE[x.why]}</span>` : ''}${canRemoveSave(x, st) ? ` <button type="button" class="btn small quiet" data-act="remove-save" data-file="${esc(x.file)}" ${running() ? 'disabled' : ''}>${ic('trash')}Remove this save</button>` : ''}</li>`).join('')}</ul></div></div>` : ''}
       ${home ? taskHub(s) : ''}
       ${home && st.localEdit ? `<div class="edit-local">${xboxUI() ? window.SGXboxFlow.localPanel() : localPanel(s)}</div>` : ''}
       <section ${home ? 'id="panel" aria-labelledby="glance-h"' : `role="tabpanel" id="panel" aria-labelledby="tab-${sel}"`}>${home ? `<h2 class="h3 glance-h" id="glance-h">At a glance</h2>` : ''}${panel(s)}</section>
@@ -26604,7 +26676,7 @@
       + (ch.length > 60 ? `<li><span>${esc(missionName(x))}: and ${nf.format(ch.length - 60)} more changes</span><span></span></li>` : '') ||
       `<li><span>${esc(missionName(x))}</span><span>edited</span></li>`; }).join('')}</ul></div>` : '';
     const all = sortedSlots(st), newest = newestOf(all);
-    const total = Math.max(st.fileCount || 0, all.length);
+    const total = Math.max((st.fileCount || 0) - (st.removedSaves || []).length, all.length);   // 1.60.1: less what isn't sent
     const allList = all.length ? `<div class="panel"><h2 class="h3">All ${total} saves are sent back</h2>
       <p class="detail">Everything the PS5 had for ${esc(st.user?.name || 'this account')} in GTA VI goes back, not only the save you edited. Edited saves carry your changes. The others are sent exactly as downloaded.</p>
       <details class="other-save" data-keep="sendList" ${S.keep.sendList ? 'open' : ''}><summary>${ic('chevron-down')}Show the saves</summary>
@@ -26645,6 +26717,7 @@
         ${uploading ? '' : ipv6PathCard(st)}
         ${uploading || NO_FILES.includes(job.hint) ? '' : sendMusts(total)}
         ${uploading ? '' : sendSlots(st, edited)}
+        ${uploading ? '' : removedSend(st)}
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
         ${uploading && job.stage !== 'key_gate' && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true) : ''}
@@ -29125,6 +29198,8 @@
     if (a === 'enc-export') { encExport(); return; }                    // the edited save encrypted again for the PS5
     if (a === 'saved-edit') { openLocalSave('/api/local-reopen', {id: b.dataset.id}); return; }
     if (a === 'local-delete') { deleteLocalItem(b); return; }
+    if (a === 'remove-save') { removeSave(b); return; }                 // 1.60.1: out of the send-back (removedSaves)
+    if (a === 'put-back-save') { putBackSave(b); return; }
     if (a === 'choose-backup') {                 // a download, or a copy recovered into one
       if (running()) return;
       pickSay(null);

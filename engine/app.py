@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, quote, unquote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import money, garlic, garlicstats, savedit, updater, slotreuse, savetimes, gtatitles, drafts, slotnotes
+import removedsaves
 import poolrouting
 import winpath
 import saveline
@@ -965,7 +966,7 @@ SRV = {'s': None}
 
 STATE = {'console': None, 'paired': False, 'pairingStatus': 'unpaired', 'session': None, 'user': None, 'entryId': None, 'title': None, 'fileCount': 0,
          'slots': [], 'skipped': [], 'users': [], 'readyToUpload': False, 'network': None, 'reuseSummary': None,
-         'platform': None, 'encrypted': None, 'titleCopy': None}
+         'platform': None, 'encrypted': None, 'titleCopy': None, 'removedSaves': []}
 JOB = {'id': 0, 'kind': None, 'status': 'idle', 'stage': None, 'needPower': False, 'progress': None, 'error': None, 'hint': None, 'accounts': None,
        'wait': None, 'log': [], 'backup': [], 'crypto': {}}
 CHOICE = {'event': threading.Event(), 'owner': None, 'title': None}   # the PS5 account and GTA VI copy picked on the download page
@@ -3205,7 +3206,7 @@ def _select_console(c):
     with LOCK:
         STATE['console'] = {'host': c['host'], 'name': c['name'], 'hostId': c['hostId'], 'firmware': c['firmware']}
         STATE.update(session=None, slots=[], skipped=[], users=[], readyToUpload=False, user=None, entryId=None, reuseSummary=None,
-                     titleCopy=None)
+                     titleCopy=None, removedSaves=[])
         remember_console(STATE['console'])
         refresh_paired()
         try:
@@ -4877,11 +4878,13 @@ def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_sour
     waiting = len(slots) - len(ready)
     if waiting:
         log('%d of %d saves decrypted; the others are decrypted when you open them' % (len(ready), len(slots)))
+    slots, skipped, removed = split_removed(sess, slots, skipped)
     with LOCK:
         STATE['reuseSummary'] = {'decrypted': reused, 'total': len(slots) + len(skipped),
                                  'sourceDate': reuse_source, 'localGroup': bool(local_group)}
         STATE.update(selectionId=secrets.token_hex(12), session=str(sess), user={'id': owner, 'name': uname}, entryId=entry_id, title=title, slots=slots, skipped=skipped,
-                     users=ps5_users(lib), readyToUpload=False, fileCount=len(imgs), titleCopy=title_copy(lib, title))
+                     users=ps5_users(lib), readyToUpload=bool(removed), fileCount=len(imgs), titleCopy=title_copy(lib, title),
+                     removedSaves=removed)
     remember_recovery(None)
     stage('ready')
     nxt = prefetch_choice(slots)
@@ -5263,6 +5266,114 @@ def job_retry_decrypt():
     _decrypt_download(sess, lib, p['entryId'], p['owner'], p['userName'], p['title'], imgs)
 
 
+# ---------------- a save taken out of the send-back (1.60.1, engine/removedsaves.py) ----------------
+# Discord #support (flexstore., macOS, 12-13 Dec 2026): one save of seven crashed the game after a car edit, and every
+# send-back, and every older download opened again, carried it back to the PS5. The PS5 takes a send-back only once its
+# GTA VI save is deleted, so it then holds exactly the saves sent: a save left out here is gone from the PS5 after the
+# send. Nothing of the download is changed (removedsaves.py says why); state.removedSaves lists what is out.
+def split_removed(sess, slots, skipped):
+    """(slots, skipped, removed) for a download being opened: the saves the player took out of its send-back
+    (removedsaves.records) moved out of slots and skipped into removed, [{'file', 'removedAt', 'slot' or 'skip': the
+    entry it came from}]. A record whose save isn't in the download is left alone."""
+    recs = {r['file']: r for r in removedsaves.records(sess)}
+    if not recs:
+        return slots, skipped, []
+    removed = []
+    for kind, rows in (('slot', slots), ('skip', skipped)):
+        for x in rows:
+            if x.get('file') in recs:
+                removed.append({'file': x['file'], 'removedAt': recs[x['file']].get('removedAt'), kind: x})
+    out = {r['file'] for r in removed}
+    removed.sort(key=lambda r: r['file'])
+    return [x for x in slots if x.get('file') not in out], [x for x in skipped if x.get('file') not in out], removed
+
+
+def removed_public(removed):
+    """state.removedSaves for the page: [{'file', 'inner', 'subtitle', 'savedAt', 'removedAt', 'skipped'}]."""
+    out = []
+    for r in removed or []:
+        x = r.get('slot') or r.get('skip') or {}
+        out.append({'file': r['file'], 'inner': x.get('inner') or inner_name(r['file']), 'subtitle': x.get('subtitle') or '',
+                    'savedAt': x.get('savedAt'), 'removedAt': r.get('removedAt'), 'skipped': 'skip' in r})
+    return out
+
+
+def _removal_open(selection_id):
+    """The open download, for a removal or a put back: refused while a job runs, for a file opened on its own (no
+    download), and for a page that shows something else (selection_changed). Call with LOCK held."""
+    if JOB['status'] == 'running':
+        raise Fail('busy')
+    if not STATE.get('session') or STATE.get('localEdit') or not STATE.get('user'):
+        raise Fail('no_session')
+    if selection_id != STATE.get('selectionId'):
+        raise Fail('selection_changed')
+    return Path(STATE['session'])
+
+
+def remove_save(name, selection_id):
+    """Take the manual save name out of the open download's send-back (POST /api/remove-save). Refused: the Autosave
+    (remove_autosave), the last story save (remove_last_save), a name that isn't a save of the download (bad_slot)."""
+    with LOCK:
+        sess = _removal_open(selection_id)
+        story = [x['file'] for x in STATE['slots']] + [x['file'] for x in STATE.get('skipped') or []]
+        entry = any_slot(name) if isinstance(name, str) else None
+        kind = 'slot' if entry else 'skip'
+        entry = entry or next((x for x in STATE.get('skipped') or [] if x.get('file') == name), None)
+        try:
+            rec = removedsaves.remove(sess, name, story if entry else [],
+                                      {'inner': (entry or {}).get('inner'), 'title': (entry or {}).get('subtitle'),
+                                       'savedAt': (entry or {}).get('savedAt')})
+        except removedsaves.Refused as e:
+            raise Fail(e.code, e.detail)
+        if kind == 'slot':
+            STATE['slots'] = [x for x in STATE['slots'] if x is not entry]
+            if entry.get('decrypt'):            # a decrypt of it ends unseen now: it comes back waiting to be decrypted
+                entry = dict(waiting_slot(name), savedAt=entry.get('savedAt'))
+        else:
+            STATE['skipped'] = [x for x in STATE['skipped'] if x is not entry]
+        STATE['removedSaves'] = sorted((STATE.get('removedSaves') or []) + [{'file': name, 'removedAt': rec['removedAt'],
+                                                                              kind: entry}], key=lambda r: r['file'])
+        STATE['readyToUpload'] = True           # the send-back now differs from what the PS5 has
+        CACHE.clear()
+    log('%s taken out of the send-back of this download (kept on this computer; Put it back undoes it).' % name)
+
+
+def put_back_save(name, selection_id):
+    """Put a save taken out of the open download's send-back back in (POST /api/put-back-save)."""
+    with LOCK:
+        sess = _removal_open(selection_id)
+        r = next((x for x in STATE.get('removedSaves') or [] if x['file'] == name), None) if isinstance(name, str) else None
+        if r is None:
+            raise Fail('bad_slot')
+        try:
+            removedsaves.put_back(sess, name)
+        except removedsaves.Refused as e:
+            raise Fail(e.code, e.detail)
+        STATE['removedSaves'] = [x for x in STATE['removedSaves'] if x is not r]
+        if r.get('slot'):
+            STATE['slots'] = sorted(STATE['slots'] + [r['slot']], key=lambda x: x['file'])
+        elif r.get('skip'):
+            STATE['skipped'] = sorted((STATE.get('skipped') or []) + [r['skip']], key=lambda x: x['file'])
+        CACHE.clear()
+    log('%s put back in the send-back of this download.' % name)
+
+
+def send_assets(sess, lib, entry_id, up):
+    """The transfer library job_upload sends from: lib, or without the saves taken out of the send-back
+    (removedsaves.send_library, a copy at upload/send-lib)."""
+    out = removedsaves.names(sess)
+    if not out:
+        return lib
+    try:
+        assets, left = removedsaves.send_library(lib, entry_id, out, Path(up) / 'send-lib')
+    except removedsaves.Refused as e:
+        raise Fail(e.code, e.detail)
+    if left:
+        log('Left out of this send-back, as you chose: %s. The PS5 gets the other saves; delete the GTA VI save on the '
+            'PS5 first, as always, so the save left out isn\'t kept there.' % ', '.join(left))
+    return assets
+
+
 def restore_session(selected_session=None):
     """After a restart, pick up the latest download so the power button doesn't have to be pressed again, or the recovery
     made from one that was in use (active-recovery.txt). Reads local files only. That automatic restore skips what
@@ -5363,11 +5474,13 @@ def restore_session(selected_session=None):
         savetimes.fill_from_headers(slots + skipped, lib, entry_id)
     except Exception as exc:
         log('Could not read when the saves were written: %r' % exc)
+    slots, skipped, removed = split_removed(sess, slots, skipped)     # 1.60.1: the saves the player took out of the send
     with LOCK:
         STATE.update(selectionId=secrets.token_hex(12), session=str(sess), user={'id': owner, 'name': names.get(owner.lower(), 'user')}, entryId=entry_id, title=title,
-                     slots=slots, skipped=skipped, users=ps5_users(lib), readyToUpload=any(s['modified'] for s in slots),
+                     slots=slots, skipped=skipped, users=ps5_users(lib),
+                     readyToUpload=any(s['modified'] for s in slots) or bool(removed),
                      fileCount=len(list((lib / 'Saves' / owner / title).glob('sdimg_*'))), reuseSummary=None,
-                     titleCopy=title_copy(lib, title))
+                     titleCopy=title_copy(lib, title), removedSaves=removed)
     if selected_session:
         remember_recovery(recovery)
     log('restored session ' + sess.name)
@@ -6049,7 +6162,7 @@ def patch_finish(ready):
 LOCAL_PREVIOUS = {}
 SAVED_AT = 'saved-at.txt'                       # in a decrypted-edits folder: when the PS5 wrote the save (open_decrypted)
 SESSION_FIELDS = ('session', 'slots', 'user', 'users', 'title', 'fileCount', 'selectionId',
-                  'entryId', 'readyToUpload', 'skipped', 'reuseSummary', 'platform', 'encrypted', 'titleCopy')
+                  'entryId', 'readyToUpload', 'skipped', 'reuseSummary', 'platform', 'encrypted', 'titleCopy', 'removedSaves')
 
 
 def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, encrypted=None, in_job=False, note_key=None):
@@ -6097,7 +6210,7 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         LOCAL_PREVIOUS.update({key: STATE.get(key) for key in SESSION_FIELDS})
         STATE.update(localEdit=True, session=str(dest), slots=[slot], user=None, users=[], title=None, fileCount=1,
                      selectionId=secrets.token_hex(12), entryId=None, readyToUpload=False, skipped=[], reuseSummary=None,
-                     platform=public, encrypted=enc, titleCopy=None)
+                     platform=public, encrypted=enc, titleCopy=None, removedSaves=[])
         CACHE.clear()
 
 
@@ -6325,7 +6438,8 @@ def close_decrypted(selection):
 
 def _clear_session_fields(target):
     target.update(session=None, slots=[], skipped=[], readyToUpload=False, user=None, entryId=None,
-                  title=None, fileCount=0, reuseSummary=None, selectionId=secrets.token_hex(12), titleCopy=None)
+                  title=None, fileCount=0, reuseSummary=None, selectionId=secrets.token_hex(12), titleCopy=None,
+                  removedSaves=[])
 
 
 def _inside(target, root):
@@ -7096,7 +7210,7 @@ def job_recover(name, selection_id, data):
     with tempfile.TemporaryDirectory(prefix='.recovery-', dir=source_snapshot(sess).parent) as scratch:
         dest = Path(scratch) / 'session'
         dest.mkdir()
-        for folder in ('lib', 'orig', 'before-recovery'):
+        for folder in ('lib', 'orig', 'before-recovery', removedsaves.FOLDER):   # removed/: the saves left out (1.60.1)
             if (sess / folder).exists():
                 shutil.copytree(sess / folder, dest / folder)
         if (sess / 'dec').exists():
@@ -7155,6 +7269,10 @@ def job_recover(name, selection_id, data):
             for s in slots:
                 if not s.get('decrypt'):        # a save not decrypted yet has no folder (1.56.0)
                     s['dir'] = str(final / 'dec' / s['file'])
+            for r in STATE.get('removedSaves') or []:   # 1.60.1: a save taken out of the send, its folder in the copy
+                s = r.get('slot')
+                if s and not s.get('decrypt') and (dest / 'dec' / s['file']).is_dir():
+                    s['dir'] = str(final / 'dec' / s['file'])
             (dest / 'recovery-source.json').write_text(json.dumps({     # created: when, for the restore window and the order
                 'from': hashlib.sha256(str(sess).encode()).hexdigest()[:24], 'slot': name, 'created': round(time.time(), 3)}),
                 encoding='utf-8')
@@ -7182,6 +7300,8 @@ def job_restore(slot_file=None):
     targets = [s for s in STATE['slots'] if slot_file is None or s['file'] == slot_file]
     if not targets:
         raise Fail('bad_slot')
+    if slot_file is None:                       # 1.60.1: a save taken out of the send forgets its edits too, as it comes back
+        targets += [r['slot'] for r in STATE.get('removedSaves') or [] if r.get('slot') and not r['slot'].get('decrypt')]
     for s in targets:
         if s['modified']:
             run_tool(['poc.dt_local_saves', 'import', str(sess / 'lib'), str(STATE['entryId']), s['file'], str(sess / 'orig' / s['file'])])
@@ -7786,7 +7906,11 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     user, entry_id = STATE['user'], STATE['entryId']
     if target and target.lower() != str(user['id']).lower():
         entry_id, user = copy_to_user(sess, lib, entry_id, target.lower())
-    run_tool(['poc.dt_metadata', '--output', str(up / 'generated-metadata.db'), '--user-id', user['id'], '--assets', str(lib),
+    assets = send_assets(sess, lib, entry_id, up)   # 1.60.1: without the saves the player took out
+    if overwrite and assets != lib:
+        log('Try replacing without deleting is on: a save taken out of this send may stay on the PS5. Delete the GTA VI save on '
+            'the PS5 first to be sure it goes.')
+    run_tool(['poc.dt_metadata', '--output', str(up / 'generated-metadata.db'), '--user-id', user['id'], '--assets', str(assets),
               '--user-name', user['name'], '--manifest-output', str(up / 'generated-upload-manifest.json'),
               '--source', str(lib / 'Transfer-Metadata' / 'metadata.db'), '--entry-id', str(entry_id)])
     if overwrite:
@@ -7801,7 +7925,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     completed = set()
     if not total:
         raise Fail('upload_incomplete', 'empty manifest')
-    env = {'DT_METADATA': str(up / 'generated-metadata.db'), 'DT_ASSETS': str(lib), 'DT_MANIFEST': str(up / 'generated-upload-manifest.json'),
+    env = {'DT_METADATA': str(up / 'generated-metadata.db'), 'DT_ASSETS': str(assets), 'DT_MANIFEST': str(up / 'generated-upload-manifest.json'),
            'DT_UPLOAD_KIND': 'save', 'DT_LOG': str(up / 'dt-source.log'), 'DT_PAIRING_PREFIX': str(prefix_path()), 'DT_EXPECTED_HOST_ID': c['hostId'],
            'DT_AUTO_POWER': '1', 'DT_PORT': str(DT_PORTS['command']), 'DT_DATA_PORT': str(DT_PORTS['data']),
            'DT_DISCOVERY_PORT': str(DT_PORTS['discovery']), "DT_HOST_NAME": "Save Garage",
@@ -8354,6 +8478,7 @@ def public_state(polling=False):
                 if active.parent.name == 'recoveries':
                     s['snapshot']['recovery'] = recovery_key(active)
         s.pop('session', None)
+        s['removedSaves'] = removed_public(STATE.get('removedSaves'))     # 1.60.1: taken out of the send-back
         s['hasSession'] = bool(STATE['session'])
         # 1.60.0 (nostory-160): nothing to send open (no download, or one without edits saved): the download to send
         # instead, for a player who already deleted the PS5's save
@@ -10053,6 +10178,10 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {'ok': True})
             if path == '/api/slot-note':              # 1.58.0 (#306): {key, name, note}, a save's own name and note (slotnotes.py)
                 return self._send(200, set_slot_note(body))
+            if path in ('/api/remove-save', '/api/put-back-save'):     # 1.60.1: {file, selectionId} (removedsaves.py)
+                body = body if isinstance(body, dict) else {}
+                (remove_save if path == '/api/remove-save' else put_back_save)(body.get('file'), body.get('selectionId'))
+                return self._send(200, public_state())
             if path == '/api/outfit-art/remove':
                 if not isinstance(body, dict):
                     raise Fail('bad_request')

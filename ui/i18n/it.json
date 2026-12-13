@@ -9977,5 +9977,22 @@
 "Give your user read and write access to Save Garage’s data folder and everything in it.": "Dai al tuo utente l’accesso in lettura e scrittura alla cartella dei dati di Save Garage e a tutto quello che contiene.",
 "In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "Nel tuo gestore di file apri le Proprietà della cartella, poi Permessi. Se la cartella appartiene a un altro utente, deve cambiarlo un amministratore.",
 "Make the drive that holds Save Garage’s data folder writable.": "Rendi di nuovo scrivibile l’unità che contiene la cartella dei dati di Save Garage.",
-"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Se è un’unità USB o una scheda di memoria, togli la protezione da scrittura. Se il computer ha trovato errori sull’unità, riavvialo."
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Se è un’unità USB o una scheda di memoria, togli la protezione da scrittura. Se il computer ha trovato errori sull’unità, riavvialo.",
+"Remove this save": "Rimuovi questo salvataggio",
+"Removed from the send-back": "Rimossi dal reinvio",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "Questi salvataggi restano su questo computer ma non vengono inviati alla tua PS5. Rimettine uno per inviarlo di nuovo.",
+"Put it back": "Rimettilo",
+"Not sent, as you chose:": "Non inviati, come hai scelto:",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "Hai attivato «Prova a sostituire senza eliminare il salvataggio sulla PS5», quindi questi salvataggi potrebbero restare sulla PS5. Disattivalo ed elimina il salvataggio di GTA VI sulla PS5 per essere sicuro che spariscano.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "Elimini il salvataggio di GTA VI sulla PS5 prima di inviare, quindi dopo questi salvataggi non sono più sulla PS5. Restano su questo computer.",
+"Put a save back": "Rimetti un salvataggio",
+"Remove this save from what Save Garage sends to your PS5?": "Rimuovere questo salvataggio da ciò che Save Garage invia alla tua PS5?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage lo tiene su questo computer, in questo download, e puoi rimetterlo in qualsiasi momento. Le tue copie originali restano come sono.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "Al passaggio Reinvia elimini il salvataggio di GTA VI sulla tua PS5, poi invii. La PS5 avrà allora solo i salvataggi ancora elencati qui, quindi questo salvataggio non sarà più sulla PS5. Se attivi «Prova a sostituire senza eliminare il salvataggio sulla PS5», potrebbe restare lì.",
+"Edits you haven’t saved to this save are lost.": "Le modifiche non salvate di questo salvataggio vanno perse.",
+"Removed. It won’t be sent to your PS5.": "Rimosso. Non verrà inviato alla tua PS5.",
+"Put back. It goes to your PS5 with the other saves.": "Rimesso. Va alla tua PS5 con gli altri salvataggi.",
+"The Autosave can’t be removed: Continue in the game loads it.": "Il salvataggio automatico non si può rimuovere: l’opzione Continua del gioco lo carica.",
+"This is the last save left to send, so it can’t be removed.": "È l’ultimo salvataggio rimasto da inviare, quindi non si può rimuovere.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage non è riuscito a tenere l’elenco dei salvataggi rimossi nella cartella di questo download. Non è cambiato nulla."
 }

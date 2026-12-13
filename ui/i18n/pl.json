@@ -9977,5 +9977,22 @@
 "Give your user read and write access to Save Garage’s data folder and everything in it.": "Daj swojemu użytkownikowi prawo odczytu i zapisu do folderu danych Save Garage i wszystkiego w nim.",
 "In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "W menedżerze plików otwórz Właściwości folderu, a potem Uprawnienia. Jeśli folder należy do innego użytkownika, zmienić to musi administrator.",
 "Make the drive that holds Save Garage’s data folder writable.": "Spraw, żeby na dysk z folderem danych Save Garage znowu dało się zapisywać.",
-"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Jeśli to pendrive albo karta pamięci, wyłącz ochronę przed zapisem. Jeśli komputer znalazł błędy na dysku, uruchom go ponownie."
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Jeśli to pendrive albo karta pamięci, wyłącz ochronę przed zapisem. Jeśli komputer znalazł błędy na dysku, uruchom go ponownie.",
+"Remove this save": "Usuń ten zapis",
+"Removed from the send-back": "Usunięte z odsyłania",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "Te zapisy zostają na tym komputerze, ale nie są wysyłane na PS5. Przywróć jeden, aby znów go wysłać.",
+"Put it back": "Przywróć go",
+"Not sent, as you chose:": "Nie wysłane, tak jak wybrano:",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "Włączono opcję „Spróbuj zastąpić bez usuwania zapisu z PS5”, więc te zapisy mogą zostać na PS5. Wyłącz ją i usuń zapis GTA VI z PS5, aby mieć pewność, że znikną.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "Przed wysłaniem usuwasz zapis GTA VI z PS5, więc potem tych zapisów nie ma już na PS5. Zostają na tym komputerze.",
+"Put a save back": "Przywróć zapis",
+"Remove this save from what Save Garage sends to your PS5?": "Usunąć ten zapis z tego, co Save Garage wysyła na PS5?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage zachowa go na tym komputerze, w tym pobraniu, i możesz go przywrócić w każdej chwili. Twoje oryginalne kopie zostają bez zmian.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "W kroku Odeślij usuwasz zapis GTA VI z PS5, a potem wysyłasz. PS5 ma wtedy tylko zapisy, które są nadal na tej liście, więc tego zapisu nie będzie już na PS5. Jeśli włączysz opcję „Spróbuj zastąpić bez usuwania zapisu z PS5”, może tam zostać.",
+"Edits you haven’t saved to this save are lost.": "Niezapisane zmiany w tym zapisie zostaną utracone.",
+"Removed. It won’t be sent to your PS5.": "Usunięto. Nie zostanie wysłany na PS5.",
+"Put back. It goes to your PS5 with the other saves.": "Przywrócono. Trafi na PS5 razem z innymi zapisami.",
+"The Autosave can’t be removed: Continue in the game loads it.": "Autozapisu nie można usunąć: wczytuje go opcja Kontynuuj w grze.",
+"This is the last save left to send, so it can’t be removed.": "To ostatni zapis do wysłania, więc nie można go usunąć.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło."
 }

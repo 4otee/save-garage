@@ -9977,5 +9977,22 @@
 "Give your user read and write access to Save Garage’s data folder and everything in it.": "Save Garage 데이터 폴더와 그 안의 모든 항목에 내 사용자의 읽기 및 쓰기 권한을 주세요.",
 "In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "파일 관리자에서 폴더의 속성을 열고 권한을 여세요. 폴더가 다른 사용자 소유라면 관리자가 바꿔야 해요.",
 "Make the drive that holds Save Garage’s data folder writable.": "Save Garage 데이터 폴더가 있는 드라이브에 다시 쓸 수 있게 하세요.",
-"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "USB 드라이브나 메모리 카드라면 쓰기 보호를 끄세요. 컴퓨터가 드라이브에서 오류를 찾았다면 컴퓨터를 다시 시작하세요."
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "USB 드라이브나 메모리 카드라면 쓰기 보호를 끄세요. 컴퓨터가 드라이브에서 오류를 찾았다면 컴퓨터를 다시 시작하세요.",
+"Remove this save": "이 세이브 빼기",
+"Removed from the send-back": "보내기에서 뺀 세이브",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "이 세이브들은 이 컴퓨터에 남지만 PS5로 보내지지 않아요. 다시 보내려면 되돌려 놓으세요.",
+"Put it back": "되돌려 놓기",
+"Not sent, as you chose:": "선택한 대로 보내지 않는 세이브:",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "‘PS5의 세이브를 삭제하지 않고 교체 시도’를 켜 두어서 이 세이브들이 PS5에 남을 수 있어요. 확실히 없애려면 끄고 PS5에서 GTA VI 세이브를 삭제하세요.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "보내기 전에 PS5에서 GTA VI 세이브를 삭제하므로, 보낸 뒤에는 이 세이브들이 PS5에 없어요. 이 컴퓨터에는 남아 있어요.",
+"Put a save back": "세이브 되돌려 놓기",
+"Remove this save from what Save Garage sends to your PS5?": "Save Garage가 PS5로 보내는 것에서 이 세이브를 뺄까요?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage가 이 컴퓨터의 이 다운로드 안에 보관하므로 언제든 되돌려 놓을 수 있어요. 원본 사본은 그대로 남아요.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "보내기 단계에서 PS5의 GTA VI 세이브를 삭제한 다음 보내요. 그러면 PS5에는 여기에 아직 있는 세이브만 남으므로 이 세이브는 PS5에서 없어져요. ‘PS5의 세이브를 삭제하지 않고 교체 시도’를 켜면 PS5에 남을 수 있어요.",
+"Edits you haven’t saved to this save are lost.": "이 세이브에서 저장하지 않은 수정 사항은 사라져요.",
+"Removed. It won’t be sent to your PS5.": "뺐어요. PS5로 보내지지 않아요.",
+"Put back. It goes to your PS5 with the other saves.": "되돌려 놓았어요. 다른 세이브와 함께 PS5로 보내져요.",
+"The Autosave can’t be removed: Continue in the game loads it.": "자동 저장은 뺄 수 없어요: 게임에서 ‘Continue’(이어하기)를 고르면 이 세이브를 불러와요.",
+"This is the last save left to send, so it can’t be removed.": "보낼 세이브가 이것 하나만 남아서 뺄 수 없어요.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요."
 }
