@@ -391,6 +391,7 @@ ARM_SUSPECT = ('xbox_app_missing', 'xbox_helper_failed', 'xbox_gaming_services',
 XBOX_APP_FAMILY = 'Microsoft.GamingApp_8wekyb3d8bbwe'
 ERROR_INSUFFICIENT_BUFFER = 122
 HELPER_TEXT = 200
+HELPER_TEXT_RECORD = 500     # the launcher's own error record: code first, then Windows' message
 
 
 def xbox_app_installed():
@@ -469,8 +470,11 @@ def launcher_said(launched, ready):
     except (OSError, ValueError):
         record = None
     if isinstance(record, dict) and record.get('launcherError'):
-        extra = [str(record[k]) for k in ('errorId', 'hresult') if record.get(k)]
-        return scrub_helper(str(record['launcherError']) + (' (' + ', '.join(extra) + ')' if extra else ''))
+        # 1.61.0 (GitHub #376): the error code and id go first and the message gets more room, so a long Windows
+        # message can't push the code off the end of Show details
+        extra = [str(record[k]) for k in ('hresult', 'errorId') if record.get(k)]
+        return scrub_helper(('[' + ', '.join(extra) + '] ' if extra else '') + str(record['launcherError']),
+                            limit=HELPER_TEXT_RECORD)
     for name in ('stderr', 'stdout'):
         text = scrub_helper(decode_output(getattr(launched, name, None)))
         if text:

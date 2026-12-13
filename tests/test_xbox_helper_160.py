@@ -111,6 +111,14 @@ class Engine(unittest.TestCase):
         self.assertNotIn('something else', e.detail)
         self.assertNotIn('Jane', e.detail)
 
+    def test_a_long_windows_message_keeps_the_error_code(self):
+        # GitHub #376: Show details stopped at "Additional detail: T..." and the HRESULT was cut off the end
+        msg = 'Deployment failed with HRESULT. Additional detail: ' + 'The package could not be registered. ' * 12
+        record = {'launcherError': msg, 'hresult': '0x80073CF6', 'errorId': 'DeploymentError'}
+        e = launch(record=record)[0]
+        self.assertIn('[0x80073CF6, DeploymentError] Deployment failed', e.detail)
+        self.assertIn('Additional detail: The package', e.detail)
+
     def test_windows_refusing_powershell_is_the_helper(self):
         e = launch(plain_error=PermissionError(13, 'Access is denied'))[0]
         self.assertEqual(e.code, 'xbox_helper_failed')                 # never internal, never a PermissionError
