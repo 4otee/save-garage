@@ -13,6 +13,7 @@ import poolrouting
 import winpath
 import saveline
 import winfirewall
+import stdfds
 import sendtool
 import models3d
 import pagecheck
@@ -779,6 +780,10 @@ def write_private(path, text):
     writable by its owner only (mode 600; on Windows the per-user data folder keeps it to the user)."""
     path = Path(path)
     tmp = path.with_name('%s.%s.tmp' % (path.name, secrets.token_hex(4)))
+    # GitHub #374 (macOS 10.12): with stdin, stdout or stderr closed, the file would be opened as descriptor 0, 1 or 2,
+    # and anything printed meanwhile (a child's output, a stack dump) would land in it: a config.json that wasn't JSON.
+    # stdfds.repair (main.py runs it at start) points a closed one at os.devnull first, so the file never gets one.
+    stdfds.repair()
     fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0), 0o600)
     try:
         with os.fdopen(fd, 'wb') as f:
@@ -805,20 +810,99 @@ def write_private(path, text):
             pass
 
 
+# 1.60.1 (GitHub #374, macOS 10.12): a config.json that isn't valid JSON (text written into it by something else, a
+# file cut short) made every save_config refuse, while start-up ignored it, so signing in failed with not_saved for
+# good. Such a file is now moved aside as config.json.broken-<time> (the newest CONFIG_BROKEN_KEEP are kept, for a
+# report) and a new one written from the settings Save Garage still holds (CFG: what it read at start-up and saved
+# since). CONFIG_NOTE: the Show details line that says so, for the Sign in step (state garlic.configNote).
+CONFIG_BROKEN_KEEP = 3
+CONFIG_NOTE = {'line': None}
+
+
+def set_aside_config(path, why):
+    """Move an unreadable config.json aside as config.json.broken-<YYYYmmdd-HHMMSS>, keep the newest CONFIG_BROKEN_KEEP
+    of those, log it (no path, the name only) and return the new name. An OSError is the caller's."""
+    def order(q):                               # (time, n): config.json.broken-<time>[-<n>], oldest first
+        m = re.search(r'\.broken-(\d{8}-\d{6})(?:-(\d+))?$', q.name)
+        return (m.group(1), int(m.group(2) or 1)) if m else ('', 0)
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    had = sorted(path.parent.glob(path.name + '.broken-*'), key=order)
+    n = max([order(q)[1] + 1 for q in had if order(q)[0] == stamp] or [1])
+    dest = path.with_name('%s.broken-%s%s' % (path.name, stamp, '-%d' % n if n > 1 else ''))
+    while os.path.lexists(str(dest)):
+        n += 1
+        dest = path.with_name('%s.broken-%s-%d' % (path.name, stamp, n))
+    os.replace(str(path), str(dest))
+    for old in sorted(path.parent.glob(path.name + '.broken-*'), key=order)[:-CONFIG_BROKEN_KEEP]:
+        try:
+            old.unlink()
+        except OSError:
+            pass
+    line = ('Settings: the old settings file (config.json in the Save Garage data folder) was unreadable (%s), so it '
+            'was set aside as %s and a new one was written with the %d settings Save Garage still had.'
+            % (why, dest.name, len(CFG)))
+    CONFIG_NOTE['line'] = line
+    log(line)
+    print(line, file=sys.stderr, flush=True)
+    return dest.name
+
+
+def config_write_cause(e, path=None):
+    """Why config.json couldn't be read or written (an OSError), for the sign-in card and Show details: {'cause':
+    'disk_full' | 'read_only' | 'not_owner' | 'folder_not_writable' | 'file_not_writable' | 'denied' | 'other',
+    'line': the Show details line}. Names the errno, never a path (the user name is in it): "the Save Garage data
+    folder". not_owner: the folder or the file belongs to another user (POSIX st_uid, made with sudo)."""
+    path = Path(path or DATA / 'config.json')
+    folder = path.parent
+    name = errno.errorcode.get(e.errno, 'errno %s' % e.errno) if isinstance(e.errno, int) else type(e).__name__
+    cause, why = 'other', 'an error the system gave'
+    uid = os.getuid() if hasattr(os, 'getuid') else None
+    if e.errno in DISK_FULL_ERRNO or getattr(e, 'winerror', None) in DISK_FULL_WINERROR:
+        cause, why = 'disk_full', 'the drive that holds the Save Garage data folder is full'
+    elif e.errno == errno.EROFS:
+        cause, why = 'read_only', 'the drive that holds the Save Garage data folder is read-only'
+    elif e.errno in DENIED_ERRNO or isinstance(e, PermissionError):
+        cause, why = 'denied', 'the system refused it (an antivirus or a privacy setting can do that)'
+        for p, what in ((folder, 'the Save Garage data folder'), (path, 'its settings file (config.json)')):
+            try:
+                st = p.stat()
+            except OSError:
+                continue
+            if uid is not None and st.st_uid != uid:
+                cause = 'not_owner'
+                why = ('%s belongs to another user (uid %d, Save Garage runs as uid %d), as when Save Garage was '
+                       'started once with sudo or as an administrator' % (what, st.st_uid, uid))
+                break
+        else:
+            if folder.exists() and not os.access(str(folder), os.W_OK):
+                cause, why = 'folder_not_writable', 'the Save Garage data folder isn\'t writable'
+            elif path.exists() and not os.access(str(path), os.R_OK | os.W_OK):
+                cause, why = 'file_not_writable', 'its settings file (config.json) isn\'t readable and writable'
+    return {'cause': cause, 'line': 'Settings: config.json in the Save Garage data folder couldn\'t be saved (%s): %s.'
+            % (name, why)}
+
+
 def save_config(remove=(), **changes):
     """Save settings to config.json in the data folder (written by write_private, mode 600: it can hold the sign-in),
-    keeping what else it holds (serverUrl, proxy, autoUpdate, garlicSaves, ...). remove: entries to take out."""
+    keeping what else it holds (serverUrl, proxy, autoUpdate, garlicSaves, ...). remove: entries to take out. A file
+    that isn't valid JSON (or not an object) is set aside (set_aside_config) and replaced by the settings in CFG; one
+    that can't be read or written raises its OSError (config_write_cause says why)."""
     path = DATA / 'config.json'
     with LOCK:
+        bad = None
         try:
             cur = json.loads(path.read_text('utf-8'))
         except FileNotFoundError:
             cur = {}
         except ValueError:
-            raise Fail('internal', 'data/config.json is not valid JSON, so it was left as it is')
-        if not isinstance(cur, dict):
-            raise Fail('internal', 'data/config.json is not a JSON object, so it was left as it is')
-        if not changes and not any(k in cur for k in remove):
+            bad = 'not valid JSON'
+        else:
+            if not isinstance(cur, dict):
+                bad = 'not a JSON object'
+        if bad:
+            set_aside_config(path, bad)
+            cur = dict(CFG)                     # what Save Garage read at start-up and saved since
+        elif not changes and not any(k in cur for k in remove):
             return                              # nothing to change: the file is left as it is
         cur.update(changes)
         for k in remove:
@@ -2527,8 +2611,9 @@ def run_tool(args, timeout=120):
 # most garlic.SIGNIN_RETRY_MAX s), until: then when that wait ends. retryAt: after a sign-in GarlicSaves rate-limited,
 # the time.monotonic() before which Sign in asks GarlicSaves for nothing (its Retry-After, else SIGNIN_RATE_GUARD): a
 # press GarlicSaves turns away counts against this network's allowance, and can keep the limit on.
+# cause: for not_saved, why config.json couldn't be saved (config_write_cause: the card's steps follow it, GitHub #374).
 SIGNIN = {'run': 0, 'status': 'idle', 'code': None, 'link': None, 'until': None, 'error': None, 'http': None, 'detail': None,
-          'stop': None, 'retryAt': None}
+          'stop': None, 'retryAt': None, 'cause': None}
 SIGNIN_RATE_GUARD = 60
 # the jobs that go through GarlicSaves (the key relay, decrypt, encrypt): refused with not_signed_in without a key
 NEEDS_SIGNIN = ('/api/pair', '/api/download', '/api/retry-decrypt', '/api/patch', '/api/patch-many', '/api/upload', '/api/cloud-fix',
@@ -2551,10 +2636,10 @@ def signin_start():
     threading.Thread(target=signin_run, args=(run, stop), daemon=True).start()
 
 
-def signin_end(run, status, error=None, http=None, detail=None, wait=None):
+def signin_end(run, status, error=None, http=None, detail=None, wait=None, cause=None):
     with LOCK:
         if SIGNIN['run'] == run:
-            SIGNIN.update(status=status, code=None, link=None, until=None, error=error, http=http,
+            SIGNIN.update(status=status, code=None, link=None, until=None, error=error, http=http, cause=cause,
                           detail=scrub(detail)[:1200] if detail else None,
                           retryAt=time.monotonic() + (SIGNIN_RATE_GUARD if wait is None else wait) if error == 'rate_limited' else None)
 
@@ -2590,8 +2675,12 @@ def signin_run(run, stop):
             return                              # cancelled while the last answer came: its key isn't kept
         try:
             keep_signin(got)
-        except (Fail, OSError):                 # config.json couldn't be written: nothing is kept
-            signin_end(run, 'error', 'not_saved')
+        except (Fail, OSError) as e:            # config.json couldn't be written: nothing is kept
+            why = config_write_cause(e) if isinstance(e, OSError) else {'cause': 'other', 'line': None}
+            if why['line']:                     # GitHub #374: why, for Show details and the card's steps
+                log(why['line'])
+                print(why['line'], file=sys.stderr, flush=True)
+            signin_end(run, 'error', 'not_saved', detail=why['line'], cause=why['cause'])
             return
         SIGNIN.update(status='done', code=None, link=None, until=None, error=None, http=None, detail=None)
     account_check()                             # the account's name and Priority, for the Sign in step
@@ -2809,7 +2898,10 @@ def garlic_state():
                        'waitLeft': max(0, math.ceil(s['until'] - now)) if cooling and s['until'] else None,
                        'retryIn': max(0, math.ceil(s['retryAt'] - now)) or None
                        if s['status'] == 'error' and s['error'] == 'rate_limited' and s['retryAt'] else None,
-                       'error': s['error'], 'http': s['http'], 'detail': s['detail'] if s['status'] == 'error' else None}}
+                       'error': s['error'], 'http': s['http'], 'detail': s['detail'] if s['status'] == 'error' else None,
+                       'cause': s.get('cause') if s['status'] == 'error' else None},
+            # 1.60.1 (GitHub #374): an unreadable config.json was set aside (set_aside_config), for Show details
+            'configNote': CONFIG_NOTE['line']}
 
 
 def garlic_health():
@@ -7348,8 +7440,8 @@ def remember_ipv4(c, worked=False):
         cur[host] = {'at': old.get('at') or int(time.time()), 'worked': bool(worked or old.get('worked'))}
     try:
         save_config(sendIpv4=cur)
-    except Fail:
-        CFG['sendIpv4'] = cur                  # an unreadable config.json: remembered until Save Garage closes
+    except (Fail, OSError):
+        CFG['sendIpv4'] = cur                  # a config.json that can't be written: remembered until Save Garage closes
 
 
 def forget_ipv4(c):
@@ -7360,7 +7452,7 @@ def forget_ipv4(c):
         cur = {k: v for k, v in (CFG.get('sendIpv4') or {}).items() if k != host}
     try:
         save_config(sendIpv4=cur) if cur else save_config(remove=('sendIpv4',))
-    except Fail:
+    except (Fail, OSError):
         CFG['sendIpv4'] = cur
     return True
 
@@ -7400,8 +7492,8 @@ def remember_ipv6_answer(c, link_local):
         cur[host] = rec
     try:
         save_config(ipv6Answer=cur)
-    except Fail:
-        CFG['ipv6Answer'] = cur                # an unreadable config.json: remembered until Save Garage closes
+    except (Fail, OSError):
+        CFG['ipv6Answer'] = cur                # a config.json that can't be written: remembered until Save Garage closes
 
 
 GLOBAL_IPV6 = ipaddress.ip_network('2000::/3')   # global unicast; fc00::/7 (fd...) is local-only (#291)
