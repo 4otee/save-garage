@@ -9947,5 +9947,22 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garage’ı desteklemenin bir yoludur: şifre çözmeyi hızlandırmaz ve hiçbir kuyruğu değiştirmez.",
 "Get VIP": "VIP al",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Aşağıdaki VIP al düğmesiyle Save Garage Discord’unda VIP de alabilirsiniz: £15, tek seferlik ödeme. Save Garage’ı desteklemenin bir yoludur: şifre çözmeyi hızlandırmaz ve hiçbir kuyruğu değiştirmez.",
-"Get VIP on the Save Garage Discord": "Save Garage Discord’unda VIP al"
+"Get VIP on the Save Garage Discord": "Save Garage Discord’unda VIP al",
+"Remove this save": "Bu kaydı kaldır",
+"Removed from the send-back": "Geri gönderimden kaldırılanlar",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "Bu kayıtlar bu bilgisayarda kalır ama PS5’inize gönderilmez. Yeniden göndermek için birini geri koyun.",
+"Put it back": "Geri koy",
+"Not sent, as you chose:": "Seçiminiz üzerine gönderilmeyenler:",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "“PS5’teki kaydı silmeden değiştirmeyi dene” seçeneğini açtınız, bu yüzden bu kayıtlar PS5’te kalabilir. Gittiklerinden emin olmak için bunu kapatın ve PS5’teki GTA VI kaydını silin.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "Göndermeden önce PS5’teki GTA VI kaydını silersiniz, bu yüzden bu kayıtlar sonrasında PS5’te olmaz. Bu bilgisayarda kalırlar.",
+"Put a save back": "Bir kaydı geri koy",
+"Remove this save from what Save Garage sends to your PS5?": "Bu kayıt, Save Garage’ın PS5’inize gönderdiklerinden kaldırılsın mı?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage onu bu bilgisayarda, bu indirmenin içinde tutar ve istediğiniz zaman geri koyabilirsiniz. Orijinal kopyalarınız olduğu gibi kalır.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "Geri gönder adımında PS5’inizdeki GTA VI kaydını siler, sonra gönderirsiniz. PS5’te o zaman yalnızca burada hâlâ listelenen kayıtlar olur, yani bu kayıt PS5’ten gider. “PS5’teki kaydı silmeden değiştirmeyi dene” seçeneğini açarsanız orada kalabilir.",
+"Edits you haven’t saved to this save are lost.": "Bu kayıtta kaydetmediğiniz düzenlemeler kaybolur.",
+"Removed. It won’t be sent to your PS5.": "Kaldırıldı. PS5’inize gönderilmeyecek.",
+"Put back. It goes to your PS5 with the other saves.": "Geri kondu. Diğer kayıtlarla birlikte PS5’inize gider.",
+"The Autosave can’t be removed: Continue in the game loads it.": "Otomatik kayıt kaldırılamaz: oyunda Devam et onu yükler.",
+"This is the last save left to send, so it can’t be removed.": "Bu, gönderilecek son kayıt, bu yüzden kaldırılamaz.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi."
 }

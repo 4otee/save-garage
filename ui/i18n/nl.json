@@ -9947,5 +9947,22 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Het is een manier om Save Garage te steunen: het maakt ontsleutelen niet sneller en verandert geen enkele wachtrij.",
 "Get VIP": "VIP worden",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Je kunt ook VIP worden op de Save Garage Discord, £15 één keer betaald, met “VIP worden” hieronder. Het is een manier om Save Garage te steunen: het maakt ontsleutelen niet sneller en verandert geen enkele wachtrij.",
-"Get VIP on the Save Garage Discord": "VIP worden op de Save Garage Discord"
+"Get VIP on the Save Garage Discord": "VIP worden op de Save Garage Discord",
+"Remove this save": "Deze savegame weghalen",
+"Removed from the send-back": "Weggehaald uit het terugsturen",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "Deze savegames blijven op deze computer, maar worden niet naar je PS5 gestuurd. Zet er een terug om hem weer te sturen.",
+"Put it back": "Terugzetten",
+"Not sent, as you chose:": "Niet verstuurd, zoals je koos:",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "Je hebt ‘Vervangen proberen zonder de savegame op de PS5 te verwijderen’ aangezet, dus deze savegames kunnen op de PS5 blijven. Zet het uit en verwijder de savegame van GTA VI op de PS5 om zeker te weten dat ze weg zijn.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "Je verwijdert de savegame van GTA VI op de PS5 voordat je verstuurt, dus daarna staan deze savegames niet meer op de PS5. Ze blijven op deze computer.",
+"Put a save back": "Een savegame terugzetten",
+"Remove this save from what Save Garage sends to your PS5?": "Deze savegame weghalen uit wat Save Garage naar je PS5 stuurt?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage bewaart hem op deze computer, in deze download, en je kunt hem altijd terugzetten. Je originele kopieën blijven zoals ze zijn.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "Bij de stap Terugsturen verwijder je de savegame van GTA VI op je PS5 en verstuur je daarna. De PS5 heeft dan alleen de savegames die hier nog staan, dus deze savegame staat daarna niet meer op de PS5. Als je ‘Vervangen proberen zonder de savegame op de PS5 te verwijderen’ aanzet, kan hij daar blijven.",
+"Edits you haven’t saved to this save are lost.": "Niet-opgeslagen wijzigingen in deze savegame gaan verloren.",
+"Removed. It won’t be sent to your PS5.": "Weggehaald. Hij wordt niet naar je PS5 gestuurd.",
+"Put back. It goes to your PS5 with the other saves.": "Teruggezet. Hij gaat met de andere savegames naar je PS5.",
+"The Autosave can’t be removed: Continue in the game loads it.": "De savegame Automatisch opgeslagen kan niet worden weggehaald: als je in de game verdergaat, wordt die geladen.",
+"This is the last save left to send, so it can’t be removed.": "Dit is de laatste savegame die nog verstuurd wordt, dus hij kan niet worden weggehaald.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd."
 }

@@ -9947,5 +9947,22 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Es una forma de apoyar a Save Garage: no acelera el descifrado ni cambia ninguna cola.",
 "Get VIP": "Conseguir VIP",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "También puedes conseguir VIP en el Discord de Save Garage, £15 en un solo pago, con Conseguir VIP, abajo. Es una forma de apoyar a Save Garage: no acelera el descifrado ni cambia ninguna cola.",
-"Get VIP on the Save Garage Discord": "Conseguir VIP en el Discord de Save Garage"
+"Get VIP on the Save Garage Discord": "Conseguir VIP en el Discord de Save Garage",
+"Remove this save": "Quitar esta partida",
+"Removed from the send-back": "Quitadas del envío de vuelta",
+"These saves stay on this computer but aren’t sent to your PS5. Put one back to send it again.": "Estas partidas se quedan en este ordenador, pero no se envían a tu PS5. Vuelve a poner una para enviarla otra vez.",
+"Put it back": "Volver a ponerla",
+"Not sent, as you chose:": "No se envían, como elegiste:",
+"You turned on Try replacing without deleting the save on the PS5, so these saves may stay on the PS5. Turn it off and delete the GTA VI save on the PS5 to be sure they go.": "Activaste «Intentar reemplazar sin eliminar la partida de la PS5», así que estas partidas pueden quedarse en la PS5. Desactívalo y elimina la partida guardada de GTA VI en la PS5 para asegurarte de que desaparecen.",
+"You delete the GTA VI save on the PS5 before you send, so these saves are gone from the PS5 afterwards. They stay on this computer.": "Eliminas la partida guardada de GTA VI en la PS5 antes de enviar, así que después estas partidas ya no están en la PS5. Se quedan en este ordenador.",
+"Put a save back": "Volver a poner una partida",
+"Remove this save from what Save Garage sends to your PS5?": "¿Quitar esta partida de lo que Save Garage envía a tu PS5?",
+"Save Garage keeps it on this computer, in this download, and you can put it back at any time. Your original copies stay as they are.": "Save Garage la guarda en este ordenador, en esta descarga, y puedes volver a ponerla cuando quieras. Tus copias originales se quedan como están.",
+"At the Send back step you delete the GTA VI save on your PS5, then send. The PS5 then has only the saves still listed here, so this save is gone from the PS5. If you turn on Try replacing without deleting the save on the PS5, it may stay there.": "En el paso Enviar de vuelta eliminas la partida guardada de GTA VI en tu PS5 y luego envías. La PS5 tiene entonces solo las partidas que siguen en esta lista, así que esta partida ya no está en la PS5. Si activas «Intentar reemplazar sin eliminar la partida de la PS5», puede quedarse allí.",
+"Edits you haven’t saved to this save are lost.": "Se pierden los cambios no guardados de esta partida.",
+"Removed. It won’t be sent to your PS5.": "Quitada. No se enviará a tu PS5.",
+"Put back. It goes to your PS5 with the other saves.": "Puesta de nuevo. Va a tu PS5 con las demás partidas.",
+"The Autosave can’t be removed: Continue in the game loads it.": "El guardado automático no se puede quitar: la opción Continuar del juego lo carga.",
+"This is the last save left to send, so it can’t be removed.": "Es la última partida que queda por enviar, así que no se puede quitar.",
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage no pudo guardar la lista de partidas quitadas en la carpeta de esta descarga. No ha cambiado nada."
 }
