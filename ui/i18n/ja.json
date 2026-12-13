@@ -10097,5 +10097,6 @@
 "Hair from another character’s look": "別のキャラクターの外観の髪",
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "このキャラクターはNPCスワップで別のキャラクターの外観になっていて、理髪店ではどの部分が髪なのか判別できないため、髪はそのままになります。",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "この衣装を着ている間、ゲームはフォトスタジオをロックします。使うには衣装を着替えてください。",
-"costume cap": "コスチュームキャップ"
+"costume cap": "コスチュームキャップ",
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "プレイヤーのテストでは、この車のボディアーマーのグレードは弾が貫通しました。「防弾にする」で弾を止めるグレードを付けます。"
 }

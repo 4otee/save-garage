@@ -10097,5 +10097,6 @@
 "Hair from another character’s look": "Волосы из внешности другого персонажа",
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Этот персонаж носит внешность другого персонажа из Замены на NPC, и Барбершоп не может определить, какая её часть является волосами, поэтому волосы остаются как есть.",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Пока надет этот наряд, игра блокирует Photo Studio. Смени наряд, чтобы им пользоваться.",
-"costume cap": "костюмная кепка"
+"costume cap": "костюмная кепка",
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "В тестах игроков пули пробили класс бронирования кузова, который стоит на этой машине. «Сделать пуленепробиваемой» ставит класс, который их останавливает."
 }

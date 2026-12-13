@@ -10097,5 +10097,6 @@
 "Hair from another character’s look": "Włosy z wyglądu innej postaci",
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Ta postać ma wygląd innej postaci z Zamiany na NPC, a Fryzjer nie potrafi rozpoznać, która jego część to włosy, więc włosy zostają bez zmian.",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Gra blokuje Photo Studio, dopóki nosisz ten strój. Zmień strój, aby z niego korzystać.",
-"costume cap": "czapka do kostiumu"
+"costume cap": "czapka do kostiumu",
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "W testach graczy kule przebiły stopień opancerzenia nadwozia, który ma to auto. Zrób kuloodporny zakłada stopień, który je zatrzymuje."
 }

@@ -2670,13 +2670,30 @@ def _swap_changes(st, sw):
 # (run-flats, on the Tsunami Zorrusso, Windsor, Stallion, Beast Chino and '92 Patriot) and _02 701436fd, and
 # cmn_body_armour_statmod_bulletproof_03 f9951ee2 (the body stops bullets) and _04 06f8b9a9 (Beast Chino; a higher
 # strength rating). Tested on an Xbox Series X by players (RH-J3, ViolenTech #385, KillerBoy001); not yet on a PS5 by
-# Save Garage. A grade the car has already is kept.
+# Save Garage. A glass or tyre grade the car has already is kept.
+# BODY ARMOUR GRADES (1.61.x, RH-J3 on PR #395, 13 Dec, Xbox Series X): body armour is one family of grades, _01
+# cdfb47ab (the factory armour of the Windsor Drop and Landstalker), _02 db37e224 (a Stallion and a Futo look), _03 and
+# _04. Bullets went through an untouched Windsor Drop's _01 body, and _04 alone did not stop them either: only _03 did
+# (with glass _01 and tyres _01, after dying, recalling and loading the autosave). So "body" counts only with _03 in
+# the record. Make Bulletproof puts _03 in place of a car's _01 or _02 (the word swapped where it stands, as a part
+# swap does) and adds _03 next to an _04 (the two body grades, as stacking fits them). Turn off takes the parts out
+# and, where _03 took the place of the model's factory _01 or _02 (its stock build, _factory_body), puts that back.
 PROTECTION = {'glass': (0xb8f23806,), 'tyres': (0x814a5969, 0x701436fd), 'body': (0xf9951ee2, 0x06f8b9a9)}
 PROTECTION_WORDS = frozenset(w for group in PROTECTION.values() for w in group)
+BODY_LOW = (0xcdfb47ab, 0xdb37e224)     # cmn_body_armour_statmod_bulletproof_01, _02: bullets go through
+ARMOUR_WORDS = PROTECTION_WORDS | frozenset(BODY_LOW)
+_FACTORY_BODY = {}
 
 
 def _protection(words):
-    return [name for name, group in PROTECTION.items() if any(w in words for w in group)]
+    return [name for name, group in PROTECTION.items()
+            if (group[0] in words if name == 'body' else any(w in words for w in group))]
+
+
+def _protection_weak(words):
+    """A body armour grade players saw bullets go through (_01, _02, or _04 without _03): not bulletproof yet."""
+    return bool(words) and PROTECTION['body'][0] not in words and any(
+        w in BODY_LOW or w == PROTECTION['body'][1] for w in words)
 
 
 def _protection_stacked(words):
@@ -2685,10 +2702,14 @@ def _protection_stacked(words):
 
 
 def _protection_ok(words):
-    # Only the complete five distinct parts are a recognised stack. Repeated IDs
-    # and incomplete pairs of grades still have no known safe interpretation.
-    return bool(words) and (sum(w in PROTECTION_WORDS for w in words) == len(_protection(words))
-                            or _protection_stacked(words))
+    # No armour word twice, at most one lower body grade, and one tyre grade unless all five parts are there (a
+    # recognised stack). The two body grades _03 and _04 together are the tested body (BODY ARMOUR GRADES).
+    if not words:
+        return False
+    ws = [w for w in words if w in ARMOUR_WORDS]
+    if len(ws) != len(set(ws)) or sum(w in BODY_LOW for w in ws) > 1:
+        return False
+    return _protection_stacked(words) or sum(w in PROTECTION['tyres'] for w in ws) <= 1
 
 
 def _protection_label(words):
@@ -2697,19 +2718,43 @@ def _protection_label(words):
     return ', '.join(_protection(words)) or 'none'
 
 
-def _protection_words(words, on):
+def _factory_body(mh):
+    """The lower body armour grade (_01 or _02) the model's stock build carries, or None (BODY ARMOUR GRADES)."""
+    if mh not in _FACTORY_BODY:
+        try:
+            d = _donor(mh, False) if mh is not None else None
+        except (fl.FeatureError, KeyError):
+            d = None
+        _FACTORY_BODY[mh] = next((w for w in (_build_words(d) if d else ()) if w in BODY_LOW), None)
+    return _FACTORY_BODY[mh]
+
+
+def _protection_words(words, on, low=None):
+    """The record's words with protection on (True, or 'stack' for both tyre and body grades) or off. `low`: the
+    model's factory lower body grade, put back in _03's place on turning off when the record has no lower grade."""
     if not _protection_ok(words):
         raise fl.FeatureError('mod_slot_locked')
+    body, body_high = PROTECTION['body']
     if not on:
-        return [w for w in words if w not in PROTECTION_WORDS]
+        put = low if low in BODY_LOW and body in words and not any(w in BODY_LOW for w in words) else None
+        return [put if w == body and put is not None else w for w in words
+                if w not in PROTECTION_WORDS or (w == body and put is not None)]
+    words = list(words)
+    if body not in words:                       # _03 in the place of _01 or _02, where the word stands
+        at = next((i for i, w in enumerate(words) if w in BODY_LOW), None)
+        if at is not None:
+            words[at] = body
+    words = [w for w in words if w not in BODY_LOW]
     # Complete the ordinary set first, then append only missing alternatives.
-    # Keeping the first grade in record order undoes our stack without metadata.
+    # Keeping the first tyre grade in record order undoes our stack without metadata; _04 goes only when it came
+    # after _03 (stacking added it), since _04 before _03 was the car's own.
     if on is True and _protection_stacked(words):
-        drop = {next(w for w in reversed(words) if w in group)
-                for group in PROTECTION.values() if len(group) > 1}
+        drop = {next(w for w in reversed(words) if w in PROTECTION['tyres'])}
+        if words.index(body_high) > words.index(body):
+            drop.add(body_high)
         return [w for w in words if w not in drop]
     have = _protection(words)
-    result = list(words) + [group[0] for name, group in PROTECTION.items() if name not in have]
+    result = words + [group[0] for name, group in PROTECTION.items() if name not in have]
     if on == 'stack':
         result.extend(w for group in PROTECTION.values() for w in group if w not in result)
     return result
@@ -2726,7 +2771,7 @@ def _check_bulletproof(on, exp, pairs, swap):
         raise fl.FeatureError('bad_request')
     if not exp:
         raise fl.FeatureError('experimental_only')
-    if any(w in PROTECTION_WORDS for _, w in pairs) or (swap and PROTECTION_WORDS.intersection(swap['put'] + swap['drop'])):
+    if any(w in ARMOUR_WORDS for _, w in pairs) or (swap and ARMOUR_WORDS.intersection(swap['put'] + swap['drop'])):
         raise fl.FeatureError('mod_slot_locked')
     return on
 
@@ -2747,7 +2792,7 @@ def _plan_mods(req, v, state):
         if 'bulletproof' in e:
             if st['why'] not in (None, 'no_slots') or st['model'] in HELD_BACK:
                 raise fl.FeatureError('read_only')
-            words = _protection_words(st['words'], e['bulletproof'])
+            words = _protection_words(st['words'], e['bulletproof'], _factory_body(st['model']))
             if words != st['words']:
                 plan.append({'guid': r['guid'], 'row': r, 'state': st, 'words': words, 'remove': [], 'add': [],
                              'changes': [], 'want': {}, 'swap': set(), 'bulletproof': e['bulletproof']})
@@ -7848,6 +7893,8 @@ def read(b):
                              'mods': _mods_view(car_mods.get(r['guid'])),
                              'protection': _protection(words_r) if words_r else None,
                              'protectionStacked': _protection_stacked(words_r),
+                             # BODY ARMOUR GRADES: a body grade bullets went through (_01, _02 or _04 alone)
+                             'protectionWeak': _protection_weak(words_r),
                              'protectionEdit': _protection_ok(words_r) and mh_inv not in HELD_BACK
                              and (car_mods.get(r['guid']) or {}).get('why', 'layout') in (None, 'no_slots'),
                              # PAINT FINISH (1.57.0; EXPERIMENTAL): the finish its paint type words are, and whether

@@ -10100,5 +10100,6 @@
 "Hair from another character’s look": "来自另一个角色外观的头发",
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "这个角色穿着 NPC 换装中另一个角色的外观，理发店无法分辨其中哪一部分是头发，所以头发保持原样。",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "穿着这套服装时，游戏会锁定照相馆。换一套服装即可使用。",
-"costume cap": "服装帽"
+"costume cap": "服装帽",
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "在玩家的测试中，子弹穿过了这辆车现有等级的车身装甲。“设为防弹”会装上能挡住子弹的等级。"
 }
