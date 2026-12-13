@@ -4408,6 +4408,10 @@
     const q = S.state?.queueWait || {};
     return `${q.minutes == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.minutes} minutes.`} You can change this on the Sign in step, under Advanced options.`;
   };
+  // awake-161 (GitHub #380): while a job or a background decrypt runs, the engine keeps the computer from sleeping
+  // (state.awake, true only when the OS took it); said on each waiting card so a player leaving it overnight knows
+  const AWAKE_NOTE = 'Save Garage keeps this computer awake while it waits.';
+  const awakeNote = (tag = 'div') => S.state?.awake ? `<${tag} class="detail awake-note">${esc(AWAKE_NOTE)}</${tag}>` : '';
   const DEC_POOL = {
     both: ['A community console in the Save Garage pool is trying too, alongside GarlicSaves', 'pool console trying too'],
     fallback: ['GarlicSaves couldn’t do it, so a community console in the Save Garage pool is trying', 'pool console trying'],
@@ -4464,7 +4468,7 @@
     const can = [others ? 'You can keep editing other saves meanwhile.' : '', 'Nothing is lost: the download is on this computer.',
       'Saves Save Garage has decrypted before open at once. Only new or changed saves wait for GarlicSaves.',
       'Keep the save on your PS5 until right before you send it back.'].filter(Boolean);
-    return `${name}${now}${again}${live}${waitNote}${slow}<ul class="dec-can">${can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    return `${name}${now}${again}${live}${waitNote}${awakeNote('p')}${slow}<ul class="dec-can">${can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   }
   // each state (onState): the rows and the open save's details say what the decrypt is at now, without drawing the page
   // again (a save being edited meanwhile keeps its fields, focus and scroll). Only what changed is written.
@@ -29198,7 +29202,7 @@
       <div class="detail"><span class="m">Waited ${esc(ago(l.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}${when ? ` · <span>${esc(when)}</span>` : ''}</div>
       ${next}${keep}<div>${esc(why)}</div>${gsLine()}${past}${rose}
       ${l.eta != null && !l.etaRough ? '<div class="detail">This updates as the line moves.</div>' : ''}
-      <div>${esc(SAFE_HERE)} You can leave this open and do something else. Your place is kept, even if you restart Save Garage within 5 minutes.</div>${skip}</div>`;
+      <div>${esc(SAFE_HERE)} You can leave this open and do something else. Your place is kept, even if you restart Save Garage within 5 minutes.</div>${awakeNote()}${skip}</div>`;
   };
 
   // 1.60.0 (sendkeys-160): a send-back waiting before its PS5 step until GarlicSaves can send the transfer keys right away
@@ -29219,7 +29223,7 @@
       <div><strong>Don’t start Data Transfer on your PS5 yet.</strong></div>
       <div>Your PS5 waits only about ${PS5_KEY_MINUTES} minutes for its transfer keys, so Save Garage starts the PS5 step once GarlicSaves can send them right away. It tells you when.</div>
       <div>Your saves are safe on this computer. Don’t delete anything more on your PS5 while you wait.</div>
-      <div class="detail">${g.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${g.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div></div>`;
+      <div class="detail">${g.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${g.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div>${awakeNote()}</div>`;
   };
 
   // GitHub #253: a pairing, download or send-back waiting in GarlicSaves' queue for its transfer keys (state.job.queue):
@@ -29241,9 +29245,9 @@
       <div class="detail"><span class="m">Waited ${esc(ago(q.waited || 0))}</span>${where ? ` · <span>${esc(where)}</span>` : ''}</div>
       ${who ? `<div>${esc(who)}</div>` : ''}${again ? `<div>${esc(again)}</div>` : ''}${gsLine()}
       <div>GarlicSaves is very busy right now. That is on its side: your PS5 and your network are fine, and your saves are safe on this computer.</div>
-      ${job.kind === 'upload' ? `<div class="detail">Your PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.</div></div>`
+      ${job.kind === 'upload' ? `<div class="detail">Your PS5 waits only about ${PS5_KEY_MINUTES} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.</div>${awakeNote()}</div>`
         : `<div>You can leave this open and do something else. Save Garage keeps your place and carries on by itself.</div>
-      <div class="detail">${q.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div></div>`}`;
+      <div class="detail">${q.limit == null ? 'Save Garage keeps waiting until you cancel.' : `Save Garage stops waiting after ${q.limit} minutes.`} You can change this on the Sign in step, under Advanced options.</div>${awakeNote()}</div>`}`;
   };
 
   // which service is working on a save's decrypt, encrypt or re-sign (state.job.crypto, 1.51.0), for how long, and its
@@ -29277,7 +29281,8 @@
     const long = list.some(([, c]) => (c.wait || ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker')
       && (c.elapsed || 0) >= CRYPTO_QUEUE_NOTE);
     const note = long ? `<div class="detail queue-note">GarlicSaves is overloaded right now. This isn’t your PS5 or your network. Keep this page open. Save Garage keeps your place and carries on by itself.</div>${gsLine()}` : '';
-    return `${rows}${note}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
+    const waits = long || list.some(([, c]) => c.wait);       // awake-161: a long wait says the computer is kept awake
+    return `${rows}${note}${waits ? awakeNote() : ''}<div class="row"><button class="link" data-act="cancel">Cancel</button></div>`;
   }
   const CRYPTO_QUEUE_NOTE = 20;     // seconds a save waits in GarlicSaves' queue before the page says whose wait it is
 

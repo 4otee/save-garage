@@ -268,7 +268,7 @@ WINDOWS_ONLY = {('xbox_cloud/native_bridge.py', 'run_launcher'), ('xbox_cloud/co
 
 class SourceTests(unittest.TestCase):
     FILES = ['app.py', 'bootstrap.py', 'updater.py', 'garlic.py', 'saveline.py', 'relayworker.py', 'assetgrant.py',
-             'installtoken.py', 'xbox_cloud/controller.py', 'xbox_cloud/native_bridge.py']
+             'installtoken.py', 'keepawake.py', 'xbox_cloud/controller.py', 'xbox_cloud/native_bridge.py']
 
     def test_every_child_gets_its_standard_input(self):
         seen = 0

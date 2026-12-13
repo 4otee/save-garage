@@ -10167,5 +10167,6 @@
 "With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.": "Если у тебя уже есть вся одежда, на этом шаге может не остаться ничего для покупки, и миссия не сможет продолжиться. Save Garage пока не знает, какую одежду продают эти магазины, поэтому кнопки, добавляющие всё сразу, не могут её пропустить. Пока эти миссии не пройдены, добавляй только ту одежду, которую хочешь.",
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "Уже застрял там? Убрать имеющуюся одежду снова убирает добавленную одежду, чтобы магазину было что продать. Затем пройди миссию заново с её начала.",
 "There may be nothing left to buy there now.": "Сейчас там может не остаться ничего для покупки.",
-"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "Если миссия застрянет на этом шаге, Убрать имеющуюся одежду снова убирает добавленную одежду."
+"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "Если миссия застрянет на этом шаге, Убрать имеющуюся одежду снова убирает добавленную одежду.",
+"Save Garage keeps this computer awake while it waits.": "Пока Save Garage ждёт, этот компьютер не уходит в сон."
 }

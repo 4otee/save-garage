@@ -10167,5 +10167,6 @@
 "With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.": "모든 옷을 이미 가지고 있으면 그 단계에서 살 것이 남지 않아 미션이 진행되지 않을 수 있어요. Save Garage는 그 가게들이 파는 옷을 아직 몰라서, 한꺼번에 추가하는 버튼이 그 옷을 뺄 수 없어요. 그 미션들을 끝낼 때까지는 원하는 옷만 추가하세요.",
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "이미 거기서 막혔나요? 보유한 옷 제거로 추가된 옷을 다시 빼면 가게에 팔 물건이 생겨요. 그런 다음 미션을 처음부터 다시 플레이하세요.",
 "There may be nothing left to buy there now.": "지금은 거기서 살 것이 남지 않았을 수 있어요.",
-"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "미션이 그 단계에서 막히면 보유한 옷 제거로 추가된 옷을 다시 뺄 수 있어요."
+"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "미션이 그 단계에서 막히면 보유한 옷 제거로 추가된 옷을 다시 뺄 수 있어요.",
+"Save Garage keeps this computer awake while it waits.": "Save Garage는 기다리는 동안 이 컴퓨터가 절전 모드로 들어가지 않게 해요."
 }
