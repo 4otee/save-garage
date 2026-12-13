@@ -144,7 +144,7 @@ class Page(unittest.TestCase):
         self.assertNotIn('5328', self.js)
 
     def test_refusal_text(self):
-        self.assertIn('To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.', self.js)
+        self.assertIn('To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.', self.js)
         self.assertIn("fix: {go: {tab: 'wardrobe', wd: 'tools'}, label: 'Open Tools & hair'}", self.js)
         # the page reads the engine's detail with this pattern (itemLimitDetail)
         pat = re.search(r"const itemLimitDetail = d => \{ const m = /(.+?)/\.exec", self.js).group(1).replace('\\\\', '\\')
@@ -161,7 +161,7 @@ class Page(unittest.TestCase):
                       "console.log(JSON.stringify({why: p.why, title: p.title, fix: p.fix, steps: p.steps}));"
                       % json.dumps(M.item_detail('lucia', 5492, 400)))
         self.assertEqual(out['why'], 'Lucia has 5,492 items. This edit adds 400, and Save Garage writes at most 5,792 for her. '
-                                     'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.')
+                                     'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.')
         self.assertEqual((out['title'], out['fix']['go']), ('There isn’t room in the inventory', {'tab': 'wardrobe', 'wd': 'tools'}))
 
     def test_translated(self):
@@ -169,8 +169,8 @@ class Page(unittest.TestCase):
         keys = ['Lucia has {0} items.', 'Jason has {0} items.',
                 'This edit adds {0}, and Save Garage writes at most {1} for her.',
                 'These picks add {0}, and Save Garage writes at most {1} for her.',
-                'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.',
-                'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.',
+                'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.',
+                'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under his guns (Weapon parts, What this gun has in this save), or pick fewer items.',
                 'There isn’t room in the inventory', 'Open Tools & hair',
                 'Inventory slots (Lucia), past the {0} a PS5 save is known to have loaded (experimental)']
         for code in langs:

@@ -10120,5 +10120,16 @@
 "The police standouts (Law & Order) are under Police & emergency.": "경찰 스탠드아웃(Law & Order)은 경찰 및 긴급 차량에 있습니다.",
 "The vehicle count below leaves out these {0}:": "아래 차량 수에는 다음 {0}대가 포함되지 않습니다:",
 "The vehicle count below leaves out this one:": "아래 차량 수에는 다음 차량이 포함되지 않습니다:",
-"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Bones의 타투는 얼굴과 메이크업 부분과 함께 들어가요. 외형의 일부로 피부에 그려져 있고 타투로 기록되지 않아서 타투 목록에는 보이지 않으며, Jason 본인의 외형으로 되돌리면 지워져요. 게임 데이터에서 Bones는 대머리라서 머리 부분은 Jason 본인의 짧게 민 버즈컷을 줘요."
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Bones의 타투는 얼굴과 메이크업 부분과 함께 들어가요. 외형의 일부로 피부에 그려져 있고 타투로 기록되지 않아서 타투 목록에는 보이지 않으며, Jason 본인의 외형으로 되돌리면 지워져요. 게임 데이터에서 Bones는 대머리라서 머리 부분은 Jason 본인의 짧게 민 버즈컷을 줘요.",
+"Autosave: loaded with Continue": "자동 저장: ‘Continue’(이어하기)로 불러와요",
+"Tip: a manual save is safer to edit and load.": "팁: 수정하고 불러오기에는 수동 저장이 더 안전해요.",
+"The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "게임이 다시 저장하는 즉시 자동 저장을 덮어쓰기 때문에, 자동 저장의 수정 내용은 잃기 쉬워요. 게임에서 수동 저장을 만든 다음(일시 정지 메뉴, 게임, 저장), 여기서 그 세이브를 열고 수정하세요. 불러올 때는 게임 불러오기에서 고르세요.",
+"To make room, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.": "자리를 만들려면 캐릭터가 쓰지 않는 보유한 옷을 제거하거나(옷장과 장비, 도구와 헤어), 그 총 아래에서 아이템을 빼거나(무기 부품, 이 세이브에서 이 무기가 가진 것), 아이템을 덜 고르세요.",
+"Remove owned clothing or gun parts the character doesn’t use, or pick fewer items.": "캐릭터가 쓰지 않는 보유한 옷이나 무기 부품을 제거하거나 아이템을 덜 고르세요.",
+"Open Weapon parts": "무기 부품 열기",
+"Clothing takes {0} of them, and guns with their kits and parts take {1}.": "그중 옷이 {0}개, 총과 그 키트와 부품이 {1}개를 차지해요.",
+"To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.": "자리를 만들려면 그녀가 쓰지 않는 보유한 옷을 제거하거나(옷장과 장비, 도구와 헤어), 그녀의 총 아래에서 아이템을 빼거나(무기 부품, 이 세이브에서 이 무기가 가진 것), 아이템을 덜 고르세요.",
+"To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under his guns (Weapon parts, What this gun has in this save), or pick fewer items.": "자리를 만들려면 그가 쓰지 않는 보유한 옷을 제거하거나(옷장과 장비, 도구와 헤어), 그의 총 아래에서 아이템을 빼거나(무기 부품, 이 세이브에서 이 무기가 가진 것), 아이템을 덜 고르세요.",
+"You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.": "Save Garage를 닫아도 돼요. PS5의 세이브는 그대로이고, 다운로드는 이 PC에 남아 있어요.",
+"There isn’t room in the character’s inventory for all of these items. To make room, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.": "캐릭터 인벤토리에 이 아이템을 모두 넣을 자리가 없어요. 자리를 만들려면 캐릭터가 쓰지 않는 보유한 옷을 제거하거나(옷장과 장비, 도구와 헤어), 그 총 아래에서 아이템을 빼거나(무기 부품, 이 세이브에서 이 무기가 가진 것), 아이템을 덜 고르세요."
 }

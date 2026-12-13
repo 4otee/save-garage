@@ -4123,7 +4123,10 @@ def completion_preview(slot, body):
             except Exception:
                 failed.append('stats')
         # its repr, then its detail when it has one (item_limit's says who has how many: money.item_detail)
-        return {'ok': False, 'failed': failed, 'detail': (repr(e)[:200] + (' %s' % e.detail if getattr(e, 'detail', None) else ''))[:300]}
+        more = getattr(e, 'detail', None)
+        if more and str(e) == 'item_limit':
+            more = item_limit_groups(b, more)          # 1.61.0: with what takes the slots (clothing, guns)
+        return {'ok': False, 'failed': failed, 'detail': (repr(e)[:200] + (' %s' % more if more else ''))[:300]}
     r = checklist.read(nb, items=False)
     return {'ok': True, 'overall': r['overall'],
             'lines': [{'key': l['key'], 'value': l.get('value'), 'of': l.get('of'), 'percent': l.get('percent'), 'done': l.get('done')} for l in r['lines']]}
@@ -6060,6 +6063,25 @@ def job_patch(slot_file, edits):
     stage('ready_to_upload')
 
 
+def item_limit_groups(b, detail):
+    """1.61.0 (qol_161 item 7; Discord, hvll: "my inv is full cause I added all weapon mods"): item_limit's detail
+    (money.item_detail, 'lucia: 5492 in use, 400 to add, at most 5792') with the two groups that take most of a
+    character's slots in the save as it was, '; clothing 3200, weapons 950' (invslots.status: weapons are the guns, their
+    kits and parts), so the page names them and points to both ways out, not only to Remove owned clothing. The detail
+    as it was when the inventory can't be read that way. Read only."""
+    m = re.match(r'(lucia|jason): ', detail or '')
+    if not m:
+        return detail
+    try:
+        import invslots
+        groups = (invslots.status(b).get(m.group(1)) or {}).get('groups')
+    except Exception:                           # the refusal is said all the same, without the groups
+        return detail
+    if not groups:
+        return detail
+    return '%s; clothing %d, weapons %d' % (detail, groups.get('clothing', 0), groups.get('weapons', 0))
+
+
 def patch_prepare(slot_file, edits):
     """A save's edits applied in its mod/ copy, ready to encrypt: {'slot', 'mod', 'edits', 'plog'}; None when the session
     keeps edits on this computer (an encrypted-file session: saved already, stage local_saved)."""
@@ -6077,8 +6099,10 @@ def patch_prepare(slot_file, edits):
         data, plog = savedit.apply(orig, edits)
     except money.SaveError as e:                     # its detail, when it has one, names the item it was about; a
         # bad_request's names the part of the edit and the field (savedit.named), its part goes to the page too
-        raise Fail('save_' + str(e), str(getattr(e, 'detail', '') or ''),
-                   getattr(e, 'part', None), getattr(e, 'field', None))
+        detail = str(getattr(e, 'detail', '') or '')
+        if str(e) == 'item_limit':
+            detail = item_limit_groups(orig, detail)
+        raise Fail('save_' + str(e), detail, getattr(e, 'part', None), getattr(e, 'field', None))
     for x in plog:                                   # picks left out (a saved outfit no longer offered): in the job's log too
         if x.get('skippedPicks'):
             log('Skipped: %s' % x['label'])

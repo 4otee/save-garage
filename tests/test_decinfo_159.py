@@ -236,6 +236,7 @@ const window = {}, document = {};
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const ic = id => `<svg data-i="${id}"></svg>`, $$ = () => [], problemCard = () => '<div class="pb"></div>';
 const loading = t => `<div class="loading">${t}</div>`;
+const closeOkSlot = () => '';     // 1.61.0's "You can close Save Garage" line: tests/test_qolsaves_161.py
 const isAuto = s => /sdmemory$/.test(s.file || '');
 """ + JS[JS.index('  const label = s => isAuto(s)'):JS.index('\n', JS.index('  const label = s => isAuto(s)'))] + r"""
 const pendingDec = s => !!s?.decrypt;

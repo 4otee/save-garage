@@ -5835,3 +5835,6 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
   :is(.w3e-img, .w3e-limg, .w3e-mimg, .gg3-img, .wd3-mos-img):not(.is-ic), img.wd3-catpic { filter: none; }
 }
 /* ==== end uilag-160 ==== */
+
+/* 1.61.0 (qol_161 item 7): Add guns' Inventory slots tile, one per character, the Wardrobe's tile (ga-stat) on its own */
+.ga-hud.gun-slots { grid-template-columns: minmax(0, 20rem); margin-block-end: var(--sg-space-2); }
