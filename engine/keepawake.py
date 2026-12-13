@@ -88,11 +88,13 @@ class KeepAwake:
     def release(self):
         """That job is done (finished, failed or cancelled). The last one lets the computer sleep again. Never raises."""
         try:
+            done = None
             with self._lock:
                 if self._count > 0:
                     self._count -= 1
                     if self._count == 0:
-                        self._off()
+                        done = self._off()
+            self._finish(done)              # the child's ending waits outside the lock: state.awake never waits on it
         except Exception as e:              # noqa: BLE001
             self._fail('could not let the computer sleep again (%s)' % e)
         self._say()
@@ -109,10 +111,12 @@ class KeepAwake:
     def shutdown(self):
         """Engine exit: let go of everything, whatever still holds it. Never raises."""
         try:
+            done = None
             with self._lock:
                 held, self._count = self._count, 0
                 if held:
-                    self._off()
+                    done = self._off()
+            self._finish(done)
             if self.platform == 'win':
                 with self._cv:
                     self._stop = True
@@ -170,10 +174,15 @@ class KeepAwake:
         return None
 
     def _off(self):
+        """Under the lock: let go. macOS and Linux hand back the child, ended by _finish outside the lock."""
         if self.platform == 'win':
             self._win_set(False)
-            return
+            return None
         p, self._proc = self._proc, None
+        return p
+
+    def _finish(self, p):
+        """End a child _off let go of (outside the lock: it can take a few seconds)."""
         if p is None:
             return
         try:

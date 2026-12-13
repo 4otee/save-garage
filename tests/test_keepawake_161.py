@@ -191,6 +191,33 @@ class Mac(unittest.TestCase):
         k.release()                             # nothing left to end, nothing raised
 
 
+class StateNeverWaits(unittest.TestCase):
+    """state.awake (active()) is read for every /api/state: it must not wait while a child takes seconds to end."""
+
+    def test_active_answers_at_once_while_a_slow_child_ends(self):
+        import threading
+        import time
+        gate = threading.Event()
+
+        class Slow(FakeProc):
+            def wait(self, timeout=None):
+                gate.wait(5)                    # the child takes its time to end
+                self.rc = 0
+                return 0
+
+        k = KeepAwake(platform='mac', popen=lambda args, **kw: Slow(args, **kw), exists=lambda p: True)
+        k.hold()
+        t = threading.Thread(target=k.release)
+        t.start()
+        time.sleep(0.1)                         # release() is now waiting on the child
+        t0 = time.monotonic()
+        self.assertFalse(k.active())
+        self.assertLess(time.monotonic() - t0, 0.5)
+        gate.set()
+        t.join(5)
+        self.assertFalse(t.is_alive())
+
+
 class Linux(unittest.TestCase):
     def test_systemd_inhibit_holds_sleep_and_ends_when_its_pipe_closes(self):
         pop = Popen(stdin_ends=True)
