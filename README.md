@@ -206,17 +206,17 @@ Mandy's. It is **Experimental**: keep a backup of your save.
 3. Click **Play as another character**: it sits next to Lucia and Jason in the Wardrobe, and as a card at the top of
    Clothing & style and the Barber.
 4. Under **Looks for Lucia**, pick **Mandy**, **Vicki**, **Sexyy Red** or **Valentina** and click **Use this look**.
-   **Open Character looks** lets you choose which parts change (face, hair, body, outfit).
+   **Open NPC swap** lets you choose which parts change (face, hair, body, outfit).
 5. Click **Save edits to this save**, then **Send back** to your PS5 (or **Send to Xbox** on Windows).
 6. In GTA VI, load the save **as Jason, then switch to Lucia**. If the look doesn't show, load the save a second time.
    Another save slot may keep the old look until you load that slot again.
 7. Check the face, hair and body, save in the game, load again and check again.
 
-**To undo it:** open Character looks and click **Put Lucia's own look back** (or Jason's), then save and send back.
+**To undo it:** open NPC swap and click **Put Lucia's own look back** (or Jason's), then save and send back.
 Before the first look is written, Save Garage keeps a copy of the character's own look in your browser, and Put back
 restores it byte for byte. On another browser or computer it puts back the look the game gives the character at the
 start. Or send back your original save with **Put the originals back**.
-If the game saved after the swap, the kept copy may no longer match the save exactly. Character looks then says so and
+If the game saved after the swap, the kept copy may no longer match the save exactly. NPC swap then says so and
 offers **Put Lucia's own look back anyway** (her own face, hair and body from the copy, with what she got since kept),
 the look the game gives her, or an earlier download from before the swap. Body sliders come off with **Take every
 slider out of the save**.

@@ -469,6 +469,9 @@ class SendBack(unittest.TestCase):
             stack.enter_context(patch.dict(os.environ, {'DT_CONSOLE_IP': ''}))
             stack.enter_context(patch.object(dt, 'listen_socket', return_value=sock))
             stack.enter_context(patch.object(dt, 'LAST_SEARCH', [None, 0.0]))
+            # the search from 127.0.0.1 sets the learnt data address: put it back after (it leaked into test_sendv4_161)
+            stack.enter_context(patch.object(dt, 'DATA_ADDRESS', dt.FALLBACK_ADDRESS))
+            stack.enter_context(patch.object(dt, 'ADDRESS_PINNED', False))
             stack.enter_context(patch('sys.stdout', new=__import__('io').StringIO()))
             with self.assertRaises(Stop):
                 dt.discovery_server(1006)

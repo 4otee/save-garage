@@ -44,7 +44,8 @@ CARD_TITLE = 'Send over IPv4 is on, but this PS5 asks for the save over IPv6.'
 
 
 class TheAnswer(unittest.TestCase):
-    """dt_source.serve_command over one power request, the adapters mocked (a command connection on 192.0.2.10)."""
+    """dt_source.serve_command over one power request, the adapters mocked (a command connection on 192.0.2.10). No search
+    heard and nothing pinned (DATA_ADDRESS, ADDRESS_PINNED set in serve), whatever an earlier test left in the module."""
 
     def setUp(self):
         dt_source.POWER_REQUESTS.clear()
@@ -75,6 +76,8 @@ class TheAnswer(unittest.TestCase):
                 patch.object(dt_source, 'send_command_record', side_effect=lambda s, k, n, q, d: sent.append(d)), \
                 patch.object(dt_source, 'watch_data_connection'), patch.object(dt_source, 'arm_v4_fallback'), \
                 patch.object(dt_source, 'local_ipv4_toward', return_value='192.0.2.10'), \
+                patch.object(dt_source, 'DATA_ADDRESS', dt_source.FALLBACK_ADDRESS), \
+                patch.object(dt_source, 'ADDRESS_PINNED', False), \
                 patch.object(dt_source, 'adapter_addresses', **adapter_mock), redirect_stdout(out):
             dt_source.serve_command(sock, 'oracle', 0, prepare, {})
         self.assertEqual(records, [])
