@@ -9964,5 +9964,21 @@
 "To take every tattoo off, use the button below or Clothing & style > Tattoos.": "要去掉所有纹身，请使用下面的按钮或 服装与造型 > 纹身。",
 "Taking a tattoo off is experimental.": "去掉纹身是实验性的。",
 "Open a save file from this computer": "打开这台电脑上的存档文件",
-"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "适用于游戏的 PC 移植版，或别处来的存档：已解密的 PS5 存档、Xbox、VIctory 或 Whiplash 存档，或之前下载的存档。"
+"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "适用于游戏的 PC 移植版，或别处来的存档：已解密的 PS5 存档、Xbox、VIctory 或 Whiplash 存档，或之前下载的存档。",
+"The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.": "存放 Save Garage 数据文件夹的磁盘已满，所以登录信息无法保存在那里。",
+"The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.": "存放 Save Garage 数据文件夹的磁盘是只读的，所以登录信息无法保存在那里。",
+"Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.": "Save Garage 的数据文件夹或其中的设置文件属于这台电脑上的另一个用户。曾用 sudo 或以管理员身份启动过 Save Garage 时就会这样。",
+"Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "Save Garage 的数据文件夹无法写入，所以登录信息无法保存在那里。",
+"The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "Save Garage 数据文件夹中的设置文件无法写入，所以登录信息无法保存在那里。",
+"This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.": "这台电脑不允许 Save Garage 写入它的数据文件夹，所以登录信息无法保存在那里。",
+"In the Finder, choose Go, then Go to Folder.": "在访达中选择“前往”，然后选择“前往文件夹”。",
+"Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.": "输入 ~/Library/Application Support 并按 Return 键。然后单击一次 SaveGarage 文件夹将其选中。",
+"Choose File, then Get Info.": "选择“文件”，然后选择“显示简介”。",
+"At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.": "在底部的“共享与权限”下，点按锁形图标并输入你的 Mac 密码。",
+"Set your name to Read & Write.": "把你的名字设为“读与写”。",
+"If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.": "如果列表里没有你的名字，用 + 按钮添加。然后打开底部的菜单（齿轮或三个点），选择“应用到包含的项目”。",
+"Give your user read and write access to Save Garage’s data folder and everything in it.": "给你的用户对 Save Garage 数据文件夹及其中所有内容的读写权限。",
+"In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "在文件管理器中打开该文件夹的“属性”，然后打开“权限”。如果文件夹属于另一个用户，需要由管理员来更改。",
+"Make the drive that holds Save Garage’s data folder writable.": "让存放 Save Garage 数据文件夹的磁盘重新可写。",
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "如果是 U 盘或存储卡，请关闭它的写保护。如果电脑在磁盘上发现了错误，请重启电脑。"
 }
