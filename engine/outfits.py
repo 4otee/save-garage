@@ -365,6 +365,48 @@ def vest_piece(g):
 _VEST_IDS = None
 
 
+# HEAD TIP (1.61.0; two players on Discord, 13 Dec 2026: "the fur mask and the rat mask don't stay: added or worn with
+# Save Garage, they are gone after loading or reloading"; 12 Dec: "furry head automatically gets removed when the
+# outfit gets selected", "the furry suit has no furry mask, just the body"). The novelty heads and masks: the Mascot
+# outfit's own head b6f2da7a (masksnovelty_mr1_060) and every try-on piece of a masksnovelty model (tryonpieces: the
+# mascot heads 058/059/060, the werewolf, rabbit, animal head, bird head, zombie, creepy, old person, caricature,
+# monster, cyborg and horned demon masks, the gimp hood and the ball gag, in all 39). What the game does with them:
+#   * the owner's PS5 (2 Dec 2026, garmentdrops.DROPPED) took the werewolf, rabbit, creepy and horned demon masks in the
+#     colours no shop sells out of the wardrobe after a load;
+#   * a mascot head came off even from the car trunk (6 Dec 2026, TRUNK_COSTUME), and on 12 and 13 Dec four more
+#     players found the furry head gone when the Mascot outfit was put on or after a load;
+#   * players' results per mask are mixed (dev_scratch research tested-matrix: the head commonly vanishes; the eagle
+#     head, zombie and monster masks don't stay, the orange mascot head and the rabbit did for some).
+# No Save Garage write takes a mask out of an outfit (the Outfit editor writes the kit as picked and verifies it; no
+# repair or clean-up reads these ids), and the saves hold no flag or unlock state for them: they are kits like any
+# other, with the BASE state the game's own outfits wear them in. So it is the game's own doing, and the page says so
+# where these are picked (the Outfit editor, the ready-made outfits, the Costume looks, an item code). For the page's
+# notes only: nothing written to a save reads it.
+HEAD_PIECES = frozenset({0xb6f2da7a}) | frozenset(int(p['id'], 16) for p in tryonpieces.PIECES
+                                                   if p['model'].startswith('masksnovelty_'))
+
+
+def head_piece(g):
+    """Whether this garment (int or hex) is a novelty head or mask the game often takes off (HEAD TIP)."""
+    return (int(g, 16) if isinstance(g, str) else g) in HEAD_PIECES
+
+
+def head_ids():
+    """Every garment (hex, sorted) head_piece names: the Outfit editor checks an outfit's pieces against it."""
+    return sorted('%08x' % g for g in HEAD_PIECES)
+
+
+def head_pieces(kits):
+    """The garments (hex) of an outfit's kits ([garment, state] pairs or garments, int or hex) that head_piece names."""
+    out = []
+    for k in kits:
+        g = k[0] if isinstance(k, (list, tuple)) else k
+        h = g if isinstance(g, str) else '%08x' % g
+        if head_piece(h) and h not in out:
+            out.append(h)
+    return out
+
+
 def vest_ids():
     """Every known garment (hex, sorted) vest_piece names (the same candidates as armour_ids)."""
     global _VEST_IDS
@@ -660,7 +702,7 @@ def read(b):
     'tested' (confirmed on a PS5: every 'leonida' one, and the bundled ones outfitdata marks), 'notes' (what that
     testing showed, short English phrases, or []), 'trunkPieces' (1.53.0: the garments Saved Outfits takes off and a
     car trunk keeps, trunk_piece; the page's trunk tip), 'gameOutfit' (the game's own outfit id it was built from, for the
-    whole look in 3D; None for the others), 'vestPieces' (1.61.0: its Body Armor vest pieces, VEST TIP), 'leftOut' (1.57.0: the OWNED_ONLY pieces it is written without, since the
+    whole look in 3D; None for the others), 'vestPieces' (1.61.0: its Body Armor vest pieces, VEST TIP), 'headPieces' (1.61.0: its novelty heads and masks, HEAD TIP), 'leftOut' (1.57.0: the OWNED_ONLY pieces it is written without, since the
     character doesn't own them, PIECES ONLY AN OWNER CAN WEAR) and the garments it is written with, each with
     'catalog' (clothing the Wardrobe can add to this character), 'owned' (in its inventory; None when the inventory can't
     be read) and the name a hash search found ('n', for garments the catalogue doesn't name). Per character also the
@@ -736,7 +778,8 @@ def read(b):
                                     {'group': o['group'], 'chapter': o.get('chapter')} if o.get('group') else {}),
                                  'state': _state(recs, o) if recs else None, 'at': None if at is None else '%08x' % at,
                                  'trunkPieces': trunk_pieces(o['kits']), 'leftOut': gone, 'garments': garments,
-                                 'vestPieces': [x['id'] for x in garments if vest_piece(x['id'])]})
+                                 'vestPieces': [x['id'] for x in garments if vest_piece(x['id'])],
+                                 'headPieces': head_pieces(o['kits'])})
         if recs:                                            # each outfit slot's occupancy, for the clear/replace controls
             has_by_slot = {}
             for o in c['outfits']:

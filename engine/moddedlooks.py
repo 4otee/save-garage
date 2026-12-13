@@ -372,7 +372,8 @@ def target(look):
 def read():
     """For the page (GET /api/modded-looks): the looks per character, each with its target, share code, combos (with
     their evidence and notes), whether it is experimental and 'trunkPieces' (the pieces Saved Outfits takes off, which a
-    car trunk keeps: outfits.trunk_pieces). Nothing about any save."""
+    car trunk keeps: outfits.trunk_pieces), 'headPieces' (1.61.0: its novelty heads and masks the game often takes off,
+    outfits.head_pieces). Nothing about any save."""
     import outfitshare
     out = {'lucia': [], 'jason': []}
     for lk in LOOKS:
@@ -381,6 +382,6 @@ def read():
                                'group': lk.get('group') or 'modded',
                                'target': t, 'experimental': experimental(lk),
                                'code': outfitshare.encode(lk['who'], [tuple(k) for k in t['kits']], GENERIC, 0),
-                               'trunkPieces': O.trunk_pieces(t['kits']),
+                               'trunkPieces': O.trunk_pieces(t['kits']), 'headPieces': O.head_pieces(t['kits']),
                                'combos': [{'id': c, **COMBOS[c]} for c in lk['combos']]})
     return {'feature': FEATURE, 'looks': out, 'risk': 'experimental'}

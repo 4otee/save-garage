@@ -7086,7 +7086,8 @@
     }
     oeSet(s.file, who, sel, {...t, kits});
     wdRender(true);
-    const maskOn = a === 'w3d-wear' && oeMasks(s.file).has(b.dataset.id) ? T(MASK_TIP) : '';   // 1.55.0: the car trunk tip
+    const maskOn = a !== 'w3d-wear' ? '' : oeHeads(s.file).has(b.dataset.id) ? T(HEAD_TIP)   // 1.61.0: a novelty head (HEAD_TIP)
+      : oeMasks(s.file).has(b.dataset.id) ? T(MASK_TIP) : '';   // 1.55.0: the car trunk tip
     if (gone.length && a === 'w3d-wear') toast(`In place of: ${gone.map(k => w3eNice(w3dName(k, who), who, k)).join(', ')}${maskOn ? '. ' + maskOn : ''}`, 'info', {act: 'oe-undo', label: T('Undo')});
     else if (maskOn) toast(maskOn);
     $(a === 'w3d-off' ? '[data-act="w3d-slot"][aria-pressed="true"]' : `.w3e-picker [data-id="${CSS.escape(b.dataset.id)}"]`)?.focus({preventScroll: true});
@@ -11478,7 +11479,8 @@
       act = `<p>${esc(r.why === 'hair_not_offered' ? 'This is one of the game’s hair kits, but no barber sells it and Save Garage doesn’t offer it yet, so it can’t be added.'
         : r.why === 'other_body' ? NPC_OTHER_BODY : 'The game has this item, but Save Garage doesn’t offer it, so it can’t be added.')}</p>${r.reason ? `<p class="note" data-no-i18n>${esc(r.reason)}</p>` : ''}`;
     }
-    return `<div class="callout${r.route === 'none' ? ' danger' : ''}">${top}${act}${fur}${others}</div>`;
+    const head = r.head && r.route !== 'none' ? `<p class="note">${esc(HEAD_TIP)}</p>` : '';   // 1.61.0 (HEAD_TIP)
+    return `<div class="callout${r.route === 'none' ? ' danger' : ''}">${top}${act}${head}${fur}${others}</div>`;
   }
   async function icLook(code) {
     IC.code = code; IC.busy = true; IC.error = ''; wdRender(true);
@@ -11933,9 +11935,10 @@
       const armourSet = new Set(D_.armourPieces || []), armourHit = kits.some(([id]) => armourSet.has(id));
       // 1.61.0 (VEST TIP, engine outfits.vest_ids): the Body Armor vest, the shop's or a costume colour like the Soldier's
       const vestSet = new Set(D_.vestPieces || []), vestHit = kits.some(([id]) => vestSet.has(id));
+      const headSet = new Set(D_.headPieces || []), headHit = kits.some(([id]) => headSet.has(id));   // 1.61.0 (HEAD_TIP)
       const bareHit = oeHasBare(s.file, kits);                   // 1.56.0: a bare/Nudist piece a recent game update may stop showing (BARE_UPDATE_NOTE)
       const kitHit = !maskHit && oeKitTrunk(s.file, kits);     // 1.57.0: a try-on kit's own car trunk tip (KIT_TIP)
-      const top = `${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${vestHit ? `<p class="w3e-note">${ic('info')}<span>${esc(VEST_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${oeHasNotShown(s.file, who, kits) ? notShownNote() : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
+      const top = `${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${vestHit ? `<p class="w3e-note">${ic('info')}<span>${esc(VEST_TIP)}</span></p>` : ''}${headHit ? `<p class="w3e-note">${ic('info')}<span>${esc(HEAD_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${oeHasNotShown(s.file, who, kits) ? notShownNote() : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
         ${c.slots[i].unknown ? `<p class="w3e-note">${ic('info')}<span>${esc('Save Garage doesn’t know this outfit’s record (pieces with no outfit name, probably written by another tool), so it can’t be changed here. Empty this outfit under Advanced options clears it (experimental).')}</span></p>` : ''}
         ${heldOutfit && !staged && !c.slots[i].unknown ? `<p class="w3e-note oe-premade">${ic('info')}<span>${esc(OE_PREMADE)}</span></p>` : ''}
         ${staged ? `<div class="w3e-note is-info">${ic('info')}<div><p>${esc(staged.by === 'clear' ? 'Saved outfits will empty this outfit when you save.'
@@ -12020,10 +12023,11 @@
     const t = oeNow(s.file, who, c, slot) || {kits: [], label: c.labels.find(l => l.name === 'Outfit')?.hash || 'cbe62f7c', flag: 0};
     if (t.kits.some(k => k[0] === id)) return;
     oeSet(s.file, who, slot, {...t, kits: [...t.kits, [id, state]]});
-    const maskLine = oeMasks(s.file).has(id) ? ' ' + T(MASK_TIP) : '';   // 1.55.0: the car trunk tip
+    const maskTip = oeHeads(s.file).has(id) ? HEAD_TIP : oeMasks(s.file).has(id) ? MASK_TIP : '';   // 1.55.0: the car trunk tip; 1.61.0: HEAD_TIP
+    const maskLine = maskTip ? ' ' + T(maskTip) : '';
     if (tr) toast((t.allowUnwritten ? T(tryOnLine(id)) : `${T(tryOnLine(id))} ${T(tryOnHow())}`) + (tr.sub === 'bags' ? ' ' + T(BAG_LINE) : '') + maskLine);
     else if (np) toast(`${npcName(np) || '0x' + id.toUpperCase()}: ${T(NPC_NOTE)} ${np.confirmed ? npcOkLine(np) : T(NPC_EXP)}${t.allowUnwritten ? '' : ' ' + T(npcAllowLine())}`);
-    else if (maskLine) toast(T(MASK_TIP));
+    else if (maskLine) toast(T(maskTip));
     else if (!known.name && !st) toast(t.allowUnwritten ? 'Added. Save Garage doesn’t know this code: it is saved only because this outfit allows such pieces.' : 'Added. Save Garage doesn’t know this code, so the outfit can’t be saved with it unless you allow such pieces (experimental).');
     wdRender(true);
   }
@@ -12653,7 +12657,7 @@
         ${o.src === 'leonida' ? '' : o.src === 'game' ? `<span class="wd3-of-src" title="${o.tested ? 'Built from the game’s own outfit data.' : 'Built from the game’s own outfit data. Not tested on a PS5 yet.'}">From the game’s outfit data</span>`
           : `<span class="wd3-of-src">${o.src === 'both' ? 'Found in 2 players’ saves' : 'Found in 1 player’s save'}</span>`}</span></label>
       <ul class="of-garments" id="${id}-g">${allNames}</ul>
-      ${ofNotes(o).length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length ? `<ul class="of-tips">${ofLeftOutLi(c.key, o)}${ofNotes(o).map(n => `<li>${esc(n)}</li>`).join('')}${o.notes?.some(n => /car trunk/.test(n)) ? '' : trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}</ul>` : ''}${note ? `<p class="of-note" id="${id}-note">${note}</p>` : ''}${acts}${drawer}</li>`;
+      ${ofNotes(o).length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length || o.headPieces?.length ? `<ul class="of-tips">${ofLeftOutLi(c.key, o)}${ofNotes(o).map(n => `<li>${esc(n)}</li>`).join('')}${o.notes?.some(n => /car trunk/.test(n)) ? '' : trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}${headTipLi(o.headPieces)}</ul>` : ''}${note ? `<p class="of-note" id="${id}-note">${note}</p>` : ''}${acts}${drawer}</li>`;
   }
   // 1.57.0 (elputoshars on Discord, GitHub #211; engine outfits.py PIECES ONLY AN OWNER CAN WEAR): Lucia's ready-made The
   // Cartel Heist never showed for a player without body armour. An outfit holding the vest the gun shop sells is now
@@ -12678,6 +12682,12 @@
   // the ready-made outfits that hold one ('vestPieces')
   const VEST_TIP = 'This outfit has a Body Armor vest. The game treats it as the armour you wear: it can take the vest off when the armour runs out, put a vest you buy in its place, and keep a worn vest on when you change into another outfit, at the car trunk too. If the vest goes, put this outfit on again at a wardrobe, or add the vest again here.';
   const vestTipLi = ids => ids?.length ? `<li class="of-vest">${esc(VEST_TIP)}</li>` : '';
+  // 1.61.0 (Discord, 12 and 13 Dec: the fur mask, the rat mask and the furry head gone after a load or when the outfit is
+  // put on; engine outfits.py HEAD TIP): the novelty heads and masks, the Mascot outfit's head and the try-on masksnovelty
+  // pieces, are what the game takes off most, even at the car trunk. Said where they are picked ('headPieces', r.head)
+  const HEAD_TIP = 'The game often takes novelty heads and masks off, such as the mascot heads and the animal masks: players found them gone after a load or when the outfit was put on, even at the car trunk. Save Garage writes the mask as you pick it, and nothing in the save can make the game keep it on.';
+  const headTipLi = ids => ids?.length ? `<li class="of-head">${esc(HEAD_TIP)}</li>` : '';
+  const oeHeads = file => new Set(OE.data[file]?.headPieces || []);
   const ARMOUR_TIP = 'This outfit has armour, such as the sheriff or SWAT armour. Body armour bought in the game takes its place: a player found the sheriff armour gone after buying armour, and some saved outfits lost too. Keep a copy of your save before you buy armour.';
   // 1.56.0 (several GitHub reports since a GTA VI update whose note says it fixed invisible player character models):
   // a bare or no-clothing look (Remove all clothing, engine outfiteditor.BARE_PIECES, 'barePieces') may stop showing in
@@ -12926,7 +12936,7 @@
     const mos = wd3Mosaic(who, order.map(g => g.id));
     return `<li class="of-srow${picked || has ? ' on' : ''}${mos ? ' wd3-has-pics' : ''}" data-sid="${esc(o.id)}">${mos ? `<button type="button" class="wd3-srow-pics" data-act="of-preview" data-id="${esc(o.id)}" tabindex="-1" aria-hidden="true">${mos}</button>` : ''}<span class="of-srow-main"><span class="of-srow-title">${opts.who || ''}<b>${opts.title ? ofTitleHtml(o, opts.title) : ofStoryTitle(o)}</b> ${tag}</span>
         <span class="of-slot-kits"><span data-no-i18n>${esc(main.join(', '))}</span>${more > 0 ? ` <span>${esc(more === 1 ? '+1 more' : `+${nf.format(more)} more`)}</span>` : ''}</span>
-        ${notes.length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length ? `<ul class="of-tips">${ofLeftOutLi(who, o)}${notes.map(n => `<li>${esc(n)}</li>`).join('')}${trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}</ul>` : ''}</span>
+        ${notes.length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length || o.headPieces?.length ? `<ul class="of-tips">${ofLeftOutLi(who, o)}${notes.map(n => `<li>${esc(n)}</li>`).join('')}${trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}${headTipLi(o.headPieces)}</ul>` : ''}</span>
       <span class="of-slot-acts"><button type="button" class="btn small quiet of-pv-btn${isOpen ? ' is-open' : ''}" data-act="of-preview" data-id="${esc(o.id)}" aria-expanded="${isOpen}">${ic('eye')}<span>${isOpen ? 'Hide preview' : 'Preview'}</span></button>${ctl}</span>${drawer}</li>`;
   }
   // the groups' list: a search opens every group with a match and lists only the matches; otherwise a group lists its
@@ -12988,6 +12998,7 @@
     const notes = lk.combos.map(x => `<li><span>${esc(x.note)}</span> <span aria-hidden="true">·</span> <span class="w3e-fine">${esc(mdEvidence[x.evidence] || x.evidence)}</span></li>`);
     if (lk.anime) notes.push(`<li>${esc('No anime mask is in the game’s files, so this look uses the closest mask there is.')}</li>`);
     if (lk.trunkPieces?.length) notes.push(trunkTipLi(lk.trunkPieces));
+    if (lk.headPieces?.length) notes.push(headTipLi(lk.headPieces));   // 1.61.0 (HEAD_TIP)
     const n = at ? (oeChar(s.file, who)?.slots.findIndex(x => x.slot === at) ?? -1) + 1 : 0;
     const ctl = at ? `<span class="of-srow-state is-on">${esc(n ? `In Outfit ${n} (Outfit editor)` : 'Added')}</span><button type="button" class="btn small quiet" data-act="wd-sub" data-sub="editor">Open the Outfit editor</button>`
       : `<button type="button" class="btn small" data-act="of-mdadd" data-who="${who}" data-id="${esc(lk.id)}" ${room ? '' : 'aria-disabled="true"'} title="${esc(T(room ? 'Goes into a free outfit slot through the Outfit editor.' : 'No free outfit slots: empty or replace one in Your outfit slots.'))}">${ic('plus')}<span>Add to a free slot</span></button>`;

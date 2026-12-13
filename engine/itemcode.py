@@ -51,7 +51,8 @@ WHAT IT SAYS ABOUT THE CODE
   'barber' written by the game when bought at a barber, 'story' worn in Lucia's or Jason's story looks, 'npc' worn by
   other characters only, 'outfit' inside the game's own outfits only, 'never' in no save), 'worn' (who else wears it),
   'trunk' (a mask or other character's piece that stays on when worn from the car trunk), and 'noLucia' for the Mascot
-  costume's pieces (tryonpieces.NO_LUCIA_MASCOT: the game has no Lucia version). Whether the character owns it is the
+  costume's pieces (tryonpieces.NO_LUCIA_MASCOT: the game has no Lucia version), 'head' (1.61.0: a novelty head or
+  mask the game often takes off, outfits.py HEAD TIP). Whether the character owns it is the
   page's to say: it has what each character owns from GET /api/items.
 """
 import re
@@ -147,7 +148,14 @@ def _base(x, code, via, internal):
     return {'input': code, 'hash': x, 'via': via, 'internal': internal, 'known': False, 'name': None, 'kind': None,
             'cat': None, 'slot': None, 'slotName': None, 'who': [], 'route': 'none', 'proven': False, 'seen': None,
             'tags': [], 'worn': [], 'outfits': [], 'trunk': False, 'why': None, 'reason': None, 'source': None,
-            'barberKind': None, 'noLucia': x in tryonpieces.MASCOT_IDS, 'others': [], 'npc': None}
+            'barberKind': None, 'noLucia': x in tryonpieces.MASCOT_IDS, 'others': [], 'npc': None,
+            'head': _head(x)}
+
+
+def _head(x):
+    """Whether x (hex) is a novelty head or mask the game often takes off (outfits.py HEAD TIP, 1.61.0)."""
+    import outfits
+    return outfits.head_piece(x)
 
 
 def _slot_name(slot):
