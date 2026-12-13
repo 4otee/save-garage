@@ -109,21 +109,22 @@ class Engine(unittest.TestCase):
         out, log = M.apply(self.b, {'experimental': True, 'lucia': {'add': ['%08x' % NEW_A, '0x%08x' % J_STYLE]}})
         self.assertEqual(changed_sections(self.b, out), [P.LOOKS])
         k0, k1 = kits(self.b, 'lucia'), kits(out, 'lucia')
-        for slot in GAME_RECORDS:
-            self.assertEqual(k1[slot], k0[slot] + [(NEW_A, BASE), (J_STYLE, BASE)])     # at the end, at BASE, in order
+        for slot in GAME_RECORDS:           # at the end, at BASE, in order; (1.61.0) a hairstyle in place of hers
+            self.assertEqual(k1[slot], [x for x in k0[slot] if x[0] != STYLE] + [(NEW_A, BASE), (J_STYLE, BASE)])
         self.assertEqual(k1[OUTFIT_SLOT], k0[OUTFIT_SLOT])
         self.assertEqual(kits(out, 'jason'), kits(self.b, 'jason'))
         self.assertEqual(len(log), 1)
-        self.assertEqual((log[0]['what'], log[0]['character'], log[0]['added'], log[0]['dropped']), ('mmchar', 'lucia', 8, 0))
+        self.assertEqual((log[0]['what'], log[0]['character'], log[0]['added'], log[0]['dropped'], log[0]['replaced']),
+                         ('mmchar', 'lucia', 8, 4, 4))
         self.assertEqual(log[0]['label'], 'Character glitch (Lucia)')
         self.assertTrue(log[0]['experimental'])
         # again: nothing to do, the same bytes
         self.assertEqual(M.apply(out, {'experimental': True, 'lucia': {'add': ['%08x' % NEW_A]}}), (out, []))
 
     def test_add_then_drop_gives_the_save_back(self):
-        e = {'experimental': True, 'lucia': {'add': ['%08x' % NEW_A]}, 'jason': {'add': ['%08x' % NEW_B, '%08x' % STYLE]}}
+        e = {'experimental': True, 'lucia': {'add': ['%08x' % NEW_A]}, 'jason': {'add': ['%08x' % NEW_B, '%08x' % SHIRT]}}
         out, _ = M.apply(self.b, e)
-        back, log = M.apply(out, {'experimental': True, 'lucia': {'drop': ['%08x' % NEW_A]}, 'jason': {'drop': ['%08x' % NEW_B, '%08x' % STYLE]}})
+        back, log = M.apply(out, {'experimental': True, 'lucia': {'drop': ['%08x' % NEW_A]}, 'jason': {'drop': ['%08x' % NEW_B, '%08x' % SHIRT]}})
         self.assertEqual(changed_sections(self.b, back), [])            # the save's own sections, byte for byte
         self.assertEqual([(x['character'], x['dropped']) for x in log], [('lucia', 4), ('jason', 6)])
 
@@ -422,8 +423,8 @@ class Wiring(unittest.TestCase):
                'Character glitches are experimental: turn on Experimental options at the top of Wardrobe and gear first.',
                'Character glitches found no look of this character in this save that it can change, so nothing was put on. Play past the start of the Prologue, save in the game and download the save again.',
                'Put any look piece on a character, or swap the player model:', '(Character glitches)',
-               'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of her looks.',
-               'Puts any look piece on Jason: Lucia’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of his looks.',
+               'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear. It goes into every one of her looks. A hairstyle added replaces her hair (not tested in the game yet).',
+               'Puts any look piece on Jason: Lucia’s tattoos and clothes, hair other characters wear. It goes into every one of his looks. A hairstyle added replaces his hair (not tested in the game yet).',
                'A hairstyle or colour picked here takes the place of the one worn now. Pictures are Save Garage’s own 3D shots of the hair where it has one. Colours are close guesses from their names.']
         templ = ['What Lucia wears now ({0})', 'What Jason wears now ({0})', 'Put on all unique tattoos ({0})', 'Put on all tattoos ({0})',
                  'Remove all added ({0})', 'Unique tattoos ({0}): click one to put it on',

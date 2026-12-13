@@ -1788,6 +1788,27 @@ def extras(t, who, choice):
     # ('cacheSkipped', the job's Show details): CACHE_SKIP.
     # 1.60.0 (nikolook): a recipe's cache taken off with the kept copy goes back as the copy holds it, text for text;
     # any other write over it (another look, 'own', a restore without that copy) makes its entries empty ones first
+    _cache_extras(t, who, st, new, drawn, looked, arg[0] if kind == 'preset' else None, whole, out, info)
+    want = None
+    if kind == 'preset' and (arg[0].get('cw') or any(k in ALL_CACHE for k, _ in drawn)):
+        want = {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}      # she wears the record the look's pieces are in
+    elif kind == 'restore' and len(choice) > 3 and choice[3]:
+        want = choice[3]
+    _ptr_extras(st, want, out, info)
+    if whole and whole.get('fields'):              # 1.60.0 (nikolook): the values the recipe set, where it still holds them
+        for k, (sp, tok) in field_spans(t, who).items():
+            v = whole['fields'].get(k)
+            if v is not None and tok == RECIPE_FIELDS[k].encode() and tok != v.encode():
+                out.append((sp[0], sp[1], v.encode()))
+                info.setdefault('fields', {})[k] = v
+    return out, info
+
+
+def _cache_extras(t, who, st, new, drawn, looked, look, whole, out, info):
+    """The render cache's part of extras() (and of worn_hair()): its new text into out and info, or why it is left as
+    the game wrote it (info 'cacheSkipped'). new: the worn record's kits after the write; drawn: those of them that take
+    an entry; looked: a working save's look kits it has an entry for but doesn't wear; look: the preset (a community
+    look's own order); whole: a kept copy's."""
     nk_on = st['cache'] is not None and any(e in NK_ENTRIES for e in st['cache'][1])
     if nk_on and whole and whole.get('cache') is not None:
         cspan, _ = st['cache']
@@ -1809,7 +1830,7 @@ def extras(t, who, choice):
             if len(entries) < CACHE_N:
                 why = 'short'
             else:
-                got = cache_for(blank, drawn + looked, who, arg[0] if kind == 'preset' else None)
+                got = cache_for(blank, drawn + looked, who, look)
                 if not any(k in ALL_CACHE for k in ours):                # first write: the way back must be exact
                     if cache_for(got, [x for x in new if x[0] not in ALL_CACHE], who) != entries:
                         why = 'layout'
@@ -1821,22 +1842,35 @@ def extras(t, who, choice):
                 info['cache'] = got
     elif any(k in ALL_CACHE for k, _ in drawn):
         info['cacheSkipped'] = 'missing'
-    want = None
-    if kind == 'preset' and (arg[0].get('cw') or any(k in ALL_CACHE for k, _ in drawn)):
-        want = {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}      # she wears the record the look's pieces are in
-    elif kind == 'restore' and len(choice) > 3 and choice[3]:
-        want = choice[3]
+
+
+def _ptr_extras(st, want, out, info):
+    """The outfit pointers' part of extras() (and of worn_hair()): each pointer of want {key: slot} the entry holds
+    that says another slot, into out and info."""
     for k, v in (want or {}).items():
         if k in st['ptr'] and st['ptr'][k][1] != v:
             sp = st['ptr'][k][0]
             out.append((sp[0], sp[1], b'{"$data":"0x%s"}' % v.encode()))
             info.setdefault('ptr', {})[k] = v
-    if whole and whole.get('fields'):              # 1.60.0 (nikolook): the values the recipe set, where it still holds them
-        for k, (sp, tok) in field_spans(t, who).items():
-            v = whole['fields'].get(k)
-            if v is not None and tok == RECIPE_FIELDS[k].encode() and tok != v.encode():
-                out.append((sp[0], sp[1], v.encode()))
-                info.setdefault('fields', {})[k] = v
+
+
+def worn_hair(t, who, hair):
+    """(1.61.0, glitchhair; GitHub #408) The outfit the character wears, after Character glitches (mmchar.py) changed
+    the hairstyle in the look records and the worn record: [(start, end, new bytes)] and info as extras() gives them
+    for a look. The render cache as a look's write leaves it for the worn record's kits (cache_for: the entries of its
+    drawn pieces, the player's own facial hair left out; an entry of hair no longer worn comes out), and both outfit
+    pointers on the worn record when a hairstyle of `hair` (kit ids) is worn there with an entry, as a look with hair
+    of its own writes them. A save whose entry has no worn record (or one written in a way the game writes none)
+    gives nothing to write."""
+    st = worn_state(t, who)
+    out, info = [], {}
+    if st['kits'] is None or st['kits'][1] is None:
+        return out, info
+    new = st['kits'][1]
+    drawn = [x for x in new if not grooming(who, x[0])]
+    _cache_extras(t, who, st, new, drawn, [], None, None, out, info)
+    if any(k in hair and k in ALL_CACHE for k, _ in drawn):
+        _ptr_extras(st, {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}, out, info)
     return out, info
 
 
