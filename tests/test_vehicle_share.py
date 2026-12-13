@@ -620,6 +620,58 @@ class ExportImport(unittest.TestCase):
                         return w
         self.fail('no foreign part')
 
+    def elegy_save(self, model='elegy', serial=None, rec_model=None):
+        """A garage with one car at spot 0 (key 1001; a '90 Elegy unless model says otherwise), spots 1 and 2 free.
+        serial / rec_model: the row's serial and the record's model, as the GTA+ Elegy has them (EDITION COPIES)."""
+        mh = H[model]
+        b = tu._make_garage_save([{'model': model, 'spot': 0, 'key': KEY, 'plate': b'ELE  090',
+                                   'words': tuple(vs.bases(mh)[0][2][:40]) if vs.bases(mh) else (0x11111111,),
+                                   'kids': [(g.J('slotid_trunk'), g.J('vehicle_trunk_storage_%d' % g.game_trunk(mh)))]}])
+        s = fl.Save(b)
+        if serial is not None:
+            p = fl.payload(s.text(g.SEC_INV), g.SEC_INV)
+            p[g.K_INVS][0][g.K_VEH][g.V_SERIAL]['$data'][0] = g._s32(serial)
+            s.set_text(g.SEC_INV, synth.code_section(g.SEC_INV, p))
+        if rec_model is not None:
+            p = fl.payload(s.text(g.SEC_VEH), g.SEC_VEH)
+            rec = p[g.K_RECORDS][0]
+            raw = bytearray(rec[g.K_REC_BYTES]['$data'])
+            struct.pack_into('<I', raw, 20, rec_model)
+            rec[g.K_REC_BYTES]['$data'], rec[g.K_REC_CRC] = list(raw), zlib.crc32(bytes(raw)) & M32
+            s.set_text(g.SEC_VEH, synth.code_section(g.SEC_VEH, p))
+        return with_compendium(s.build())
+
+    def test_a_normal_elegy_shares_and_imports(self):
+        # GitHub #425: the GTA+ Elegy and Yago's '90 Elegy share the model J('elegy'); only the GTA+ copy is refused
+        e = g.EDITIONS[H['elegy']]
+        b = self.elegy_save()
+        r = next(c for c in g.read(b)['vehicles'] if c['key'] == '00001001')
+        self.assertIsNone(r['shareWhy'])
+        self.assertTrue(r['shareable'])
+        x = vs.export(b, '00001001')
+        self.assertEqual(x['car']['model'], '%08x' % H['elegy'])
+        self.assertEqual(vs.catalogue_check(vs.check_car(x['car']))['model'], '%08x' % H['elegy'])
+        self.assertIsNone(vs.preview(self.b, x['car'])['refused'])
+        out, log = g.apply(self.b, {'shared': [{'code': x['code']}], 'experimental': True})
+        step = next(s for s in log if s.get('step') == 'shared')
+        self.assertEqual(self.car_of(out, step['key'])['car'], x['car'])
+        # the GTA+ Elegy itself: its record's variant model, its serial, or both; and a code holding its kit
+        for k in ({'rec_model': 0x88093e1b}, {'serial': e['serial']}, {'rec_model': 0x88093e1b, 'serial': e['serial']}):
+            gta = self.elegy_save(**k)
+            self.assertEqual(next(c for c in g.read(gta)['vehicles'] if c['key'] == '00001001')['shareWhy'],
+                             'share_edition_car', k)
+            self.assertEqual(err(vs.export, gta, '00001001'), 'share_edition_car', k)
+        kit = dict(x['car'], rows=x['car']['rows'] + [['%08x' % e['kit'], '%08x' % e['kit_slot'], True, 1]])
+        self.assertEqual(err(g.apply, self.b, {'shared': [{'car': kit}], 'experimental': True}), 'share_edition_car')
+        # the other edition cars are refused by model, as before (their records name their own catalogue model)
+        for name in ('dominatorbuggy', 'stanier55'):
+            ed = self.elegy_save(name)
+            self.assertEqual(next(c for c in g.read(ed)['vehicles'] if c['key'] == '00001001')['shareWhy'],
+                             'share_edition_car', name)
+            self.assertEqual(err(vs.export, ed, '00001001'), 'share_edition_car', name)
+            self.assertEqual(err(g.apply, self.b, {'shared': [{'car': dict(x['car'], model='%08x' % H[name], rows=[])}],
+                                                   'experimental': True}), 'share_edition_car', name)
+
     def test_edition_model_into_a_save_with_the_edition(self):
         x = vs.export(self.b, '00001001')
         car = dict(x['car'], model='%08x' % H['deviant'], rows=[])
