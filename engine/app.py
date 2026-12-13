@@ -6611,7 +6611,7 @@ def local_edit_files():
                 saved = None
             key = file_note_key(f.parents[1], f.name)
             entries.append({'id': f.parents[1].name, 'name': f.name, 'modified': int(f.stat().st_mtime),
-                            'platform': source if source in ('ps5', 'xbox', 'victory', 'whiplash', 'pcport') else None, 'savedAt': saved,
+                            'platform': source if source in ('ps5', 'xbox', 'victory', 'whiplash', 'pcport', 'vodka') else None, 'savedAt': saved,
                             'encrypted': (f.parents[1] / ENC_DIR / 'info.json').is_file(),
                             'noteKey': key, 'note': note_store().get(key)})      # 1.58.0 (#306): its own name and note
     return sorted(entries, key=lambda e: e['modified'], reverse=True)
@@ -9194,7 +9194,8 @@ PLATFORM_TARGETS = ('xbox', 'victory', 'whiplash', 'pcport', 'ps5-file', 'ps5-co
 # save goes back as that folder with one slot changed (whiplash_backup, the universal form), or as one slot's folder.
 PLATFORM_MODES = {'xbox': ('blobs',), 'victory': ('profile', 'alone', 'folder'), 'whiplash': ('backup', 'folder'),
                   'pcport': ('backup', 'folder'), 'ps5-file': ('file',), 'ps5-container': ('container',)}
-PLATFORM_NAMES = {'ps5': 'PS5', 'xbox': 'Xbox Series', 'victory': 'VIctory', 'whiplash': 'Whiplash', 'pcport': 'PC port'}
+PLATFORM_NAMES = {'ps5': 'PS5', 'xbox': 'Xbox Series', 'victory': 'VIctory', 'whiplash': 'Whiplash', 'pcport': 'PC port',
+                  'vodka': 'VODKA'}
 PLATFORM_README = {
     'victory': '''GTA VI story save for VIctory, made by Save Garage {version}: {what}.
 
@@ -9539,6 +9540,136 @@ def platform_download(eid):
     info = json.loads((d / 'info.json').read_text('utf-8'))
     return (d / 'file').read_bytes(), info
 
+
+
+# ---------------- VODKA saves on this computer: EXPERIMENTAL, Windows and Linux (engine/vodka.py; docs/API.md) ----------
+# 1.61.0 (vodka-161, the owner, players on Discord asking for modded saves on "vodka/pc"): VODKA runs the Xbox Series
+# build on a PC and keeps its saves as plain files in VIctory's XGameSave layout, the Xbox blobs as the game wrote them
+# (docs/API.md, "VODKA saves"). Save Garage finds that folder, lists its story saves, opens one in the editor as a
+# file on this computer (source 'vodka', with its container, so it can also go to an Xbox or a PS5 through the
+# existing export), and writes an edited save (or one from a PS5 or Xbox) back into a slot as a new version, the way
+# VODKA commits one, after copying the version it replaces into the data folder's vodka/backups/. It writes only while
+# VODKA's game is closed. The /api/vodka/ endpoints answer this computer only, as /api/xbox/ does; the folder the player
+# chose is kept in vodka/folder.json. A folder is only ever one VODKA's own places give or the player chose.
+import vodka
+
+
+def vodka_dir():
+    return DATA / 'vodka'
+
+
+def vodka_chosen():
+    try:
+        got = json.loads((vodka_dir() / 'folder.json').read_text('utf-8')).get('path')
+        return got if isinstance(got, str) and got else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def vodka_roots():
+    """The data folders with VODKA's saves: [(root Path, how)], the one the player chose first."""
+    out, seen = [], set()
+    picked = vodka_chosen()
+    for path, how in ([(picked, 'chosen')] if picked else []) + vodka.candidates():
+        root = vodka.data_root(path)
+        if root is None:
+            continue
+        key = os.path.normcase(str(root))
+        if key not in seen:
+            seen.add(key)
+            out.append((root, how))
+    return out
+
+
+def vodka_root(path):
+    """One of vodka_roots() by its path, as the page gives it back; never any other folder."""
+    for root, _ in vodka_roots():
+        if isinstance(path, str) and os.path.normcase(str(root)) == os.path.normcase(path):
+            return root
+    raise Fail('vodka_no_folder')
+
+
+def vodka_status():
+    system = vodka.system_name()
+    folders = []
+    for root, how in vodka_roots():
+        try:
+            listing = vodka.list_saves(root)
+        except OSError as e:
+            listing = {'saves': [], 'other': 0, 'legacy': [], 'damaged': [], 'error': type(e).__name__}
+        folders.append(dict(listing, path=str(root), how=how))
+    return {'supported': system in ('windows', 'linux'), 'system': system, 'experimental': True, 'tested': False,
+            'keys': xbox_keys() is not None, 'running': vodka.running() if system in ('windows', 'linux') else None,
+            'chosen': vodka_chosen(), 'folders': folders}
+
+
+def vodka_choose(body):
+    """Keep the folder the player chose (it must hold VODKA's 7952987A/saves), or forget it."""
+    if body.get('forget') is True:
+        (vodka_dir() / 'folder.json').unlink(missing_ok=True)
+        return vodka_status()
+    path = body.get('path')
+    if not isinstance(path, str) or not path.strip() or len(path) > 1024 or '\0' in path:
+        raise Fail('vodka_not_a_folder')
+    root = vodka.data_root(path.strip().strip('"'))
+    if root is None:
+        raise Fail('vodka_not_a_folder', 'no 7952987A\\saves folder there')
+    vodka_dir().mkdir(parents=True, exist_ok=True)
+    (vodka_dir() / 'folder.json').write_text(json.dumps({'path': str(root)}), 'utf-8')
+    return vodka_status()
+
+
+def vodka_open(body):
+    """Open one of VODKA's story saves in the editor, as a file on this computer with its container (source 'vodka')."""
+    if JOB['status'] == 'running' or STATE.get('localEdit'):
+        raise Fail('busy')
+    root = vodka_root(body.get('root'))
+    rel, slot = body.get('provider'), body.get('slot')
+    if not isinstance(rel, str) or not isinstance(slot, str):
+        raise Fail('bad_request')
+    asav, h, v = vodka.read_slot(root, rel, slot)
+    keys = xbox_keys()
+    if keys is None:
+        raise Fail('xbox_keys_missing')
+    jsav, _ = xboxsave.decode(asav, keys)
+    got = {'platform': 'vodka', 'platforms': ['vodka'], 'kind': 'vodka', 'slot': slot, 'name': xboxsave.name_for(slot),
+           'title': h.title, 'container': asav}
+    public = platform_public(got, {'fileName': v['dir'].parent.name + '/' + v['dir'].name})
+    public['vodka'] = {'root': str(root), 'provider': rel, 'slot': slot, 'version': v['number']}
+    open_decrypted(xboxsave.name_for(slot), jsav, h.title, {'info': public, 'container': asav, 'base': None})
+
+
+def vodka_write(body):
+    """Put the save open on its own, or a save of the PS5 download (body['file']), into a VODKA slot (docs/API.md)."""
+    src = platform_source(body)
+    root = vodka_root(body.get('root'))
+    dest = body.get('slot') or src['slot']
+    if not isinstance(dest, str) or not platforms.STORY_RE.fullmatch(dest):
+        raise Fail('platform_bad_slot')
+    keys = xbox_keys()
+    if keys is None:
+        raise Fail('xbox_keys_missing')
+    rel = body.get('provider') or vodka.default_provider(root, dest)
+    if not isinstance(rel, str) or not rel:
+        raise Fail('vodka_no_saves_yet')
+    vodka.provider_at(root, rel)
+    template = None
+    try:
+        template = vodka.read_slot(root, rel, dest)[0]
+    except (vodka.VodkaError, xboxsave.XboxSaveError, OSError):
+        template = None                       # a slot VODKA doesn't have yet, or one that doesn't read: a header made new
+    jsav, container = src['jsav'], src.get('container')
+    unchanged = container is not None and src.get('containerSha256') == hashlib.sha256(jsav).hexdigest()
+    asav = platforms.make_asav(jsav, keys, dest, xboxsave.XBOX, container=container, original=jsav if unchanged else None,
+                               template=template, title=src['title'],
+                               percent=platform_percent(jsav) if container is None and template is None else None)
+    same = unchanged and dest == src['slot']
+    if not same:              # an edited (or moved) save dated now, so VODKA's game lists it as the newest (platforms.newest)
+        asav = platforms.newest(asav, jsav, keys)
+    if xboxsave.decode(asav, keys)[0] != bytes(jsav):
+        raise Fail('xbox_verify_failed')
+    out = vodka.write_slot(root, rel, dest, asav, vodka_dir() / 'backups')
+    return dict(out, root=str(root), source=src['source'], unchanged=same, dated=not same, experimental=True, tested=False)
 
 # ---------------- Encrypted PS5 saves: a jailbroken PS5, or one that can't use Data Transfer. EXPERIMENTAL --------------
 # (docs/API.md, "Encrypted PS5 saves"; engine/encsave.py). The player copies an encrypted save image off the PS5 over FTP
@@ -9929,6 +10060,15 @@ class H(BaseHTTPRequestHandler):
                 data, info = platform_download((q.get('id') or [''])[0])
                 return self._send(200, raw=data, ctype='application/zip' if info['name'].endswith('.zip') else 'application/octet-stream',
                                   headers={'Content-Disposition': content_disposition(info['name'])})
+            if method == 'GET' and path == '/api/vodka/status':          # VODKA's saves on this computer (vodka.py)
+                return self._send(200, vodka_status())
+            if method == 'POST' and path == '/api/vodka/folder':         # the folder the player chose, or forget it
+                return self._send(200, vodka_choose(self._json_body(n)))
+            if method == 'POST' and path == '/api/vodka/open':           # one of VODKA's saves, in the editor
+                vodka_open(self._json_body(n))
+                return self._send(200, public_state())
+            if method == 'POST' and path == '/api/vodka/write':          # a save into a VODKA slot, as a new version
+                return self._send(200, vodka_write(self._json_body(n)))
             if method == 'POST' and path == '/api/xbox/keys':
                 if self.headers.get_content_type() == 'application/octet-stream':
                     if n > xboxsave.MAX_KEY_FILE:         # far bigger than the key file: say it's the wrong file, not "too big"
@@ -10101,7 +10241,7 @@ class H(BaseHTTPRequestHandler):
             if TOKEN and not path.startswith('/api/') and self._local_only(token=False):
                 return self._send(403, raw=CLOSED_PAGE, ctype='text/html; charset=utf-8')
             return self._send(403, {'error': 'forbidden'})
-        if path.startswith(('/api/xbox/', '/api/platform/')):
+        if path.startswith(('/api/xbox/', '/api/platform/', '/api/vodka/')):
             return self._xbox('GET', url)
         if path.startswith('/api/local-enc/'):
             return self._enc('GET', url)
@@ -10540,7 +10680,7 @@ class H(BaseHTTPRequestHandler):
                 if not re.fullmatch(r'[a-z]{2,12}', action):
                     raise Fail('bad_request')
                 return self._send(200, xbox_cloud().dispatch(action, self._json_body(n)))
-            if urlsplit(self.path).path.startswith(('/api/xbox/', '/api/platform/')):
+            if urlsplit(self.path).path.startswith(('/api/xbox/', '/api/platform/', '/api/vodka/')):
                 return self._xbox('POST', urlsplit(self.path), n)
             if urlsplit(self.path).path.startswith('/api/local-enc/'):
                 return self._enc('POST', urlsplit(self.path), n)

@@ -2751,6 +2751,74 @@ and ends before it, the header or index says more than the file has, or it is a 
 (`sdimg_SAVEDATASARC0001 (1)` is `sdimg_SAVEDATASARC0001`), and the page hands it to Open an encrypted save. Anything
 else stays `xbox_not_a_save`.
 
+## VODKA saves on this computer (experimental, not tested with VODKA by players yet)
+
+1.61.0. VODKA runs the Xbox Series build of GTA VI on a Windows PC (and, experimentally, on Linux through Wine or
+Proton). It keeps the game's saves as plain files, in the same layout as VIctory's (above), with nothing of its own
+around the blobs: the Save Game Data blob is the Xbox ASAV container (version 2) of "Xbox saves", so it needs the key
+file, and the Save Game Header is made from it. engine/vodka.py finds VODKA's folder on this computer, lists its story
+saves without changing anything, opens one in the editor as a file on this computer (`localEdit`, `platform.source`
+`"vodka"`), and writes a save back into a slot the way VODKA commits one. Every answer says `"experimental": true` and
+`"tested": false`. Windows and Linux only (`supported`), and, like `/api/xbox/`, this computer only (403 otherwise).
+
+```
+<data>/7952987A/saves/<user>/<config>/<container>~<hash>/v<N>/{0, 1, ..., blobs, manifest}
+```
+
+`<data>` is where VODKA keeps it, looked for in this order: `LARP_DATA_DIR`; the VODKA launcher's
+`%APPDATA%\app.skuza.vodka\launcher-config.json` (its `paths.dataDir`, then `data` in its `paths.gameDir`);
+`%APPDATA%\app.skuza.vodka\data`; `%LOCALAPPDATA%\larp\data` (the game runtime started without the launcher). On Linux:
+`LARP_LINUX_DATA` or an absolute `LARP_DATA_DIR`, `$XDG_DATA_HOME/vodka/data`, `~/.local/share/vodka/data`. A portable
+VODKA keeps `data` beside it: the player chooses that folder. `<user>` is `0009000000000001`, `<config>` any folder name
+(the game's service configuration as VODKA writes it). In a version, blob `i` is the file `i` (`0` Save Game Data,
+`1` Save Game Header), `blobs` the u32 count of blobs (VODKA's; a version without one still reads), and `manifest` the
+u32-length-prefixed container name, display name and blob names. A version reads when its manifest parses, the count
+(if there) matches, the folder is the one its name hashes to and every blob is there; the container is the highest
+version that reads.
+
+`GET /api/vodka/status`: `{"supported", "system": "windows" | "linux" | "other", "experimental": true, "tested": false,
+"keys", "running": true | false | null, "chosen": <the folder the player chose, or null>, "folders": [{"path", "how":
+"chosen" | "env" | "launcher" | "runtime" | "linux", "saves": [{"slot", "provider": "<user>/<config>", "folder",
+"version", "display", "blobs", "title", "time", "percent", "size", "supported", "why"}], "other": <non-story
+containers>, "legacy": [slots still in VODKA's older one-file-per-blob layout, which VODKA converts at its next
+start], "damaged": [containers whose versions don't read]}]}`. Only folders holding `7952987A/saves` are listed.
+`running` is whether VODKA's game (`vodka.exe`, or `larp.exe`) runs now (`tasklist` on Windows, `/proc` on Linux;
+`null` when that can't be told).
+
+`POST /api/vodka/folder` `{"path": "<a folder>"}` keeps the folder the player chose, in the data folder's
+`vodka/folder.json`: VODKA's data folder, a folder with `data` in it, `7952987A`, `saves` or a folder inside it.
+`{"forget": true}` forgets it. Answers with the status. 409 `vodka_not_a_folder` when there is no `7952987A/saves` there.
+
+`POST /api/vodka/open` `{"root": "<a folders[].path>", "provider", "slot"}` opens that save as a file on this computer
+(answers with the state, as `/api/platform/open` does). `platform.vodka` is `{"root", "provider", "slot", "version"}`,
+and the container is kept, so the save also goes to an Xbox or a PS5 through `/api/platform/export` as any other save
+from another platform does.
+
+`POST /api/vodka/write` `{"root", "slot"?, "provider"?, "selectionId" | "file"}` puts the file open on its own
+(`selectionId`) or a save of the PS5 download (`file`) into a VODKA slot (`slot`, else its own). `root` must be one of
+the status's folders; `provider` defaults to the one that has the slot, else the one with the most story saves (a
+folder with no story save at all gives `vodka_no_saves_yet`: the folder names are VODKA's, never made up here). The save
+is packed as an Xbox container like the `xbox` export (an unchanged save that goes back to its own slot is the game's
+bytes as they were; an edited or moved one is dated now, so it is the newest the game lists), then:
+
+1. VODKA's game must not be running (`vodka_running`).
+2. The version it replaces is copied into the data folder's `vodka/backups/<time>-<slot>-v<N>/` (the newest 60 are kept)
+   and checked byte for byte, with `info.json` saying where it came from.
+3. A new version `v<highest + 1>` is written as VODKA writes one: `v<N>.new/` with every blob (the slot's other blobs and
+   display name as they were), `blobs` and `manifest`, each flushed, then one rename to `v<N>`. A number whose `v<N>` or
+   `v<N>.new` exists is never used. The old version stays (VODKA removes it at its next start); nothing of the player's
+   is deleted or changed in place. A write that fails removes only its own `.new` folder.
+4. The slot is read back the way VODKA reads it and must give the same container.
+
+Answers `{"slot", "version", "previous", "provider", "folder", "backup", "title", "time", "new", "root", "source",
+"unchanged", "dated", "experimental": true, "tested": false}`.
+
+HTTP 409 `{"error", "detail"}`: `vodka_not_a_folder`, `vodka_no_folder` (a root that isn't one of the status's folders),
+`vodka_running`, `vodka_no_saves_yet`, `vodka_no_save` (no such slot or folder), `vodka_damaged` (the slot has versions
+and none reads, or isn't a plain folder; VODKA refuses to write there too), `vodka_legacy` (the slot is still in the
+older layout: start VODKA once), `vodka_backup_failed`, `vodka_too_big`, `platform_bad_slot`, `platform_slot_mismatch`,
+`platform_bad_manifest`, `xbox_keys_missing`, `xbox_verify_failed`, `selection_changed`, `no_slot`, `busy`.
+
 ## Encrypted PS5 saves (experimental: jailbroken PS5, or no Data Transfer)
 
 For a PS5 that can't pair or use Data Transfer (a jailbroken console above all). The player copies a GTA VI save off
