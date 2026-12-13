@@ -10030,5 +10030,16 @@
 "being added": "قيد الإضافة",
 "Change the plate on 1 car?": "تغيير لوحة سيارة واحدة؟",
 "Change the plate on {0} cars?": "تغيير لوحات {0} سيارة؟",
-"Nothing is written until you save, and Undo puts the plates back.": "لا يُكتب شيء حتى تحفظ، ويعيد «تراجع» اللوحات كما كانت."
+"Nothing is written until you save, and Undo puts the plates back.": "لا يُكتب شيء حتى تحفظ، ويعيد «تراجع» اللوحات كما كانت.",
+"This Mac needs administrator rights to reach the PS5": "يحتاج جهاز Mac هذا إلى صلاحيات المسؤول للوصول إلى PS5",
+"This Mac runs a macOS older than {0} (Mojave).": "يعمل جهاز Mac هذا بإصدار macOS أقدم من {0} (Mojave).",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "قبل {0}، لا يسمح macOS لأي برنامج باستخدام منافذ الشبكة الأقل من {1} إلا بصلاحيات المسؤول، ويحتاج PS5 إلى المنافذ من {2} إلى {3}.",
+"Quit Save Garage.": "أنهِ Save Garage.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "انقر على إنهاء Save Garage في الصفحة، أو أغلق النافذة التي يعمل فيها Save Garage.",
+"Start it again with administrator rights, only for this.": "شغّله من جديد بصلاحيات المسؤول، لهذا الغرض فقط.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "انقر نقرًا مزدوجًا على Start Save Garage.command. وعندما يسأل، اكتب a واضغط على Return، ثم اكتب كلمة سر جهاز Mac.",
+"Afterwards, quit and start Save Garage the usual way.": "بعد ذلك، أنهِه وشغّل Save Garage بالطريقة المعتادة.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "يعيد Save Garage إليك الملفات التي أنشأها، فيعمل من جديد دون صلاحيات المسؤول.",
+"Or update macOS to {0} or later, if this Mac can.": "أو حدّث macOS إلى {0} أو أحدث، إن كان جهاز Mac هذا يدعم ذلك.",
+"From {0} on, Save Garage needs no administrator rights for this.": "بدءًا من {0}، لا يحتاج Save Garage إلى صلاحيات المسؤول لهذا."
 }

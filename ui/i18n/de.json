@@ -10030,5 +10030,16 @@
 "being added": "wird hinzugefügt",
 "Change the plate on 1 car?": "Das Kennzeichen von 1 Auto ändern?",
 "Change the plate on {0} cars?": "Die Kennzeichen von {0} Autos ändern?",
-"Nothing is written until you save, and Undo puts the plates back.": "Nichts wird geschrieben, bevor du speicherst, und Rückgängig stellt die Kennzeichen wieder her."
+"Nothing is written until you save, and Undo puts the plates back.": "Nichts wird geschrieben, bevor du speicherst, und Rückgängig stellt die Kennzeichen wieder her.",
+"This Mac needs administrator rights to reach the PS5": "Dieser Mac braucht Administratorrechte, um die PS5 zu erreichen",
+"This Mac runs a macOS older than {0} (Mojave).": "Auf diesem Mac läuft ein macOS, das älter als {0} (Mojave) ist.",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "Vor {0} lässt macOS ein Programm Netzwerkports unter {1} nur mit Administratorrechten nutzen, und die PS5 braucht die Ports {2} bis {3}.",
+"Quit Save Garage.": "Beende Save Garage.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "Klicke auf der Seite auf Save Garage beenden oder schließe das Fenster, in dem Save Garage läuft.",
+"Start it again with administrator rights, only for this.": "Starte es nur dafür erneut mit Administratorrechten.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Doppelklicke auf Start Save Garage.command. Wenn es fragt, tippe a und drücke die Eingabetaste. Gib dann dein Mac-Passwort ein.",
+"Afterwards, quit and start Save Garage the usual way.": "Beende es danach und starte Save Garage wie gewohnt.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage gibt dir die Dateien zurück, die es angelegt hat, damit es wieder ohne Administratorrechte funktioniert.",
+"Or update macOS to {0} or later, if this Mac can.": "Oder aktualisiere macOS auf {0} oder neuer, wenn dieser Mac das kann.",
+"From {0} on, Save Garage needs no administrator rights for this.": "Ab {0} braucht Save Garage dafür keine Administratorrechte."
 }

@@ -16,6 +16,7 @@ import saveline
 import winfirewall
 import stdfds
 import sendtool
+import privports
 import models3d
 import pagecheck
 import assetgrant
@@ -77,6 +78,9 @@ DT_ANNOUNCE = MAC or DT_PORTS['discovery'] != 1006 or os.environ.get('SAVEGARAGE
 # a router may take for a port scan. A Mac, a phone and Linux are as before (DT_ANNOUNCE_AFTER 0: no switch).
 DT_ANNOUNCE_AFTER = 10 if os.name == 'nt' and not DT_ANNOUNCE else 0
 REACH_OUT_SETTING = 'reachOut'
+# oldmacports-161 (GitHub #374): a Mac older than 10.14, where only root may bind the PS5's ports (1004 to 1006), and
+# Save Garage isn't root: the pairing's and the send-back's permission cards say so (state.oldMacPorts)
+OLD_MAC_PORTS = privports.old_mac_ports()
 # The data address a send-back gives the PS5, pinned (SAVEGARAGE_DT_ADVERTISE, an IPv4 or IPv6 literal: a LAN helper or a
 # relay in front of a phone, dev_scratch/research/nopc/04). Unset: dt_source finds this device's own address, as always.
 DT_ADVERTISE = os.environ.get('SAVEGARAGE_DT_ADVERTISE', '').strip()
@@ -910,9 +914,38 @@ def save_config(remove=(), **changes):
             cur.pop(k, None)
         DATA.mkdir(parents=True, exist_ok=True)
         write_private(path, json.dumps(cur, indent=2))
+        give_back_data([DATA, path], recurse=False)     # started with sudo: the file stays the user's (#374)
         CFG.update(changes)
         for k in remove:
             CFG.pop(k, None)
+
+
+def give_back_data(paths=None, recurse=True):
+    """oldmacports-161 (GitHub #374): Save Garage started with sudo on macOS or Linux (as root, SUDO_UID set): what it
+    made in the data folder (config.json, downloads, backups, pairings, logs) is given back to the user who started it,
+    so a normal start later can read and write it all again (privports.give_back: only inside the data folder, only what
+    root owns, never through a symbolic link). Nothing happens on a normal start. Called at start-up (which also repairs
+    an earlier run with sudo), after config.json is written, when each job ends, every GIVE_BACK_EVERY seconds and on
+    the way out."""
+    try:
+        n = privports.give_back(DATA, paths=paths, recurse=recurse)
+    except Exception:
+        return 0
+    if n and paths is None:
+        say_log('Started with administrator rights (sudo): %d file%s in the data folder given back to the user who '
+                'started Save Garage.' % (n, '' if n == 1 else 's'))
+    return n
+
+
+GIVE_BACK_EVERY = 60
+
+
+def give_back_watch():
+    """While Save Garage runs with sudo: give the data folder's new files back every GIVE_BACK_EVERY seconds, so a run
+    that ends without its exit handlers (a closed Terminal window, a crash) leaves at most a minute's files to root."""
+    while True:
+        time.sleep(GIVE_BACK_EVERY)
+        give_back_data()
 
 
 def private_data_folder(folder=None):
@@ -2369,6 +2402,7 @@ def start_job(kind, fn, slots=None):
             run_job()
         finally:
             line_turn_end()                     # the Save Garage line hears how a transfer turn went
+            give_back_data()                    # started with sudo: the job's downloads and backups stay the user's
 
     def run_job():
         try:
@@ -8360,6 +8394,9 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
         raise Fail('cancelled', 'send-back cancelled (%d of %d files)' % (files, total))
     if denied and not files:
         # #333: the send tool was refused a port or a file before any file went: that, not the network, ended the send
+        if OLD_MAC_PORTS and denied.get('kind') != 'file':
+            log('This Mac runs macOS %s. Before 10.14, macOS lets only an administrator use ports below 1024, and the '
+                'PS5 needs 1004 to 1006 (GitHub #374).' % '.'.join(map(str, privports.mac_version() or ())))
         raise Fail('send_permission', denied_words(denied), info={'refused': denied})
     if bind_busy and not files:
         raise port_in_use_fail('%s already in use' % port_words(bind_busy), bind_busy)
@@ -8552,6 +8589,7 @@ def public_state(polling=False):
         s['queueWait'] = queue_state()
         s['saveLine'] = line_state()
         s['reachOut'] = reach_out_state()
+        s['oldMacPorts'] = OLD_MAC_PORTS                  # #374: macOS before 10.14, not root: the ports need admin rights
         fo = failover_state()
         if fo is not None:
             s['failover'] = fo
@@ -10795,6 +10833,14 @@ def open_browser(url):
     .../SaveGarage/_internal/libssl.so.3: version `OPENSSL_3.2.0' not found"). The opener gets the library path the
     app was started with (PyInstaller keeps it in LD_LIBRARY_PATH_ORIG), or none."""
     import webbrowser
+    owner = privports.sudo_owner() if MAC else None
+    if owner:                                   # started with sudo (#374): the page opens in the user's browser, not root's
+        try:
+            if subprocess.run(['/usr/bin/sudo', '-n', '-u', '#%d' % owner[0], '/usr/bin/open', url], timeout=20,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
     if not (sys.platform.startswith('linux') and getattr(sys, 'frozen', False)):
         return webbrowser.open(url)
     with BROWSER_ENV:
@@ -10832,6 +10878,14 @@ def main():
             open_browser(url)
         return
     DATA.mkdir(parents=True, exist_ok=True)
+    if privports.sudo_owner():                  # started with sudo (#374): what it makes stays the user's
+        import signal
+        give_back_data()
+        atexit.register(give_back_data)
+        threading.Thread(target=give_back_watch, daemon=True).start()
+        for name in ('SIGHUP', 'SIGTERM'):      # a closed Terminal window: exit through atexit, not around it
+            if hasattr(signal, name):
+                signal.signal(getattr(signal, name), lambda *_: sys.exit(0))
     private_data_folder()                       # saves, backups and pairings: this user's only (secapp-160)
     load_signin()                               # and a config.json holding a sign-in that others could read is made private
     settle_all_swaps()                          # saves whose edits were being saved when Save Garage was closed (1.57.0)

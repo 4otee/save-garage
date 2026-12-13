@@ -10030,5 +10030,16 @@
 "being added": "добавляется",
 "Change the plate on 1 car?": "Изменить номер у 1 машины?",
 "Change the plate on {0} cars?": "Изменить номера у машин: {0}?",
-"Nothing is written until you save, and Undo puts the plates back.": "Ничего не записывается до сохранения, а «Отменить» возвращает номера."
+"Nothing is written until you save, and Undo puts the plates back.": "Ничего не записывается до сохранения, а «Отменить» возвращает номера.",
+"This Mac needs administrator rights to reach the PS5": "Этому Mac нужны права администратора, чтобы связаться с PS5",
+"This Mac runs a macOS older than {0} (Mojave).": "На этом Mac установлена macOS версии ниже {0} (Mojave).",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "До {0} macOS разрешает программе использовать сетевые порты ниже {1} только с правами администратора, а PS5 нужны порты с {2} по {3}.",
+"Quit Save Garage.": "Закрой Save Garage.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "Нажми «Выйти из Save Garage» на странице или закрой окно, в котором работает Save Garage.",
+"Start it again with administrator rights, only for this.": "Запусти его снова с правами администратора, только для этого.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Дважды щёлкни Start Save Garage.command. Когда он спросит, введи a и нажми Return, затем введи пароль от Mac.",
+"Afterwards, quit and start Save Garage the usual way.": "После этого закрой его и запусти Save Garage как обычно.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage вернёт тебе файлы, которые он создал, и снова будет работать без прав администратора.",
+"Or update macOS to {0} or later, if this Mac can.": "Или обнови macOS до {0} или новее, если этот Mac это поддерживает.",
+"From {0} on, Save Garage needs no administrator rights for this.": "Начиная с {0}, Save Garage не нужны для этого права администратора."
 }

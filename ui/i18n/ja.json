@@ -10030,5 +10030,16 @@
 "being added": "追加中",
 "Change the plate on 1 car?": "1台のプレートを変更しますか？",
 "Change the plate on {0} cars?": "{0}台のプレートを変更しますか？",
-"Nothing is written until you save, and Undo puts the plates back.": "保存するまで何も書き込まれず、「元に戻す」でプレートが戻ります。"
+"Nothing is written until you save, and Undo puts the plates back.": "保存するまで何も書き込まれず、「元に戻す」でプレートが戻ります。",
+"This Mac needs administrator rights to reach the PS5": "このMacがPS5に接続するには管理者権限が必要です",
+"This Mac runs a macOS older than {0} (Mojave).": "このMacのmacOSは{0}（Mojave）より前のバージョンです。",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "{0}より前のmacOSでは、{1}未満のネットワークポートを使えるのは管理者権限のあるプログラムだけですが、PS5には{2}から{3}のポートが必要です。",
+"Quit Save Garage.": "Save Garageを終了してください。",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "ページの「Save Garageを終了」をクリックするか、Save Garageが動いているウィンドウを閉じてください。",
+"Start it again with administrator rights, only for this.": "これのためだけに、管理者権限でもう一度起動してください。",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Start Save Garage.commandをダブルクリックします。確認されたらaと入力してReturnキーを押し、Macのパスワードを入力してください。",
+"Afterwards, quit and start Save Garage the usual way.": "その後、終了していつもどおりSave Garageを起動してください。",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garageは作成したファイルをあなたに戻すので、管理者権限なしでまた使えます。",
+"Or update macOS to {0} or later, if this Mac can.": "またはこのMacで可能なら、macOSを{0}以降にアップデートしてください。",
+"From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。"
 }

@@ -10030,5 +10030,16 @@
 "being added": "dodawane",
 "Change the plate on 1 car?": "Zmienić tablicę 1 auta?",
 "Change the plate on {0} cars?": "Zmienić tablice aut: {0}?",
-"Nothing is written until you save, and Undo puts the plates back.": "Nic nie jest zapisywane przed zapisem, a Cofnij przywraca tablice."
+"Nothing is written until you save, and Undo puts the plates back.": "Nic nie jest zapisywane przed zapisem, a Cofnij przywraca tablice.",
+"This Mac needs administrator rights to reach the PS5": "Ten Mac potrzebuje uprawnień administratora, żeby połączyć się z PS5",
+"This Mac runs a macOS older than {0} (Mojave).": "Na tym Macu działa macOS starszy niż {0} (Mojave).",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "Przed {0} macOS pozwala programowi używać portów sieciowych poniżej {1} tylko z uprawnieniami administratora, a PS5 potrzebuje portów od {2} do {3}.",
+"Quit Save Garage.": "Zamknij Save Garage.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "Kliknij Zamknij Save Garage na stronie albo zamknij okno, w którym działa Save Garage.",
+"Start it again with administrator rights, only for this.": "Uruchom go ponownie z uprawnieniami administratora, tylko do tego.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Kliknij dwukrotnie Start Save Garage.command. Gdy zapyta, wpisz a i naciśnij Return, a potem wpisz hasło do Maca.",
+"Afterwards, quit and start Save Garage the usual way.": "Potem zamknij go i uruchom Save Garage jak zwykle.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage oddaje ci pliki, które utworzył, więc znów działa bez uprawnień administratora.",
+"Or update macOS to {0} or later, if this Mac can.": "Albo zaktualizuj macOS do wersji {0} lub nowszej, jeśli ten Mac na to pozwala.",
+"From {0} on, Save Garage needs no administrator rights for this.": "Od wersji {0} Save Garage nie potrzebuje do tego uprawnień administratora."
 }

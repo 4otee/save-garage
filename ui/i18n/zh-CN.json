@@ -10033,5 +10033,16 @@
 "being added": "正在添加",
 "Change the plate on 1 car?": "更改 1 辆车的车牌？",
 "Change the plate on {0} cars?": "更改 {0} 辆车的车牌？",
-"Nothing is written until you save, and Undo puts the plates back.": "保存前不会写入任何内容，“撤销”可以恢复车牌。"
+"Nothing is written until you save, and Undo puts the plates back.": "保存前不会写入任何内容，“撤销”可以恢复车牌。",
+"This Mac needs administrator rights to reach the PS5": "这台 Mac 需要管理员权限才能连接 PS5",
+"This Mac runs a macOS older than {0} (Mojave).": "这台 Mac 运行的 macOS 早于 {0}（Mojave）。",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "在 {0} 之前，macOS 只允许有管理员权限的程序使用 {1} 以下的网络端口，而 PS5 需要端口 {2} 到 {3}。",
+"Quit Save Garage.": "退出 Save Garage。",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "在页面中点按“退出 Save Garage”，或关闭 Save Garage 运行所在的窗口。",
+"Start it again with administrator rights, only for this.": "仅为此用管理员权限重新启动它。",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "连按 Start Save Garage.command。询问时，输入 a 并按 Return 键，然后输入你的 Mac 密码。",
+"Afterwards, quit and start Save Garage the usual way.": "完成后，退出并像平常一样启动 Save Garage。",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage 会把它创建的文件归还给你，这样它无需管理员权限就能再次正常工作。",
+"Or update macOS to {0} or later, if this Mac can.": "或者，如果这台 Mac 支持，将 macOS 更新到 {0} 或更高版本。",
+"From {0} on, Save Garage needs no administrator rights for this.": "从 {0} 起，Save Garage 不再需要管理员权限来做这件事。"
 }
