@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "今、送信する直前に行ってください。バックアップは確認済みで、このコンピューターに保存されています。",
 "Tick “I understand” in the box above first.": "まず上の枠の「理解しました」にチェックを入れてください。",
 "Not decrypted yet": "未復号",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "このダウンロードはまだ復号されていません。元のセーブデータは、このコンピューターのフォルダーに安全に残っています。編集するには、「接続」の手順でダウンロード元のPS5を探してから、この一覧からダウンロードを開いてください。",
 "The folder is open in a new window.": "フォルダーを新しいウィンドウで開きました。",
 "Every download is kept in this folder, from every PS5, also after a restart:": "すべてのダウンロードは、どのPS5のものも、再起動した後もこのフォルダーに保存されています:",
 "Your downloads are safe on this computer.": "ダウンロードはこのコンピューターに安全に残っています。",
@@ -10168,5 +10167,10 @@
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "すでにそこで進めなくなっていますか？所持している服を削除で追加した服をもう一度取り除くと、店に売る物ができます。その後、ミッションを最初からやり直してください。",
 "There may be nothing left to buy there now.": "今はそこで買える物が残っていないかもしれません。",
 "If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "ミッションがそのステップで進めなくなったら、所持している服を削除で追加した服をもう一度取り除けます。",
-"Save Garage keeps this computer awake while it waits.": "待っている間、Save Garageはこのコンピューターがスリープしないようにします。"
+"Save Garage keeps this computer awake while it waits.": "待っている間、Save Garageはこのコンピューターがスリープしないようにします。",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "このダウンロードはまだ復号されていません。元のセーブデータは、このコンピューターのフォルダーに安全に残っています。PS5なしで、ここで復号を再試行できます。",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "これらのセーブデータはまだ復号されていません。1つ選ぶと、PS5なしでここで復号します。",
+"Your save is decrypted": "セーブデータは復号済みです",
+"Choose it in the list to edit it.": "編集するには一覧から選んでください。",
+"Retry decrypting": "復号を再試行"
 }

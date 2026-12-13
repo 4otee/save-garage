@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "Zrób to teraz, tuż przed wysłaniem. Kopia zapasowa jest sprawdzona i zapisana na tym komputerze.",
 "Tick “I understand” in the box above first.": "Najpierw zaznacz „Rozumiem” w ramce powyżej.",
 "Not decrypted yet": "Jeszcze nieodszyfrowane",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "To pobranie nie jest jeszcze odszyfrowane. Jego oryginalny zapis jest bezpieczny w swoim folderze na tym komputerze. Aby go edytować, znajdź w kroku Połącz konsolę PS5, z której pochodzi, a potem otwórz pobranie z tej listy.",
 "The folder is open in a new window.": "Folder jest otwarty w nowym oknie.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "Każde pobranie jest przechowywane w tym folderze, z każdej PS5, także po ponownym uruchomieniu:",
 "Your downloads are safe on this computer.": "Twoje pobrania są bezpieczne na tym komputerze.",
@@ -10168,5 +10167,10 @@
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "Już tam utknąłeś? Usuń posiadane ubrania znów wyjmuje dodane ubrania, więc sklep ma co sprzedać. Potem zagraj misję od jej początku.",
 "There may be nothing left to buy there now.": "Teraz może tam nie być nic do kupienia.",
 "If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "Jeśli misja utknie na tym kroku, Usuń posiadane ubrania znów wyjmuje dodane ubrania.",
-"Save Garage keeps this computer awake while it waits.": "Save Garage nie pozwala temu komputerowi przejść w uśpienie, dopóki czeka."
+"Save Garage keeps this computer awake while it waits.": "Save Garage nie pozwala temu komputerowi przejść w uśpienie, dopóki czeka.",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "To pobranie nie jest jeszcze odszyfrowane. Jego oryginalny zapis jest bezpieczny w swoim folderze na tym komputerze. Spróbuj odszyfrować go ponownie tutaj, bez konsoli PS5.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "Te zapisy nie są jeszcze odszyfrowane. Wybierz jeden, aby odszyfrować go tutaj, bez konsoli PS5.",
+"Your save is decrypted": "Twój zapis jest odszyfrowany",
+"Choose it in the list to edit it.": "Wybierz go z listy, aby go edytować.",
+"Retry decrypting": "Ponów odszyfrowanie"
 }

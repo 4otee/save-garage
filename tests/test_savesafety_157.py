@@ -259,7 +259,7 @@ class SendBackNotice(unittest.TestCase):
              'The folder didn’t open', 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
              'Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.',
              'Not decrypted yet', 'The folder is open in a new window.',
-             'This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.',
+             'This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.',   # retrydec-161
              'Every download is kept in this folder, from every PS5, also after a restart:',
              'Your downloads are safe on this computer.',
              'Save Garage keeps every download, from every PS5, even after a restart. You don’t need to find your PS5 to open one.',

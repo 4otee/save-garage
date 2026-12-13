@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "Fais-le maintenant, juste avant d’envoyer. Ta copie de secours est vérifiée et conservée sur cet ordinateur.",
 "Tick “I understand” in the box above first.": "Coche d’abord « J’ai compris » dans le cadre ci-dessus.",
 "Not decrypted yet": "Pas encore déchiffré",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "Ce téléchargement n’est pas encore déchiffré. Sa sauvegarde d’origine est en sécurité dans son dossier sur cet ordinateur. Pour la modifier, trouve la PS5 d’où il vient à l’étape Connecter, puis ouvre le téléchargement depuis cette liste.",
 "The folder is open in a new window.": "Le dossier est ouvert dans une nouvelle fenêtre.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "Chaque téléchargement est gardé dans ce dossier, de chaque PS5, même après un redémarrage :",
 "Your downloads are safe on this computer.": "Tes téléchargements sont en sécurité sur cet ordinateur.",
@@ -10168,5 +10167,10 @@
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "Déjà bloqué là ? Retirer des vêtements possédés enlève à nouveau les vêtements ajoutés, pour que le magasin ait quelque chose à vendre. Puis rejoue la mission depuis son début.",
 "There may be nothing left to buy there now.": "Il ne reste peut-être plus rien à acheter là-bas maintenant.",
 "If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "Si une mission bloque à cette étape, Retirer des vêtements possédés enlève à nouveau les vêtements ajoutés.",
-"Save Garage keeps this computer awake while it waits.": "Save Garage garde cet ordinateur éveillé pendant qu’il attend."
+"Save Garage keeps this computer awake while it waits.": "Save Garage garde cet ordinateur éveillé pendant qu’il attend.",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "Ce téléchargement n’est pas encore déchiffré. Sa sauvegarde d’origine est en sécurité dans son dossier sur cet ordinateur. Réessaie de le déchiffrer ici, sans ta PS5.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "Ces sauvegardes ne sont pas encore déchiffrées. Choisis-en une pour la déchiffrer ici, sans ta PS5.",
+"Your save is decrypted": "Ta sauvegarde est déchiffrée",
+"Choose it in the list to edit it.": "Choisis-la dans la liste pour la modifier.",
+"Retry decrypting": "Réessayer le déchiffrement"
 }

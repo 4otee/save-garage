@@ -7072,7 +7072,6 @@
 "Do it now, right before you send. Your backup is checked and kept on this computer.": "Doe het nu, vlak voor het versturen. Je back-up is gecontroleerd en staat op deze computer.",
 "Tick “I understand” in the box above first.": "Vink eerst ‘Ik begrijp het’ aan in het vak hierboven.",
 "Not decrypted yet": "Nog niet ontsleuteld",
-"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.": "Deze download is nog niet ontsleuteld. De originele savegame staat veilig in de map ervan op deze computer. Om hem te bewerken, zoek je bij de stap Verbinden de PS5 waar hij vandaan komt en open je daarna de download uit deze lijst.",
 "The folder is open in a new window.": "De map is geopend in een nieuw venster.",
 "Every download is kept in this folder, from every PS5, also after a restart:": "Elke download wordt in deze map bewaard, van elke PS5, ook na een herstart:",
 "Your downloads are safe on this computer.": "Je downloads zijn veilig op deze computer.",
@@ -10168,5 +10167,10 @@
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "Zit je daar al vast? Kleding in bezit verwijderen haalt toegevoegde kleding weer weg, zodat de winkel iets te verkopen heeft. Speel de missie daarna opnieuw vanaf het begin.",
 "There may be nothing left to buy there now.": "Daar is nu misschien niets meer te kopen.",
 "If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "Loopt een missie bij die stap vast, dan haalt Kleding in bezit verwijderen toegevoegde kleding weer weg.",
-"Save Garage keeps this computer awake while it waits.": "Save Garage houdt deze computer wakker zolang het wacht."
+"Save Garage keeps this computer awake while it waits.": "Save Garage houdt deze computer wakker zolang het wacht.",
+"This download isn’t decrypted yet. Its original save is safe in its folder on this computer. Retry decrypting it here, without your PS5.": "Deze download is nog niet ontsleuteld. De originele savegame staat veilig in de map ervan op deze computer. Probeer hem hier opnieuw te ontsleutelen, zonder je PS5.",
+"These saves aren’t decrypted yet. Choose one to decrypt it here, without your PS5.": "Deze savegames zijn nog niet ontsleuteld. Kies er een om hem hier te ontsleutelen, zonder je PS5.",
+"Your save is decrypted": "Je savegame is ontsleuteld",
+"Choose it in the list to edit it.": "Kies hem in de lijst om hem te bewerken.",
+"Retry decrypting": "Opnieuw ontsleutelen"
 }

@@ -1786,7 +1786,7 @@ def os_fail(e):
 # before ended as garlic_unreachable.
 PATH_ERRNO = {errno.ENOENT, errno.ENAMETOOLONG}
 PATH_WINERROR = {3, 206}                        # ERROR_PATH_NOT_FOUND, ERROR_FILENAME_EXCED_RANGE
-PATH_JOBS = ('download', 'enc-open')
+PATH_JOBS = ('download', 'enc-open', 'redecrypt')
 
 
 def path_error(e, broad=True):
@@ -2331,16 +2331,17 @@ CLOCK_KEEPS = ('cancelled', 'backup_clock', 'busy', 'not_signed_in', 'not_paired
                'data_path_missing', 'send_permission')
 
 
-def start_job(kind, fn, slots=None):
+def start_job(kind, fn, slots=None, target=None):
     """slots: the save files a Save edits or an undo job is for (state.job.slotFiles), so the page says its progress, its
     outcome and its error for those saves only, and never for another save opened since (1.57.0, pendslot-157: a manual
     save's bar said the Autosave's "Edits saved and ready to send" while the manual save's edits weren't saved yet).
-    None for every other job."""
+    None for every other job. target (retrydec-161): what a redecrypt job decrypts (state.job.target, {'backup': the
+    download's "<console>/<date>", 'save': the story save asked for or None}), so the page shows it by that download."""
     with LOCK:
         if JOB['status'] == 'running' or RESTART.is_set():      # nothing new starts while Save Garage restarts
             raise Fail('busy')
         JOB.update(id=JOB['id'] + 1, kind=kind, status='running', stage='starting', needPower=False, progress=None, error=None, hint=None, accounts=None,
-                   wait=None, log=[], accountSaid=False, slotFile=None, slotFiles=list(slots) if slots else None, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
+                   wait=None, log=[], accountSaid=False, slotFile=None, slotFiles=list(slots) if slots else None, target=target, slotIndex=None, slotCount=None, keyBusy=False, backup=[], crypto={},
                    skipped=None, saved=None,
                    started=time.time(), stageSince=time.time(), timings=[], startedMono=time.monotonic(), queueWait=None,
                    ps5=None, ps5Answer=None, activeMono=time.monotonic())
@@ -4776,26 +4777,40 @@ def _pending_decrypt():
             return None                         # a newer download was already sent back or reused
         if active_snap and active_snap == sess:
             return None
-        found = _session_download_entry(sess)
-        if not found:
+        p = _decrypt_left(sess)
+        if p is None:
             continue
-        entry_id, owner, title, uname = found
-        save_dir = sess / 'lib' / 'Saves' / owner / title
-        imgs = transfer_files(save_dir) if save_dir.is_dir() else []
-        slot_imgs = [f for f in imgs if SLOT_RE.fullmatch(f.name)]
-        if not slot_imgs:
-            continue
-        def has_copy(f):                        # a good decrypted copy of this story save is already on disk (an empty
-            return (sess / 'dec' / f.name).is_dir() and not damaged(f.name, sess / 'dec' / f.name)   # slot's good copy counts)
-        already_ok = sum(1 for f in slot_imgs if has_copy(f))
-        if all(has_copy(f) for f in slot_imgs):
+        if not p['waiting']:
             return None                         # every expected story save has a decrypted copy: nothing left to decrypt
-        # A partial decrypt (GarlicSaves stopped part way through, GitHub #213): the download is still offered so the
-        # Decrypt action finishes the saves that are still encrypted, instead of the whole download counting as done
-        # once the first few decrypted. The decrypted copies are reused at no cost and the originals are never touched.
-        return {'session': sess, 'date': sess.name, 'entryId': entry_id, 'owner': owner, 'userName': uname,
-                'title': title, 'imgs': imgs, 'slotImgs': slot_imgs, 'decryptedCount': already_ok}
+        return p
     return None
+
+
+def _has_copy(sess, f):
+    """A good decrypted copy of the story save image f is on disk (an empty slot's good copy counts)."""
+    return (sess / 'dec' / f.name).is_dir() and not damaged(f.name, sess / 'dec' / f.name)
+
+
+def _decrypt_left(sess):
+    """What a kept download sess holds to decrypt: {'session', 'date', 'entryId', 'owner', 'userName', 'title', 'imgs',
+    'slotImgs', 'decryptedCount', 'waiting': the story save images with no good decrypted copy}, or None when its
+    account can't be told (_session_download_entry) or it has no story save. A partial decrypt (GarlicSaves stopped part
+    way through, GitHub #213) lists the saves still encrypted, so the Decrypt action finishes them instead of the whole
+    download counting as done once the first few decrypted. The decrypted copies are reused at no cost and the
+    originals are never touched."""
+    found = _session_download_entry(sess)
+    if not found:
+        return None
+    entry_id, owner, title, uname = found
+    save_dir = sess / 'lib' / 'Saves' / owner / title
+    imgs = transfer_files(save_dir) if save_dir.is_dir() else []
+    slot_imgs = [f for f in imgs if SLOT_RE.fullmatch(f.name)]
+    if not slot_imgs:
+        return None
+    waiting = [f for f in slot_imgs if not _has_copy(sess, f)]
+    return {'session': sess, 'date': sess.name, 'entryId': entry_id, 'owner': owner, 'userName': uname,
+            'title': title, 'imgs': imgs, 'slotImgs': slot_imgs, 'decryptedCount': len(slot_imgs) - len(waiting),
+            'waiting': waiting}
 
 
 def pending_decrypt_public():
@@ -4893,6 +4908,58 @@ def _left_out(f_name, u):
         log('%s: left out, it can\'t be read (%s)' % (f_name, u))
 
 
+def _decrypt_first(sess, imgs, owner, title, cdir, want=None):
+    """The decrypt of a download's story saves that _decrypt_download does (stage 'decrypting'): each save with a copy
+    decrypted before (this download's dec/, or the slot cache's under cdir, the PS5's folder) is read at no cost; when
+    none can be, the save the page opens first (page_order), else the next one that can be read, is decrypted now.
+    want (retrydec-161, a download decrypted from Open a save on this computer): that save is decrypted now when it
+    has no copy yet, whatever the others have. (order, ready: {name: slot}, skipped, reused). Fail when nothing could be
+    read (want: when that save couldn't), with the code a download ends with."""
+    reused = 0
+    stage('decrypting')
+    by_name = {f.name: f for f in imgs if SLOT_RE.fullmatch(f.name)}
+    order = page_order(by_name)
+    ready, skipped = {}, []
+    backup_bad = False                          # Save Garage's backup service sent back a damaged copy of one too
+    cache_of = {n: slotreuse.scope(cdir, owner, title, n) for n in order}
+    for n in order:                             # what can be read without a decrypt job
+        try:
+            got = reuse_slot(sess, by_name[n], cache_of[n])
+        except Unreadable as u:
+            _left_out(n, u)
+            skipped.append(skipped_slot(sess, n, u.why))
+            continue
+        if got is not None:
+            ready[n] = got
+            reused += 1
+    left_out = {x['file'] for x in skipped}
+    if want is not None and want not in ready and want not in left_out:
+        tries = [want]                          # the save asked for, and that one only
+    else:
+        tries = [] if ready or want is not None else order    # the save the page opens first, or the next that can be read
+    for n in tries:
+        if n in left_out:
+            continue
+        try:
+            ready[n] = decrypt_now(sess, by_name[n], cache_of[n])
+            break
+        except Unreadable as u:                 # left as it is: the PS5 gets its own copy back unchanged
+            _left_out(n, u)
+            skipped.append(skipped_slot(sess, n, u.why))
+            left_out.add(n)
+            backup_bad = backup_bad or u.backup
+    if not ready or (want is not None and want not in ready):
+        failed = [s for s in skipped if want is None or s['file'] == want]
+        if failed:
+            whys = {s['why'] for s in failed}
+            bad = 'decrypt_bad_backup' if backup_bad else 'decrypt_bad'     # the backup service sent a damaged copy too
+            raise Fail(bad if 'damaged' in whys else 'decrypt_failed' if 'decrypt' in whys
+                       else 'save_layout_changed' if 'layout' in whys else 'story_slots_empty',
+                       ', '.join(s['file'] for s in failed))
+        raise Fail('no_story_slot')
+    return order, ready, skipped, reused
+
+
 def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_source=None, local_group=False):
     """Get a downloaded session ready to edit, publish it in STATE and end at stage 'ready'. 1.56.0: decrypt on demand.
     Before, every story slot was decrypted here, one GarlicSaves job each: up to 16 for a full set (15 manual saves and
@@ -4908,44 +4975,8 @@ def _decrypt_download(sess, lib, entry_id, owner, uname, title, imgs, reuse_sour
     that can't be read is left out (state.skipped) as before; the download fails only when no slot can be read.
     Refusals, a GarlicSaves that is down and no connection still end the job (they would fail every slot the same
     way), and the download can then be decrypted again without the PS5 (job_retry_decrypt)."""
-    reused = 0
-    stage('decrypting')
-    by_name = {f.name: f for f in imgs if SLOT_RE.fullmatch(f.name)}
-    order = page_order(by_name)
-    ready, skipped = {}, []
-    backup_bad = False                          # Save Garage's backup service sent back a damaged copy of one too
-    cache_of = {n: slotreuse.scope(console_dir(), owner, title, n) for n in order}
-    for n in order:                             # what can be read without a decrypt job
-        try:
-            got = reuse_slot(sess, by_name[n], cache_of[n])
-        except Unreadable as u:
-            _left_out(n, u)
-            skipped.append(skipped_slot(sess, n, u.why))
-            continue
-        if got is not None:
-            ready[n] = got
-            reused += 1
+    order, ready, skipped, reused = _decrypt_first(sess, imgs, owner, title, console_dir())
     left_out = {x['file'] for x in skipped}
-    if not ready:
-        for n in order:                         # the save the page opens first, or the next one that can be read
-            if n in left_out:
-                continue
-            try:
-                ready[n] = decrypt_now(sess, by_name[n], cache_of[n])
-                break
-            except Unreadable as u:             # left as it is: the PS5 gets its own copy back unchanged
-                _left_out(n, u)
-                skipped.append(skipped_slot(sess, n, u.why))
-                left_out.add(n)
-                backup_bad = backup_bad or u.backup
-    if not ready:
-        if skipped:
-            whys = {s['why'] for s in skipped}
-            bad = 'decrypt_bad_backup' if backup_bad else 'decrypt_bad'     # the backup service sent a damaged copy too
-            raise Fail(bad if 'damaged' in whys else 'decrypt_failed' if 'decrypt' in whys
-                       else 'save_layout_changed' if 'layout' in whys else 'story_slots_empty',
-                       ', '.join(s['file'] for s in skipped))
-        raise Fail('no_story_slot')
     slots = list(ready.values()) + [waiting_slot(n) for n in order if n not in ready and n not in left_out]
     slots.sort(key=lambda s: s['file'])
     try:                                        # a time param.sfo couldn't give: the PS5's header of the file
@@ -5325,11 +5356,44 @@ def take_decrypted(src, dest):
         log('Could not take the decrypted copy over: %s' % e)
 
 
-def job_retry_decrypt():
-    """Retry GarlicSaves decryption on the latest already-downloaded session without reconnecting to the PS5."""
+def kept_decrypt_target(backup, name=None):
+    """retrydec-161: a download Open a save on this computer lists, to decrypt there (POST /api/retry-decrypt with
+    backup): _decrypt_left's answer for "<console>/<date>" (offline_backups; never a recovered copy), with 'console'
+    its PS5's folder and 'want' the image of the story save name (SARC0003, memory.dat) asked for, or None. bad_slot
+    for a download that isn't there, the download open now (its saves are decrypted as they are opened), or a name
+    that isn't one of its story saves; no_pending_download when nothing is left to decrypt in it (or name has a copy)."""
+    if not isinstance(backup, str) or not re.fullmatch(r'[0-9a-fA-F]{12}/[0-9]{8}-[0-9]{6}', backup):
+        raise Fail('bad_slot')
+    sess = offline_backups().get(backup)
+    with LOCK:
+        active = STATE.get('session') if not STATE.get('localEdit') else None
+    if sess is None or (active and source_snapshot(Path(active)) == sess):
+        raise Fail('bad_slot')
+    p = _decrypt_left(sess)
+    if p is None:
+        raise Fail('no_pending_download')
+    want = None
+    if name is not None:
+        if not isinstance(name, str) or not re.fullmatch(r'SARC[0-9]{4}|memory\.dat', name):
+            raise Fail('bad_slot')
+        want = next((f for f in p['slotImgs'] if inner_name(f.name) == name), None)
+        if want is None:
+            raise Fail('bad_slot')
+        if want not in p['waiting']:
+            raise Fail('no_pending_download')
+    elif not p['waiting']:
+        raise Fail('no_pending_download')
+    return dict(p, console=sess.parent.parent, want=want)
+
+
+def job_retry_decrypt(backup=None, name=None):
+    """Retry GarlicSaves decryption on the latest already-downloaded session without reconnecting to the PS5.
+    retrydec-161 (GitHub #411): backup, a download Open a save on this computer lists ("<console>/<date>", any PS5's,
+    none chosen needed), is decrypted the same way where it is kept, without being opened: the save the page opens
+    first, or the story save name asked for (kept_decrypt_target). Its saves then open as files from that list."""
     if not backend_reachable():
         raise Fail(unreachable_code())
-    p = _pending_decrypt()
+    p = _pending_decrypt() if backup is None else kept_decrypt_target(backup, name)
     if not p:
         raise Fail('no_pending_download')
     sess, lib, imgs = p['session'], p['session'] / 'lib', p['imgs']
@@ -5347,7 +5411,13 @@ def job_retry_decrypt():
         write_whole(orig / 'sizes.json', json.dumps({f.name: f.stat().st_size for f in imgs}))
     if not (sess / 'download-entry.txt').is_file():
         (sess / 'download-entry.txt').write_text(str(p['entryId']), 'utf-8')
-    _decrypt_download(sess, lib, p['entryId'], p['owner'], p['userName'], p['title'], imgs)
+    if backup is None:
+        _decrypt_download(sess, lib, p['entryId'], p['owner'], p['userName'], p['title'], imgs)
+        return
+    want = p['want'].name if p['want'] is not None else None
+    _, ready, _, _ = _decrypt_first(sess, imgs, p['owner'], p['title'], p['console'], want=want)
+    log('%s decrypted; its saves open from the list on this computer' % ', '.join(sorted(ready)))
+    stage('decrypted')
 
 
 # ---------------- a save taken out of the send-back (1.60.1, engine/removedsaves.py) ----------------
@@ -6498,6 +6568,23 @@ def backup_saves(session):
     except (OSError, ValueError):                # a download from before 1.37.0 names no entry: param.sfo's time only
         pass
     return {name: {'title': s['title'], 'savedAt': s['savedAt']} for name, s in saves.items()}
+
+
+def kept_waiting(key, session):
+    """retrydec-161: the story saves of the download key ("<console>/<date>", never a recovered copy) that aren't
+    decrypted yet, {name (SARC0003, memory.dat): when the PS5 wrote it, from the download's headers, or None}; Open a
+    save on this computer decrypts one there (POST /api/retry-decrypt with backup and name). {} when there are none."""
+    if not isinstance(key, str) or not re.fullmatch(r'[0-9a-fA-F]{12}/[0-9]{8}-[0-9]{6}', key):
+        return {}
+    p = _decrypt_left(session)
+    if not p or not p['waiting']:
+        return {}
+    rows = [{'file': f.name, 'savedAt': None} for f in p['waiting']]
+    try:
+        savetimes.fill_from_headers(rows, session / 'lib', p['entryId'])
+    except Exception as exc:                    # the names go without their times
+        log('Could not read when the saves were written: %r' % exc)
+    return {inner_name(r['file']): r['savedAt'] for r in rows}
 
 
 def backup_slots(session):
@@ -10035,6 +10122,8 @@ class H(BaseHTTPRequestHandler):
                 keys = {name: download_note_key(session, name, owner) for name in saves}
                 return self._send(200, {'slots': {name: s['title'] for name, s in saves.items()},
                                         'savedAt': {name: s['savedAt'] for name, s in saves.items()},
+                                        # retrydec-161: its story saves not decrypted yet, {name: when the PS5 wrote it}
+                                        'waiting': kept_waiting(query['backup'][0], session),
                                         # 1.58.0 (#306): each save's own name and note, kept on this computer only
                                         'notes': {name: dict(notes.get(k) or {}, key=k) for name, k in keys.items() if k}})
             return self._send(200, dict(downloads_listing(), folder=str(saves_folder())))
@@ -10764,6 +10853,15 @@ class H(BaseHTTPRequestHandler):
             if path == '/api/signout':                 # forget the GarlicSaves sign-in on this computer (this computer only)
                 sign_out()
                 return self._send(200, garlic_state())
+            if path == '/api/retry-decrypt' and isinstance(body, dict) and 'backup' in body:
+                # retrydec-161 (GitHub #411): a download Open a save on this computer lists, decrypted there with no PS5
+                # chosen (job_retry_decrypt); the same sign-in as the Download step's Retry decrypting
+                if not G.key and not own_alone():
+                    raise Fail('not_signed_in')
+                backup, name = body.get('backup'), body.get('name')
+                kept_decrypt_target(backup, name)       # what can't be decrypted is refused here, not as a failed job
+                return self._send(200, {'job': start_job('redecrypt', lambda: job_retry_decrypt(backup, name),
+                                                         target={'backup': backup, 'save': name})})
             if not STATE.get('localEdit') and not STATE['console']:
                 raise Fail('no_console')
             if path == '/api/pair/forget':
