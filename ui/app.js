@@ -325,7 +325,7 @@
     save_inventory_damaged: 'This character’s inventory already breaks a rule the game keeps, such as an item listed twice, so it is left alone to keep it safe.',
     save_not_repairable: 'This character’s inventory breaks a rule that can’t be repaired safely, so it is left as it is.',
     save_inventory_ok: 'This character’s inventory already keeps the game’s rules, so there is nothing to fix.',
-    save_item_limit: 'There isn’t room in the character’s inventory for all of these items. To make room, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.',
+    save_item_limit: 'There isn’t room in the character’s inventory for all of these items. To make room, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.',
     save_not_offered: 'That item can’t be added to this character. Reload the page and try again.',
     save_standout_character: 'This save doesn’t say which character it was made as, so standout weapons can’t be added to it. Try a save the game wrote itself.',
     save_weapons_lost: 'Nothing was written: the edit would have lost or changed a weapon, finish or part the save already has. Please report it.',
@@ -990,8 +990,8 @@
       fix: {go: {tab: 'wardrobe', wd: 'weapons'}, label: 'Open Weapons & gear'}},
     save_gun_not_owned: {tone: 'warn', title: 'A gun part needs its gun', why: 'A part or kit is for a gun this character doesn’t have.', steps: ['Open Weapons & gear.', 'Pick the gun too, or take the part out.', 'Save again.'],
       fix: {go: {tab: 'wardrobe', wd: 'weapons'}, label: 'Open Weapons & gear'}},
-    save_item_limit: {tone: 'warn', title: 'There isn’t room in the inventory', why: null, steps: [PB_SAFE, 'Remove owned clothing the character doesn’t use, or pick fewer items.', 'Save again.'],
-      fix: {go: {tab: 'wardrobe', wd: 'tools'}, label: 'Open Tools & hair'}},
+    save_item_limit: {tone: 'warn', title: 'There isn’t room in the inventory', why: null, steps: [PB_SAFE, 'Remove owned clothing or gun parts the character doesn’t use, or pick fewer items.', 'Save again.'],
+      fix: {go: {tab: 'wardrobe', wd: 'tools'}, label: 'Open Tools & hair'}, fix2: {go: {tab: 'wardrobe', wd: 'gear'}, label: 'Open Weapon parts'}},
     save_weapons_lost: {title: 'Save Garage stopped to keep your guns', why: null, steps: [PB_SAFE, 'Undo the gun edits, then save again.', PB_SUPPORT]},
     save_garment_worn: {tone: 'warn', title: 'A watch to remove is being worn', why: null, steps: ['In the game, take the watch off at a wardrobe.', 'Save in the game, then download again.', 'Try again.']},
     save_progress_unknown: {tone: 'warn', title: 'Story progress can’t be read', why: null, steps: ['Turn off Stuck story missions on the Completion tab.', 'Save in the game, then download again.', 'Try again.']},   // storyblock.py, 1.58.0
@@ -1395,7 +1395,7 @@
     if (raw === 'save_police_spec_conflict') p.why = gaPspecWhy(e.detail) || p.why;
     // item_limit: who has how many, what the edit adds and the most Save Garage writes (engine money.item_detail)
     const il = raw === 'save_item_limit' && itemLimitDetail(e.detail);
-    if (il) p.why = itemFullText(il.who, il.have, il.add, il.cap, true, il.cars);
+    if (il) p.why = itemFullText(il.who, il.have, il.add, il.cap, true, il.cars, il.groups);
     // how far off this computer's clock is, when the backup service's answer had a Date (relayworker.describe_skew)
     const skew = code === 'backup_clock' && /clock is about (\d+) (minutes|hours|days) (ahead|behind)/.exec(e.detail || '');
     if (skew) p.why += ` This computer’s clock is about ${skew[1]} ${skew[2]} ${skew[3]}.`;
@@ -1600,17 +1600,24 @@
   // (Remove owned clothing, Wardrobe and gear > Tools & hair). save: the engine's refusal (This edit), else picks.
   // cars: the adds include a vehicle's rows (1.57.1, sviviid: a car for Jason refused because "Lucia" was full read as a
   // mistake): every vehicle is in Lucia's inventory in the save (engine garage.VEHICLES_NOTE)
-  const itemFullText = (who, have, add, cap, save = false, cars = false) => [
+  // 1.61.0 (qol_161 item 7; Discord, hvll: "my inv is full cause I added all weapon mods, so now I need to unadd
+  // everything by hand"): it said only to remove clothing. groups: what takes the slots ({clothing, weapons}, the
+  // engine's detail or GET /api/items 'slots'), named when known; the ways out are clothing and the guns' own items
+  // (Weapon parts, What this gun has in this save: gungear.py's Remove), both
+  const itemFullText = (who, have, add, cap, save = false, cars = false, groups = null) => [
     who === 'jason' ? `Jason has ${itemNum(have)} items.` : `Lucia has ${itemNum(have)} items.`,
     `${save ? 'This edit adds' : 'These picks add'} ${itemNum(add)}, and Save Garage writes at most ${itemNum(cap)} for ${who === 'jason' ? 'him' : 'her'}.`,
     ...(cars && who === 'lucia' ? [CARS_IN_LUCIA] : []),
-    who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.'
-      : 'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.'].join(' ');
+    ...(groups && (groups.clothing || groups.weapons) ? [`Clothing takes ${itemNum(groups.clothing || 0)} of them, and guns with their kits and parts take ${itemNum(groups.weapons || 0)}.`] : []),
+    who === 'jason' ? 'To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under his guns (Weapon parts, What this gun has in this save), or pick fewer items.'
+      : 'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.'].join(' ');
   const itemExpText = (who, slots, tested) => [
     `With these picks ${who === 'jason' ? 'Jason' : 'Lucia'} would have ${itemNum(slots)} items, more than the ${itemNum(tested)} any save is known to have loaded on a PS5.`,
     'If the game doesn’t load the save, click Put the originals back on the Send back step to undo it.'].join(' ');
   // the engine's item_limit detail (money.item_detail): 'lucia: 5492 in use, 400 to add, at most 5792'
-  const itemLimitDetail = d => { const m = /\b(lucia|jason): (\d+) in use, (\d+) to add, at most (\d+)/.exec(String(d || '')); return m ? {who: m[1], have: +m[2], add: +m[3], cap: +m[4], cars: /vehicles of both characters/.test(String(d))} : null; };
+  // and, from 1.61.0 (app.py item_limit_groups), what takes the slots: '...; clothing 3200, weapons 950'
+  const itemLimitDetail = d => { const m = /\b(lucia|jason): (\d+) in use, (\d+) to add, at most (\d+)/.exec(String(d || '')); return m ? {who: m[1], have: +m[2], add: +m[3], cap: +m[4], cars: /vehicles of both characters/.test(String(d)), groups: itemLimitGroups(d)} : null; };
+  const itemLimitGroups = d => { const g = /; clothing (\d+), weapons (\d+)/.exec(String(d || '')); return g ? {clothing: +g[1], weapons: +g[2]} : null; };
   const CARS_IN_LUCIA = 'Every vehicle, Jason’s too, is kept in Lucia’s inventory in the save, so cars count against her items.';
   const IPV4_KEY = 'save-garage-ipv4-send';     // IPv4 send-back (issue #48), on or off, kept across starts
   const GLOBAL_IPV6_KEY = 'save-garage-global-ipv6';   // global IPv6 send-back (issue #56), on or off, kept across starts
@@ -1738,6 +1745,13 @@
   const label = s => isAuto(s) ? 'Autosave' : (m => m ? `Manual save ${Number(m[1]) + 1}` : 'Manual save')(/SARC([0-9]{4})$/.exec(s.inner || s.file || ''));
   // the slot as a badge, next to the save's title in the save bar and the save picker
   const slotTag = s => `<span class="slot-tag${isAuto(s) ? ' is-auto' : ''}">${label(s)}</span>`;
+  // 1.61.0 (qol_161 item 5; Discord, leyospazz "decrypted my autosave... can I copy to a manual", alxera_, z3mv: "you
+  // probably selected the autosave"): where a save is chosen (the Edit step's save row, a download's saves in Open a save
+  // on this computer) the manual saves come first and the Autosave last, its badge saying what it is. Only the list's
+  // order: the save the page opens after a download (sortedSlots, app.py page_order) and the decrypt order stay.
+  const AUTO_TAG = 'Autosave: loaded with Continue';
+  const pickTag = s => isAuto(s) ? `<span class="slot-tag is-auto">${AUTO_TAG}</span>` : slotTag(s);
+  const manualFirst = list => [...list.filter(x => !isAuto(x)), ...list.filter(x => isAuto(x))];
   // 1.60.0 (staff, kidsonyerks: "how do i know what the latest save is? the tool used to tell me the sarc"): the save's
   // own file id beside its slot badge, as the PS5's and the Xbox's folders name it: SARC0000 to SARC0014 for the manual
   // saves (SARC0000 is Manual save 1), memory.dat for the PS5's Autosave (sdimg_sce_sdmemory), SARC0015 for the Xbox's.
@@ -4469,15 +4483,15 @@
     if (s.decrypt === 'failed') {
       const e = s.decryptError || {code: 'internal'};
       return problemCard({...e, code: e.code, detail: e.detail || ''}, {level: 2, ctx: {kind: 'download'},
-        fixHtml: `<button class="btn small primary" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`});
+        fixHtml: `<button class="btn small primary" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`}) + closeOkSlot(s);
     }
     const retry = `<button class="btn small" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`;
     // 1.59.0: what the engine says about it (decDetails); the time it shows changes every minute, so it isn't read out
-    if (decInfo(s)) return `<div class="loading" role="status">${esc('Decrypting this save…')}</div><div class="dec-info" data-dec-info="${esc(s.file)}" aria-live="off">${decDetails(s)}</div>${s.decryptStale ? `<div class="row">${retry}</div>` : ''}`;
+    if (decInfo(s)) return `<div class="loading" role="status">${esc('Decrypting this save…')}</div><div class="dec-info" data-dec-info="${esc(s.file)}" aria-live="off">${decDetails(s)}</div>${s.decryptStale ? `<div class="row">${retry}</div>` : ''}${closeOkSlot(s)}`;
     // 1.57.0 (GitHub #279): no progress for a long time (decryptStale): it can be asked for again
     if (s.decryptStale) return `${loading('Decrypting this save…')}<p class="dec-stale">This is taking much longer than usual.
-      ${retry}</p>`;
-    return loading('Decrypting this save…');
+      ${retry}</p>${closeOkSlot(s)}`;
+    return loading('Decrypting this save…') + closeOkSlot(s);
   }
   // ask for a save to be decrypted (it was opened, or picked to copy edits to); the state that comes back shows it.
   // A save stuck for a long time (decryptStale) is asked for again (retry)
@@ -4580,9 +4594,9 @@
         <span>For edits that stick, save to a manual slot in the game, download again and edit that save.</span></div>` : '';
     const otherWays = !st.localEdit && onThisComputer() ? `<details class="other-save" data-keep="otherSave" ${S.keep.otherSave ? 'open' : ''}><summary>${ic('chevron-down')}Open another save</summary>${openLocal()}</details>${downloadOut()}` : '';
     const multi = (st.slots || []).length > 1;     // a file opened on its own is the only save: no row to choose from
-    const row = `<div class="saves" role="group" aria-label="Choose a save">${sortedSlots(st).map(x => `
+    const row = `<div class="saves" role="group" aria-label="Choose a save">${manualFirst(sortedSlots(st)).map(x => `
         <button class="save" data-act="slot" data-file="${esc(x.file)}" aria-pressed="${x.file === s.file}">
-          <span class="k">${slotTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
+          <span class="k">${pickTag(x)}${slotIdTag(x)}</span>${decInfo(x) && !missionName(x) ? '<span class="t dec-name">name shows once decrypted</span>' : `<span class="t" data-no-i18n>${esc(missionName(x))}</span>`}${noteTag(x, true)}${x.xboxContainer && x.percent != null ? `<span>${nf2.format(x.percent)}%</span>` : ''}${saved(x.savedAt, newest)}${x.modified ? '<span class="m">Edited</span>' : ''}${decState(x)}</button>`).join('')}</div>`;
     // 1.56.0: a save not decrypted yet is decrypted when it is opened; until then its state takes the place of the tasks
     if (pendingDec(s) && !st.localEdit) return `${home ? head : sectionNav(sel)}${multi ? row : ''}${home ? removedList(st) : ''}
       ${returnFile ? returnPanel(s) : ''}
@@ -5554,6 +5568,15 @@
     const total = gunTotalSlots(c, picks);
     return picked.size ? `${picked.size} picked, using ${nf.format(slots)} of the ${nf.format(c.itemsFree)} free inventory slots${total > slots ? ` (${nf.format(total)} in all)` : ''}.` : 'None picked yet.';
   };
+  // 1.61.0 (qol_161 item 7): the character's Inventory slots tile on Add guns, as the Wardrobe shows it: the slots after
+  // every pick (luciaSlots, jasonSlots: the Wardrobe's and the Garage's too, once read) plus the guns picked here
+  function gunSlots(file, c, picks, G) {
+    if (!c || c.problem || !Number.isFinite(c.items)) return '';
+    const base = (c.key === 'lucia' ? luciaSlots(file) : c.key === 'jason' ? jasonSlots(file) : null) ?? c.items;
+    const slots = base + gunTotalSlots(c, picks), cap = itemCap(c.items, G?.itemMax, G?.itemHeadroom), limit = G?.itemLimit ?? 4095;
+    return slotsTile(slots, cap, limit, Math.min(limit, itemTested(c.items, G?.itemMax)));
+  }
+  const gunMeter = (file, c, picks, G) => (t => t ? `<div class="ga-hud gun-slots" data-gun-meter="${esc(c.key)}">${t}</div>` : '')(gunSlots(file, c, picks, G));
   function gunsSection(s, d) {
     const G = d.guns, picks = draftOf(s.file).guns || {};
     const known = (G?.characters || []).flatMap(c => [...c.offered, ...c.owned, ...(c.experimental || []), ...(c.experimentalOwned || [])]);
@@ -5591,7 +5614,7 @@
         'Pick fewer guns to stay within what a PS5 is known to load.');
       else if (c.items > (G.itemLimit ?? 4095)) pb += mg3Problem('guns-slots', `More than the ${nf.format(G.itemLimit ?? 4095)} slots most saves stay under. The game itself has saved ${nf.format(ITEM_SEEN)} for one character in a save nobody had edited, so this many loads.`,
         'Nothing has to be done. If the game has trouble loading the save, add fewer guns or finishes.');   // a long Items array: over the usual size, not damaged
-      return `<div class="field gunfield"><div class="name">${person(c.key, c.name)}${help ? `<span class="help">${help}</span>` : ''}</div><div class="inputs">${pb}${ctl}</div></div>`;
+      return `<div class="field gunfield"><div class="name">${person(c.key, c.name)}${help ? `<span class="help">${help}</span>` : ''}</div><div class="inputs">${gunMeter(s.file, c, picks, G)}${pb}${ctl}</div></div>`;
     }).join('');
     // Copy guns between Lucia and Jason (experimental)
     const anyCopy = G.characters.some(c => (c.copyable || []).length);
@@ -5916,6 +5939,8 @@
     el.closest('li')?.classList.toggle('on', el.checked);
     const c = S.detail[s.file]?.guns?.characters?.find(x => x.key === who);
     if (c) {
+      const meter = $(`[data-gun-meter="${who}"]`);
+      if (meter) meter.innerHTML = gunSlots(s.file, c, d.guns, S.detail[s.file]?.guns);
       for (const m of GUN_MODES) {
         const sum = $(`[data-gun-sum="${m}:${who}"]`);
         if (sum) sum.textContent = gunSum(c, d.guns, m);
@@ -10973,6 +10998,20 @@
   }
   const wdTag = t => `<span class="wd-tag wd-tag--${t}">${WD_TAG[t]}</span>`;
 
+  // a capacity tile's bar: past the limit, past soft (85% without one), else cls
+  const hudBar = (val, lim2, cls = '', soft = null) => {
+    const pct = lim2 > 0 ? Math.min(100, Math.round(100 * val / lim2)) : 0;
+    const tone = val > lim2 ? 'is-over' : (soft != null ? val > soft : pct >= 85) ? 'is-warn' : cls;
+    return `<span class="ga-bar" aria-hidden="true"><span class="${tone}" style="width:${pct}%"></span></span>`;
+  };
+  // the Inventory slots tile: a character's slots after the picks, of the most Save Garage writes (itemCap: 5,792 for
+  // most characters), and how many are free. limit: the slots most saves stay under; soft: where its bar turns amber.
+  // The Wardrobe's HUD and, from 1.61.0, Add guns (qol_161 item 7: adding every gun or part filled an inventory and
+  // nothing on the Guns tab showed it)
+  const slotsTile = (slots, cap, limit, soft) => `<span class="ga-stat${slots > cap ? ' is-over' : slots > limit ? ' is-active' : ''}"><span class="ga-stat-top"><span class="lbl">Inventory slots</span><b class="fig">${esc(`${nf.format(slots)} of ${nf.format(cap)}`)}</b></span>${hudBar(slots, cap, 'is-cool', soft)}<small>${esc(`${nf.format(Math.max(0, cap - slots))} free`)}</small></span>`;
+  // what takes a character's slots (GET /api/items 'slots', invslots.py), for the "full" text; null until read
+  const slotGroups = (file, who) => S.items[file]?.slots?.[who]?.groups || null;
+
   // live 4-tile capacity HUD: picked edits, inventory slots, outfit slots left, and save / Autosave size. 1.53.0: the
   // tiles sit at the end of the section, their warnings (warn: true) above the part, where they are seen
   function wdSummary(s, warnOnly = false) {
@@ -10985,14 +11024,10 @@
     const tested = itemTested(c.items, X.max), cap = itemCap(c.items, X.max, X.headroom);
     const oc = ofChar(s.file, who), lim = ofLimit(s.file), projFree = oc && !oc.problem ? Math.max(0, Math.min(lim, ofLeft(s.file, who))) : null;
     const usedOutfits = projFree != null ? Math.max(0, lim - projFree) : null;
-    const bar = (val, lim2, cls = '', soft = null) => {
-      const pct = lim2 > 0 ? Math.min(100, Math.round(100 * val / lim2)) : 0;
-      const tone = val > lim2 ? 'is-over' : (soft != null ? val > soft : pct >= 85) ? 'is-warn' : cls;
-      return `<span class="ga-bar" aria-hidden="true"><span class="${tone}" style="width:${pct}%"></span></span>`;
-    };
+    const bar = hudBar;
     const tiles = [
       `<span class="ga-stat${n ? ' is-active' : ''}"><span class="ga-stat-top"><span class="lbl">Picked</span><b class="fig" data-no-i18n>${nf.format(n)}</b></span>${bar(n ? 1 : 0, 1, 'is-gold')}<small>${z.add ? esc(`About ${kb(z.add)} KB more, ${mb(z.size)} MB in all`) : n ? esc(n === 1 ? '1 change not saved yet' : `${nf.format(n)} changes not saved yet`) : 'No changes yet'}</small></span>`,
-      `<span class="ga-stat${slots > cap ? ' is-over' : slots > X.limit ? ' is-active' : ''}"><span class="ga-stat-top"><span class="lbl">Inventory slots</span><b class="fig">${esc(`${nf.format(slots)} of ${nf.format(cap)}`)}</b></span>${bar(slots, cap, 'is-cool', Math.min(X.limit, tested))}<small>${esc(`${nf.format(Math.max(0, cap - slots))} free`)}</small></span>`,
+      slotsTile(slots, cap, X.limit, Math.min(X.limit, tested)),
       projFree != null ? `<span class="ga-stat"><span class="ga-stat-top"><span class="lbl">Outfit slots left</span><b class="fig">${esc(`${nf.format(projFree)} of ${nf.format(lim)}`)}</b></span>${bar(usedOutfits, lim, 'is-cool')}<small>${esc(`${nf.format(usedOutfits)} of ${nf.format(lim)} used`)}</small></span>` : '',
       z.limit
         ? `<span class="ga-stat${z.size > z.limit ? ' is-over' : n ? ' is-active' : ''}"><span class="ga-stat-top"><span class="lbl">Size</span><b class="fig">${esc(`${mb(z.size)} / ${mb(z.limit)} MB`)}</b></span>${bar(z.size, z.limit)}<small>${z.add ? esc(`About ${kb(z.add)} KB more, ${mb(z.size)} MB in all`) : n ? esc(`${nf.format(n)} picked`) : esc(`The Autosave can hold at most ${mb(z.limit)} MB.`)}</small></span>`
@@ -11000,7 +11035,7 @@
     ].filter(Boolean);
     const warn = [];
     if (z.limit && z.add && z.size > z.limit) warn.push(`<div class="callout danger">${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take. Pick fewer items, or add them to a manual save instead.`)}</div>${autosaveNote(s.file)}`);
-    if (slots > cap) warn.push(`<div class="callout danger">${esc(itemFullText(who, c.items, slots - c.items, cap, false, who === 'lucia' && gaEstimate(s.file).rows > 0))} ${slotsGoBtn(who)}</div>`);
+    if (slots > cap) warn.push(`<div class="callout danger">${esc(itemFullText(who, c.items, slots - c.items, cap, false, who === 'lucia' && gaEstimate(s.file).rows > 0, slotGroups(s.file, who)))} ${slotsGoBtn(who)}</div>`);
     else if (slots > tested && slots > c.items) warn.push(`<div class="callout">${riskTag('experimental')} <span>${esc(itemExpText(who, slots, tested))}</span></div>`);
     else if (slots > X.limit) warn.push(`<div class="callout">${esc(`More than the ${nf.format(X.limit)} slots most saves stay under. The game itself has saved ${nf.format(ITEM_SEEN)} for one character in a save nobody had edited, so this many loads.`)}</div>`);
     return warnOnly ? warn.join('') : `<div class="wd-stats ga-hud">${tiles.join('')}</div>`;
@@ -15094,6 +15129,24 @@
     return `<div class="callout info autosave-tip">Manual saves don’t have this limit. In the game, make a manual save (pause menu, Game, Save), then open that save here and pick the same changes.${manual
       ? ` <button class="btn small" data-act="copy-open-manual">${ic('copy')}Copy these edits to a manual save</button>` : ''}</div>`;
   }
+  // 1.61.0 (qol_161 item 5, about 8 players a scan: edited the Autosave, then lost it when the game saved again): the first
+  // time a player edits an Autosave on this computer, the bar says once, in place of its usual warning, that a manual
+  // save is the safer one to edit and load, with Copy these edits to a manual save when the download has one (copyedits,
+  // the edits only). Not a copy of the Autosave into a manual slot: the engine has no such path (recover-slot takes a
+  // file from this computer). Shown until Got it or the page is closed; kept as seen in this browser once shown.
+  const AUTO_HINT_KEY = 'save-garage-autosave-hint';
+  function autoHintOn() {
+    if (S.autoHint == null) {
+      let seen;
+      try { seen = localStorage.getItem(AUTO_HINT_KEY) === '1'; } catch { seen = false; }
+      S.autoHint = !seen;
+      if (!seen) { try { localStorage.setItem(AUTO_HINT_KEY, '1'); } catch { /* private mode: this page only */ } }
+    }
+    return S.autoHint;
+  }
+  const autoHint = st => `<div class="callout info autosave-hint" role="note"><strong>Tip: a manual save is safer to edit and load.</strong>
+      <span>The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.</span>
+      <div class="row">${(st.slots || []).some(x => !isAuto(x)) ? `<button class="btn small" data-act="copy-open-manual">${ic('copy')}Copy these edits to a manual save</button>` : ''}<button class="btn small quiet" data-act="auto-hint-ok">Got it</button></div></div>`;
   // the whole save after the Wardrobe and Garage picks: what they add, the size, and the Autosave's limit
   function editSize(file) {
     const R = S.items[file], G = S.garage[file], s = slotOf(file);
@@ -15156,7 +15209,7 @@
     const warn = [];
     if (z.limit && z.add && z.size > z.limit) warn.push(`<div class="callout danger">${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take. Pick fewer cars and garages, or add them to a manual save instead.`)}</div>${autosaveNote(s.file)}`);
     if (cars > max) warn.push(`<div class="callout danger">${esc(`More than the ${nf.format(max)} vehicles the phone lists. Pick fewer cars.`)}</div>`);
-    if (slots != null && slots > itemMax) warn.push(`<div class="callout danger">${esc(itemFullText('lucia', have, slots - have, itemMax, false, gaEstimate(s.file).rows > 0))} ${slotsGoBtn('lucia')}</div>`);
+    if (slots != null && slots > itemMax) warn.push(`<div class="callout danger">${esc(itemFullText('lucia', have, slots - have, itemMax, false, gaEstimate(s.file).rows > 0, slotGroups(s.file, 'lucia')))} ${slotsGoBtn('lucia')}</div>`);
     else if (slots != null && slots > tested && slots > have) warn.push(`<div class="callout">${riskTag('experimental')} <span>${esc(itemExpText('lucia', slots, tested))}</span></div>`);
     return `<div class="wd-stats ga-hud">${tiles.join('')}</div>${warn.join('')}`;
   }
@@ -24458,7 +24511,7 @@
   // the warning's HTML, or '' when there is nothing to say (the preview request itself failed)
   function previewFailureCallout(failed, detail, d) {
     const code = previewFailureCode(detail), il = code === 'item_limit' && itemLimitDetail(detail);
-    const why = il ? itemFullText(il.who, il.have, il.add, il.cap, true, il.cars) : code && ERR['save_' + code] || '';
+    const why = il ? itemFullText(il.who, il.have, il.add, il.cap, true, il.cars, il.groups) : code && ERR['save_' + code] || '';
     if (!failed.length && !why) return '';
     const parts = failed.length ? `<span>Saving would fail because of the edits in:</span> ${failed.map(p => `<span>${esc(previewFailureLabel(p))}</span>`).join(', ')}.`
       : '<span>Each of these edits works on its own, but saving them all together would fail.</span>';
@@ -28995,6 +29048,7 @@
             ${keyGateBox(job)}
             ${queueBox(job)}
             ${cryptoLines(job)}
+            ${closeOk(job)}
             <div class="bar ${pct != null ? 'fixed' : ''}"><span ${pct != null ? `style="width:${pct}%"` : ''}></span></div>
             ${stageList(job)}
             ${job.needPower ? `<div class="power"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 12a16 16 0 1 0 18 0"/><line x1="24" y1="5" x2="24" y2="22"/></svg>
@@ -29013,7 +29067,8 @@
           const refusal = kinds.includes('upload') ? sendRefusal(job) : null;     // the PS5's refusal earlier in this send
           html = (kinds.includes('upload') ? sendFailedSafe(st, job) : '')
             + (refusal ? `<div class="job">${uploadNoFilesHelp(refusal.hint, refusal)}</div>` : '')
-            + jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''));
+            + jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''))
+            + closeOk(job, true);
         } else if (job.status === 'done') {
           html = `<div class="job ok"><div class="stage">${esc(stage)}</div>${backupNote(job)}${workerNote(job)}</div>`
             + (job.kind === 'patch' ? clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes) : '');
@@ -29195,6 +29250,30 @@
   }
   const CRYPTO_QUEUE_NOTE = 20;     // seconds a save waits in GarlicSaves' queue before the page says whose wait it is
 
+  // 1.61.0 (qol_161 item 8; Discord, xurebrec "is the save in my pc and can I turn off the pc", .12_1 "can I close save
+  // garage", chrome710 "Is my save lost"): on the waiting and failure cards of a decrypt, an encrypt and the queues before
+  // them, whether Save Garage may be closed. Said only where it is so: Save Garage on this computer with a PS5 download
+  // here (not a file opened on its own, not an Xbox's), and a job that hasn't reached the PS5: a download's decrypt once
+  // its copy is here (its decrypting step, a decrypt's wait in the line, a decrypt_ failure), Save edits and the Send back
+  // step's getting ready (send-prep, before the delete step) while they wait or fail on GarlicSaves or the backup
+  // service. Never a send-back (its PS5 save may be deleted by then), a pairing, or a download still copying (nothing is
+  // here yet). How long the Save Garage line keeps a place (saveline.RESUME_FOR, 5 minutes) its own card says already;
+  // GarlicSaves' queue keeps none for a closed app, so nothing is said about one.
+  const CLOSE_OK = 'You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.';
+  const CRYPTO_FAIL = /^(garlic_|key_|backup_unreachable$|decrypt|resign_failed$|enc_cow_failed$)/;     // GarlicSaves', the backup service's
+  const closeOkLine = () => `<p class="note close-ok">${esc(CLOSE_OK)}</p>`;
+  function closeOk(job, failed = false) {
+    const st = S.state;
+    if (!st || !job || st.localEdit || st.xboxCloudSession || xboxUI() || !onThisComputer()) return '';
+    const code = failed ? String(job.error?.code || '') : '', crypto = Object.keys(job.crypto || {}).length > 0;
+    const ok = job.kind === 'download'
+      ? (failed ? /^decrypt/.test(code) : job.stage === 'decrypting' || crypto || (!!job.line && job.line.lane !== 'transfer'))
+      : ['patch', 'send-prep'].includes(job.kind) && !!st.hasSession && (failed ? CRYPTO_FAIL.test(code) : crypto || !!job.line || !!job.queue);
+    return ok ? closeOkLine() : '';
+  }
+  // a save of the download decrypted on its own (decrypt on demand, 1.56.0), waiting or failed: the same line
+  const closeOkSlot = s => S.state && !S.state.localEdit && !S.state.xboxCloudSession && !s?.xboxContainer && !xboxUI() && onThisComputer() ? closeOkLine() : '';
+
   // Save edits under way, in the bar (1.53.0: it showed the step's name only, for minutes while GarlicSaves had the save):
   // about how long is left (state.job.estimate) or that it is taking longer than usual, which service has the save and
   // its place in the queue, and the steps with the time the current one has taken
@@ -29202,7 +29281,7 @@
     const est = job.estimate;
     const eta = !est ? '' : est.late ? '<span>Taking longer than usual</span>'
       : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`;
-    return `${eta ? `<div class="detail eta">${eta}</div>` : ''}${cryptoLines(job)}<div class="detail">${stageList(job)}</div>`;
+    return `${eta ? `<div class="detail eta">${eta}</div>` : ''}${cryptoLines(job)}${closeOk(job)}<div class="detail">${stageList(job)}</div>`;
   };
   // a step Save Garage's backup service did because GarlicSaves couldn't (state.job.backup); Show details names it
   const backupNote = job => (job.backup || []).length ? `<div class="callout backup-used"><div>GarlicSaves couldn’t do a step of this job in time, so Save Garage’s backup service at savegarage.dev did it. The save was processed in memory there and not stored.</div></div>` : '';
@@ -29325,7 +29404,8 @@
         steps: err.before > (err.limit || 2080000) ? [AUTO_ROOM] : [AUTO_ROOM, 'Or pick fewer items or cars.']});
     }
     const oe = oeErrHtml({...err, slot: err?.slot || s.file});
-    return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), whyHtml: oe, fixHtml: oe ? oeFixButton({...err, slot: err?.slot || s.file}) : ''});
+    return problemCard({...err, log}, {compact: true, ctx: pbCtx('patch', err), whyHtml: oe, fixHtml: oe ? oeFixButton({...err, slot: err?.slot || s.file}) : ''})
+      + closeOk({kind: 'patch', error: err}, true);       // 1.61.0: an encrypt that failed on GarlicSaves or the backup service
   }
   // 1.57.0 (autosavebig-157; rkebk23, Discord, 1.56.0 on PS5: "2382144 bytes, at most 2080000 (save 2 of 2:
   // sdimg_sce_sdmemory)"): Save edits to all saves saved the manual save, passed the Autosave over for its size, and
@@ -29564,7 +29644,8 @@
     const z = isDirty && s.file === AUTOSAVE ? editSize(s.file) : null;
     const big = job.kind === 'patch' && jobFor(job, s) && (job.status === 'error' && tooBig(job.error?.code) || skip) ? (s.file === AUTOSAVE ? autosaveNote(s.file) : '')
       : z?.limit && z.add && z.size > z.limit ? `<div class="job-line"><span class="risk danger">${sign('danger')}${esc(`The Autosave can hold at most ${mb(z.limit)} MB. That’s more than the Autosave can take.`)}</span></div>${autosaveNote(s.file)}` : '';
-    const auto = s.file === AUTOSAVE && !st.localEdit && !big ? autosaveWarn('save') : '';     // 1.52.0: edits to it are easy to lose
+    const auto = st.localEdit || big ? '' : isDirty && isAuto(s) && autoHintOn() ? autoHint(st)      // 1.61.0: once, at the first edit
+      : s.file === AUTOSAVE ? autosaveWarn('save') : '';     // 1.52.0: edits to it are easy to lose
     const localLine = localErrLine(gate, s) + (isDirty || S.saveAsk?.kind === 'undo' ? saveAskLine(S.saveAsk, s) : '') + (isDirty ? saveWaitLine(st) : '');
     const trunk = oeDraftMask(s.file) ? `<div class="job-line pb-trunk">${ic('car')}<span>${esc(MASK_TIP)}</span></div>` : '';   // 1.55.0: an edited outfit holds a mask
     const full = html + localLine + jobLine + big + auto + trunk + (S.copyOpen ? copyPanel(st, s) : '') + review;
@@ -29952,10 +30033,10 @@
       box.innerHTML = '<p class="loading" role="status">Reading the saves on this computer…</p>';
       api('/api/offline-backups?' + new URLSearchParams({backup: id})).then(({slots, notes, savedAt}) => {
         if (!box.isConnected) return;
-        const names = Object.keys(slots || {}), times = savedAt || {};
+        const all = Object.keys(slots || {}), names = [...all.filter(n => n !== 'memory.dat'), ...all.filter(n => n === 'memory.dat')], times = savedAt || {};   // 1.61.0: the Autosave last
         const newest = newestOf(names.map(name => ({savedAt: times[name]})));
         box.innerHTML = names.length ? `<p class="note">Choose the save to edit.</p><div class="saves wrap">${names.map(name => `
-            <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}"><span class="k">${slotLabel(name)}${slotIdTag(name)}</span>
+            <button class="save" type="button" data-act="backup-slot" data-id="${esc(id)}" data-name="${esc(name)}"><span class="k">${name === 'memory.dat' ? `<span class="slot-tag is-auto">${AUTO_TAG}</span>` : slotLabel(name)}${slotIdTag(name)}</span>
               <span class="t" data-no-i18n>${esc(slots[name] ? missionName({subtitle: slots[name]}) : name)}</span>${noteTag({note: notes?.[name]}, true)}${saved(times[name], newest)}</button>`).join('')}</div>`
           : `<p class="note">This download isn’t decrypted yet. Its original save is safe in its folder on this computer. To edit it, find the PS5 it came from on the Connect step, then open the download from this list.</p><div class="row">${folderButton(id)}</div>`;
       }).catch(e => { if (box.isConnected) box.innerHTML = problemCard(e, {level: 3}); });
@@ -31037,6 +31118,7 @@
       return;
     }
     if (a === 'copy-open' || a === 'copy-cancel') { S.copyOpen = a === 'copy-open' && !S.copyOpen; renderPending(); return; }
+    if (a === 'auto-hint-ok') { S.autoHint = false; renderPending(); return; }    // the Autosave's one-time tip (1.61.0)
     if (a === 'copy-open-manual') {             // from the Autosave's size note: Copy to other saves, a lone manual save picked
       const manual = otherSlots(S.state, slotOf(S.slot)).filter(x => x.file !== AUTOSAVE);
       S.copyOpen = true;

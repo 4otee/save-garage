@@ -163,7 +163,7 @@ class Page(unittest.TestCase):
         self.assertEqual(bar.count('${st.localEdit ? slotLine(s) : saveToLine(s)}<small>'), 1)
         self.assertNotIn('<small><span data-no-i18n>${esc(missionName(s))}', bar)
         view = JS[JS.index('  function viewEdit() {'):JS.index('reused">')]
-        self.assertIn('<span class="k">${slotTag(x)}${slotIdTag(x)}</span>', view)      # 1.60.0: with its file id (SARC0003)
+        self.assertIn('<span class="k">${pickTag(x)}${slotIdTag(x)}</span>', view)      # 1.60.0: with its file id (SARC0003); 1.61.0 pickTag
         panel = JS[JS.index('function copyPanel(st, s)'):JS.index('// the copied edits join')]
         self.assertIn('${slotTag(x)}', panel)
         css = (ROOT / 'ui' / 'styles.css').read_text('utf-8')

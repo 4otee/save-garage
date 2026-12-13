@@ -10146,5 +10146,16 @@
 "For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "如果是 Xbox，请在上方选择 Xbox，并使用 Xbox 页面自己的“打开这台电脑上的存档”。",
 "friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "朋友 好友 改档 修改 模组 mod 别人 发来 别人的存档 其他存档 discord 网站 分享 下载",
 "share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "分享 代码 粘贴 车 车辆 朋友 导入 文件",
-"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "滑块 体型 身材 肌肉 粗 更大 曲线 丰满 胖 瘦 体重 臀部 屁股 胸 胯 身高 尺寸"
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "滑块 体型 身材 肌肉 粗 更大 曲线 丰满 胖 瘦 体重 臀部 屁股 胸 胯 身高 尺寸",
+"Autosave: loaded with Continue": "自动存档：用“继续”读取",
+"Tip: a manual save is safer to edit and load.": "提示：编辑和读取手动存档更安全。",
+"The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "游戏一旦再次存档就会覆盖自动存档，所以对它的编辑很容易丢失。请在游戏中创建一个手动存档（暂停菜单、游戏、保存），然后在这里打开该存档并进行编辑。之后从“读取游戏”读取它。",
+"To make room, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.": "要腾出空间，请移除角色不用的已拥有服装（衣橱和装备，工具与发型），取下其枪上的物品（武器部件，这把武器在此存档中的内容），或者少选一些物品。",
+"Remove owned clothing or gun parts the character doesn’t use, or pick fewer items.": "移除角色不用的已拥有服装或武器部件，或者少选一些物品。",
+"Open Weapon parts": "打开武器部件",
+"Clothing takes {0} of them, and guns with their kits and parts take {1}.": "其中服装占 {0} 个，枪支及其套件和配件占 {1} 个。",
+"To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.": "要腾出空间，请移除她不用的已拥有服装（衣橱和装备，工具与发型），取下她枪上的物品（武器部件，这把武器在此存档中的内容），或者少选一些物品。",
+"To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under his guns (Weapon parts, What this gun has in this save), or pick fewer items.": "要腾出空间，请移除他不用的已拥有服装（衣橱和装备，工具与发型），取下他枪上的物品（武器部件，这把武器在此存档中的内容），或者少选一些物品。",
+"You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.": "你可以关闭 Save Garage。你 PS5 上的存档没有被改动，下载的内容仍保存在这台电脑上。",
+"There isn’t room in the character’s inventory for all of these items. To make room, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out from under their guns (Weapon parts, What this gun has in this save), or pick fewer items.": "角色的物品栏放不下所有这些物品。要腾出空间，请移除角色不用的已拥有服装（衣橱和装备，工具与发型），取下其枪上的物品（武器部件，这把武器在此存档中的内容），或者少选一些物品。"
 }

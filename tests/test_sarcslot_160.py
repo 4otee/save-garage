@@ -217,13 +217,13 @@ class EveryList(unittest.TestCase):
     def test_edit_picker_and_head(self):
         view = block('  function viewEdit() {', '  function taskHub(s)')
         self.assertIn('<div class="sh-meta">${slotTag(s)}${slotIdTag(s)}${saved(s.savedAt, newest)}', view)
-        self.assertIn('<span class="k">${slotTag(x)}${slotIdTag(x)}</span>', view)
+        self.assertIn('<span class="k">${pickTag(x)}${slotIdTag(x)}</span>', view)      # 1.61.0: the Autosave's badge says Continue
         self.assertIn('saved(x.savedAt, newest)', view)
 
     def test_a_downloads_saves(self):
         h = block("    if (a === 'choose-backup') {", "    if (a === 'backup-slot')")
         self.assertIn('({slots, notes, savedAt})', h)
-        self.assertIn('${slotLabel(name)}${slotIdTag(name)}', h)
+        self.assertIn("${name === 'memory.dat' ? `<span class=\"slot-tag is-auto\">${AUTO_TAG}</span>` : slotLabel(name)}${slotIdTag(name)}", h)
         self.assertIn('saved(times[name], newest)', h)
         self.assertIn('newestOf(names.map(name => ({savedAt: times[name]})))', h)
 

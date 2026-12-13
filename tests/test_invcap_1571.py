@@ -206,7 +206,7 @@ const wdChar = (f, w) => S.items[f]?.characters?.find(c => c.key === w);
 const wdEstimate = () => ({rows: 0}), consRows = () => 0, missingAmmoRows = () => 0, ofRows = () => 0;
 let GA = 0;
 const gaEstimate = () => ({rows: GA});
-eval(line('  const itemNum =') + take('  const itemFullText =', '  const itemExpText') + line('  const itemLimitDetail =') + line('  const CARS_IN_LUCIA =')
+eval(line('  const itemNum =') + take('  const itemFullText =', '  const itemExpText') + line('  const itemLimitDetail =') + line('  const itemLimitGroups =') + line('  const CARS_IN_LUCIA =')
   + line('  const ITEM_SEEN') + line('  const itemCap =') + line('  const scCount =') + line('  const scReview =')
   + grab('luciaSlots') + grab('jasonSlots') + grab('rmSlotRows') + take('  const SLOT_GROUPS =', '  function wdSlotsPanel(') + grab('wdSlotsPanel') + `
 const out = {};
@@ -257,7 +257,7 @@ class Page(unittest.TestCase):
 
     def test_car_sentence_only_for_cars(self):
         self.assertTrue(self.out['cars'].endswith(' Every vehicle, Jason’s too, is kept in Lucia’s inventory in the save, so cars count against her items. '
-                                                  'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), or pick fewer items.'))
+                                                  'To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under her guns (Weapon parts, What this gun has in this save), or pick fewer items.'))
         self.assertNotIn('Every vehicle', self.out['plain'])
 
     def test_wired(self):
