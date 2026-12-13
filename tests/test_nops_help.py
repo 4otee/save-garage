@@ -110,7 +110,11 @@ class NoCommandToPaste(unittest.TestCase):
         self.assertIn("why: 'Linux lets programs use the connection Save Garage needs only when you allow it.'",
                       between(JS, "if (!base && code === 'permission')", 'if (!base) fam'))
         self.assertIn('On Linux, ports below 1024 need permission.', between(JS, LINUX_HELP, "      ['ports',"))
-        sudo = [ln.strip()[:60] for ln in code_only(JS).splitlines() if 'sudo ' in ln]
+        # 1.60.1 (signinsave-160): the signin_not_saved card's not_owner reason names sudo in plain words (why the file
+        # belongs to another user); it is prose, not a command, so it is left out here and checked to stay prose.
+        prose = [ln.strip() for ln in code_only(JS).splitlines() if 'sudo ' in ln and ln.strip().startswith('not_owner:')]
+        self.assertTrue(all('`' not in ln and '<code' not in ln for ln in prose), prose)
+        sudo = [ln.strip()[:60] for ln in code_only(JS).splitlines() if 'sudo ' in ln and not ln.strip().startswith('not_owner:')]
         self.assertEqual(len(sudo), 3, sudo)          # the two Linux constants, and the card's check that shows one as code
         self.assertTrue(all(ln.startswith(('const LINUX_PORT', 'const sub = t => p.cmd')) for ln in sudo), sudo)
 
