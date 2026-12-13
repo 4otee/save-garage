@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "È un modo per sostenere Save Garage: non velocizza la decifratura né cambia alcuna coda.",
 "Get VIP": "Ottieni il VIP",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Puoi anche ottenere il VIP sul Discord di Save Garage, £15 con un pagamento unico, con Ottieni il VIP qui sotto. È un modo per sostenere Save Garage: non velocizza la decifratura né cambia alcuna coda.",
-"Get VIP on the Save Garage Discord": "Ottieni il VIP sul Discord di Save Garage"
+"Get VIP on the Save Garage Discord": "Ottieni il VIP sul Discord di Save Garage",
+"Keep Lucia’s tattoos": "Tieni i tatuaggi di Lucia",
+"Keep Jason’s tattoos": "Tieni i tatuaggi di Jason",
+"Take off all of Lucia’s tattoos ({0})": "Togli tutti i tatuaggi di Lucia ({0})",
+"Take off all of Jason’s tattoos ({0})": "Togli tutti i tatuaggi di Jason ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} dei tatuaggi di Lucia arrivano con il look dello Scambio NPC, quindi nessun pulsante dei tatuaggi qui li toglie.",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} dei tatuaggi di Jason arrivano con il look dello Scambio NPC, quindi nessun pulsante dei tatuaggi qui li toglie.",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "Rimettere il look originale di Lucia nello Scambio NPC li toglie, insieme al resto di quel look.",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "Rimettere il look originale di Jason nello Scambio NPC li toglie, insieme al resto di quel look.",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} dei tatuaggi di Lucia restano: quelli comprati nel gioco, che questo pulsante lascia.",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} dei tatuaggi di Jason restano: quelli comprati nel gioco, che questo pulsante lascia.",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Per togliere tutti i tatuaggi, usa il pulsante qui sotto o Abbigliamento e stile > Tatuaggi.",
+"Taking a tattoo off is experimental.": "Togliere un tatuaggio è sperimentale."
 }

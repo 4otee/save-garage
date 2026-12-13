@@ -1850,7 +1850,7 @@ def read(b, lazy=False):
     'source'} when players reported it working (PLAYER_CONFIRMED, 1.59.0; absent otherwise), 'fromSave': True for a
     community save's look (COMMUNITY, 1.59.1; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
-    (the records as they are, when 'own': the copy the page keeps for a restore)}}}
+    (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
     {who: how many} says to ask generated() for them (they are the same for every save)."""
     out = {'presets': {w: [] for w in WHO}, 'characters': {}, 'sliders': SLIDERS}
@@ -1892,6 +1892,7 @@ def read(b, lazy=False):
                 c['problem'] = 'no_look'
             else:
                 c['shape'] = shape_now(who, recs)
+                c['lookTattoos'] = look_tattoos(who, recs)
                 c['now'] = now(who, recs) or ('own' if not any(_PRESET_KITS.get(k) and k not in C.OWN[who]
                                                                for _, _, kits in recs for k, _ in kits) else 'mixed')
                 if c['now'] not in (None, 'own'):
@@ -1924,6 +1925,17 @@ def read(b, lazy=False):
             c['piercingRows'] = n
         out['characters'][who] = c
     return out
+
+
+def look_tattoos(who, recs):
+    """The tattoos a look of another character put on the player (1.60.x, tattooclear; mzoe8466 on Discord, 12 Dec 2026:
+    after an NPC swap Lucia had the look's tattoo and nothing in Save Garage took it off): the kits of the 'tattoo' role
+    (ROLES: the looks' own tattoos, none of them a parlour or catalogue tattoo) in the character's look records that
+    aren't the character's own (C.OWN), sorted. The Tattoos list and the Remove button never see them (tattoos.read
+    lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
+    them out with the rest of the look (the group 'body'), so the page points there. Read only."""
+    return sorted({k for _, _, kits in recs for k, _ in kits or ()
+                   if ROLES.get(k) == 'tattoo' and k not in C.OWN[who]})
 
 
 # 1.60.0 (piercings): the shop's face piercings the character owns (barber.py PIERCINGS_MAX has why the page counts them)

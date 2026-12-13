@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Это способ поддержать Save Garage: VIP не ускоряет расшифровку и не меняет никакую очередь.",
 "Get VIP": "Получить VIP",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Ещё можно получить VIP на Discord-сервере Save Garage, £15 один раз, кнопкой «Получить VIP» ниже. Это способ поддержать Save Garage: VIP не ускоряет расшифровку и не меняет никакую очередь.",
-"Get VIP on the Save Garage Discord": "Получить VIP на Discord-сервере Save Garage"
+"Get VIP on the Save Garage Discord": "Получить VIP на Discord-сервере Save Garage",
+"Keep Lucia’s tattoos": "Оставить татуировки Lucia",
+"Keep Jason’s tattoos": "Оставить татуировки Jason",
+"Take off all of Lucia’s tattoos ({0})": "Удалить все татуировки Lucia ({0})",
+"Take off all of Jason’s tattoos ({0})": "Удалить все татуировки Jason ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Татуировки Lucia ({0}) пришли вместе с внешностью из Замены на NPC, поэтому ни одна кнопка татуировок здесь их не удаляет.",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Татуировки Jason ({0}) пришли вместе с внешностью из Замены на NPC, поэтому ни одна кнопка татуировок здесь их не удаляет.",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "Если вернуть Lucia её собственную внешность в Замене на NPC, они удалятся вместе с остальной частью этой внешности.",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "Если вернуть Jason его собственную внешность в Замене на NPC, они удалятся вместе с остальной частью этой внешности.",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "Татуировки Lucia ({0}) останутся: купленные в игре, их эта кнопка не трогает.",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "Татуировки Jason ({0}) останутся: купленные в игре, их эта кнопка не трогает.",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Чтобы удалить все татуировки, используйте кнопку ниже или Одежда и стиль > Татуировки.",
+"Taking a tattoo off is experimental.": "Удаление татуировки экспериментальное."
 }

@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garage를 후원하는 방법이에요. 복호화가 빨라지거나 대기열이 바뀌지는 않아요.",
 "Get VIP": "VIP 받기",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "아래 ‘VIP 받기’로 Save Garage Discord의 VIP도 받을 수 있어요(£15, 한 번만 결제). Save Garage를 후원하는 방법이에요. 복호화가 빨라지거나 대기열이 바뀌지는 않아요.",
-"Get VIP on the Save Garage Discord": "Save Garage Discord에서 VIP 받기"
+"Get VIP on the Save Garage Discord": "Save Garage Discord에서 VIP 받기",
+"Keep Lucia’s tattoos": "Lucia의 타투 유지",
+"Keep Jason’s tattoos": "Jason의 타투 유지",
+"Take off all of Lucia’s tattoos ({0})": "Lucia의 타투 모두 지우기 ({0})",
+"Take off all of Jason’s tattoos ({0})": "Jason의 타투 모두 지우기 ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Lucia의 타투 중 {0}개는 NPC 교체의 외형과 함께 온 것이라, 여기 있는 타투 버튼으로는 지울 수 없습니다.",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Jason의 타투 중 {0}개는 NPC 교체의 외형과 함께 온 것이라, 여기 있는 타투 버튼으로는 지울 수 없습니다.",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "NPC 교체에서 Lucia 본인의 외형으로 되돌리면 그 외형의 나머지와 함께 지워집니다.",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "NPC 교체에서 Jason 본인의 외형으로 되돌리면 그 외형의 나머지와 함께 지워집니다.",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "Lucia의 타투 중 {0}개는 남습니다: 게임에서 산 것들로, 이 버튼은 그대로 둡니다.",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "Jason의 타투 중 {0}개는 남습니다: 게임에서 산 것들로, 이 버튼은 그대로 둡니다.",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "모든 타투를 지우려면 아래 버튼이나 의류와 스타일 > 타투를 사용하세요.",
+"Taking a tattoo off is experimental.": "타투 지우기는 실험적입니다."
 }

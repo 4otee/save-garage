@@ -1396,7 +1396,12 @@ def removable_status(b):
     'unlisted', 'wornOnly'}} or {'problem': code}; 'unlisted' counts the rows the catalogue doesn't list (1.52.0).
     'wornOnly' (after 1.54.0, tatfix-155): catalogue tattoos the character wears with no row left, what 1.54.0's button
     left behind when the game had written the tattoo's kit (the row went, the kit kept it on); remove() takes the kit
-    out, so they are in 'items' and counted as tattoos. Read only."""
+    out, so they are in 'items' and counted as tattoos.
+    'tattoosLeft' (1.60.x, tattooclear; sxk.de on Discord, 12 Dec 2026: "Remove all Tattoos etc." and both characters
+    still had tattoos): every tattoo the character has (owned or worn, tattoos.read) that the button leaves: the ones
+    bought in the game, the parlours' own (none of them is in the catalogue, so the button never takes them). The page
+    says how many stay and offers the Tattoos list's take-off for all of them (tattoos.apply, rows and kits together).
+    Read only."""
     looks = _tattoo_looks(b)
     try:
         _, invs = guns._inventories(fl.Save(b).text(SEC))
@@ -1413,8 +1418,11 @@ def removable_status(b):
         ids = list(dict.fromkeys('%08x' % r['item'] for r, _ in rows))
         worn = [h for h, x in sorted((looks.get(who) or {}).items()) if x['listed'] and x['worn'] and not x['owned'] and h not in ids]
         kinds = Counter(k for _, k in rows) + Counter({'tattoo': len(worn)})
+        took = set(ids) | set(worn)
+        left = [h for h, x in sorted((looks.get(who) or {}).items()) if (x['owned'] or x['worn']) and h not in took]
         out[who] = {'items': ids + worn, 'count': len(rows) + len(worn), 'byKind': dict(kinds),
-                    'unlisted': sum(1 for r, _ in rows if r['item'] not in ITEMS), 'wornOnly': len(worn)}
+                    'unlisted': sum(1 for r, _ in rows if r['item'] not in ITEMS), 'wornOnly': len(worn),
+                    'tattoosLeft': left}
     return out
 
 

@@ -9950,5 +9950,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "这是支持 Save Garage 的一种方式：它不会加快解密，也不会改变任何队列。",
 "Get VIP": "获取 VIP",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "你也可以用下面的“获取 VIP”在 Save Garage Discord 上获取 VIP，£15，一次性付款。这是支持 Save Garage 的一种方式：它不会加快解密，也不会改变任何队列。",
-"Get VIP on the Save Garage Discord": "在 Save Garage Discord 上获取 VIP"
+"Get VIP on the Save Garage Discord": "在 Save Garage Discord 上获取 VIP",
+"Keep Lucia’s tattoos": "保留 Lucia 的纹身",
+"Keep Jason’s tattoos": "保留 Jason 的纹身",
+"Take off all of Lucia’s tattoos ({0})": "去掉 Lucia 的全部纹身 ({0})",
+"Take off all of Jason’s tattoos ({0})": "去掉 Jason 的全部纹身 ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Lucia 有 {0} 个纹身来自 NPC 换装的外观，所以这里没有哪个纹身按钮能去掉它们。",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Jason 有 {0} 个纹身来自 NPC 换装的外观，所以这里没有哪个纹身按钮能去掉它们。",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "在 NPC 换装中恢复 Lucia 自己的外观，会把它们连同该外观的其余部分一起去掉。",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "在 NPC 换装中恢复 Jason 自己的外观，会把它们连同该外观的其余部分一起去掉。",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "Lucia 有 {0} 个纹身会保留：这些是在游戏里买的，这个按钮不会去掉。",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "Jason 有 {0} 个纹身会保留：这些是在游戏里买的，这个按钮不会去掉。",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "要去掉所有纹身，请使用下面的按钮或 服装与造型 > 纹身。",
+"Taking a tattoo off is experimental.": "去掉纹身是实验性的。"
 }
