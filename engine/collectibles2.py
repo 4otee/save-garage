@@ -307,8 +307,8 @@ KENTON'S MISSIONS (1.60.0; Discord thread 1581335750933348522, .trepidation: "So
   treasure with KENTON_BURST found treasures within KENTON_BURST_S seconds of it: the owner's dives reach 11, the
   sweeps 30) goes back to all zero, the counter goes down to what the items still found back (the checklist's own
   rule: the Ocio set when its pickups hold 10 doubloons, and a set per 6 treasures), never up, and the line follows
-  (pct32(min(n, 5), 5)). Treasures the player brought back keep their own times. Not tested on a PS5: whether the
-  treasures spawn at their wrecks again and Kenton takes them.
+  (pct32(min(n, 5), 5)). Treasures the player brought back keep their own times. Tested in the game by a player on
+  an Xbox (GitHub #215, Lozz1e): after the undo the Island Dreams treasure scan worked again. Not tested on a PS5 yet.
 
 BOOKS AND COMICS (1.60.0; Discord, red.john666: Save Garage gave 25 of 30)
   The line counts 34 (11 magazines, 12 books, 4 comics, 7 book swaps), 30 needed; up to 1.59 only 19 keys were
