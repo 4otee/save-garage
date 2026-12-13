@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Возвращено. Оно отправится на PS5 вместе с остальными сохранениями.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Автосохранение нельзя убрать: его загружает «Продолжить» в игре.",
 "This is the last save left to send, so it can’t be removed.": "Это последнее сохранение для отправки, поэтому его нельзя убрать.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage не удалось сохранить список убранных сохранений в папке этой загрузки. Ничего не изменилось."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage не удалось сохранить список убранных сохранений в папке этой загрузки. Ничего не изменилось.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Введите все 8 позиций так, как они должны выглядеть: пробел означает пустую позицию, где угодно, кроме последней.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Только пробелы дают пустой номер: экспериментально, не проверено на PS5. Игра может вместо него показать зарегистрированный номер машины.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Пустой номер экспериментальный: включите Экспериментально вверху вкладки Гараж, чтобы ввести его.",
+"All 8 positions": "Все 8 позиций",
+"Blank plate": "Пустой номер",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "Последняя позиция номера не может быть пустой, иначе игра покажет вместо него зарегистрированный номер машины. Введите все 8 позиций, пробел на месте каждой пустой.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Чтобы самим расставить пробелы, введите все 8 позиций: пробел означает пустую позицию, где угодно, кроме последней.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Добавляемая машина получает дизайн и рамку номера в своей тюнинг-мастерской.",
+"being added": "добавляется",
+"Change the plate on 1 car?": "Изменить номер у 1 машины?",
+"Change the plate on {0} cars?": "Изменить номера у машин: {0}?",
+"Nothing is written until you save, and Undo puts the plates back.": "Ничего не записывается до сохранения, а «Отменить» возвращает номера."
 }

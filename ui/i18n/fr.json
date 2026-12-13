@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Remise. Elle part vers ta PS5 avec les autres sauvegardes.",
 "The Autosave can’t be removed: Continue in the game loads it.": "La sauvegarde automatique ne peut pas être retirée : l’option Continuer du jeu la charge.",
 "This is the last save left to send, so it can’t be removed.": "C’est la dernière sauvegarde à envoyer, elle ne peut donc pas être retirée.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage n’a pas pu garder la liste des sauvegardes retirées dans le dossier de ce téléchargement. Rien n’a changé."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage n’a pas pu garder la liste des sauvegardes retirées dans le dossier de ce téléchargement. Rien n’a changé.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Tapez les 8 positions telles qu’elles doivent apparaître : une espace est une position vide, partout sauf à la dernière.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Uniquement des espaces donne une plaque vide : expérimental, pas testé sur une PS5. Le jeu peut afficher à la place la plaque d’immatriculation de la voiture.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Une plaque vide est expérimentale : activez Expérimental en haut de l’onglet Garage pour en taper une.",
+"All 8 positions": "Les 8 positions",
+"Blank plate": "Plaque vide",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "La dernière position d’une plaque ne peut pas être vide, sinon le jeu affiche à la place la plaque d’immatriculation de la voiture. Tapez les 8 positions, une espace pour chaque position vide.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Pour placer les espaces vous-même, tapez les 8 positions : une espace est une position vide, partout sauf à la dernière.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Une voiture en cours d’ajout prend son motif et son cadre de plaque dans son propre atelier de modifs.",
+"being added": "en cours d’ajout",
+"Change the plate on 1 car?": "Changer la plaque de 1 voiture ?",
+"Change the plate on {0} cars?": "Changer la plaque de {0} voitures ?",
+"Nothing is written until you save, and Undo puts the plates back.": "Rien n’est écrit avant l’enregistrement, et Annuler remet les plaques."
 }

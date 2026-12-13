@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Zurückgelegt. Er geht mit den anderen Spielständen an deine PS5.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Die automatische Speicherung kann nicht entfernt werden: Fortsetzen im Spiel lädt sie.",
 "This is the last save left to send, so it can’t be removed.": "Das ist der letzte Spielstand, der noch gesendet wird, daher kann er nicht entfernt werden.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage konnte die Liste der entfernten Spielstände nicht im Ordner dieses Downloads speichern. Nichts wurde geändert."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage konnte die Liste der entfernten Spielstände nicht im Ordner dieses Downloads speichern. Nichts wurde geändert.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Tippe alle 8 Stellen so, wie sie aussehen sollen: Ein Leerzeichen ist eine leere Stelle, überall außer an der letzten.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Nur Leerzeichen ergeben ein leeres Kennzeichen: experimentell, nicht auf einer PS5 getestet. Das Spiel zeigt vielleicht stattdessen das zugelassene Kennzeichen des Autos.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Ein leeres Kennzeichen ist experimentell: Schalte Experimentell oben im Tab Garage ein, um eins zu tippen.",
+"All 8 positions": "Alle 8 Stellen",
+"Blank plate": "Leeres Kennzeichen",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "Die letzte Stelle eines Kennzeichens darf nicht leer sein, sonst zeigt das Spiel stattdessen das zugelassene Kennzeichen des Autos. Tippe alle 8 Stellen, ein Leerzeichen für jede leere.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Um Leerzeichen selbst zu setzen, tippe alle 8 Stellen: Ein Leerzeichen ist eine leere Stelle, überall außer an der letzten.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Ein Auto, das hinzugefügt wird, bekommt Kennzeichendesign und -rahmen in seiner eigenen Tuningwerkstatt.",
+"being added": "wird hinzugefügt",
+"Change the plate on 1 car?": "Das Kennzeichen von 1 Auto ändern?",
+"Change the plate on {0} cars?": "Die Kennzeichen von {0} Autos ändern?",
+"Nothing is written until you save, and Undo puts the plates back.": "Nichts wird geschrieben, bevor du speicherst, und Rückgängig stellt die Kennzeichen wieder her."
 }

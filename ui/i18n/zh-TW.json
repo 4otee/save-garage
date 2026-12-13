@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "已放回。它會和其他存檔一起傳回 PS5。",
 "The Autosave can’t be removed: Continue in the game loads it.": "自動存檔不能移除：遊戲中的「繼續」會讀取它。",
 "This is the last save left to send, so it can’t be removed.": "這是最後一個要傳回的存檔，所以不能移除。",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 無法在這次下載的資料夾中儲存已移除存檔的清單。沒有任何更改。"
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 無法在這次下載的資料夾中儲存已移除存檔的清單。沒有任何更改。",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "按想要的樣子輸入全部 8 個位置：空格表示空位，除最後一位外哪裡都可以。",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "只輸入空格就是空白車牌：實驗性，未在 PS5 上測試。遊戲可能改為顯示這輛車的登記車牌。",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "空白車牌是實驗性的：在「車庫」標籤頁頂端開啟「實驗性」後才能輸入。",
+"All 8 positions": "全部 8 個位置",
+"Blank plate": "空白車牌",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "車牌的最後一位不能是空位，否則遊戲會改為顯示這輛車的登記車牌。請輸入全部 8 個位置，每個空位輸入一個空格。",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "要自己放空格，請輸入全部 8 個位置：空格表示空位，除最後一位外哪裡都可以。",
+"A car being added takes its plate design and frame in its own Mod shop.": "正在新增的車輛在它自己的改裝店裡設定車牌圖案和車牌框。",
+"being added": "正在新增",
+"Change the plate on 1 car?": "更改 1 輛車的車牌？",
+"Change the plate on {0} cars?": "更改 {0} 輛車的車牌？",
+"Nothing is written until you save, and Undo puts the plates back.": "儲存前不會寫入任何內容，「撤銷」可以還原車牌。"
 }

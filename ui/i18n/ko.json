@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "되돌려 놓았어요. 다른 세이브와 함께 PS5로 보내져요.",
 "The Autosave can’t be removed: Continue in the game loads it.": "자동 저장은 뺄 수 없어요: 게임에서 ‘Continue’(이어하기)를 고르면 이 세이브를 불러와요.",
 "This is the last save left to send, so it can’t be removed.": "보낼 세이브가 이것 하나만 남아서 뺄 수 없어요.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "8자리를 모두 보이게 할 모양 그대로 입력하세요. 공백은 빈 자리이며, 마지막 자리만 빼고 어디든 넣을 수 있어요.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "공백만 입력하면 빈 번호판이 돼요. 실험적이며 PS5에서 테스트되지 않았어요. 게임이 대신 차의 등록 번호판을 보여줄 수도 있어요.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "빈 번호판은 실험적이에요. 입력하려면 차고 탭 상단에서 실험적을 켜세요.",
+"All 8 positions": "8자리 전체",
+"Blank plate": "빈 번호판",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "번호판의 마지막 자리는 비워 둘 수 없어요. 비워 두면 게임이 대신 차의 등록 번호판을 보여줘요. 8자리를 모두 입력하고, 빈 자리마다 공백을 넣으세요.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "공백을 직접 넣으려면 8자리를 모두 입력하세요. 공백은 빈 자리이며, 마지막 자리만 빼고 어디든 넣을 수 있어요.",
+"A car being added takes its plate design and frame in its own Mod shop.": "추가 중인 차는 번호판 디자인과 프레임을 그 차의 튜닝 숍에서 정해요.",
+"being added": "추가 중",
+"Change the plate on 1 car?": "차 1대의 번호판을 바꿀까요?",
+"Change the plate on {0} cars?": "차 {0}대의 번호판을 바꿀까요?",
+"Nothing is written until you save, and Undo puts the plates back.": "저장하기 전까지는 아무것도 기록되지 않고, 되돌리기로 번호판을 되돌릴 수 있어요."
 }

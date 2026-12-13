@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "戻しました。ほかのセーブデータと一緒にPS5に送られます。",
 "The Autosave can’t be removed: Continue in the game loads it.": "オートセーブは外せません。ゲームの「続きから」で読み込まれるためです。",
 "This is the last save left to send, so it can’t be removed.": "送るセーブデータはこれが最後なので、外せません。",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。"
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "8文字の位置すべてを、表示させたい通りに入力してください。スペースは空白の位置で、最後以外ならどこにでも置けます。",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "スペースだけで空白のナンバープレートになります。実験的で、PS5ではテストされていません。代わりに車の登録ナンバーが表示されることがあります。",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "空白のナンバープレートは実験的です。入力するには、ガレージタブの上部で実験的をオンにしてください。",
+"All 8 positions": "8文字すべての位置",
+"Blank plate": "空白のナンバープレート",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "ナンバープレートの最後の位置は空白にできません。空白だと、代わりに車の登録ナンバーが表示されます。8文字すべてを入力し、空白の位置にはスペースを入れてください。",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "スペースを自分で置くには、8文字すべての位置を入力してください。スペースは空白の位置で、最後以外ならどこにでも置けます。",
+"A car being added takes its plate design and frame in its own Mod shop.": "追加中の車は、プレートのデザインとフレームをその車のカスタムショップで設定します。",
+"being added": "追加中",
+"Change the plate on 1 car?": "1台のプレートを変更しますか？",
+"Change the plate on {0} cars?": "{0}台のプレートを変更しますか？",
+"Nothing is written until you save, and Undo puts the plates back.": "保存するまで何も書き込まれず、「元に戻す」でプレートが戻ります。"
 }

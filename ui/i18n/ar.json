@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "أُعيد. سيذهب إلى جهاز PS5 مع ملفات الحفظ الأخرى.",
 "The Autosave can’t be removed: Continue in the game loads it.": "لا يمكن إزالة الحفظ التلقائي: اختيار «Continue» (متابعة) في اللعبة يحمّله.",
 "This is the last save left to send, so it can’t be removed.": "هذا آخر ملف حفظ متبقٍّ للإرسال، لذا لا يمكن إزالته.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "تعذّر على Save Garage حفظ قائمة ملفات الحفظ المُزالة في مجلد هذا التنزيل. لم يتغير شيء."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "تعذّر على Save Garage حفظ قائمة ملفات الحفظ المُزالة في مجلد هذا التنزيل. لم يتغير شيء.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "اكتب المواضع الثمانية كلها كما يجب أن تظهر: المسافة موضع فارغ، في أي مكان إلا الأخير.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "المسافات وحدها تصنع لوحة فارغة: تجريبي، لم يُختبر على PS5. قد تعرض اللعبة بدلًا منها اللوحة المسجّلة للسيارة.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "اللوحة الفارغة تجريبية: فعّل الوضع التجريبي في أعلى تبويب المرآب لتكتب واحدة.",
+"All 8 positions": "المواضع الثمانية كلها",
+"Blank plate": "لوحة فارغة",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "لا يمكن أن يكون الموضع الأخير في اللوحة فارغًا، وإلا تعرض اللعبة بدلًا منها اللوحة المسجّلة للسيارة. اكتب المواضع الثمانية كلها، ومسافة لكل موضع فارغ.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "لتضع المسافات بنفسك، اكتب المواضع الثمانية كلها: المسافة موضع فارغ، في أي مكان إلا الأخير.",
+"A car being added takes its plate design and frame in its own Mod shop.": "السيارة قيد الإضافة تأخذ تصميم لوحتها وإطارها من ورشة التعديل الخاصة بها.",
+"being added": "قيد الإضافة",
+"Change the plate on 1 car?": "تغيير لوحة سيارة واحدة؟",
+"Change the plate on {0} cars?": "تغيير لوحات {0} سيارة؟",
+"Nothing is written until you save, and Undo puts the plates back.": "لا يُكتب شيء حتى تحفظ، ويعيد «تراجع» اللوحات كما كانت."
 }

@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Rimesso. Va alla tua PS5 con gli altri salvataggi.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Il salvataggio automatico non si può rimuovere: l’opzione Continua del gioco lo carica.",
 "This is the last save left to send, so it can’t be removed.": "È l’ultimo salvataggio rimasto da inviare, quindi non si può rimuovere.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage non è riuscito a tenere l’elenco dei salvataggi rimossi nella cartella di questo download. Non è cambiato nulla."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage non è riuscito a tenere l’elenco dei salvataggi rimossi nella cartella di questo download. Non è cambiato nulla.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Scrivi tutte le 8 posizioni come devono apparire: uno spazio è una posizione vuota, ovunque tranne l’ultima.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Solo spazi crea una targa vuota: sperimentale, non testato su una PS5. Il gioco potrebbe mostrare invece la targa registrata dell’auto.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Una targa vuota è sperimentale: attiva Sperimentale in cima alla scheda Garage per scriverne una.",
+"All 8 positions": "Tutte le 8 posizioni",
+"Blank plate": "Targa vuota",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "L’ultima posizione di una targa non può essere vuota, altrimenti il gioco mostra invece la targa registrata dell’auto. Scrivi tutte le 8 posizioni, uno spazio per ogni posizione vuota.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Per mettere gli spazi tu stesso, scrivi tutte le 8 posizioni: uno spazio è una posizione vuota, ovunque tranne l’ultima.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Un’auto in aggiunta prende design e cornice della targa nella sua officina modifiche.",
+"being added": "in aggiunta",
+"Change the plate on 1 car?": "Cambiare la targa di 1 auto?",
+"Change the plate on {0} cars?": "Cambiare la targa di {0} auto?",
+"Nothing is written until you save, and Undo puts the plates back.": "Non viene scritto nulla finché non salvi, e Annulla rimette le targhe."
 }

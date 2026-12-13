@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Geri kondu. Diğer kayıtlarla birlikte PS5’inize gider.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Otomatik kayıt kaldırılamaz: oyunda Devam et onu yükler.",
 "This is the last save left to send, so it can’t be removed.": "Bu, gönderilecek son kayıt, bu yüzden kaldırılamaz.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "8 konumun hepsini görünmesi gerektiği gibi yazın: boşluk, sonuncusu dışında her yerde boş bir konumdur.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Yalnızca boşluk, boş bir plaka yapar: deneysel, PS5’te test edilmedi. Oyun bunun yerine arabanın kayıtlı plakasını gösterebilir.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Boş plaka deneyseldir: bir tane yazmak için Garaj sekmesinin en üstünde Deneysel’i açın.",
+"All 8 positions": "8 konumun hepsi",
+"Blank plate": "Boş plaka",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "Plakanın son konumu boş olamaz, yoksa oyun bunun yerine arabanın kayıtlı plakasını gösterir. 8 konumun hepsini yazın, her boş konum için bir boşluk.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Boşlukları kendiniz yerleştirmek için 8 konumun hepsini yazın: boşluk, sonuncusu dışında her yerde boş bir konumdur.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Eklenmekte olan bir araba, plaka tasarımını ve çerçevesini kendi Mod dükkânında alır.",
+"being added": "ekleniyor",
+"Change the plate on 1 car?": "1 arabanın plakası değiştirilsin mi?",
+"Change the plate on {0} cars?": "{0} arabanın plakası değiştirilsin mi?",
+"Nothing is written until you save, and Undo puts the plates back.": "Siz kaydedene kadar hiçbir şey yazılmaz ve Geri al plakaları eski hâline getirir."
 }

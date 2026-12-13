@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Teruggezet. Hij gaat met de andere savegames naar je PS5.",
 "The Autosave can’t be removed: Continue in the game loads it.": "De savegame Automatisch opgeslagen kan niet worden weggehaald: als je in de game verdergaat, wordt die geladen.",
 "This is the last save left to send, so it can’t be removed.": "Dit is de laatste savegame die nog verstuurd wordt, dus hij kan niet worden weggehaald.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Typ alle 8 posities zoals ze eruit moeten zien: een spatie is een lege positie, overal behalve de laatste.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Alleen spaties maakt een leeg kenteken: experimenteel, niet getest op een PS5. Het spel toont misschien in plaats daarvan het geregistreerde kenteken van de auto.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Een leeg kenteken is experimenteel: zet Experimenteel bovenaan het tabblad Garage aan om er een te typen.",
+"All 8 positions": "Alle 8 posities",
+"Blank plate": "Leeg kenteken",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "De laatste positie van een kenteken mag niet leeg zijn, anders toont het spel in plaats daarvan het geregistreerde kenteken van de auto. Typ alle 8 posities, een spatie voor elke lege.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Om spaties zelf te plaatsen, typ je alle 8 posities: een spatie is een lege positie, overal behalve de laatste.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Een auto die wordt toegevoegd krijgt zijn kentekenontwerp en -rand in zijn eigen modshop.",
+"being added": "wordt toegevoegd",
+"Change the plate on 1 car?": "Het kenteken van 1 auto wijzigen?",
+"Change the plate on {0} cars?": "Het kenteken van {0} auto’s wijzigen?",
+"Nothing is written until you save, and Undo puts the plates back.": "Er wordt niets geschreven tot je opslaat, en Ongedaan maken zet de kentekens terug."
 }

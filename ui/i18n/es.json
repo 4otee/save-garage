@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Puesta de nuevo. Va a tu PS5 con las demás partidas.",
 "The Autosave can’t be removed: Continue in the game loads it.": "El guardado automático no se puede quitar: la opción Continuar del juego lo carga.",
 "This is the last save left to send, so it can’t be removed.": "Es la última partida que queda por enviar, así que no se puede quitar.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage no pudo guardar la lista de partidas quitadas en la carpeta de esta descarga. No ha cambiado nada."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage no pudo guardar la lista de partidas quitadas en la carpeta de esta descarga. No ha cambiado nada.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Escribe las 8 posiciones tal como deben verse: un espacio es una posición vacía, en cualquier sitio menos en la última.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Solo espacios crea una matrícula en blanco: experimental, no probado en una PS5. Puede que el juego muestre en su lugar la matrícula registrada del coche.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Una matrícula en blanco es experimental: activa Experimental en la parte superior de la pestaña Garaje para escribir una.",
+"All 8 positions": "Las 8 posiciones",
+"Blank plate": "Matrícula en blanco",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "La última posición de una matrícula no puede quedar vacía, o el juego muestra en su lugar la matrícula registrada del coche. Escribe las 8 posiciones, un espacio por cada posición vacía.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Para poner los espacios tú mismo, escribe las 8 posiciones: un espacio es una posición vacía, en cualquier sitio menos en la última.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Un coche que se está añadiendo recibe el diseño y el marco de matrícula en su propio taller de modificaciones.",
+"being added": "se está añadiendo",
+"Change the plate on 1 car?": "¿Cambiar la matrícula de 1 coche?",
+"Change the plate on {0} cars?": "¿Cambiar la matrícula de {0} coches?",
+"Nothing is written until you save, and Undo puts the plates back.": "No se escribe nada hasta que guardes, y Deshacer devuelve las matrículas."
 }

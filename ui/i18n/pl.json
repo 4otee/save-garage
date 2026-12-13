@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Przywrócono. Trafi na PS5 razem z innymi zapisami.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Autozapisu nie można usunąć: wczytuje go opcja Kontynuuj w grze.",
 "This is the last save left to send, so it can’t be removed.": "To ostatni zapis do wysłania, więc nie można go usunąć.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage nie mógł zachować listy usuniętych zapisów w folderze tego pobrania. Nic się nie zmieniło.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Wpisz wszystkie 8 pozycji tak, jak mają wyglądać: spacja to pusta pozycja, wszędzie poza ostatnią.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Same spacje dają pustą tablicę: eksperymentalne, nie testowane na PS5. Gra może zamiast tego pokazać zarejestrowaną tablicę auta.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Pusta tablica jest eksperymentalna: włącz Eksperymentalne u góry karty Garaż, aby ją wpisać.",
+"All 8 positions": "Wszystkie 8 pozycji",
+"Blank plate": "Pusta tablica",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "Ostatnia pozycja tablicy nie może być pusta, bo gra pokaże zamiast niej zarejestrowaną tablicę auta. Wpisz wszystkie 8 pozycji, spację w miejscu każdej pustej.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Aby samemu ustawić spacje, wpisz wszystkie 8 pozycji: spacja to pusta pozycja, wszędzie poza ostatnią.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Auto, które jest dodawane, dostaje wzór i ramkę tablicy we własnym warsztacie tuningu.",
+"being added": "dodawane",
+"Change the plate on 1 car?": "Zmienić tablicę 1 auta?",
+"Change the plate on {0} cars?": "Zmienić tablice aut: {0}?",
+"Nothing is written until you save, and Undo puts the plates back.": "Nic nie jest zapisywane przed zapisem, a Cofnij przywraca tablice."
 }

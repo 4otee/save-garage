@@ -251,7 +251,7 @@ class Page(unittest.TestCase):
         self.assertIn("[['plate_front_rear', p.design], ['plate_base', p.frame]]", body)
         self.assertIn('B.undo = n ? undo : null', body)
         plan = self.js[self.js.index('function gbPlan('):self.js.index('function gbCars(')]
-        self.assertIn('if (v.plateEdit && v.key) out.text', plan)
+        self.assertIn("if (a ? a.record === 'donor' : v.plateEdit && v.key) out.text", plan)
         self.assertIn('mods = v.modEdit && v.key && gaExpOn(file)', plan)
 
     def test_translated_in_every_language(self):

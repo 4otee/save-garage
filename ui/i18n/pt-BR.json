@@ -9994,5 +9994,17 @@
 "Put back. It goes to your PS5 with the other saves.": "Colocado de volta. Ele vai para o seu PS5 com os outros saves.",
 "The Autosave can’t be removed: Continue in the game loads it.": "O save automático não pode ser removido: a opção Continuar do jogo o carrega.",
 "This is the last save left to send, so it can’t be removed.": "Este é o último save que resta para enviar, então ele não pode ser removido.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "O Save Garage não conseguiu guardar a lista de saves removidos na pasta deste download. Nada mudou."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "O Save Garage não conseguiu guardar a lista de saves removidos na pasta deste download. Nada mudou.",
+"Type all 8 positions as they should look: a space is a blank position, anywhere but the last.": "Digite as 8 posições como devem ficar: um espaço é uma posição vazia, em qualquer lugar menos na última.",
+"Only spaces makes a blank plate: experimental, not tested on a PS5. The game may show the car’s registered plate instead.": "Só espaços cria uma placa em branco: experimental, não testado em um PS5. O jogo pode mostrar no lugar a placa registrada do carro.",
+"A blank plate is experimental: turn on Experimental at the top of the Garage tab to type one.": "Uma placa em branco é experimental: ative o Experimental no topo da aba Garagem para digitar uma.",
+"All 8 positions": "Todas as 8 posições",
+"Blank plate": "Placa em branco",
+"The last position of a plate can’t be blank, or the game shows the car’s registered plate instead. Type all 8 positions, a space for each blank one.": "A última posição de uma placa não pode ficar vazia, ou o jogo mostra no lugar a placa registrada do carro. Digite as 8 posições, um espaço para cada posição vazia.",
+"To place spaces yourself, type all 8 positions: a space is a blank position, anywhere but the last.": "Para colocar os espaços você mesmo, digite as 8 posições: um espaço é uma posição vazia, em qualquer lugar menos na última.",
+"A car being added takes its plate design and frame in its own Mod shop.": "Um carro sendo adicionado recebe o design e a moldura da placa na própria oficina de modificações.",
+"being added": "sendo adicionado",
+"Change the plate on 1 car?": "Mudar a placa de 1 carro?",
+"Change the plate on {0} cars?": "Mudar a placa de {0} carros?",
+"Nothing is written until you save, and Undo puts the plates back.": "Nada é gravado até você salvar, e Desfazer devolve as placas."
 }
