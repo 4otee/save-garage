@@ -134,6 +134,19 @@ class Synthetic(unittest.TestCase):
         self.assertEqual(hexes(MM.kits(out, 'lucia')), hexes(MM.kits(self.b, 'lucia')))
         self.assertEqual(log[0]['character'], 'jason')
 
+    def test_jason_a_looks_facial_hair_keeps_its_entry(self):
+        # a Character looks preset wears a beard kit as his brows (860f28c2, which grooming() calls his own): the look
+        # put its render-cache entry there, and a hairstyle added after it must leave that entry while he wears it
+        look, _ = L.apply(self.b, {'experimental': True, 'jason': {'preset': 'andres_deleon'}})
+        self.assertIn('860f28c2', worn_kits(look, 'jason'))
+        self.assertTrue(L.grooming('jason', '860f28c2'))
+        self.assertIn('860f28c2', cache_ids(look, 'jason'))
+        out, _ = M.apply(look, edit('jason', add=[DREADS]))
+        self.assertIn('860f28c2', worn_kits(out, 'jason'))
+        self.assertIn('860f28c2', cache_ids(out, 'jason'))
+        self.assertNotIn(ANDRES, cache_ids(out, 'jason'))                 # the hair taken off: its entry out
+        self.assertEqual(M.apply(out, edit('jason', add=[DREADS])), (out, []))
+
     def test_a_colour_works_as_before(self):
         k0 = hexes(MM.kits(self.b, 'lucia'))
         out, log = M.apply(self.b, edit(add=[COLOUR]))
