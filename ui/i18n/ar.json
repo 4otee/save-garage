@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "إنه طريقة لدعم Save Garage: لا يسرّع فك التشفير ولا يغيّر أي طابور.",
 "Get VIP": "احصل على VIP",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "يمكنك أيضًا الحصول على VIP على Discord الخاص بـ Save Garage، مقابل £15 تُدفع مرة واحدة، عبر «احصل على VIP» أدناه. إنه طريقة لدعم Save Garage: لا يسرّع فك التشفير ولا يغيّر أي طابور.",
-"Get VIP on the Save Garage Discord": "احصل على VIP على Discord الخاص بـ Save Garage"
+"Get VIP on the Save Garage Discord": "احصل على VIP على Discord الخاص بـ Save Garage",
+"Keep Lucia’s tattoos": "أبقِ وشوم Lucia",
+"Keep Jason’s tattoos": "أبقِ وشوم Jason",
+"Take off all of Lucia’s tattoos ({0})": "أزل كل وشوم Lucia ({0})",
+"Take off all of Jason’s tattoos ({0})": "أزل كل وشوم Jason ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} من وشوم Lucia تأتي مع المظهر من تبديل NPC، لذلك لا يزيلها أي زر وشوم هنا.",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} من وشوم Jason تأتي مع المظهر من تبديل NPC، لذلك لا يزيلها أي زر وشوم هنا.",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "إعادة مظهر Lucia الأصلي في تبديل NPC تزيلها مع بقية ذلك المظهر.",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "إعادة مظهر Jason الأصلي في تبديل NPC تزيلها مع بقية ذلك المظهر.",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} من وشوم Lucia تبقى: تلك المشتراة في اللعبة، التي يتركها هذا الزر.",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} من وشوم Jason تبقى: تلك المشتراة في اللعبة، التي يتركها هذا الزر.",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "لإزالة كل الوشوم، استخدم الزر أدناه أو الملابس والأناقة > الوشوم.",
+"Taking a tattoo off is experimental.": "إزالة الوشم خيار تجريبي."
 }

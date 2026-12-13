@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Es ist eine Möglichkeit, Save Garage zu unterstützen: Es beschleunigt weder die Entschlüsselung noch ändert es eine Warteschlange.",
 "Get VIP": "VIP holen",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Du kannst dir auch VIP auf dem Save Garage Discord holen, £15 einmal bezahlt, mit „VIP holen“ unten. Es ist eine Möglichkeit, Save Garage zu unterstützen: Es beschleunigt weder die Entschlüsselung noch ändert es eine Warteschlange.",
-"Get VIP on the Save Garage Discord": "VIP auf dem Save Garage Discord holen"
+"Get VIP on the Save Garage Discord": "VIP auf dem Save Garage Discord holen",
+"Keep Lucia’s tattoos": "Lucias Tattoos behalten",
+"Keep Jason’s tattoos": "Jasons Tattoos behalten",
+"Take off all of Lucia’s tattoos ({0})": "Alle Tattoos von Lucia entfernen ({0})",
+"Take off all of Jason’s tattoos ({0})": "Alle Tattoos von Jason entfernen ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} von Lucias Tattoos kommen mit dem Look aus dem NPC-Tausch, deshalb entfernt sie hier kein Tattoo-Knopf.",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} von Jasons Tattoos kommen mit dem Look aus dem NPC-Tausch, deshalb entfernt sie hier kein Tattoo-Knopf.",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "Wenn du im NPC-Tausch Lucias eigenen Look wieder einsetzt, werden sie mit dem Rest dieses Looks entfernt.",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "Wenn du im NPC-Tausch Jasons eigenen Look wieder einsetzt, werden sie mit dem Rest dieses Looks entfernt.",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} von Lucias Tattoos bleiben: die im Spiel gekauften, die dieser Knopf lässt.",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} von Jasons Tattoos bleiben: die im Spiel gekauften, die dieser Knopf lässt.",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Um alle Tattoos zu entfernen, nutze den Knopf unten oder Kleidung & Stil > Tätowierungen.",
+"Taking a tattoo off is experimental.": "Ein Tattoo zu entfernen ist experimentell."
 }

@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garage’ı desteklemenin bir yoludur: şifre çözmeyi hızlandırmaz ve hiçbir kuyruğu değiştirmez.",
 "Get VIP": "VIP al",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Aşağıdaki VIP al düğmesiyle Save Garage Discord’unda VIP de alabilirsiniz: £15, tek seferlik ödeme. Save Garage’ı desteklemenin bir yoludur: şifre çözmeyi hızlandırmaz ve hiçbir kuyruğu değiştirmez.",
-"Get VIP on the Save Garage Discord": "Save Garage Discord’unda VIP al"
+"Get VIP on the Save Garage Discord": "Save Garage Discord’unda VIP al",
+"Keep Lucia’s tattoos": "Lucia’nın dövmelerini koru",
+"Keep Jason’s tattoos": "Jason’ın dövmelerini koru",
+"Take off all of Lucia’s tattoos ({0})": "Lucia’nın tüm dövmelerini çıkar ({0})",
+"Take off all of Jason’s tattoos ({0})": "Jason’ın tüm dövmelerini çıkar ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Lucia’nın dövmelerinden {0} tanesi NPC değişimindeki görünümle geldi, bu yüzden buradaki hiçbir dövme düğmesi onları çıkarmaz.",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Jason’ın dövmelerinden {0} tanesi NPC değişimindeki görünümle geldi, bu yüzden buradaki hiçbir dövme düğmesi onları çıkarmaz.",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "NPC değişiminde Lucia’nın kendi görünümünü geri koymak, onları o görünümün geri kalanıyla birlikte çıkarır.",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "NPC değişiminde Jason’ın kendi görünümünü geri koymak, onları o görünümün geri kalanıyla birlikte çıkarır.",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "Lucia’nın dövmelerinden {0} tanesi kalır: oyunda satın alınanlar, bu düğme onlara dokunmaz.",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "Jason’ın dövmelerinden {0} tanesi kalır: oyunda satın alınanlar, bu düğme onlara dokunmaz.",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Tüm dövmeleri çıkarmak için aşağıdaki düğmeyi veya Giysi ve stil > Dövmeler bölümünü kullanın.",
+"Taking a tattoo off is experimental.": "Bir dövmeyi çıkarmak deneyseldir."
 }

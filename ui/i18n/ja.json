@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garageを支援する方法の一つです。復号が速くなったり、キューの順番が変わったりすることはありません。",
 "Get VIP": "VIPになる",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garage DiscordのVIPにもなれます（£15、1回払いのみ）。下の「VIPになる」からどうぞ。Save Garageを支援する方法の一つです。復号が速くなったり、キューの順番が変わったりすることはありません。",
-"Get VIP on the Save Garage Discord": "Save Garage DiscordでVIPになる"
+"Get VIP on the Save Garage Discord": "Save Garage DiscordでVIPになる",
+"Keep Lucia’s tattoos": "Lucia のタトゥーを残す",
+"Keep Jason’s tattoos": "Jason のタトゥーを残す",
+"Take off all of Lucia’s tattoos ({0})": "Lucia のタトゥーをすべて消す ({0})",
+"Take off all of Jason’s tattoos ({0})": "Jason のタトゥーをすべて消す ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Lucia のタトゥーのうち {0} 個は NPCスワップの外観に付いてきたものなので、ここのタトゥーのボタンでは消せません。",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "Jason のタトゥーのうち {0} 個は NPCスワップの外観に付いてきたものなので、ここのタトゥーのボタンでは消せません。",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "NPCスワップで Lucia本人の外観に戻すと、その外観の残りと一緒に消えます。",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "NPCスワップで Jason本人の外観に戻すと、その外観の残りと一緒に消えます。",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "Lucia のタトゥーのうち {0} 個は残ります: ゲーム内で買ったもので、このボタンでは消えません。",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "Jason のタトゥーのうち {0} 個は残ります: ゲーム内で買ったもので、このボタンでは消えません。",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "すべてのタトゥーを消すには、下のボタンか 服とスタイル > タトゥー を使ってください。",
+"Taking a tattoo off is experimental.": "タトゥーを消すのは実験的です。"
 }

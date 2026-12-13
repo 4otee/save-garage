@@ -9947,5 +9947,17 @@
 "It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Het is een manier om Save Garage te steunen: het maakt ontsleutelen niet sneller en verandert geen enkele wachtrij.",
 "Get VIP": "VIP worden",
 "You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Je kunt ook VIP worden op de Save Garage Discord, £15 één keer betaald, met “VIP worden” hieronder. Het is een manier om Save Garage te steunen: het maakt ontsleutelen niet sneller en verandert geen enkele wachtrij.",
-"Get VIP on the Save Garage Discord": "VIP worden op de Save Garage Discord"
+"Get VIP on the Save Garage Discord": "VIP worden op de Save Garage Discord",
+"Keep Lucia’s tattoos": "Tatoeages van Lucia houden",
+"Keep Jason’s tattoos": "Tatoeages van Jason houden",
+"Take off all of Lucia’s tattoos ({0})": "Alle tatoeages van Lucia weghalen ({0})",
+"Take off all of Jason’s tattoos ({0})": "Alle tatoeages van Jason weghalen ({0})",
+"{0} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} van de tatoeages van Lucia horen bij de look uit de NPC-wissel, dus geen tatoeageknop hier haalt ze weg.",
+"{0} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.": "{0} van de tatoeages van Jason horen bij de look uit de NPC-wissel, dus geen tatoeageknop hier haalt ze weg.",
+"Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.": "De eigen look van Lucia terugzetten in de NPC-wissel haalt ze weg, met de rest van die look.",
+"Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.": "De eigen look van Jason terugzetten in de NPC-wissel haalt ze weg, met de rest van die look.",
+"{0} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} van de tatoeages van Lucia blijven: de tatoeages die in de game zijn gekocht, die deze knop laat staan.",
+"{0} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.": "{0} van de tatoeages van Jason blijven: de tatoeages die in de game zijn gekocht, die deze knop laat staan.",
+"To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Gebruik de knop hieronder of Kleding & stijl > Tatoeages om alle tatoeages weg te halen.",
+"Taking a tattoo off is experimental.": "Een tatoeage weghalen is experimenteel."
 }

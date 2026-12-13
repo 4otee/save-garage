@@ -8309,9 +8309,18 @@
         <pre data-no-i18n>${esc(lines.join('\n'))}</pre>
         <p class="note">If a shop is still stuck after Remove, report it with these lines and two saves: the edited save after the game has loaded it and saved again (download it from the PS5 again), and a save from before the first edit if you still have one.</p></details>`;
   }
+  // tattooclear: the tattoos the Remove button leaves (the ones bought in the game, 'tattoosLeft'), said with their number,
+  // and the Tattoos list's take-off for all of them; and a look's own tattoos, which only the own look takes off
+  function wdTattoosLeft(s, who) {
+    const n = S.items[s.file]?.removable?.[who]?.tattoosLeft?.length || 0, look = ttLookNote(s.file, who);
+    if (!n) return look;
+    return `<p class="note">${esc(who === 'jason' ? `${nf.format(n)} of Jason’s tattoos stay on: the ones bought in the game, which this button leaves.` : `${nf.format(n)} of Lucia’s tattoos stay on: the ones bought in the game, which this button leaves.`)}
+        ${esc('To take every tattoo off, use the button below or Clothing & style > Tattoos.')}${wdExp() ? '' : ` ${esc('Taking a tattoo off is experimental.')} ${esc(WD_EXP_GO)}`}</p>
+      <div class="row">${ttAllOffBtn(s.file, who)}</div>${look}`;
+  }
   function wdRemoveShops(s, who) {
     const rem = S.items[s.file]?.removable?.[who];
-    if (!rem || !rem.count) { const why = salonDetails(s, who); return why ? `<div class="wd-foot wd-fixshops">${why}</div>` : ''; }
+    if (!rem || !rem.count) { const why = wdTattoosLeft(s, who) + salonDetails(s, who); return why ? `<div class="wd-foot wd-fixshops">${why}</div>` : ''; }
     const d = draftOf(s.file);
     const on = rem.items.every(i => d.removeItems[`${who}:${i}`]);
     const kinds = WD_REMOVE_LABELS.filter(([k]) => rem.byKind?.[k]).map(([k, label]) => `${nf.format(rem.byKind[k])} ${label}`).join(', ');
@@ -8324,6 +8333,7 @@
         ${rem.byKind?.tattoo ? `<p class="note">A tattoo now comes out together with the part of each look that wears it, so it doesn’t stay on once its row is gone. ${riskTag('experimental')}</p>` : ''}
         ${rem.byKind?.piercing ? `<p class="note">Piercings now come out too, each together with the part of every look and outfit that wears it, so none stays on once its row is gone. Buy the ones you want again in the game. ${riskTag('experimental')}</p>` : ''}
         ${rem.wornOnly ? `<p class="note">${esc(`${nf.format(rem.wornOnly)} of these tattoos are still worn with no row left: an earlier Remove took the row and left the part the game wears.`)}</p>` : ''}
+        ${wdTattoosLeft(s, who)}
         ${salonDetails(s, who)}</div>`;
   }
   // Inventory slots (1.57.1, sviviid on Discord; engine invslots.py, GET /api/items 'slots'): Lucia had 5,891 items, past
@@ -8909,6 +8919,39 @@
     const more = mine.length > shown.length ? `<div class="more"><button class="btn small" data-act="wd-tt-more">${esc(`Show more (${nf.format(mine.length - shown.length)} left)`)}</button></div>` : '';
     return `<p class="note tt-count">${esc(`${nf.format(mine.length)} tattoos shown.`)}</p><ul class="wd-list tt-list">${rows}</ul>${more}`;
   }
+  // tattooclear (sxk.de on Discord, 12 Dec 2026: "Remove all Tattoos etc." and both characters kept their tattoos): the
+  // Remove button under Tools & hair only takes out catalogue tattoos (engine items.removable_status 'tattoosLeft' has
+  // the rest: the ones bought in the game). ttAllHave: every tattoo a character has now (engine tattoos.read, owned or
+  // worn); "Take off all of <who>'s tattoos" stages each as this list's take-off (d.tattoos op 'remove', engine
+  // tattoos.apply: rows and kits together), experimental as every take-off, from the list and from the Remove button
+  function ttAllHave(file, who) {
+    const c = S.items[file]?.tattoos?.characters?.[who];
+    if (!c || c.problem) return [];
+    return Object.entries({...(c.have || {}), ...(c.otherHave || {})}).filter(([, h]) => h.owned || h.worn).map(([id]) => id);
+  }
+  function ttAllOff(file, who) {
+    const ids = ttAllHave(file, who), d = draftOf(file).tattoos || {};
+    return ids.length > 0 && ids.every(id => d[`${who}:${id}`] && ttOp(d[`${who}:${id}`]) === 'remove');
+  }
+  function ttAllOffBtn(file, who) {
+    const n = ttAllHave(file, who).length;
+    if (!n) return '';
+    const on = ttAllOff(file, who);
+    const label = on ? (who === 'jason' ? 'Keep Jason’s tattoos' : 'Keep Lucia’s tattoos')
+      : who === 'jason' ? `Take off all of Jason’s tattoos (${nf.format(n)})` : `Take off all of Lucia’s tattoos (${nf.format(n)})`;
+    return `<button type="button" class="btn small${on ? ' quiet' : ''}" data-act="wd-tt-off" data-who="${who}" aria-pressed="${on}" ${on || wdExp() ? '' : 'disabled'}>${ic(on ? 'restore' : 'trash')}${esc(label)}</button>`;
+  }
+  // mzoe8466 (Discord, 12 Dec 2026): after an NPC swap Lucia had the look's tattoo and found no way to take it off. A
+  // look's own tattoos (engine charlooks.read 'lookTattoos') are in no tattoo list here; putting the own look back in NPC
+  // swap takes them out with the rest of the look, so the Tattoos list and the Remove button say so
+  function ttLookNote(file, who) {
+    const n = S.items[file]?.charLooks?.characters?.[who]?.lookTattoos?.length;
+    if (!n) return '';
+    return `<p class="note tt-look"><span>${esc(who === 'jason' ? `${nf.format(n)} of Jason’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.`
+      : `${nf.format(n)} of Lucia’s tattoos come with the look from NPC swap, so no tattoo button here takes them off.`)}</span>
+      <span>${esc(who === 'jason' ? 'Putting Jason’s own look back in NPC swap takes them off, with the rest of that look.' : 'Putting Lucia’s own look back in NPC swap takes them off, with the rest of that look.')}</span>
+      <button type="button" class="link" data-act="ns-open" data-who="${who}">Open NPC swap</button></p>`;
+  }
   // tatfix-155: the tattoos a character has that aren't from their own parlours (the other character's, or one no table
   // knows, as an old "Add everything" or another tool wrote them): listed so they can be taken off, never added.
   function ttOtherList(s, who) {
@@ -8958,9 +9001,9 @@
     // EXPCODES' FORK: one click for every parlour tattoo (owned + worn), and the "only taken off" ones worn too where they are owned
     const missing = (R.offer || []).filter(o => o.who === who && !ttState(c, draftOf(s.file).tattoos || {}, who, o.id).show.worn).length;
     const picked = Object.values(draftOf(s.file).tattoos || {}).filter(p => p.owner === who).length;
-    const allBar = `<div class="mm-pe-foot tt-all">
+    const allBar = `<div class="mm-pe-foot tt-all">${ttAllOffBtn(s.file, who)}
         ${picked ? `<button type="button" class="btn small quiet" data-act="wd-tt-all">${esc(`Undo ${nf.format(picked)} tattoo picks`)}</button>` : ''} ${PM_BADGE}</div>`;
-    return head + intro + how + tools + allBar + `<div id="tt-items">${ttList(s, who)}</div>` + ttOtherList(s, who);
+    return head + intro + how + tools + ttLookNote(s.file, who) + allBar + `<div id="tt-items">${ttList(s, who)}</div>` + ttOtherList(s, who);
   }
   function onTattoo(el) {
     const s = slotOf(S.slot);
@@ -29665,6 +29708,21 @@
         if (b.dataset.on) { for (const o of (R?.offer || []).filter(o => o.who === who)) { const {h, p} = ttState(c, d.tattoos || {}, who, o.id); if (!(h.owned && h.worn) && !p) (d.tattoos ||= {})[`${who}:${o.id}`] = {owner: who, item: o.id, op: 'add'}; } }
         else if (d.tattoos) { for (const k of Object.keys(d.tattoos)) if (d.tattoos[k].owner === who) delete d.tattoos[k]; if (!ttCount(d.tattoos)) delete d.tattoos; }
         wdRender(true); return;
+      }
+      if (a === 'wd-tt-off') {                         // tattooclear: every tattoo the character has taken off, or kept again
+        const who = b.dataset.who;
+        if (!['lucia', 'jason'].includes(who)) return;
+        const d = draftOf(s.file), ids = ttAllHave(s.file, who), on = ttAllOff(s.file, who);
+        if (!on && !wdExp()) { toast(T(WD_EXP_GO)); return; }
+        for (const id of ids) {
+          const k = `${who}:${id}`;
+          if (on) { if (d.tattoos?.[k] && ttOp(d.tattoos[k]) === 'remove') delete d.tattoos[k]; }
+          else (d.tattoos ||= {})[k] = {owner: who, item: id, op: 'remove'};
+        }
+        if (d.tattoos && !ttCount(d.tattoos)) delete d.tattoos;
+        wdRender(true);
+        $(`[data-act="wd-tt-off"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+        return;
       }
       if (a === 'wd-tt-more') { W.ttLimit = (W.ttLimit || WD_PAGE) + WD_PAGE * 3; const m = $('#tt-items'); if (m) m.innerHTML = ttList(s, W.who); return; }
       if (a === 'wd-tattoos') { W.sub = 'clothing'; W.cat = 'tattoos'; wdRender(true); $('#wd-tab-clothing')?.focus({preventScroll: true}); return; }
