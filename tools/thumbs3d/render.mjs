@@ -13,6 +13,10 @@
 // 1.55.0): each hair kit on its character's head, from the
 // front, into <out>/hair/<character>/<item id>.webp and <out>/hair/manifest.json {"format":
 // "save-garage-hair-thumbs/1", "size": 256, "items": {...}}; upload <out>/hair as <assets>/thumbs/hair/.
+// --npc (1.61.0) renders the Character looks' faces instead (the assets' npc/index.json, save-garage-npc3d/1): one
+// portrait per NPC model, its head and hair from the front three-quarter, into <out>/npc/<model hash>.webp (the model's
+// hash as 8 lower-case hex digits) and <out>/npc/manifest.json {"format": "save-garage-npc-thumbs/1", "size": 256,
+// "items": [hashes]}; upload <out>/npc as <assets>/thumbs/npc/ and list the hashes under "npc" in thumbs/manifest.json.
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, rmSync } from 'node:fs';
@@ -22,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 const [, , W3, OUT, ...rest] = process.argv;
 if (!W3 || !OUT) { console.error('usage: node tools/thumbs3d/render.mjs <web3d folder> <out folder> [--only lucia|jason] [--port 8921]'); process.exit(2); }
 const arg = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
-const HAIR = rest.includes('--hair'), IDS = arg('--ids') ? new Set(arg('--ids').split(',')) : null;
+const NPC = rest.includes('--npc'), HAIR = rest.includes('--hair'), IDS = arg('--ids') ? new Set(arg('--ids').split(',')) : null;
 const ONLY = arg('--only'), PORT = Number(arg('--port') || 8921), CDP = PORT + 1;
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.json': 'application/json'};
@@ -54,7 +58,19 @@ for (const [k, list] of Object.entries(m.garments_by_item || {})) {
   // a colourway of a shared model (colours_baked false) is drawn in its colour, as the page tints it
   if (g) jobs.push({who, id, file: g.file, tint: g.colours_baked === false && Array.isArray(g.preset_rgb) ? g.preset_rgb : null});
 }
-const DEST = HAIR ? join(OUT, 'hair') : OUT;
+if (NPC) {
+  jobs.length = 0;
+  const ix = JSON.parse(readFileSync(join(W3, 'npc', 'index.json'), 'utf8')), seen = new Set();
+  for (const who of ['lucia', 'jason']) for (const e of Object.values(ix.looks?.[who] || {})) {
+    if (!/^[0-9a-f]{8}$/.test(e.hash || '') || seen.has(e.hash) || (ONLY && who !== ONLY)) continue;
+    seen.add(e.hash);
+    jobs.push({who: 'npc', id: e.hash, base: e.base.file, hair: e.hair?.file || null, layers: e.base.mesh_layers || {}});
+  }
+}
+// --shard i/n: only every n-th job from the i-th (several renderers side by side; the manifest is then the shard's)
+const SH = /^(\d+)\/(\d+)$/.exec(arg('--shard') || '');
+if (SH) { const [i, k] = [Number(SH[1]), Number(SH[2])]; const all = jobs.splice(0); all.forEach((j, x) => { if (x % k === i) jobs.push(j); }); }
+const DEST = NPC ? OUT : HAIR ? join(OUT, 'hair') : OUT;
 const profile = `/tmp/sg-thumbs3d-${CDP}`;
 rmSync(profile, {recursive: true, force: true});
 const chrome = spawn('chromium', ['--headless=new', '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
@@ -70,12 +86,12 @@ const send = (method, params = {}) => new Promise(r => { const i = ++n; pend.set
 const js = async x => (await send('Runtime.evaluate', {expression: x, awaitPromise: true, returnByValue: true})).result?.result?.value;
 await send('Page.navigate', {url: `http://127.0.0.1:${PORT}/`});
 for (let i = 0; i < 200 && (await js('document.title')) !== 'READY'; i++) await sleep(250);
-const done = {lucia: [], jason: []};
+const done = {lucia: [], jason: [], npc: []};
 let made = 0, kept = 0, failed = 0;
 for (const j of jobs) {
   const f = join(DEST, j.who, j.id + '.webp');
   if (existsSync(f)) { done[j.who].push(j.id); kept++; continue; }
-  const d = await js(HAIR ? `hairThumb(${JSON.stringify(j)}).catch(e => 'ERR ' + e.message)` : `thumb(${JSON.stringify(j.file)}, ${JSON.stringify(j.tint)}).catch(e => 'ERR ' + e.message)`);
+  const d = await js(NPC ? `npcThumb(${JSON.stringify(j)}).catch(e => 'ERR ' + e.message)` : HAIR ? `hairThumb(${JSON.stringify(j)}).catch(e => 'ERR ' + e.message)` : `thumb(${JSON.stringify(j.file)}, ${JSON.stringify(j.tint)}).catch(e => 'ERR ' + e.message)`);
   if (typeof d !== 'string' || !d.startsWith('data:image/webp;base64,')) { failed++; console.error('failed', j.who, j.id, String(d).slice(0, 80)); continue; }
   mkdirSync(dirname(f), {recursive: true});
   writeFileSync(f, Buffer.from(d.split(',')[1], 'base64'));
@@ -84,6 +100,7 @@ for (const j of jobs) {
 }
 for (const k of Object.keys(done)) done[k].sort();
 mkdirSync(DEST, {recursive: true});
-writeFileSync(join(DEST, 'manifest.json'), JSON.stringify({format: HAIR ? 'save-garage-hair-thumbs/1' : 'save-garage-thumbs/1', size: 256, items: done}));
+if (NPC) writeFileSync(join(OUT, 'npc', SH ? `manifest.${SH[1]}.json` : 'manifest.json'), JSON.stringify({format: 'save-garage-npc-thumbs/1', size: 256, items: done.npc}));
+else { delete done.npc; writeFileSync(join(DEST, 'manifest.json'), JSON.stringify({format: HAIR ? 'save-garage-hair-thumbs/1' : 'save-garage-thumbs/1', size: 256, items: done})); }
 console.log(`${made} rendered, ${kept} kept, ${failed} failed, of ${jobs.length}`);
 stop(); process.exit(failed ? 1 : 0);

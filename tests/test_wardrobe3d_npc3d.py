@@ -166,6 +166,32 @@ console.log(JSON.stringify([d.item('37b17a36', 'jason').m3d, d.item('aaaaaaaa', 
         self.assertEqual(plain['hdp']['url'], 'https://assets.test/a3d/hdp/wardrobe/jason/x.glb')   # a page without the tier: the split's
 
 
+class FacePortraits(unittest.TestCase):
+    """tools/thumbs3d/render.mjs --npc: one face per NPC model at thumbs/npc/<model hash>.webp (8 lower-case hex digits),
+    listed under "npc" in thumbs/manifest.json (NPC swap's and Character looks' lists show them)"""
+
+    def test_renderer_mode(self):
+        mjs = (ROOT / 'tools' / 'thumbs3d' / 'render.mjs').read_text('utf-8')
+        html = (ROOT / 'tools' / 'thumbs3d' / 'render.html').read_text('utf-8')
+        self.assertIn("rest.includes('--npc')", mjs)
+        self.assertIn("join(W3, 'npc', 'index.json')", mjs)
+        self.assertIn("/^[0-9a-f]{8}$/.test(e.hash || '')", mjs)
+        self.assertIn("save-garage-npc-thumbs/1", mjs)
+        self.assertIn('window.npcThumb', html)
+        self.assertIn("bones.get('SKEL_Head')", html)
+
+    @unittest.skipUnless((ASSETS / 'thumbs' / 'manifest.json').is_file(), 'no local copy of the assets')
+    def test_published_faces(self):
+        m = json.loads((ASSETS / 'thumbs' / 'manifest.json').read_text('utf-8'))
+        if 'npc' not in m:
+            self.skipTest('no faces published yet')
+        self.assertEqual(m['npc'], sorted(set(m['npc'])))
+        for h in m['npc']:
+            self.assertRegex(h, r'^[0-9a-f]{8}$')
+            self.assertTrue((ASSETS / 'thumbs' / 'npc' / f'{h}.webp').is_file(), h)
+        self.assertEqual(sorted(m['items']), ['jason', 'lucia'])      # the garments' lists as they were
+
+
 @unittest.skipUnless((ASSETS / 'npc' / 'index.json').is_file(), 'no local copy of the NPC models')
 class PublishedModels(unittest.TestCase):
     """the published index (a local copy of the assets): every file there, a glTF the page shows, sizes as listed"""
