@@ -10098,5 +10098,10 @@
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Este personaje lleva el aspecto de otro personaje de Cambio de NPC, y la Barbería no puede saber qué parte es el pelo, así que el pelo se queda como está.",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "El juego bloquea Photo Studio mientras llevas este atuendo. Cambia de atuendo para usarlo.",
 "costume cap": "gorra de disfraz",
-"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "En las pruebas de los jugadores, las balas atravesaron el grado de blindaje de carrocería que tiene este coche. Hacer antibalas pone el grado que las detiene."
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "En las pruebas de los jugadores, las balas atravesaron el grado de blindaje de carrocería que tiene este coche. Hacer antibalas pone el grado que las detiene.",
+"Save Garage is taking long to answer": "Save Garage está tardando en responder",
+"Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage está tardando en responder. Espera un momento y vuelve a intentarlo.",
+"It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "No respondió a tiempo. Normalmente sigue trabajando: una unidad lenta u ocupada (un análisis del antivirus, una carpeta sincronizada con la nube, muchas descargas) puede retrasarlo. No se cambió nada en tus partidas.",
+"Wait a moment, then try again.": "Espera un momento y vuelve a intentarlo.",
+"If it keeps happening, close Save Garage completely and start it again.": "Si sigue pasando, cierra Save Garage por completo y vuelve a iniciarlo."
 }

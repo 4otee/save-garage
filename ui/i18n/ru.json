@@ -10098,5 +10098,10 @@
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Этот персонаж носит внешность другого персонажа из Замены на NPC, и Барбершоп не может определить, какая её часть является волосами, поэтому волосы остаются как есть.",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Пока надет этот наряд, игра блокирует Photo Studio. Смени наряд, чтобы им пользоваться.",
 "costume cap": "костюмная кепка",
-"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "В тестах игроков пули пробили класс бронирования кузова, который стоит на этой машине. «Сделать пуленепробиваемой» ставит класс, который их останавливает."
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "В тестах игроков пули пробили класс бронирования кузова, который стоит на этой машине. «Сделать пуленепробиваемой» ставит класс, который их останавливает.",
+"Save Garage is taking long to answer": "Save Garage долго не отвечает",
+"Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage долго не отвечает. Подожди немного, затем попробуй снова.",
+"It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "Он не ответил вовремя. Обычно он всё ещё работает: медленный или занятый диск (проверка антивирусом, папка, синхронизируемая с облаком, много загрузок) может его задерживать. В твоих сохранениях ничего не изменено.",
+"Wait a moment, then try again.": "Подожди немного, затем попробуй снова.",
+"If it keeps happening, close Save Garage completely and start it again.": "Если это повторяется, полностью закрой Save Garage и запусти его снова."
 }

@@ -2402,6 +2402,7 @@ def start_job(kind, fn, slots=None):
         try:
             run_job()
         finally:
+            scans_changed()                     # statespeed-161: a download, a send-back or saved edits: read again
             line_turn_end()                     # the Save Garage line hears how a transfer turn went
             give_back_data()                    # started with sudo: the job's downloads and backups stay the user's
 
@@ -4607,26 +4608,29 @@ def edited_copy(path):
         return False
 
 
-KEPT_SEND = {'key': None, 'at': 0.0, 'value': None}
-
-
-def kept_send():
+def kept_send(wait=True):
     """1.60.0 (nostory-160): state.keptSend, for a player who deleted the GTA VI save on the PS5 and has nothing to send
     open (no download, one with no story save, or one with no edits saved): the download of this PS5 on this computer to
     send back instead. {'id': what POST /api/open-history and /api/local-open-folder take, 'date': the download's date,
     'edited': edits saved in it, 'sent': sent back before}, or None. The newest download (or its newest recovered copy)
     with edits saved and not sent back, when no later download was sent back; else the newest download with a story
     save, whose saves go back as they were downloaded. Never the download open now. Kept for a few seconds: the page
-    asks for the state every second or two."""
+    asks for the state every second or two. statespeed-161: read outside LOCK (never call it holding LOCK) and kept as
+    scan_cached keeps it; wait=False (a poll): what was found last while a thread looks again."""
     with LOCK:
         if not STATE.get('console') or STATE.get('localEdit'):
             return None
         active = STATE.get('session')
-        history = snapshot_history()
+        host = STATE['console'].get('hostId')
+        root = console_dir() / 'sessions'
+    history = snapshot_history(cached=True, wait=wait)
     open_snap = source_snapshot(Path(active)).name if active else None
-    key = (STATE['console'].get('hostId'), open_snap, tuple(sorted(history)))
-    if KEPT_SEND['key'] == key and time.monotonic() - KEPT_SEND['at'] < 5:
-        return KEPT_SEND['value']
+    value = scan_cached('keptSend', (host, str(root), open_snap), tuple(sorted(history)),
+                        lambda: _kept_send_of(history, open_snap), wait=wait)
+    return dict(value) if value else None
+
+
+def _kept_send_of(history, open_snap):
     edited = fallback = None
     for name, path in sorted(history.items(), reverse=True):
         if name == open_snap or not has_story_saves(path):
@@ -4643,9 +4647,7 @@ def kept_send():
         if edited_copy(path):
             edited = {'id': name, 'date': name, 'edited': True, 'sent': False}
             break
-    value = edited or fallback
-    KEPT_SEND.update(key=key, at=time.monotonic(), value=value)
-    return value
+    return edited or fallback
 
 
 # What a save's edits were and what they changed (its "changes", which the Send step lists) are kept next to it in the
@@ -5440,30 +5442,34 @@ def restore_session(selected_session=None):
     restorable() rules out: the player may have saved new progress since; a recovery's window starts when it was made.
     selected_session: a download ("YYYYMMDD-HHMMSS") or a recovery ("YYYYMMDD-HHMMSS/<id>") the player picked, opened
     whatever its age (the page warns about older and already sent downloads). True once a session is restored."""
-    sessions = sorted(p for p in (console_dir() / 'sessions').glob('*') if p.is_dir() and re.fullmatch(r'[0-9]{8}-[0-9]{6}', p.name))
+    # statespeed-161: the folder names only; each one is looked into (is_dir, orig/) from the newest down, only until
+    # one will do. Reading every download's folder here, under LOCK when a PS5 is chosen (_select_console), held up every
+    # other request for seconds on a slow disk.
+    sessions = sorted(p for p in (console_dir() / 'sessions').glob('*') if re.fullmatch(r'[0-9]{8}-[0-9]{6}', p.name))
     recovery = None
     automatic = not selected_session
-    if automatic:
-        # 1.60.0 (nostory-160): only a download kept whole with a story save in it. A download tried after the PS5's save
-        # was deleted (no GTA VI save there: no orig/, or no story save in it) was the newest folder, so the restore after
-        # a restart picked it, found nothing, and the download with the player's edits stayed closed.
-        sessions = [p for p in sessions if kept_download(p) and has_story_saves(p)]
     if selected_session and '/' in selected_session:
-        recovery = resolve_recovery(selected_session, snapshot_history())
+        recovery = resolve_recovery(selected_session, history_entry(selected_session))
         if not recovery:
             return
         selected_session = source_snapshot(recovery).name
     elif not selected_session:
-        recovery = resolve_recovery(active_recovery(), snapshot_history())
+        key = active_recovery()
+        recovery = resolve_recovery(key, history_entry(key))
         if recovery and not restorable(recovery_made(recovery), source_snapshot(recovery)):
             recovery = None                     # too old, sent back or from a reused download: the latest download decides
         if recovery:
             selected_session = source_snapshot(recovery).name
     if selected_session:
         sessions = [s for s in sessions if s.name == selected_session]
-    if not sessions:
+    # 1.60.0 (nostory-160): the automatic restore takes only a download kept whole with a story save in it. A download
+    # tried after the PS5's save was deleted (no GTA VI save there: no orig/, or no story save in it) was the newest
+    # folder, so the restore after a restart picked it, found nothing, and the download with the player's edits stayed
+    # closed.
+    sess = next((p for p in reversed(sessions)
+                 if (kept_download(p) and has_story_saves(p) if automatic else p.is_dir())), None)
+    if sess is None:
         return
-    sess = sessions[-1]
     try:
         made = time.mktime(time.strptime(sess.name, '%Y%m%d-%H%M%S'))
     except ValueError:
@@ -7032,16 +7038,115 @@ def poll_digest(path):
     return _poll_digest(path, (status.st_ino, status.st_size, status.st_mtime_ns, status.st_ctime_ns))
 
 
-def snapshot_history():
+def snapshot_history(cached=False, wait=True):
     """The chosen PS5's downloads on this computer, {date: folder}: every one whose original is kept (kept_download),
-    decrypted or not."""
+    decrypted or not. cached (statespeed-161, for /api/state only): the list read up to SCAN_TTL seconds ago, unless
+    Save Garage changed a download since (scans_changed) or the sessions folder changed (scan_cached); wait as
+    scan_cached's. What a request acts on (open, delete, send) always reads the folder again."""
+    if not STATE.get('console') or STATE.get('localEdit'):
+        return {}
+    root = console_dir() / 'sessions'
+    if cached:
+        return dict(scan_cached('history', str(root), folder_stamp(root), lambda: _history_of(root), wait=wait))
+    return _history_of(root)
+
+
+def _history_of(root):
     history = {}
-    if STATE.get('console') and not STATE.get('localEdit'):
-        for root in (console_dir() / 'sessions',):
-            for path in root.glob('????????-??????'):
-                if kept_download(path):
-                    history.setdefault(path.name, path)
+    for path in root.glob('????????-??????'):
+        if kept_download(path):
+            history.setdefault(path.name, path)
     return history
+
+
+def history_entry(key):
+    """{date: folder} for the one download a recovery key ("YYYYMMDD-HHMMSS/<id>") or a date names, when it is kept
+    (kept_download): what resolve_recovery needs from snapshot_history(), without reading every download's folder
+    (statespeed-161: on a slow disk that walk held LOCK for seconds after choosing a PS5)."""
+    if not STATE.get('console') or STATE.get('localEdit') or not isinstance(key, str):
+        return {}
+    date = key.split('/')[0]
+    if not re.fullmatch(r'[0-9]{8}-[0-9]{6}', date):
+        return {}
+    path = console_dir() / 'sessions' / date
+    return {date: path} if kept_download(path) else {}
+
+
+# ---------------- statespeed-161: the folder scans /api/state needs, kept for a few seconds ----------------
+# 1.60.1, Windows (Discord, 13 Dec 2026): GET /api/state took 10 to 18 s and the page said "Error code: internal".
+# Each poll (every second) read every download's folder (snapshot_history, kept_send's has_story_saves, offline_backups)
+# and the page's own files (pagecheck), most of it under LOCK, so on a slow disk (an antivirus scanning, a OneDrive
+# folder, a hard drive, many downloads) the polls queued up behind each other. Now /api/state reuses what it read for
+# SCAN_TTL seconds, reads outside LOCK, and once that time is up answers with the last list while a thread reads the
+# folder again. A change Save Garage makes (a job ending, a POST that opens, deletes or sends) starts over at once
+# (scans_changed); so does a change to the sessions folder itself (a download added or removed, folder_stamp).
+SCAN_TTL = 15.0
+SCANS = {'gen': 0, 'entries': {}, 'busy': set()}
+SCAN_GATE = threading.Lock()                    # never held while a folder is read
+_SCAN_ONE = {}                                  # name -> Lock: one synchronous read of a kind at a time
+
+
+def scans_changed():
+    """What /api/state read from the folders may be out of date now: the next answer reads them again."""
+    with SCAN_GATE:
+        SCANS['gen'] += 1
+
+
+def folder_stamp(path):
+    """The folder's own change time (a file or folder added, removed or renamed in it), or None."""
+    try:
+        return path.stat().st_mtime_ns
+    except OSError:
+        return None
+
+
+def scan_cached(name, ident, version, compute, wait=True):
+    """compute()'s value, reused while what it is about (ident: the folder), its version (what is cheap to see of the
+    folder: its change time, the downloads in it) and the generation (scans_changed) are all the same: for SCAN_TTL
+    seconds as it is, after that once more while a thread computes it again. wait=False (a poll): the last value for
+    the same ident even when the version or the generation changed since, while a thread computes it again, so a poll
+    never waits for a folder to be read once there is a value; the answer to the POST that changed something
+    (wait=True) has the new one. Never call it holding LOCK."""
+    now = time.monotonic()
+    with SCAN_GATE:
+        gen = SCANS['gen']
+        e = SCANS['entries'].get(name)
+        mine = e is not None and e['ident'] == ident
+        same = mine and e['version'] == version and e['gen'] == gen
+        if same and now - e['at'] < SCAN_TTL:
+            return e['value']
+        if same or (mine and not wait):         # this answer has the last value; a thread reads the folder again
+            if name not in SCANS['busy']:
+                SCANS['busy'].add(name)
+                threading.Thread(target=_scan_again, args=(name, ident, version, gen, compute), name='scan-' + name,
+                                 daemon=True).start()
+            return e['value']
+        one = _SCAN_ONE.setdefault(name, threading.Lock())
+    with one:                                   # answers that arrive together read the folder once
+        with SCAN_GATE:
+            e, gen = SCANS['entries'].get(name), SCANS['gen']
+            if (e is not None and (e['ident'], e['version'], e['gen']) == (ident, version, gen)
+                    and time.monotonic() - e['at'] < SCAN_TTL):
+                return e['value']
+        value = compute()
+        _scan_keep(name, ident, version, gen, value)
+    return value
+
+
+def _scan_keep(name, ident, version, gen, value):
+    with SCAN_GATE:
+        if SCANS['gen'] == gen:                 # changed while it was read: not kept, the next answer reads again
+            SCANS['entries'][name] = {'ident': ident, 'version': version, 'gen': gen, 'at': time.monotonic(), 'value': value}
+
+
+def _scan_again(name, ident, version, gen, compute):
+    try:
+        _scan_keep(name, ident, version, gen, compute())
+    except Exception as e:                      # the next answer reads it itself
+        print('scan %s failed: %r' % (name, e), flush=True)
+    finally:
+        with SCAN_GATE:
+            SCANS['busy'].discard(name)
 
 
 def recovery_copies(original):
@@ -8533,10 +8638,54 @@ def xbox_sync():
             'tries again.' % (getattr(e, 'code', None) or str(e) or type(e).__name__))
 
 
+# statespeed-161: an /api/state that takes STATE_SLOW seconds says which of its parts took the time, in the engine's
+# output (as the slow answers do), at most once every STATE_SLOW_EVERY seconds
+STATE_SLOW = 2.0
+STATE_SLOW_EVERY = 60.0
+_STATE_SLOW = {'said': None}
+
+
+class _Parts:
+    """How long each part of one public_state took: mark(name) ends the part that started at the last mark."""
+
+    def __init__(self):
+        self.start = self.last = time.monotonic()
+        self.took = []
+
+    def mark(self, name):
+        now = time.monotonic()
+        self.took.append((name, now - self.last))
+        self.last = now
+
+    def report(self, limit=None):
+        """The line to log when the whole took limit (STATE_SLOW) seconds or more and none was said lately, else None."""
+        total = self.last - self.start
+        if total < (STATE_SLOW if limit is None else limit):
+            return None
+        now = time.monotonic()
+        if _STATE_SLOW['said'] is not None and now - _STATE_SLOW['said'] < STATE_SLOW_EVERY:
+            return None
+        _STATE_SLOW['said'] = now
+        worst = sorted(self.took, key=lambda x: -x[1])[:4]
+        return 'slow answer: /api/state took %.1f s; the slowest parts: %s' % (
+            total, ', '.join('%s %.1f s' % (n, t) for n, t in worst))
+
+
+# statespeed-161: every other POST may change the downloads (open, delete, send, take a save out), so what /api/state
+# read from the folders is read again after it (scans_changed). These change none and come often (a preview on each
+# pick).
+SCAN_QUIET_POSTS = frozenset(('/api/preview', '/api/discover', '/api/network', '/api/drafts', '/api/slot-note',
+                              '/api/garage/buildpreset-preview', '/api/worker/test', '/api/update/check',
+                              '/api/outfit-editor/check', '/api/local-open-folder'))
+
+
 def public_state(polling=False):
+    parts = _Parts()
     reap_stale_job()
     requeue_lost_decrypts()
+    parts.mark('waiting for the stale-job checks')
     with LOCK:
+        parts.mark('waiting for LOCK')
         s = json.loads(json.dumps({k: v for k, v in STATE.items()}))
         stale = {sl['file'] for sl in STATE['slots'] if decrypt_stale(sl)}
         mono = time.monotonic()
@@ -8558,6 +8707,7 @@ def public_state(polling=False):
             for it in sl['items']:
                 it.pop('type', None)
         verify = (Path(s['session']), s['user']['id'], s['title'], s['entryId']) if s.get('session') and s.get('user') else None
+        snapshot = recovered_key = None
         if s.get('session'):
             active = Path(s['session'])
             s['draftSession'] = hashlib.sha256(str(active).encode()).hexdigest()[:24]
@@ -8568,17 +8718,15 @@ def public_state(polling=False):
                 except (OSError, ValueError, KeyError, TypeError):
                     pass
             if not s.get('localEdit'):
-                snapshot = source_snapshot(active)
-                s['snapshot'] = {'date': snapshot.name, 'sent': (snapshot / 'uploaded').exists(),
-                                 'older': snapshot.name < max(snapshot_history(), default=snapshot.name)}
+                snapshot = source_snapshot(active)      # s['snapshot']: below, outside LOCK (statespeed-161)
                 if active.parent.name == 'recoveries':
-                    s['snapshot']['recovery'] = recovery_key(active)
+                    recovered_key = recovery_key(active)
         s.pop('session', None)
         s['removedSaves'] = removed_public(STATE.get('removedSaves'))     # 1.60.1: taken out of the send-back
         s['hasSession'] = bool(STATE['session'])
         # 1.60.0 (nostory-160): nothing to send open (no download, or one without edits saved): the download to send
         # instead, for a player who already deleted the PS5's save
-        s['keptSend'] = None if STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')) else kept_send()
+        want_kept = not (STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')))   # kept_send: below
         if s['console']:
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
             rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)
@@ -8613,9 +8761,6 @@ def public_state(polling=False):
         s['canQuit'] = DESKTOP
         s['shell'] = SHELL or None
         s['version'] = VERSION
-        ui_missing = pagecheck.problems(UI)              # blackpage-157: the page's own files not all there
-        if ui_missing:
-            s['uiMissing'] = ui_missing                  # the update step's first start puts the old version back (bootstrap.trial)
         s['update'] = update_state()
         s['garlic'] = garlic_state()
         s['garlicHealth'] = garlic_health()
@@ -8631,17 +8776,46 @@ def public_state(polling=False):
         fo = failover_state()
         if fo is not None:
             s['failover'] = fo
+    parts.mark('the state under LOCK')
+    # statespeed-161: what reads the folders runs here, outside LOCK, and reuses what it read for a few seconds
+    # (scan_cached). Every poll read every download's folder under LOCK in 1.60.x: 10 to 18 s on a slow disk.
+    if snapshot is not None:
+        s['snapshot'] = {'date': snapshot.name, 'sent': (snapshot / 'uploaded').exists(),
+                         'older': snapshot.name < max(snapshot_history(cached=True, wait=not polling), default=snapshot.name)}
+        if recovered_key:
+            s['snapshot']['recovery'] = recovered_key
+    parts.mark('the download open (snapshot_history)')
+    # 1.60.0 (nostory-160): nothing to send open (no download, or one without edits saved): the download to send instead,
+    # for a player who already deleted the PS5's save
+    s['keptSend'] = kept_send(wait=not polling) if want_kept else None
+    parts.mark('keptSend (kept_send)')
+    ui_missing = pagecheck.known(UI, say=say_log)       # blackpage-157: the page's own files not all there
+    if ui_missing:
+        s['uiMissing'] = ui_missing                     # the update step's first start puts the old version back (bootstrap.trial)
+    parts.mark('the page\'s files (pagecheck)')
     # Polls snapshot the state under LOCK; hashing must not block other requests.
     s['backupReady'] = None if s['job']['status'] == 'running' else bool(verify and backup_ready(*verify, polling=polling))
+    parts.mark('backupReady (backup_ready)')
     # 1.57.0 (encfirst-157): what is left to do on this computer and at GarlicSaves before the delete step can show
     s['sendPrep'] = None if s['job']['status'] == 'running' else send_prep_state()
+    parts.mark('sendPrep (send_prep_state)')
     # 1.57.0: how many downloads this computer keeps (every PS5's), and where, so the page can say they are safe before a
     # PS5 is found; to this computer only, as the lists are
     here = getattr(REQUEST, 'loopback', False)
-    s['savesHere'] = len(offline_backups()) if here else None
+    s['savesHere'] = saves_here(wait=not polling) if here else None
     s['savesFolder'] = str(saves_folder()) if here else None
     s['dataFolder'] = str(DATA) if here else None       # 1.57.0: where a full drive or a refused write is (disk_full)
+    parts.mark('savesHere (offline_backups)')
+    slow = parts.report()
+    if slow:
+        print(slow, flush=True)
     return s
+
+
+def saves_here(wait=True):
+    """state.savesHere: how many downloads offline_backups() finds, kept for a few seconds (scan_cached)."""
+    consoles = DATA / 'consoles'
+    return scan_cached('savesHere', str(DATA), folder_stamp(consoles), lambda: len(offline_backups()), wait=wait)
 
 
 # GitHub #253: the page's "Waiting in the GarlicSaves queue" (state.job.queue) while a pairing, download or send-back
@@ -10204,10 +10378,16 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self._answered = False
+        quiet = urlsplit(self.path).path in SCAN_QUIET_POSTS
+        if not quiet:
+            scans_changed()
         try:
             self._do_post()
         except Exception as e:
             self._unexpected(e)
+        finally:
+            if not quiet:
+                scans_changed()                 # what it changed is read again, not what a poll read meanwhile
 
     def _do_post(self):
         if not self._local_only():

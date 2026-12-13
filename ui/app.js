@@ -638,6 +638,8 @@
     // path_fail; FileNotFoundError "The system cannot find the path specified"). Never a GarlicSaves problem
     data_path_missing: 'Save Garage couldn’t find a folder it was using on this computer. Something moved or deleted it while Save Garage was working, or its path is too long for Windows. GarlicSaves and your PS5 are fine.',
     internal: 'Something went wrong. Open the details below.',
+    // statespeed-161: a request Save Garage didn't answer in time (the page's own timeout, noAnswer)
+    slow_answer: 'Save Garage is taking long to answer. Wait a moment, then try again.',
     busy: 'Another task is running. Wait for it to finish.',
     bad_request: 'That choice is no longer available. Start the download again.',
     // Save edits hit something the page didn't expect (an exception, or a request the engine couldn't take): said, with the details (1.53.0, sv3)
@@ -729,6 +731,9 @@
   const PB_UNKNOWN_STEPS = ['Try again.', 'If it happens again, close Save Garage and start it again.',
     'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
   const PB_SAFE = 'Your save is safe: nothing was changed.';
+  const SLOW_WHY = 'It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.';
+  const SLOW_STEPS = ['Wait a moment, then try again.', 'If it keeps happening, close Save Garage completely and start it again.',
+    'Still stuck? Choose Copy details below and send them to us on Discord or GitHub.'];
   // Xbox (1.57.0, fxtment: "How can I keep any downloaded copies when the tool doesn't even recognise my profile?")
   const PB_KEPT = ['Downloads you already made stay on this PC.', 'Save Garage never deletes them. Sign in with the account they came from, and Download shows its last one.'];
   // Xbox privacy settings that hide the game and app history (achievements) keep GTA VI out of the account's Title Hub
@@ -1148,6 +1153,9 @@
       steps: ['Check that the Xbox app is signed in.', 'Close Save Garage, open it again, then try again.', 'If it fails again, restart the PC.']},
     // the update itself
     not_installable: {tone: 'warn', title: 'This copy can’t update itself', why: ERR.not_installable, steps: ['Download the new version from the release page.']},
+    // statespeed-161 (1.60.1, Windows: "Error code: internal" while /api/state took 10 to 18 s on a slow drive): a request
+    // Save Garage didn't answer in time is this card, with the request under Show details (noAnswer), never "internal"
+    slow_answer: {tone: 'warn', title: 'Save Garage is taking long to answer', why: SLOW_WHY, steps: SLOW_STEPS},
     internal: {title: 'Something went wrong', why: 'Save Garage hit a problem it has no name for yet.', steps: PB_UNKNOWN_STEPS}};
   // codes that say the same as another
   Object.assign(PB, {garlic_rate_limited: PB.key_rate_limited, garlic_key_disabled: PB.key_disabled, decrypt_bad_backup: PB.decrypt_bad, signin_unreachable: PB.garlic_unreachable,
@@ -1618,7 +1626,7 @@
                      pol: {group: '', sel: null, want: false, tier: null, lights: false, cfg: {}, paint: {}, garage: '', spot: '', owner: ''},
                      ge: {sel: '', want: false, tier: null, cfg: {}, paint: {}, look: {}, tint: {}, wt: {}}},
     find: {q: '', varies: true, named: false, game: false, limit: 150}, lastJob: '', localError: null,
-    restarting: null, updAuto: null, signinFor: null, lastSignin: null, copyOpen: false, copyBusy: false, copyTo: {}, sideFrom: null, stall: null,
+    restarting: null, updAuto: null, signinFor: null, lastSignin: null, copyOpen: false, copyBusy: false, copyTo: {}, sideFrom: null, stall: null, slow: null,
     ipv4: (() => { try { return localStorage.getItem(IPV4_KEY) === '1'; } catch { return false; } })(),
     globalIpv6: (() => { try { return localStorage.getItem(GLOBAL_IPV6_KEY) === '1'; } catch { return false; } })(),
     overwrite: false, mustsWhy: false,
@@ -1644,8 +1652,10 @@
   // its own, so its card said only "Error code: internal". Now Show details says which request it was and why
   // ("GET /api/local-library: TypeError: Failed to fetch"). The error keeps its name (AbortError, TimeoutError), so
   // callers that look for those still find them; never the query, which can hold the session token.
+  // statespeed-161: one that timed out (TimeoutError) is slow_answer, "Save Garage is taking long to answer", not internal
   const noAnswer = (method, path, err) => Object.assign(new Error(String(err?.message || err || 'no answer')),
-    {name: err?.name || 'Error', detail: `${method} ${String(path).split('?')[0]}: ${err?.name || 'Error'}: ${String(err?.message || err || 'no answer').slice(0, 200)}`, cause: err});
+    {name: err?.name || 'Error', detail: `${method} ${String(path).split('?')[0]}: ${err?.name || 'Error'}: ${String(err?.message || err || 'no answer').slice(0, 200)}`, cause: err},
+    err?.name === 'TimeoutError' ? {code: 'slow_answer'} : {});
   async function api(path, body) {
     const post = body !== undefined;
     const binary = body instanceof Blob;
@@ -1684,6 +1694,7 @@
   // action: an optional button in the toast, {act, label} (a data-act the page's clicks handle, such as Undo)
   // 1.53.0: an error never only flashes by. It stays until closed, and is announced at once (role=alert).
   function toast(msg, kind, action) {
+    delete toastEl.dataset.slow;
     const k = kind || (Object.values(ERR).includes(msg) ? 'error' : 'info');
     toastEl.className = 'toast ' + k + ' show';
     toastEl.setAttribute('role', k === 'error' ? 'alert' : 'status'); toastEl.setAttribute('aria-live', k === 'error' ? 'assertive' : 'polite'); toastEl.removeAttribute('aria-label');
@@ -1695,6 +1706,7 @@
   // toasts show, until it is closed
   function problemToast(err, opts = {}) {
     clearTimeout(toast.t);
+    delete toastEl.dataset.slow;
     toastEl.className = 'toast pb-toast show';
     toastEl.setAttribute('role', 'region'); toastEl.setAttribute('aria-live', 'off'); toastEl.setAttribute('aria-label', T('Problem'));   // the card's own alert speaks
     toastEl.innerHTML = problemCard(err, {compact: true, close: true, level: 2, ...opts});
@@ -2109,8 +2121,10 @@
     try {
       const st = await api('/api/state');
       S.failures = 0; S.offline = false;
+      if (S.slow) slowClear();
       try { onState(st); } catch (e) { console.error('State', e); window.SGBoot?.problem(e); }   // a drawing problem isn't Save Garage not answering (boot-check.js shows it when the page is still empty)
-    } catch {
+    } catch (e) {
+      if (e?.code === 'slow_answer') slowSay(e);
       if (S.restarting) {
         S.restarting.down = true;
         if (Date.now() - S.restarting.at > 180000) S.restarting = null;
@@ -2120,6 +2134,23 @@
       polling = false;
       pollNext();
     }
+  }
+
+  // statespeed-161: the state poll timed out (slow_answer): the top bar says Save Garage is taking long to answer, and its
+  // card (with the request under Show details) shows where the toasts do, once, unless another one is open; both go once
+  // it answers again
+  function slowSay(e) {
+    S.slow = e;
+    if (!S.restarting && !toastEl.dataset.slow && !toastEl.classList.contains('show')) {
+      problemToast({code: 'slow_answer', detail: e.detail || ''});
+      toastEl.dataset.slow = '1';
+    }
+    renderStatus();
+  }
+  function slowClear() {
+    S.slow = null;
+    if (toastEl.dataset.slow) { toastEl.classList.remove('show'); delete toastEl.dataset.slow; }
+    renderStatus();
   }
 
   // ------------------------------------------------------------ header and route
@@ -2205,9 +2236,11 @@
     const net = st.network;
     const g = st.garlic;
     const sign = !g ? null : !g.signedIn ? ['wait', 'Not signed in to GarlicSaves'] : g.refused ? ['bad', 'GarlicSaves sign-in refused'] : ['ok', 'Signed in to GarlicSaves'];
-    const html = st.localEdit ? [S.offline && !S.restarting ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>' : '',
+    const down = S.restarting ? '' : S.offline ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>'
+      : S.slow ? '<span class="pill"><span class="dot wait"></span><b>Save Garage is taking long to answer</b></span>' : '';
+    const html = st.localEdit ? [down,
       '<span class="pill"><span class="dot ok"></span>Editing a file on this computer</span>'].join('') : [
-      S.offline && !S.restarting ? '<span class="pill"><span class="dot bad"></span><b>Editor service not answering</b></span>' : '',
+      down,
       c ? `<span class="pill"><span class="dot ${st.paired ? 'ok' : 'wait'}"></span><b>${esc(c.name)}</b>${st.paired ? 'paired' : 'not paired'}</span>` : '<span class="pill"><span class="dot"></span>No PS5 selected</span>',
       net?.ok ? '' : `<span class="pill"><span class="dot ${net ? 'bad' : 'wait'}"></span>${net ? 'Decryption service offline' : 'Checking the decryption service'}</span>`,   // said only when it isn't online: a calmer top bar
       sign ? `<button type="button" class="pill pill-btn" data-act="go" data-view="signin" title="Your GarlicSaves account"><span class="dot ${sign[0]}"></span>${sign[1]}</button>` : ''

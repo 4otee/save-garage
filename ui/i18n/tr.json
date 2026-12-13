@@ -10098,5 +10098,10 @@
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Bu karakter NPC değişiminden başka bir karakterin görünümünü taşıyor ve Berber bunun hangi parçasının saç olduğunu anlayamıyor, bu yüzden saç olduğu gibi bırakılıyor.",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Bu kıyafet giyiliyken oyun Photo Studio’yu kilitler. Kullanmak için kıyafetinizi değiştirin.",
 "costume cap": "kostüm şapkası",
-"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "Oyuncuların testlerinde mermiler bu arabadaki gövde zırhı seviyesini deldi. Kurşun geçirmez yap, mermileri durduran seviyeyi takar."
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "Oyuncuların testlerinde mermiler bu arabadaki gövde zırhı seviyesini deldi. Kurşun geçirmez yap, mermileri durduran seviyeyi takar.",
+"Save Garage is taking long to answer": "Save Garage’ın yanıt vermesi uzun sürüyor",
+"Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage’ın yanıt vermesi uzun sürüyor. Biraz bekleyin, sonra yeniden deneyin.",
+"It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "Zamanında yanıt vermedi. Genellikle hâlâ çalışıyordur: yavaş ya da meşgul bir sürücü (bir virüs taraması, bulutla eşitlenen bir klasör, çok sayıda indirme) onu yavaşlatabilir. Kayıtlarınızda hiçbir şey değişmedi.",
+"Wait a moment, then try again.": "Biraz bekleyin, sonra yeniden deneyin.",
+"If it keeps happening, close Save Garage completely and start it again.": "Tekrar tekrar olursa Save Garage’ı tamamen kapatın ve yeniden başlatın."
 }

@@ -10098,5 +10098,10 @@
 "This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Questo personaggio indossa il look di un altro personaggio dello Scambio NPC e il Barbiere non riesce a capire quale parte siano i capelli, quindi i capelli restano come sono.",
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Il gioco blocca Photo Studio finché indossi questo outfit. Cambia outfit per usarlo.",
 "costume cap": "berretto da costume",
-"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "Nei test dei giocatori, i proiettili hanno attraversato il grado di blindatura della carrozzeria di quest’auto. Rendi antiproiettile monta il grado che li ferma."
+"In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "Nei test dei giocatori, i proiettili hanno attraversato il grado di blindatura della carrozzeria di quest’auto. Rendi antiproiettile monta il grado che li ferma.",
+"Save Garage is taking long to answer": "Save Garage sta impiegando molto a rispondere",
+"Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage sta impiegando molto a rispondere. Aspetta un momento, poi riprova.",
+"It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "Non ha risposto in tempo. Di solito sta ancora lavorando: un disco lento o occupato (una scansione dell’antivirus, una cartella sincronizzata nel cloud, molti download) può rallentarlo. Non è stato cambiato nulla nei tuoi salvataggi.",
+"Wait a moment, then try again.": "Aspetta un momento, poi riprova.",
+"If it keeps happening, close Save Garage completely and start it again.": "Se continua a succedere, chiudi del tutto Save Garage e avvialo di nuovo."
 }

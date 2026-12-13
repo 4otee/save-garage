@@ -176,7 +176,8 @@ class Page(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr[-1500:])
         got = json.loads(out.stdout)
         self.assertEqual(got[:3], ['TypeError', None, 'GET /api/local-library: TypeError: Failed to fetch'])
-        self.assertEqual(got[3:], ['TimeoutError', None, 'POST /api/discover: TimeoutError: signal timed out'])
+        # statespeed-161: a timeout is "Save Garage is taking long to answer" (slow_answer), with the same details
+        self.assertEqual(got[3:], ['TimeoutError', 'slow_answer', 'POST /api/discover: TimeoutError: signal timed out'])
 
     def test_api_wraps_the_fetch(self):
         api = _between(self.JS, '  async function api(', '  async function act(')

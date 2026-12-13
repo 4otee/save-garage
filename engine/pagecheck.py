@@ -19,7 +19,7 @@ from pathlib import Path
 
 # the page's own scripts and stylesheets, as index.html names them (not links to other sites, not anchors)
 ASSET = re.compile(r'''<(?:script|link)\b[^>]*?\b(?:src|href)="([^"?#:]+\.(?:js|css))"''', re.I)
-RECHECK = 10.0                         # seconds a result is reused for /api/state (index.html always checks again)
+RECHECK = 10.0                         # seconds problems() reuses a result for (/api/state uses known(): no re-read)
 _last = {'at': 0.0, 'root': None, 'problems': [], 'said': None}
 
 SITE = ('https://savegarage.dev', 'savegarage.dev')
@@ -81,6 +81,16 @@ def problems(ui_dir, fresh=False, say=None):
         if say and _last['problems'] and _last['problems'] != _last['said']:
             say('the page\'s files are not all there: %s (folder %s)' % (', '.join(_last['problems']), ui_dir))
         _last['said'] = list(_last['problems'])
+    return list(_last['problems'])
+
+
+def known(ui_dir, say=None):
+    """The last check(ui_dir)'s answer, for /api/state (statespeed-161): the files are read once at start-up and each
+    time index.html is served (problems(fresh=True)), never on a poll. Opening every script and stylesheet every
+    RECHECK seconds under the engine's lock was part of what held up /api/state on a slow disk (1.60.1, Windows). Reads
+    them only when nothing has checked this folder yet."""
+    if _last['root'] != str(ui_dir) or not _last['at']:
+        return problems(ui_dir, fresh=True, say=say)
     return list(_last['problems'])
 
 
