@@ -1155,8 +1155,29 @@ def scrub(msg):
     s = str(msg)
     for path, short in ((str(DATA), '<data>'), (HOME, '~')):
         if len(path) > 3:
-            s = s.replace(path, short)
+            # internalopen-160: a repr() doubles a Windows path's backslashes, so that spelling is replaced too
+            for p in dict.fromkeys((path, path.replace('\\', '\\\\'))):
+                s = s.replace(p, short)
+    s = USER_DIR_RE.sub(r'\1<user>', s)          # any other user's folder named (C:\Users\<name>, /home/<name>)
     return CONSOLE_DIR_RE.sub(r'\1<console>', s)
+
+
+USER_DIR_RE = re.compile(r'(?i)((?:\b[A-Z]:(?:\\\\|\\|/)+(?:Users|Documents and Settings)|/home|/Users)(?:\\\\|\\|/)+)'
+                         r'(?!<user>)[^\\/\s"\'<>]+')
+
+
+def internal_detail(e, step):
+    """internalopen-160: Show details for an 'internal' answer, so the next report says what failed: the step (the
+    request or the job), the exception's class, the function and file of Save Garage where it was raised (no folder),
+    then its text; scrubbed (no data folder, home folder, user name or console ID) and at most 300 characters."""
+    where = ''
+    try:
+        tb = traceback.extract_tb(e.__traceback__) if e.__traceback__ is not None else []
+        if tb:
+            where = ' in %s (%s:%d)' % (tb[-1].name, os.path.basename(tb[-1].filename), tb[-1].lineno or 0)
+    except Exception:
+        pass
+    return scrub('%s: %s%s: %r' % (step, type(e).__name__, where, e))[:300]
 
 
 def log(msg):
@@ -2337,10 +2358,10 @@ def start_job(kind, fn, slots=None):
     def internal(e):                            # an error with no code: its traceback, unless the clock explains it
         log_traceback(e)
         if garlic.clock_refused_since(t0) is not None:
-            return failed('internal', repr(e))
+            return failed('internal', internal_detail(e, kind))
         with LOCK:
             if mine():
-                JOB.update(status='error', error={'code': 'internal', 'detail': scrub(repr(e))[:300]}, needPower=False, accounts=None)
+                JOB.update(status='error', error={'code': 'internal', 'detail': internal_detail(e, kind)}, needPower=False, accounts=None)
 
     def run():
         try:
@@ -9429,7 +9450,7 @@ class H(BaseHTTPRequestHandler):
             coded = os_fail(e)                  # a full drive, the data folder refused (1.57.0)
             if coded is not None:
                 return self._send_fail(coded)
-            return self._send(500, {'error': 'internal', 'detail': scrub(repr(e))[:300]})
+            return self._send(500, {'error': 'internal', 'detail': self._why(e)})
 
     def _enc(self, method, url, n=0):
         """The /api/local-enc/ endpoints (docs/API.md, "Encrypted PS5 saves"). EXPERIMENTAL. This computer only: every
@@ -9458,7 +9479,7 @@ class H(BaseHTTPRequestHandler):
             coded = os_fail(e)                  # a full drive, the data folder refused (1.57.0)
             if coded is not None:
                 return self._send_fail(coded)
-            return self._send(500, {'error': 'internal', 'detail': scrub(repr(e))[:300]})
+            return self._send(500, {'error': 'internal', 'detail': self._why(e)})
 
     def _send_fail(self, e):
         """A Fail as the request's answer (409): its code and detail, and for disk_full the bytes free and needed."""
@@ -9527,7 +9548,38 @@ class H(BaseHTTPRequestHandler):
         self.send_header('Content-Length', '0')
         self.end_headers()
 
+    def send_response(self, code, message=None):
+        self._answered = True                   # a status line went out: an error after it can't be a new answer
+        super().send_response(code, message)
+
+    def _why(self, e):
+        """internal_detail for this request: its method and path (never its query, which may hold the token)."""
+        return internal_detail(e, '%s %s' % (getattr(self, 'command', '') or '?', urlsplit(self.path or '').path))
+
+    def _unexpected(self, e):
+        """internalopen-160: an exception no handler caught. Until 1.60.1 it closed the connection without an answer, so
+        the page got only "Failed to fetch" and showed Problem: internal with nothing under Show details. Now it is
+        a 500 internal with the step, the exception's class and where it was raised (internal_detail), also in the
+        app's log. A client that went away gets nothing more."""
+        if isinstance(e, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+            return
+        why = self._why(e)
+        say_log('internal error: ' + why)
+        if getattr(self, '_answered', False):
+            return
+        try:
+            self._send(500, {'error': 'internal', 'detail': why})
+        except OSError:
+            pass
+
     def do_GET(self):
+        self._answered = False
+        try:
+            self._do_get()
+        except Exception as e:
+            self._unexpected(e)
+
+    def _do_get(self):
         path = urlsplit(self.path).path
         if path == '/api/state' or not path.startswith('/api/'):
             with watch_slow('GET ' + path):        # these answer at once: a slow one says where it waits
@@ -9630,7 +9682,7 @@ class H(BaseHTTPRequestHandler):
                 b = slot_bytes(slot)
                 out = world.read(b)
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
             out['errors'] = {}
             mods = (('player', player), ('levels', levels), ('growth', growth), ('fog', fog), ('radio', radio), ('contacts', phonecontacts),
                     ('news', newsapp)) + ((('teleport', teleport),) if savedit.TELEPORT else ())
@@ -9657,7 +9709,7 @@ class H(BaseHTTPRequestHandler):
                 import featurelib
                 if isinstance(e, featurelib.FeatureError):      # out_of_range, teleport_water, teleport_no_ground: said on the page
                     return self._send(200, {'problem': str(e)})
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/completion':                   # the Completion tab: stunts and their counters
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
@@ -9665,7 +9717,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 b = slot_bytes(slot)
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
             # each part on its own: one a save can't show yet (an early save lacks some records) leaves the rest working
             out, errors = {}, {}
             for key, fn in completion_readers(b, out):
@@ -9687,7 +9739,7 @@ class H(BaseHTTPRequestHandler):
                 import progexport
                 doc = progress_export(slot_bytes(slot))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
             name = progexport.file_name(doc, fmt)
             if fmt == 'csv':
                 return self._send(200, raw=progexport.to_csv(doc).encode('utf-8'), ctype='text/csv; charset=utf-8',
@@ -9702,7 +9754,7 @@ class H(BaseHTTPRequestHandler):
                 import reapply
                 return self._send(200, {'lines': cached(('reapply', slot['file']), lambda: reapply.check(slot_bytes(slot)))})
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/trophies':                   # the Trophies tab: each story trophy's state and what can be set
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
@@ -9711,23 +9763,23 @@ class H(BaseHTTPRequestHandler):
                 import trophydata
                 return self._send(200, trophydata.read(slot_bytes(slot)))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/items/catalog':               # every item the Wardrobe and gear section can add (static)
             try:
                 return self._send(200, raw=item_catalog())
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garments':                    # the clothing catalogue (static, no save needed, nothing written)
             try:
                 return self._send(200, raw=garment_catalog())
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garment-names':              # the garments' names in the page's language (static, display only)
             try:
                 lang = (parse_qs(url.query).get('lang') or [''])[0]
                 return self._send(200, raw=garment_names(lang if re.fullmatch(r'[a-zA-Z]{2}(?:-[A-Za-z]{2})?', lang) else 'en'))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/models3d':                    # 3D: where the Save Garage 3D models are, under the grant (1.57.0)
             grant = ASSET_GRANTS.get(force=parse_qs(url.query).get('renew') == ['1']) if models3d.needs_grant(CFG) else None
             out = models3d.index(CFG, grant)
@@ -9738,7 +9790,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 return self._send(200, outfit_art_manifest())
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path.startswith('/api/outfit-art/'):
             got = outfit_art_file(path[len('/api/outfit-art/'):])
             if not got:
@@ -9751,7 +9803,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 return self._send(200, slot_items(slot))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/charlooks/now':              # the look each character has in the save as last written (slot_looks_now, 1.60.0)
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
@@ -9759,19 +9811,19 @@ class H(BaseHTTPRequestHandler):
             try:
                 return self._send(200, slot_looks_now(slot))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/charlooks/presets':          # Character looks of the game's other people (charlooks.generated, 1.58.0): no save read
             try:
                 import charlooks
                 return self._send(200, charlooks.generated())
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/modded-looks':               # Saved outfits' Tryhard and modded looks (moddedlooks.py): no save read
             try:
                 import moddedlooks
                 return self._send(200, moddedlooks.read())
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path in ('/api/outfit-editor', '/api/outfit-editor/export'):   # the outfit editor's data, or one slot as JSON
             q = parse_qs(url.query)
             slot = slot_by_file((q.get('file') or [''])[0]) if STATE['session'] else None
@@ -9784,7 +9836,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, outfiteditor.export(slot_bytes(slot), (q.get('who') or [''])[0], (q.get('slot') or [''])[0]))
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
-                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': self._why(e) if code == 'internal' else scrub(repr(e))[:300]})
         if path == '/api/mymods/hq':                   # EXPCODES' FORK: Import 3D models (mmhq.py): the import now, and what ui/mm-hq holds
             import mmhq
             return self._send(200, mmhq.status(UI))
@@ -9801,7 +9853,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, out)
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
-                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': self._why(e) if code == 'internal' else scrub(repr(e))[:300]})
         if path == '/api/story-hair':                  # Lucia's story hairstyle now, and with ?style= what a swap would change (storyhair.py)
             q = parse_qs(url.query)
             slot = slot_by_file((q.get('file') or [''])[0]) if STATE['session'] else None
@@ -9820,7 +9872,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, out)
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
-                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': self._why(e) if code == 'internal' else scrub(repr(e))[:300]})
         if path == '/api/equip':                       # look an item hash up for one character, and preview equipping it (equip.py)
             q = parse_qs(url.query)
             slot = slot_by_file((q.get('file') or [''])[0]) if STATE['session'] else None
@@ -9844,26 +9896,26 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, out)
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
-                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': self._why(e) if code == 'internal' else scrub(repr(e))[:300]})
         if path == '/api/item-code':                   # 1.57.0 Add by item code: what a code is and which way adds it (itemcode.py)
             try:                                       # static: no save read, nothing written
                 import itemcode
                 return self._send(200, itemcode.lookup((parse_qs(url.query).get('code') or [''])[0][:160]))
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
-                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': self._why(e) if code == 'internal' else scrub(repr(e))[:300]})
         if path == '/api/garage/mods':                 # the Garage mod editor's slots and options for some models (static data)
             try:
                 import garage
                 models = [x for v in parse_qs(url.query).get('model') or [] for x in v.split(',') if x][:400]
                 return self._send(200, garage.mod_catalogue(models))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garage/buildpresets':         # BUILD PRESETS (buildpreset.py, 1.60.0): the presets kept on this computer
             try:
                 return self._send(200, build_presets_list())
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garage/partswap':             # the Mod shop's parts from other cars for a model (static data;
             try:                                       # garage.py PARTS FROM OTHER CARS, EXPERIMENTAL)
                 import garage
@@ -9872,14 +9924,14 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, garage.partswap_catalogue(model, donor))
             except Exception as e:
                 code = str(e) if type(e).__name__ == 'FeatureError' else 'internal'
-                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': repr(e)[:300]})
+                return self._send(400 if code != 'internal' else 500, {'error': code, 'detail': self._why(e) if code == 'internal' else scrub(repr(e))[:300]})
         if path == '/api/wardrobe-check':              # an earlier clothing edit missing from this download (wardrobecheck.py)
             try:
                 return self._send(200, wardrobe_check())
             except Fail as e:
                 return self._send(404, {'error': e.code})
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/cloud-check':                 # Check my saves for cloud problems (cloudcheck.py): nothing is changed
             try:
                 return self._send(200, cloud_check())
@@ -9894,7 +9946,7 @@ class H(BaseHTTPRequestHandler):
                 r = _g.read(slot_bytes(slot))
                 return self._send(200, {'words': {v['key']: (v.get('mods') or {}).get('words') for v in r['vehicles'] if v.get('key')}, 'base': mm_base_words(slot)})
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/garage':                      # the Garage section: vehicles, spots, properties, the model catalogue
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
@@ -9902,7 +9954,7 @@ class H(BaseHTTPRequestHandler):
             try:
                 return self._send(200, raw=slot_garage(slot))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path in ('/api/slot', '/api/stats'):       # detail data for the editor
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
@@ -9912,7 +9964,7 @@ class H(BaseHTTPRequestHandler):
                     return self._send(200, slot_detail(slot))
                 return self._send(200, raw=slot_stats(slot))
             except Exception as e:
-                return self._send(500, {'error': 'internal', 'detail': repr(e)[:300]})
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if MAP_ART_DIR and path.startswith('/mapart/'):   # dev only (MAP_ART_DIR): a staged map art folder, read only
             f = (MAP_ART_DIR / path[len('/mapart/'):]).resolve()
             if MAP_ART_DIR not in f.parents or not f.is_file() or f.suffix.lower() not in MAP_ART_TYPES:
@@ -9950,6 +10002,13 @@ class H(BaseHTTPRequestHandler):
         self._send(200, raw=data, ctype=ctype + ('; charset=utf-8' if f.suffix in ('.html', '.js', '.mjs', '.css') else ''), headers=headers)
 
     def do_POST(self):
+        self._answered = False
+        try:
+            self._do_post()
+        except Exception as e:
+            self._unexpected(e)
+
+    def _do_post(self):
         if not self._local_only():
             return self._send(403, {'error': 'forbidden'})
         try:
@@ -10482,13 +10541,13 @@ class H(BaseHTTPRequestHandler):
         except Fail as e:
             self._send_fail(e)
         except (KeyError, ValueError) as e:
-            self._send(400, {'error': 'bad_request', 'detail': repr(e)})
+            self._send(400, {'error': 'bad_request', 'detail': scrub(repr(e))[:300]})
         except Exception as e:
             coded = os_fail(e)                  # a full drive, the data folder refused (1.57.0)
             if coded is not None:
                 self._send_fail(coded)
             else:
-                self._send(500, {'error': 'internal', 'detail': repr(e)})
+                self._send(500, {'error': 'internal', 'detail': self._why(e)})
 
 
 # ---------------- slow answers (1.57.0) ----------------

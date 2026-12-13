@@ -1389,7 +1389,10 @@
     p.help ||= HELP_ERR[raw] || null;
     p.guide ||= GUIDE_ERR[raw] || GUIDE_ERR[code] || null;      // the matching savegarage.dev page, by code
     // Show details: the code, then what the engine said, then its log (technical, in English, for a report)
-    p.raw = ['Error code: ' + raw, e.part ? 'Part: ' + e.part + (e.field ? ' (' + e.field + ')' : '') : '', e.detail || '',
+    // internalopen-160: a script error caught on its way here (no code, no detail) says its class and text, so an
+    // "internal" card is never only its code
+    const said = e.detail || (!e.code && e.message ? `${e.name || 'Error'}: ${String(e.message).slice(0, 200)}` : '');
+    p.raw = ['Error code: ' + raw, e.part ? 'Part: ' + e.part + (e.field ? ' (' + e.field + ')' : '') : '', said,
       ...(Array.isArray(e.log) ? e.log.map(l => typeof l === 'string' ? l : l?.m || '') : [])].filter(Boolean).join('\n');
     return p;
   }
@@ -1555,14 +1558,22 @@
     }
     return p;
   }
+  // internalopen-160: a request that got no answer at all (the connection closed or refused, a timeout) has no code of
+  // its own, so its card said only "Error code: internal". Now Show details says which request it was and why
+  // ("GET /api/local-library: TypeError: Failed to fetch"). The error keeps its name (AbortError, TimeoutError), so
+  // callers that look for those still find them; never the query, which can hold the session token.
+  const noAnswer = (method, path, err) => Object.assign(new Error(String(err?.message || err || 'no answer')),
+    {name: err?.name || 'Error', detail: `${method} ${String(path).split('?')[0]}: ${err?.name || 'Error'}: ${String(err?.message || err || 'no answer').slice(0, 200)}`, cause: err});
   async function api(path, body) {
     const post = body !== undefined;
     const binary = body instanceof Blob;
     let r;
-    if (post) {
-      const res = await fetch(path, {method: 'POST', headers: {'Content-Type': binary ? 'application/octet-stream' : 'application/json'}, body: binary ? body : JSON.stringify(body), signal: AbortSignal.timeout(90000)});
-      r = {ok: res.ok, text: await res.text()};
-    } else r = await getOnce(path);
+    try {
+      if (post) {
+        const res = await fetch(path, {method: 'POST', headers: {'Content-Type': binary ? 'application/octet-stream' : 'application/json'}, body: binary ? body : JSON.stringify(body), signal: AbortSignal.timeout(90000)});
+        r = {ok: res.ok, text: await res.text()};
+      } else r = await getOnce(path);
+    } catch (err) { throw noAnswer(post ? 'POST' : 'GET', path, err); }
     let data = null;
     try { data = JSON.parse(r.text); } catch { /* empty body */ }
     if (!r.ok) {
