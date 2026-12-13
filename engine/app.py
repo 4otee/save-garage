@@ -10272,6 +10272,15 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, trophydata.read(slot_bytes(slot)))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
+        if path == '/api/missions':                   # the Missions tab: the story's missions and which are done (read only)
+            slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
+            if not slot:
+                return self._send(404, {'error': 'no_slot'})
+            try:
+                import missions
+                return self._send(200, missions.read(slot_bytes(slot)))
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/items/catalog':               # every item the Wardrobe and gear section can add (static)
             try:
                 return self._send(200, raw=item_catalog())

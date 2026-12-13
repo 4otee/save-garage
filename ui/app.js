@@ -49,7 +49,7 @@
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
   const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
-    ['completion', 'Completion', 'checklist'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
+    ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
   // "where can I change the relationship?", "where are the guns?"). Each task opens a section, with a line on what it
@@ -63,7 +63,7 @@
     ['complete', '100% and trophies', 'The 100% checklist, collectibles, medals, missed events and trophies.', 'checklist', 'completion', '', ['completion', 'trophies']],
     ['people', 'Lucia and Jason', 'Skill levels, health, armour, criminal profile, relationship and the map.', 'world', 'world', '', ['world']],
     ['fix', 'Fix a problem', 'A stuck shop, a broken wardrobe, a hideout that won’t complete, money you can’t spend.', 'wrench', 'fix', '', []]];
-  const MORE_TOOLS = ['consumables', 'stats', 'teleport', 'trophies', 'all', 'data'];
+  const MORE_TOOLS = ['missions', 'consumables', 'stats', 'teleport', 'trophies', 'all', 'data'];
   // weapon and vehicle pictures (art/pictures.js, from the art manifests; credited in the Credits view and art/CREDITS.md)
   const ART = window.SG_ART || {weapons: {}, vehicles: {}, credits: {weapons: [], vehicles: []}};
   const WEAPON_BY_NAME = Object.fromEntries(Object.values(ART.weapons).map(w => [w[0].toLowerCase(), w]));
@@ -1628,7 +1628,7 @@
   const KEEP_KEY = 'save-garage-open';
   const S = {
     state: null, failures: 0, offline: false, manualView: null, consoles: null, searching: false, mainKey: '',
-    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, world: {}, sd: {}, stuntSel: {}, stuntTick: {}, stuntKeys: {}, stuntPick: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
+    slot: null, tab: 'overview', detail: {}, stats: {}, comp: {}, trophies: {}, missions: {}, world: {}, sd: {}, stuntSel: {}, stuntTick: {}, stuntKeys: {}, stuntPick: {}, drafts: {}, sig: '', deleted: false, reviewOpen: false,
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
@@ -1994,7 +1994,7 @@
       S.copyOpen = false; S.copyTo = {}; S.deleted = false;
       const recovered = st.recoveredFrom && st.recoveredFrom === S.state?.draftSession;   // a recovery made from what was open
       const keepDrafts = recovered ? Object.fromEntries(Object.entries(S.drafts).filter(([file]) => file !== st.recoveredSlot)) : {};
-      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.stuntPick = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
+      S.sig = sig; S.detail = {}; S.stats = {}; S.comp = {}; S.trophies = {}; S.missions = {}; S.world = {}; S.sd = {}; S.stuntSel = {}; S.stuntTick = {}; S.stuntKeys = {}; S.stuntPick = {}; S.drafts = keepDrafts; S.items = {}; S.garage = {}; S.preview = {};
       // 1.57.0 (pendslot-157): the bar's question and its last refusal were the old download's.
       // A question kept from it (S.saveAsk names a save by its file, and the next download has the same files) would
       // have asked about the new download's save of the same slot
@@ -4727,6 +4727,7 @@
     if (!SECTIONS.some(([id]) => id === S.tab) || S.tab === 'overview') return panelOverview(s);
     if (S.tab === 'fix') return panelFix(s);
     if (S.tab === 'trophies') return S.trophies[s.file]?.failed ? failed(S.trophies[s.file].failed) : S.trophies[s.file] ? panelTrophies(s) : loading('Reading this save…');
+    if (S.tab === 'missions') return S.missions[s.file]?.failed ? failed(S.missions[s.file].failed) : S.missions[s.file] ? panelMissions(s) : loading('Reading this save…');
     if (S.tab === 'money') return panelMoney(s);
     if (S.tab === 'wardrobe') return S.catalog?.failed ? failed(S.catalog.failed) : S.items[s.file]?.failed ? failed(S.items[s.file].failed) : panelWardrobe(s);
     if (S.tab === 'npcswap') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelNpcSwap(s) : loading('Reading this save…');
@@ -27133,6 +27134,189 @@
       ${hero}${risk}${setBlock}${awardsBlock}${notBlock}`;
   }
 
+  // ---- Missions (1.62.0, missions-162; owner's request): the story's chapters and missions, and what this save has
+  // done, read only (engine/missions.py: the game's replay list, its titles and replay text, the save's completion
+  // records and stats). The chapter pictures are the game's loading screens on the assets host (tools/gen_missionart.py,
+  // missions/manifest.json beside thumbs/); with no picture, or offline, each chapter keeps a drawn sky with its number.
+  // Mission titles and bios are the game's own English text (data-no-i18n). A bio is a mission's replay text, so it
+  // gives the story away: shown for missions done, and for the rest only when the player asks.
+  const MS = {ch: {}, f: 'all', q: '', sort: 'order', spoil: false, open: new Set(), art: null, artBase: '', artBusy: false, drawn: new Set()};
+  const msOf = file => S.missions?.[file];
+  const msPct = d => d.percent != null ? d.percent : d.percentFromRecords;
+  const msTime = ms => { const t = Math.round(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+    return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
+  function msArtLoad() {
+    if (MS.art || MS.artBusy) return;
+    MS.artBusy = true;
+    (async () => {
+      let base = '', chapters = {};
+      try {
+        base = S.models3d?.assets?.base || '';
+        if (!base) { try { base = (await api('/api/models3d'))?.assets?.base || ''; } catch { base = new URL('/assets3d/', location.href).href; } }
+        const j = base ? await m3dFetchJson(new URL('missions/manifest.json', base).href, {waits: [1500]}) : null;
+        if (j?.format === 'save-garage-missions-art/1' && j.chapters && typeof j.chapters === 'object') {
+          for (const [n, x] of Object.entries(j.chapters)) {
+            const ok = f => typeof f === 'string' && /^missions\/[a-z0-9-]+\.webp$/.test(f);
+            if (/^[1-5]$/.test(n) && ok(x?.file) && ok(x?.sm)) chapters[n] = {file: x.file, sm: x.sm};
+          }
+        }
+      } catch { /* no pictures: the drawn skies */ }
+      Object.assign(MS, {art: chapters, artBase: base, artBusy: false});
+      if (Object.keys(chapters).length && S.tab === 'missions') msRefresh();
+    })();
+  }
+  // a chapter's picture (the drawn sky under it stays when it's missing or fails: the 'error' listener below removes it)
+  const msArt = (n, big) => {
+    const a = MS.art?.[n];
+    const img = a && MS.artBase ? `<img data-ms-img src="${esc(new URL(big ? a.file : a.sm, MS.artBase).href)}" alt="" ${big ? 'width="1600" height="800"' : 'width="800" height="400" loading="lazy"'} decoding="async">` : '';
+    return `<span class="ms-sky" aria-hidden="true"><span class="ms-sky-n">${n}</span></span>${img}`;
+  };
+  function msRing(pct, file) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0)), C = 2 * Math.PI * 52, first = !MS.drawn.has(file);
+    MS.drawn.add(file);
+    return `<svg class="ms-ring${first ? ' is-first' : ''}" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ms-ring-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--sg-vice-magenta)"/><stop offset=".55" stop-color="var(--sg-coral)"/><stop offset="1" stop-color="var(--sg-tangerine)"/></linearGradient></defs>
+      <circle class="ms-ring-glass" cx="60" cy="60" r="52"/><circle class="ms-ring-lit" cx="60" cy="60" r="52" stroke="url(#ms-ring-g)" style="--ms-c:${C.toFixed(2)};--ms-off:${(C * (1 - p / 100)).toFixed(2)}"/></svg>`;
+  }
+  // the missions of chapter n as the filter, search and sort show them
+  function msList(d, n) {
+    const q = MS.q.trim().toLowerCase();
+    let L = d.missions.filter(m => m.chapter === n);
+    if (MS.f === 'done') L = L.filter(m => m.done);
+    else if (MS.f === 'left') L = L.filter(m => !m.done);
+    if (q) L = L.filter(m => m.title.toLowerCase().includes(q));
+    if (MS.sort === 'name') L = [...L].sort((a, b) => a.title.localeCompare(b.title, 'en') || a.order - b.order);
+    else if (MS.sort === 'left') L = [...L].sort((a, b) => (a.done - b.done) || a.order - b.order);
+    return L;
+  }
+  function msCard(d, m) {
+    const next = d.upNext === m.id && !m.optional, state = m.done ? 'is-done' : next ? 'is-next' : 'is-left';
+    const pill = m.done ? `<span class="ms-pill is-done">${ic('check')}<span>Done</span></span>`
+      : next ? `<span class="ms-pill is-next">${ic('flag')}<span>Up next</span></span>` : `<span class="ms-pill">${ic('lock')}<span>Not played yet</span></span>`;
+    const open = MS.open.has(m.id), long = (m.bio || '').length > 160;
+    const bio = m.bio && (m.done || MS.spoil) ? `<p class="ms-bio${long && !open ? ' is-clamped' : ''}" id="ms-bio-${esc(m.id)}" data-no-i18n>${esc(m.bio)}</p>${long
+      ? `<button type="button" class="ms-more" data-ms-act="more" data-id="${esc(m.id)}" aria-expanded="${open}" aria-controls="ms-bio-${esc(m.id)}">${open ? 'Less' : 'More'}</button>` : ''}` : '';
+    const meta = [m.optional ? '<span class="ms-side">Side mission, counts for the story</span>' : '',
+      m.parts > 1 && !m.done && m.partsDone ? `<span>${esc(`${m.partsDone} of ${m.parts} parts done`)}</span>` : '',
+      m.bestTime ? `<span class="ms-time">${ic('time')}<span>Best time</span> <span class="fig" data-no-i18n>${esc(msTime(m.bestTime))}</span></span>` : ''].filter(Boolean).join('');
+    return `<li class="ms-card ${state}${m.optional ? ' is-side' : ''}">
+      <div class="ms-band" aria-hidden="true"><span class="ms-band-n fig">${String(m.order).padStart(2, '0')}</span></div>
+      <div class="ms-card-b"><h4 class="ms-card-t" data-no-i18n>${esc(m.title)}</h4>${pill}
+        ${meta ? `<p class="ms-meta">${meta}</p>` : ''}${bio}</div></li>`;
+  }
+  function msChapterBody(d, n) {
+    const L = msList(d, n), all = d.missions.filter(m => m.chapter === n), doneN = all.filter(m => m.done).length;
+    const chip = (f, label, k) => `<button type="button" class="ms-chip" data-ms-act="f" data-f="${f}" aria-pressed="${MS.f === f}">${label} <span class="ms-chip-n fig">${k}</span></button>`;
+    const sortBtn = (v, label) => `<button type="button" class="ms-seg-b" data-ms-act="sort" data-sort="${v}" aria-pressed="${MS.sort === v}">${label}</button>`;
+    return `<div class="ms-tools">
+        <div class="ms-chips" role="group" aria-label="Filter">${chip('all', 'All', all.length)}${chip('done', 'Done', doneN)}${chip('left', 'Not played yet', all.length - doneN)}</div>
+        <label class="ms-find"><span class="vh">Find a mission</span>${ic('search')}<input type="search" data-ms-q value="${esc(MS.q)}" placeholder="Find a mission" autocomplete="off" spellcheck="false"></label>
+        <div class="ms-seg" role="group" aria-label="Sort">${sortBtn('order', 'Story order')}${sortBtn('name', 'Name')}${sortBtn('left', 'Not played first')}</div>
+        <label class="ms-spoil"><input type="checkbox" data-ms-spoil ${MS.spoil ? 'checked' : ''}><span>Show what happens in missions not played yet</span></label>
+      </div>
+      ${L.length ? `<ol class="ms-grid" role="list">${L.map(m => msCard(d, m)).join('')}</ol>`
+        : `<div class="ms-empty"><p>No mission here matches that search.</p><button type="button" class="btn small" data-ms-act="clear">Clear the search</button></div>`}
+`;
+  }
+  function panelMissions(s) {
+    const d = msOf(s.file);
+    msArtLoad();
+    const total = d.missions.filter(m => !m.optional), totalDone = total.filter(m => m.done).length;
+    const cur = d.chapter || 1, sel = MS.ch[s.file] || cur, C = d.chapters.find(c => c.n === sel) || d.chapters[0];
+    const next = d.known ? d.missions.find(m => m.id === d.upNext && !m.optional) : null;
+    const heroN = next ? next.chapter : cur, curC = d.chapters.find(c => c.n === heroN) || C;
+    const pct = msPct(d);
+    const head = next ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${next.chapter}`)}</span><span>The chapter you’re in</span></p>
+        <h3 class="ms-hero-t" id="ms-hero-h"><span class="ms-hero-lbl">Up next:</span> <span data-no-i18n>${esc(next.title)}</span></h3>
+        <p class="ms-hero-sub"><span>${esc(`${curC.done} of ${curC.of} story missions done in this chapter`)}</span><span>${esc(`${totalDone} of ${total.length} in the whole story`)}</span></p>
+        ${next.bio && MS.spoil ? `<p class="ms-hero-bio" data-no-i18n>${esc(next.bio)}</p>` : ''}`
+      : d.known ? `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${cur}`)}</span></p><h3 class="ms-hero-t" id="ms-hero-h">Story finished</h3>
+        <p class="ms-hero-sub"><span>${esc(`All ${total.length} story missions are done.`)}</span></p>`
+      : `<p class="ms-hero-k"><span class="ms-hero-ch">${esc(`Chapter ${cur}`)}</span></p><h3 class="ms-hero-t" id="ms-hero-h">Missions</h3>`;
+    const hero = `<section class="ms-hero" aria-labelledby="ms-hero-h">
+        <div class="ms-hero-art" data-ms-art>${msArt(heroN, true)}</div>
+        <div class="ms-hero-b">${head}</div>
+        ${pct != null ? `<figure class="ms-dial" role="img" aria-label="${esc(`Story progress on the load menu: ${nf2.format(pct)}%`)}">${msRing(pct, s.file)}
+          <figcaption><span class="ms-dial-v fig">${esc(nf2.format(pct))}<small>%</small></span><span class="ms-dial-l">Story progress on the load menu</span></figcaption></figure>` : ''}
+      </section>`;
+    const road = `<div class="ms-road" role="tablist" aria-label="Chapters">${d.chapters.map(c => `
+        <button type="button" role="tab" class="ms-stop${c.n === cur ? ' is-here' : ''}${c.done >= c.of ? ' is-done' : ''}" id="ms-tab-${c.n}" aria-selected="${c.n === sel}" aria-controls="ms-ch" tabindex="${c.n === sel ? 0 : -1}" data-ms-act="ch" data-ch="${c.n}">
+          <span class="ms-stop-art" aria-hidden="true">${msArt(c.n, false)}</span>
+          <span class="ms-stop-t">${esc(`Chapter ${c.n}`)}</span>
+          <span class="ms-stop-c fig"><b>${c.done}</b>/${c.of}</span>
+          ${c.n === cur && d.upNext ? '<span class="ms-here">You’re here</span>' : c.done >= c.of ? `<span class="ms-ok">${ic('check')}<span>Done</span></span>` : ''}
+          <span class="ms-stop-bar" aria-hidden="true"><i style="width:${c.of ? Math.round(c.done / c.of * 100) : 0}%"></i></span></button>`).join('')}</div>`;
+    const warn = !d.known ? '<div class="callout warn">Save Garage can’t read this save’s mission records, so no mission is marked done.</div>' : '';
+    const unknown = d.unknown?.length ? `<p class="note">${esc(`${d.unknown.length} story records in this save aren’t named here yet.`)}</p>` : '';
+    const how = `<details class="ms-how" data-keep="msHow" ${S.keep.msHow ? 'open' : ''}><summary>How Save Garage reads this</summary>
+        <p>A mission is done when the save holds the game’s completion record for it, or, for the few the game writes no record for, when its stats say it was passed. The chapter you’re in comes from the save’s story flow.</p>
+        <p>The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.</p>
+        <p>Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.</p></details>`;
+    return `<div class="section-head"><h2>Missions</h2><p>Each chapter of the story, the missions this save has done and what comes next. Nothing here changes your save.</p></div>
+      ${warn}${hero}${road}
+      <section class="ms-ch" id="ms-ch" role="tabpanel" aria-labelledby="ms-tab-${C.n}" data-ms-file="${esc(s.file)}">
+        <div class="ms-ch-head"><h3 class="ms-ch-t">${esc(`Chapter ${C.n}`)}</h3><p class="ms-ch-c"><span>${esc(`${C.done} of ${C.of} story missions done`)}</span>${C.optionalOf ? `<span>${esc(`${C.optionalDone} of ${C.optionalOf} side missions done`)}</span>` : ''}</p></div>
+        <div data-ms-body>${msChapterBody(d, C.n)}</div>
+      </section>${unknown}${how}`;
+  }
+  // after a filter, search or sort: only the chapter's list, so the focus stays where it was
+  function msRefresh(bodyOnly) {
+    const s = slotOf(S.slot), d = s && msOf(s.file);
+    if (!d || d.failed || S.tab !== 'missions') return;
+    const body = main.querySelector('[data-ms-body]');
+    if (bodyOnly && body) {
+      const act = document.activeElement, sel = act?.matches?.('[data-ms-q]') ? '[data-ms-q]' : act?.dataset?.msAct ? `[data-ms-act="${act.dataset.msAct}"]${act.dataset.f ? `[data-f="${act.dataset.f}"]` : act.dataset.sort ? `[data-sort="${act.dataset.sort}"]` : act.dataset.id ? `[data-id="${CSS.escape(act.dataset.id)}"]` : ''}` : act?.matches?.('[data-ms-spoil]') ? '[data-ms-spoil]' : '';
+      const pos = act?.selectionStart;
+      body.innerHTML = msChapterBody(d, MS.ch[s.file] || d.chapter || 1);
+      const n = sel && body.querySelector(sel);
+      if (n) { n.focus({preventScroll: true}); if (pos != null) try { n.setSelectionRange(pos, pos); } catch { /* not a text box */ } }
+      return;
+    }
+    const p = $('#panel');
+    if (p) p.innerHTML = panel(s);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest?.('[data-ms-act]');
+    if (!b || !main.contains(b)) return;
+    const a = b.dataset.msAct, file = S.slot;
+    if (a === 'ch') {
+      MS.ch[file] = Number(b.dataset.ch);
+      msRefresh();
+      $(`#ms-tab-${b.dataset.ch}`)?.focus({preventScroll: true});
+    } else if (a === 'f') { MS.f = b.dataset.f; msRefresh(true); }
+    else if (a === 'sort') { MS.sort = b.dataset.sort; msRefresh(true); }
+    else if (a === 'more') { const id = b.dataset.id; if (MS.open.has(id)) MS.open.delete(id); else MS.open.add(id); msRefresh(true); }
+    else if (a === 'clear') { MS.q = ''; MS.f = 'all'; msRefresh(true); main.querySelector('[data-ms-q]')?.focus(); }
+  });
+  document.addEventListener('keydown', e => {          // the chapters' tabs: arrows, Home and End move along them
+    const t = e.target.closest?.('.ms-stop');
+    if (!t || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    const all = [...main.querySelectorAll('.ms-stop')], i = all.indexOf(t), rtl = document.dir === 'rtl';
+    const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (i + step + all.length) % all.length;
+    e.preventDefault();
+    all[j]?.click();
+  });
+  document.addEventListener('input', e => {
+    if (e.target.matches?.('[data-ms-q]')) { MS.q = e.target.value; msRefresh(true); }
+  });
+  document.addEventListener('change', e => {
+    if (!e.target.matches?.('[data-ms-spoil]')) return;
+    MS.spoil = e.target.checked;
+    const s = slotOf(S.slot), d = s && msOf(s.file), h = main.querySelector('.ms-hero-b'), next = d?.missions.find(m => m.id === d.upNext);
+    if (h && next?.bio) {                                // the hero's bio follows the switch too
+      h.querySelector('.ms-hero-bio')?.remove();
+      if (MS.spoil) h.insertAdjacentHTML('beforeend', `<p class="ms-hero-bio" data-no-i18n>${esc(next.bio)}</p>`);
+    }
+    msRefresh(true);
+  });
+  document.addEventListener('error', e => {           // a chapter picture that doesn't load: the drawn sky under it stays
+    if (e.target?.matches?.('img[data-ms-img]')) e.target.remove();
+  }, true);
+  document.addEventListener('load', e => {
+    if (e.target?.matches?.('img[data-ms-img]')) e.target.classList.add('is-in');
+  }, true);
+
   // ---- after the edit view renders: load what it needs
   async function afterEdit() {
     const s = slotOf(S.slot);
@@ -27150,6 +27334,10 @@
         }
       }
       renderCounts();
+      return;
+    }
+    if (S.tab === 'missions') {                                       // the story's missions (read only)
+      if (!S.missions[file]) { try { S.missions[file] = await api('/api/missions?file=' + encodeURIComponent(file)); } catch (e) { S.missions[file] = {failed: e.code || 'request_failed'}; } S.mainKey = ''; renderMain(); }
       return;
     }
     if (S.tab === 'trophies') {                                       // the Completion data its picks go through, then each trophy's state
@@ -28125,6 +28313,7 @@
     ['More map controls and how to use the map', [W_EDIT, 'Teleport'], 'teleport map view 2d 3d detailed top-down legend keyboard heights', {tab: 'teleport', open: 'tpMore', find: 'More map controls and how to use the map'}],
     ['All stats', [W_EDIT], 'every stat raw stats search', {tab: 'all'}],
     ['Save data', [W_EDIT], 'json raw save data inspect read-only', {tab: 'data'}],
+    ['Missions', [W_EDIT], 'story missions chapters chapter progress mission list done not played next up story percentage load menu', {tab: 'missions'}],
     ['Trophies', [W_EDIT], 'trophy trophies platinum awards', {tab: 'trophies'}],
     ['Profile awards', [W_EDIT, 'Trophies'], 'awards profile', {tab: 'trophies', find: 'Profile awards'}],
     ['Fix a problem', [W_EDIT], 'repair broken stuck fix', {tab: 'fix'}]];
@@ -31196,7 +31385,7 @@
       ($(at + ':not(:disabled)') || $('#mg3-ammo-status'))?.focus({preventScroll: true});
       return;
     }
-    if (a === 'reload') { const f = S.slot; delete S.detail[f]; delete S.stats[f]; delete S.comp[f]; delete S.world[f]; delete S.sd[f]; delete S.preview[f]; delete S.items[f]; delete S.garage[f]; eqForget(f); oeForget(f);
+    if (a === 'reload') { const f = S.slot; delete S.detail[f]; delete S.stats[f]; delete S.comp[f]; delete S.trophies[f]; delete S.missions[f]; delete S.world[f]; delete S.sd[f]; delete S.preview[f]; delete S.items[f]; delete S.garage[f]; eqForget(f); oeForget(f);
       if (S.catalog?.failed) S.catalog = null; if (S.garments?.failed) { S.garments = null; GMX = null; } S.outfitArt = null; S.mainKey = ''; renderMain(); return; }
     if (a === 'more') { S.find.limit += 300; $('#allrows').innerHTML = allRows(slotOf(S.slot)); return; }
     if (a === 'review') { S.reviewOpen = !S.reviewOpen; renderPending(); return; }

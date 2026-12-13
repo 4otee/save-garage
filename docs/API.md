@@ -972,6 +972,20 @@ type all done where some stunts were marked done without the map's tick, `{"part
 ["jumps", "base"], "options": {"challenges": true, "basePar": true}}, "changes": 182}`, the stat edits of
 `POST /api/stunt-edits` with those options. Both are experiments, which the page offers with Experimental on.
 
+## GET /api/missions?file=…
+
+1.62.0, the Missions tab: the story's missions chapter by chapter and which this save has done. Read only
+(`engine/missions.py`); a `file` that isn't open is `404 no_slot`. `{"known": true, "percent": 32.670002, "records": 33,
+"percentFromRecords": 32.67, "chapter": 2, "chapterDone": 1, "upNext": "mtl_mont", "chapters": [{"n": 1, "done": 23,
+"of": 23, "optionalDone": 0, "optionalOf": 0}, ...], "missions": [{"id": "mtl_pain", "title": "Slam Dunk", "chapter": 2,
+"order": 9, "optional": false, "done": true, "source": "record", "parts": 1, "partsDone": 1, "bestTime": 1224878,
+"bio": "..."}, ...], "unknown": []}`. `id` is the game's mission id; `title` and `bio` are the game's English text (bio
+`null` where the game has no replay description). `done` comes from the completion records (`source` `record`) or, where
+the game writes none, the mission's stats (`stats`); `bestTime` is milliseconds, 0 when not known. `percent` is the load
+menu's story percentage as the save holds it, `percentFromRecords` what its story records give. `chapter` is the chapter
+being played (its content tag), `upNext` the first main mission of it not done. `unknown` lists story records (hex) the
+list doesn't name. `known` false: the completion records can't be read, and nothing is marked done.
+
 ## GET /api/progress-export?file=…&format=json|csv
 
 1.60.0, the Completion tab's Export progress (under More you can do): what this save has done and not done, as a file
