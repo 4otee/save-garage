@@ -2796,19 +2796,21 @@ from another platform does.
 
 `POST /api/vodka/write` `{"root", "slot"?, "provider"?, "selectionId" | "file"}` puts the file open on its own
 (`selectionId`) or a save of the PS5 download (`file`) into a VODKA slot (`slot`, else its own). `root` must be one of
-the status's folders; `provider` defaults to the one that has the slot, else the one with the most story saves (a
-folder with no story save at all gives `vodka_no_saves_yet`: the folder names are VODKA's, never made up here). The save
-is packed as an Xbox container like the `xbox` export (an unchanged save that goes back to its own slot is the game's
-bytes as they were; an edited or moved one is dated now, so it is the newest the game lists), then:
+the status's folders; `provider` defaults to the folder the open VODKA save came from, else the one that has the slot,
+else the one with the most story saves (a folder with no story save at all gives `vodka_no_saves_yet`: the folder names
+are VODKA's, never made up here). The save is packed as an Xbox container like the `xbox` export (an unchanged save that
+goes back to its own slot is the game's bytes as they were; an edited or moved one is dated now, so it is the newest the
+game lists), then:
 
-1. VODKA's game must not be running (`vodka_running`).
+1. VODKA's game must not be running (`vodka_running`, also when that can't be told).
 2. The version it replaces is copied into the data folder's `vodka/backups/<time>-<slot>-v<N>/` (the newest 60 are kept)
    and checked byte for byte, with `info.json` saying where it came from.
 3. A new version `v<highest + 1>` is written as VODKA writes one: `v<N>.new/` with every blob (the slot's other blobs and
    display name as they were), `blobs` and `manifest`, each flushed, then one rename to `v<N>`. A number whose `v<N>` or
    `v<N>.new` exists is never used. The old version stays (VODKA removes it at its next start); nothing of the player's
    is deleted or changed in place. A write that fails removes only its own `.new` folder.
-4. The slot is read back the way VODKA reads it and must give the same container.
+4. The slot is read back the way VODKA reads it and must give the same container; if it doesn't, the new version is
+   taken out again (`xbox_verify_failed`).
 
 Answers `{"slot", "version", "previous", "provider", "folder", "backup", "title", "time", "new", "root", "source",
 "unchanged", "dated", "experimental": true, "tested": false}`.
