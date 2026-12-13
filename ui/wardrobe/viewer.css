@@ -62,56 +62,68 @@
   background: color-mix(in srgb, var(--sg-night-950) 80%, transparent); color: var(--sg-text-2); pointer-events: none; white-space: pre;
 }
 
-/* the camera bar: presets, then turn, zoom, turntable and reset */
+/* the camera bar: presets, then turn, zoom, turntable and reset. 1.61.0 (wdxui): the presets are one dark lens strip
+   at the booth's floor (a single track, the preset in use a lit key in it), the tools a slim column of square keys */
 .wdx-cams {
   position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem;
-  padding: var(--sg-space-2, .5rem); pointer-events: none;
-  background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 70%, transparent), transparent);
+  padding: var(--sg-space-2, .5rem) var(--sg-space-2, .5rem) .65rem; pointer-events: none;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 55%, transparent), transparent);
 }
-.wdx-cams-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; max-inline-size: 100%; pointer-events: auto; padding-block: 2px; }
+.wdx-cams-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-inline-size: 100%; pointer-events: auto; padding: 3px; box-sizing: border-box;
+  border-radius: var(--sg-radius-md); background: color-mix(in srgb, var(--sg-night-950) 80%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 10px 24px -12px rgb(3 2 14 / .9); }
 /* turn, zoom, turntable and reset: a column at the stage's inline-end side, above the presets (lighting's controls
    sit at the inline-start side); it mirrors in Arabic as the contract asks */
-.wdx-cams-tools { position: absolute; inset-block-end: 100%; inset-inline-end: var(--sg-space-2, .5rem); flex-direction: column; flex-wrap: nowrap;
-  padding: .25rem; border-radius: var(--sg-radius-pill); background: color-mix(in srgb, var(--sg-night-950) 55%, transparent); }
+.wdx-cams-tools { position: absolute; inset-block-end: 100%; inset-inline-end: var(--sg-space-2, .5rem); flex-direction: column; flex-wrap: nowrap; }
 .wdx-cams-row::-webkit-scrollbar { display: none; }
-.wdx-cam-b, .wdx-cam-i { min-block-size: 44px; min-inline-size: 44px; flex: none; border-radius: var(--sg-radius-pill); }
-/* 1.60.0 (polish): the presets are dark glass pills, as the page's other 3D views draw their camera buttons, so their
-   words read over every backdrop (Daylight and Pastel are light); the one in use is a lit selection, not a second
-   sunset fill (Write to save keeps the one sunset fill on screen) */
-.wdx-cam-b {
-  padding-inline: .8rem; white-space: nowrap; color: var(--sg-text-1);
-  background: color-mix(in srgb, var(--sg-surface-sunken) 62%, transparent); border: 1px solid var(--sg-line-1);
+.wdx .wdx-cam-b.btn, .wdx .wdx-cam-i.btn {
+  min-block-size: 36px; min-inline-size: 36px; flex: none; border: 0; border-radius: var(--sg-radius-sm); background: transparent; color: var(--sg-text-2);
+  font: 600 var(--sg-text-label)/1 var(--sg-font-text); box-shadow: none;
+  transition: background-color var(--sg-dur-fast) var(--sg-ease-out), color var(--sg-dur-fast) var(--sg-ease-out);
 }
-.wdx .wdx-cam-b:hover:not(:disabled) { background: color-mix(in srgb, var(--sg-surface-2) 88%, transparent); }
-.wdx .wdx-cam-b[aria-pressed="true"] {
-  background: var(--sg-surface-3); color: var(--sg-text-1); border-color: var(--sg-accent-solid);
-  box-shadow: inset 0 0 0 1px var(--sg-accent-solid);
+/* the presets read over every backdrop (Daylight and Pastel are light): dark keys, the one in use lit like the page's
+   text (a light key, dark words), never a second sunset fill (Write to save keeps the one on screen) */
+.wdx .wdx-cam-b.btn { padding-inline: .7rem; white-space: nowrap; }
+.wdx .wdx-cam-b.btn:hover:not(:disabled), .wdx .wdx-cam-i.btn:hover:not(:disabled) { background: rgb(255 255 255 / .08); color: var(--sg-text-1); }
+.wdx .wdx-cam-b.btn[aria-pressed="true"] {
+  background: var(--sg-text-1); color: var(--sg-night-950);
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--wdx-tube, var(--sg-accent-solid)) 80%, transparent), 0 1px 6px -1px rgb(0 0 0 / .5);
 }
-.wdx-cam-i { display: inline-grid; place-items: center; padding: 0; }
-.wdx .wdx-cam-i[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-accent); }
+.wdx .wdx-cam-i.btn { display: inline-grid; place-items: center; padding: 0; inline-size: 36px; }
+.wdx .wdx-cam-i.btn .icon { inline-size: 1.05rem; block-size: 1.05rem; }
+.wdx .wdx-cam-i.btn[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--wdx-tube, var(--sg-text-accent)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
 
 /* the stage's own width decides (the three-column layout leaves it narrow on a laptop) */
-@container wdx-stage (max-width: 760px) {
-  .wdx-cams-row { gap: 2px; }
-  .wdx-cam-b { padding-inline: .5rem; font-size: var(--sg-text-small, .8rem); }
+@container wdx-stage (max-width: 600px) {
+  .wdx-cams { padding-inline: .375rem; }
+  .wdx .wdx-cam-b.btn { padding-inline: .45rem; }
 }
 /* a short stage (a phone, the sheet pulled up): the presets alone; swipe turns and pinch zooms */
 @container wdx-stage (max-height: 440px) {
   .wdx-cams { padding-block: .25rem; background: linear-gradient(0deg, color-mix(in srgb, var(--sg-night-950) 55%, transparent), transparent); }
   .wdx-cams-tools { display: none; }
-  /* the row scrolls sideways: its end fades out, so the presets past the edge show there are more */
-  .wdx-cams-row { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding-inline-end: 2.5rem;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent); }
-  [dir="rtl"] .wdx-cams-row { mask-image: linear-gradient(270deg, #000 calc(100% - 2.5rem), transparent); }
+  /* the row scrolls sideways: its end fades out, so the presets past the edge show there are more (where the browser
+     can tell, only while there are more: the last preset is never faded once it is in view) */
+  .wdx-cams-row { --wdx-cam-fade: 1.5rem; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--wdx-cam-fade)), transparent); }
+  [dir="rtl"] .wdx-cams-row { mask-image: linear-gradient(270deg, #000 calc(100% - var(--wdx-cam-fade)), transparent); }
   .wdx-view > .wdx-pill, .wdx-hd { inset-block-start: .4rem; padding-block: .1rem; }
 }
-@media (max-width: 720px) {
-  .wdx-cam-b { padding-inline: .65rem; }
+
+@property --wdx-cam-fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes wdx-cam-fade { from { --wdx-cam-fade: 1.5rem; } to { --wdx-cam-fade: 0px; } }
+@supports (animation-timeline: scroll()) {
+  @container wdx-stage (max-height: 440px) {
+    .wdx-cams-row:not(.wdx-cams-tools) { --wdx-cam-fade: 0px; animation: wdx-cam-fade cubic-bezier(1, 0, 1, 0) both; animation-timeline: scroll(self inline); }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .wdx-ghost, .wdx-hd-dot { animation: none; }
 }
 /* touch: every camera button at least 44 px (the page's small buttons are 36) */
 @media (pointer: coarse) {
-  .wdx .btn.small.wdx-cam-b, .wdx .wdx-cam-i { min-block-size: 44px; }
+  .wdx .wdx-cam-b.btn, .wdx .wdx-cam-i.btn { min-block-size: 44px; min-inline-size: 44px; }
+}
+@media (forced-colors: active) {
+  .wdx .wdx-cam-b.btn[aria-pressed="true"], .wdx .wdx-cam-i.btn[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }

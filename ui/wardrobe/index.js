@@ -78,7 +78,8 @@ export function statusCounts(outfit, check) {
 }
 
 function shellHtml(who) {
-  const b = w => `<button type="button" class="wdx-who-b" data-wdx-who="${w}" aria-pressed="${who === w}"><span class="wdx-tube" aria-hidden="true"></span><span data-no-i18n>${WHO_NAME[w]}</span></button>`;
+  // 1.61.0 (wdxui): each button carries the character's portrait in its tube ring (the page's own avatar art)
+  const b = w => `<button type="button" class="wdx-who-b" data-wdx-who="${w}" aria-pressed="${who === w}"><span class="wdx-tube" aria-hidden="true"><img src="art/${w}-avatar-256.webp" alt="" width="34" height="34" decoding="async"></span><span data-no-i18n>${WHO_NAME[w]}</span></button>`;
   const panel = (name, label, iconId, top = '') => `<section class="wdx-panel wdx-p-${name}" data-wdx-panel-of="${name}" aria-labelledby="wdx-h-${name}">
       <h3 class="wdx-ph" id="wdx-h-${name}">${icon(iconId)}<span>${label}</span></h3>${top}
       <div class="wdx-${name}" data-wdx-region="${name}"></div></section>`;
