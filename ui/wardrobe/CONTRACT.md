@@ -732,6 +732,21 @@ breaks a caller.
     the tiles' marks without making their pictures again; the tiles on view are fetched ahead; PREVIEW_DELAY 350.
   - Words: dev_scratch/i18n/delta_160_wdxnext.py.
 
+- Contract 1, wdxui-161 (the owner's look-and-feel refactor, done as lane H; styling and one markup change, no API,
+  event, data hook or text changes): one depth ladder for the editor (shell.css `--wdx-booth`, `--wdx-cut`,
+  `--wdx-raise`, `--wdx-ctl`, `--wdx-title`). Looks and Browse lose their own boxes and sit on the page's card; the
+  stage is the booth cut into it (lit from above, the character's tube along its top edge, lit again on a change of
+  who, the loading scanner on it); the Wearing strip is a tray cut into the card with its chips raised (no coloured
+  side bars: a piece that needs a look is tinted and keeps its word and icon). Panel titles, the Wearing title and the
+  character names use the display face. The bar's Lucia and Jason buttons carry the page's avatar art in the tube ring
+  (index.js shellHtml: an `<img alt="">` inside `.wdx-tube`, the button's name unchanged). A picked chip and the camera
+  preset in use are a lit key (light face, dark words); the camera presets and tools and lighting's rail are square
+  keys in dark tracks. `.wdx-stage` is a size container (`wdx-booth`): on a booth under 380 px lighting's rail folds
+  into a two by two square. Browse is 38% of the editor by default (at least 440 px, so its category list stays
+  beside the pieces), the Looks rail 208 to 264 px, the stage row `100dvh - 27.75rem`. On a phone the bar takes two
+  rows (Quick mode as its icon, its words for screen readers). Lanes A, B, D, E and F's stylesheets were edited in
+  this pass (viewer.css styling only). No new words.
+
 ## 16. Switch-over plan (later; not done in the preview)
 
 When every lane is in and the preview has had a release of real use, the new editor becomes the Outfit editor. In

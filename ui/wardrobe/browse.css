@@ -4,7 +4,9 @@
    so Arabic mirrors by itself. The grid is virtual: rows are absolutely placed by browse.js (translateY), so nothing
    here may give a row a height of its own or a margin. */
 .wdx .wdx-br {
-  --wdx-studio: radial-gradient(120% 95% at 50% 32%, #9a94b4 0%, #6f6890 46%, #3e3860 100%);
+  /* 1.61.0 (wdxui): the tiles' photo studio, a cool grey sweep (lit from above, darker at the floor) with little colour of
+     its own, so a garment's colour reads true and black and white pieces both stand out */
+  --wdx-studio: radial-gradient(110% 80% at 50% 18%, #8b889f 0%, #5f5c76 48%, #3a3853 100%);
   --wdx-ring: var(--sg-accent-solid);
   display: flex; flex-direction: column; gap: var(--sg-space-3);
   block-size: 100%; min-block-size: 0; box-sizing: border-box;
@@ -12,7 +14,7 @@
   background: var(--sg-surface-1); box-shadow: var(--sg-elev-1);
 }
 /* in the shell's Browse panel (which has the border, the background and the heading): no second box inside the first */
-.wdx .wdx-browse > .wdx-br { padding: 0 var(--sg-space-4) var(--sg-space-4); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.wdx .wdx-browse > .wdx-br { padding: 0 0 var(--sg-space-2); border: 0; border-radius: 0; background: none; box-shadow: none; }
 .wdx .wdx-br-head { position: relative; z-index: 4; display: flex; flex-direction: column; gap: var(--sg-space-3); min-inline-size: 0; }
 /* 1.57.0 (wardrobeux): the categories and the pieces. Narrow (a phone, the tablet's drawer): the categories wrap as chips
    above the pieces. Wide enough (440 px and more): a list of every category with its count beside the pieces, the one
@@ -28,23 +30,26 @@
   .wdx .wdx-br-scroll { flex: none; block-size: 100cqb; min-block-size: 0; overscroll-behavior: auto; }
 }
 @container wdx-br (min-width: 440px) {
-  .wdx .wdx-br-body { display: grid; grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--sg-space-3); }
+  .wdx .wdx-br-body { display: grid; grid-template-columns: minmax(8.5rem, 10.5rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--sg-space-3); }
   .wdx .wdx-br-cats {
     flex-direction: column; flex-wrap: nowrap; gap: 2px; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     padding-inline-end: var(--sg-space-3); border-inline-end: 1px solid var(--sg-line-1);
   }
   .wdx .wdx-br-cats .wdx-br-chip {
-    inline-size: 100%; min-block-size: 32px; padding-block: .3rem; padding-inline: .55rem .5rem; border-color: transparent; border-radius: var(--sg-radius-sm);
+    inline-size: 100%; min-block-size: 36px; padding-block: .3rem; padding-inline: .55rem .5rem; border-color: transparent; border-radius: var(--sg-radius-sm);
     background: transparent; white-space: normal; text-align: start; line-height: 1.2;
   }
+  .wdx .wdx-br-cats .wdx-br-chip .icon { color: var(--sg-text-3); }
   .wdx .wdx-br-cats .wdx-br-chip::after { content: none; }
   .wdx .wdx-br-cats .wdx-br-chip > span:not(.wdx-br-n) { flex: 1 1 auto; min-inline-size: 0; }
   .wdx .wdx-br-cats .wdx-br-chip:hover:not(:disabled) { background: var(--sg-surface-2); border-color: transparent; }
-  /* the one picked: lit as the page's picked choices are (a sunset edge and a light tint), not a thick side bar */
+  /* the one picked: a raised row, its words and icon lit (the sunset on the icon), not a thick side bar */
   .wdx .wdx-br-cats .wdx-br-chip.wdx-is-on, .wdx .wdx-br-cats .wdx-br-chip.wdx-is-on:hover:not(:disabled) {
-    border-color: var(--sg-accent-solid); box-shadow: none; font-weight: 600;
-    background: color-mix(in oklab, var(--sg-accent-solid) 16%, var(--sg-surface-2));
+    border-color: transparent; font-weight: 600; color: var(--sg-text-1);
+    background: var(--sg-surface-2); box-shadow: var(--wdx-raise, none);
   }
+  .wdx .wdx-br-cats .wdx-br-chip.wdx-is-on .icon { color: var(--sg-accent-solid); }
+  .wdx .wdx-br-cats .wdx-br-chip.wdx-is-on .wdx-br-n { color: var(--sg-text-2); }
   .wdx .wdx-br-subs { padding-block-start: 0; border-block-start: 0; }
   .wdx .wdx-br-hint { display: none; }   /* the pieces get the height; the keyboard shortcuts sheet (?) has these keys */
 }
@@ -56,7 +61,7 @@
 .wdx .wdx-br-q {
   inline-size: 100%; min-block-size: var(--sg-control-h); box-sizing: border-box;
   padding-block: 0; padding-inline: 2.6rem 2.75rem;
-  border: 1px solid var(--sg-input-border); border-radius: var(--sg-radius-pill);
+  border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); box-shadow: inset 0 1px 2px rgb(3 2 14 / .5);
   background: var(--sg-input-bg); color: var(--sg-text-1); font: inherit; font-size: 1rem;
   transition: border-color var(--sg-dur-fast) var(--sg-ease-out), box-shadow var(--sg-dur-fast) var(--sg-ease-out);
 }
@@ -80,27 +85,27 @@
 .wdx .wdx-br-chip {
   position: relative; flex: none; display: inline-flex; align-items: center; gap: .4rem;
   min-block-size: var(--sg-control-h-sm); padding-block: 0; padding-inline: .75rem .85rem;
-  border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill);
-  background: var(--sg-surface-2); color: var(--sg-text-2); font: inherit; font-size: var(--sg-text-small); white-space: nowrap; cursor: pointer;
+  border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-pill);
+  background: transparent; color: var(--sg-text-2); font: inherit; font-size: var(--sg-text-small); white-space: nowrap; cursor: pointer;
   transition: background var(--sg-dur-fast) var(--sg-ease-out), color var(--sg-dur-fast) var(--sg-ease-out), border-color var(--sg-dur-fast) var(--sg-ease-out);
 }
 .wdx .wdx-br-chip::after { content: ""; position: absolute; inset: -4px -2px; }
 .wdx .wdx-br-chip .icon { inline-size: 1rem; block-size: 1rem; flex: none; }
-.wdx .wdx-br-chip:hover:not(:disabled) { color: var(--sg-text-1); border-color: var(--sg-line-control); background: var(--sg-surface-3); }
+.wdx .wdx-br-chip:hover:not(:disabled) { color: var(--sg-text-1); border-color: var(--sg-line-2); background: var(--sg-surface-2); }
+/* 1.61.0 (wdxui): a picked chip is a lit key (light face, dark words), the same as the camera bar's preset in use */
 .wdx .wdx-br-chip.wdx-is-on, .wdx .wdx-br-chip.wdx-is-on:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--sg-accent-solid) 24%, var(--sg-surface-2)); border-color: var(--sg-accent-solid); color: var(--sg-text-1);
-  font-weight: 600; box-shadow: inset 0 0 0 1px var(--sg-accent-solid);
+  background: var(--sg-text-1); border-color: transparent; color: var(--sg-night-950);
+  font-weight: 600; box-shadow: 0 1px 6px -1px rgb(3 2 14 / .6);
 }
-.wdx .wdx-br-cats .wdx-br-chip.wdx-is-on .icon { color: var(--sg-text-1); }
+.wdx .wdx-br-chip.wdx-is-on .icon { color: var(--sg-night-950); }
 .wdx .wdx-br-chip.wdx-is-dim:not(.wdx-is-on) { opacity: .55; }
 .wdx .wdx-br-chip:disabled { cursor: not-allowed; opacity: .45; }
 .wdx .wdx-br-n { font-variant-numeric: tabular-nums; font-size: var(--sg-text-label); font-weight: 400; color: var(--sg-text-3); }
-.wdx .wdx-br-chip.wdx-is-on .wdx-br-n { color: var(--sg-text-2); }
+.wdx .wdx-br-chip.wdx-is-on .wdx-br-n { color: var(--sg-night-700); }
 .wdx .wdx-br-subs .wdx-br-chip { min-block-size: 1.85rem; padding-inline: .6rem .65rem; gap: .3rem; background: transparent; font-size: var(--sg-text-label); }
-.wdx .wdx-br-subs .wdx-br-chip.wdx-is-on { background: var(--sg-surface-3); border-color: var(--sg-text-2); box-shadow: none; }
 
 /* tools: filters, count, sort, grid or list */
-/* the tools wrap (longer words in other languages never push the panel wider); the count has a line of its own */
+/* the tools wrap (longer words in other languages never push the panel wider); the count ends the last line */
 .wdx .wdx-br-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-inline-size: 0; }
 .wdx .wdx-br-fbtn.wdx-is-active:not([aria-expanded="true"]) { border-color: var(--sg-accent-solid); color: var(--sg-text-1); }
 .wdx .wdx-br-fbtn[aria-expanded="true"] { background: var(--sg-surface-3); color: var(--sg-text-1); border-color: var(--sg-line-control); }
@@ -108,23 +113,23 @@
   display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding-inline: .25rem; box-sizing: border-box;
   border-radius: var(--sg-radius-pill); background: var(--sg-accent-solid); color: var(--sg-text-on-accent);
 }
-.wdx .wdx-br-count { order: 5; flex: 1 1 100%; min-inline-size: 0; margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wdx .wdx-br-count { order: 5; flex: 1 0 auto; min-inline-size: 0; text-align: end; margin: 0; color: var(--sg-text-3); font-size: var(--sg-text-label); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wdx .wdx-br-sort { position: relative; display: inline-flex; align-items: center; }
 .wdx .wdx-br-sort select {
   appearance: none; min-block-size: var(--sg-control-h-sm); padding-block: 0; padding-inline: .75rem 1.9rem;
-  border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill); background: var(--sg-surface-2);
+  border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-pill); background: transparent;
   color: var(--sg-text-1); font: inherit; font-size: var(--sg-text-small); cursor: pointer; max-inline-size: 9.5rem; text-overflow: ellipsis;
 }
 .wdx .wdx-br-sort select:hover { border-color: var(--sg-line-control); }
 .wdx .wdx-br-caret { position: absolute; inset-inline-end: .6rem; inline-size: .9rem; block-size: .9rem; color: var(--sg-text-2); pointer-events: none; }
-.wdx .wdx-br-views { display: inline-flex; padding: 2px; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-pill); background: var(--sg-surface-sunken); }
+.wdx .wdx-br-views { display: inline-flex; padding: 2px; border: 0; border-radius: var(--sg-radius-md); background: var(--sg-surface-sunken); box-shadow: inset 0 1px 2px rgb(3 2 14 / .5), inset 0 0 0 1px rgb(255 255 255 / .05); }
 .wdx .wdx-br-view {
   position: relative; display: grid; place-items: center; inline-size: 2.1rem; block-size: calc(var(--sg-control-h-sm) - 6px);
-  border: 0; border-radius: var(--sg-radius-pill); background: transparent; color: var(--sg-text-3); cursor: pointer;
+  border: 0; border-radius: var(--sg-radius-sm); background: transparent; color: var(--sg-text-3); cursor: pointer;
 }
 .wdx .wdx-br-view::after { content: ""; position: absolute; inset: -6px -1px; }
 .wdx .wdx-br-view .icon { inline-size: 1.05rem; block-size: 1.05rem; }
-.wdx .wdx-br-view[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-1); }
+.wdx .wdx-br-view[aria-pressed="true"] { background: var(--sg-surface-3); color: var(--sg-text-1); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 1px 2px rgb(3 2 14 / .5); }
 
 /* the filters popover: over the grid, under the tools row, so the results stay in view and answer as you pick */
 .wdx .wdx-br-filters {
@@ -177,7 +182,7 @@
 .wdx .wdx-br-scroll {
   position: relative; flex: 1 1 auto; min-block-size: 12rem; overflow-y: auto; overflow-x: hidden;
   overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--sg-night-700) transparent;
-  padding-inline: 2px; margin-inline: -2px; padding-block-start: 4px;
+  padding-inline: 4px; margin-inline: -4px; padding-block-start: 6px;
   -webkit-overflow-scrolling: touch;
 }
 .wdx .wdx-br-space { position: relative; contain: layout style; }
@@ -199,8 +204,8 @@
 .wdx .wdx-tile-pic {
   position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden;
   border-radius: var(--sg-radius-md); background: var(--wdx-studio);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
-  transition: box-shadow var(--sg-dur-fast) var(--sg-ease-out), transform var(--sg-dur-fast) var(--sg-ease-out);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .06), 0 1px 2px rgb(3 2 14 / .5), 0 8px 16px -10px rgb(3 2 14 / .8);
+  transition: box-shadow var(--sg-dur-fast) var(--sg-ease-out), translate var(--sg-dur-base) var(--sg-ease-out);
 }
 .wdx .wdx-tile-pic::after {         /* a soft floor shadow under the piece */
   content: ""; position: absolute; inset-inline: 22%; inset-block-end: 7%; block-size: 9%; border-radius: 50%;
@@ -210,10 +215,13 @@
 .wdx .wdx-tile-cell { position: relative; z-index: 1; inline-size: 88%; block-size: 88%; background-repeat: no-repeat; }
 .wdx .wdx-tile-pic.wdx-is-icon { background: radial-gradient(110% 90% at 50% 30%, color-mix(in srgb, var(--wdx-tint, #6f6890) 55%, #6f6890), #322c52 100%); }
 .wdx .wdx-tile-ic { inline-size: 38%; block-size: 38%; color: rgb(255 255 255 / .7); position: relative; z-index: 1; }
-.wdx .wdx-tile-b:hover .wdx-tile-pic img { transform: scale(1.05); }
-.wdx .wdx-tile-b:hover .wdx-tile-pic { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+.wdx .wdx-tile-b:hover .wdx-tile-pic img { transform: scale(1.04); }
+.wdx .wdx-tile-b:hover .wdx-tile-pic { box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 0 0 1px rgb(255 255 255 / .14), 0 2px 4px rgb(3 2 14 / .5), 0 14px 22px -12px rgb(3 2 14 / .9); }
+@media (hover: hover) and (pointer: fine) { .wdx [data-wdx-layout="grid"] .wdx-tile-b:hover .wdx-tile-pic { translate: 0 var(--sg-lift); } }
 
-.wdx .wdx-tile.wdx-is-worn .wdx-tile-pic { box-shadow: inset 0 0 0 3px var(--wdx-ring), 0 6px 18px -8px color-mix(in srgb, var(--wdx-ring) 70%, transparent); }
+/* worn: the sunset ring and its tick (the tick and the tile's name say it, never the colour alone) */
+.wdx .wdx-tile.wdx-is-worn .wdx-tile-pic { box-shadow: inset 0 0 0 2px var(--wdx-ring), inset 0 0 0 4px rgb(16 15 39 / .55), 0 8px 20px -10px color-mix(in srgb, var(--wdx-ring) 80%, transparent); }
+.wdx .wdx-tile.wdx-is-worn .wdx-tile-name { color: var(--sg-text-accent); }
 
 .wdx .wdx-tile.wdx-is-preview .wdx-tile-pic { box-shadow: inset 0 0 0 2px var(--sg-lagoon), 0 0 22px -4px rgb(70 222 214 / .55); }
 .wdx .wdx-tile.wdx-is-found .wdx-tile-pic { animation: wdx-br-found 1.2s var(--sg-ease-out); }
@@ -354,3 +362,7 @@
 /* Favourites (1.58.0): only the favourite pieces */
 .wdx .wdx-br-chip.wdx-br-favb.wdx-is-on .icon { fill: currentColor; }
 .wdx .wdx-br-chip.wdx-br-favb .wdx-br-n:empty { display: none; }
+@media (forced-colors: active) {
+  .wdx .wdx-br-chip.wdx-is-on, .wdx .wdx-br-view[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .wdx .wdx-tile.wdx-is-worn .wdx-tile-pic { outline: 3px solid Highlight; outline-offset: -3px; }
+}

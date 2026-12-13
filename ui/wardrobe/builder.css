@@ -5,9 +5,9 @@
    logical properties only, so Arabic mirrors by itself. A status is always a word and an icon, never a colour alone. */
 .wdx .wdx-wear { display: grid; gap: .35rem; min-inline-size: 0; }
 /* the head: title, count, the comparison and the problems (each opens its panel under the strip), the slot, Clear all */
-.wdx .wdx-wear-head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; min-block-size: 36px; }
-.wdx .wdx-wear-h { margin: 0; font-size: 1rem; }
-.wdx .wdx-wear-n { color: var(--sg-text-2); font-size: var(--sg-text-small); font-variant-numeric: tabular-nums; }
+.wdx .wdx-wear-head { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-block-size: 36px; }
+.wdx .wdx-wear-h { margin: 0; font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.125rem)/1.1 var(--sg-font-display); font-stretch: var(--sg-display-stretch); letter-spacing: var(--sg-tracking-display); }
+.wdx .wdx-wear-n { color: var(--sg-text-3); font-size: var(--sg-text-small); font-variant-numeric: tabular-nums; }
 .wdx .wdx-wear-head .btn .icon { inline-size: 1rem; block-size: 1rem; }
 .wdx .wdx-wear-end { margin-inline-start: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
 .wdx .wdx-wear-tog {
@@ -22,7 +22,7 @@
 .wdx .wdx-slot { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .wdx .wdx-slot select {
   min-block-size: var(--sg-control-h-sm); max-inline-size: 16rem; padding-inline: .6rem; border-radius: var(--sg-radius-sm);
-  border: 1px solid var(--sg-input-border); background: var(--sg-input-bg); color: var(--sg-text-1); font: inherit;
+  border: 1px solid var(--sg-line-2); background: var(--sg-surface-2); color: var(--sg-text-1); font: inherit;
 }
 .wdx .wdx-slot select:hover { border-color: var(--sg-input-border-hover); }
 
@@ -33,19 +33,15 @@
 }
 .wdx .wdx-chip {
   position: relative; flex: 0 0 auto; inline-size: max-content; min-inline-size: 11rem; max-inline-size: 18rem; display: flex; align-items: center;
-  border-radius: var(--sg-radius-md); background: var(--sg-surface-2); border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md); background: var(--sg-surface-2); border: 1px solid transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 1px 2px rgb(3 2 14 / .45), 0 6px 14px -8px rgb(3 2 14 / .7);
   scroll-snap-align: start; transition: border-color var(--sg-dur-fast) var(--sg-ease-out), background-color var(--sg-dur-fast) var(--sg-ease-out);
 }
-.wdx .wdx-chip:hover { border-color: var(--sg-line-control); }
-/* the status as a thin mark on the picture's edge; its word and icon are on the second line (never colour alone) */
-.wdx .wdx-chip::before {
-  content: ""; position: absolute; inset-block: .55rem; inset-inline-start: -1px; inline-size: 3px; border-radius: 2px; background: var(--sg-line-2);
-}
-.wdx .wdx-chip.wdx-is-safe::before { background: var(--sg-sign-green); }
-.wdx .wdx-chip.wdx-is-added::before { background: var(--sg-lagoon); }
-.wdx .wdx-chip.wdx-is-experimental::before { background: var(--sg-sign-yellow); }
-.wdx .wdx-chip.wdx-is-refused::before { background: var(--sg-sign-red); }
-.wdx .wdx-chip.wdx-is-sel { border-color: var(--sg-focus); background: color-mix(in oklab, var(--sg-focus) 10%, var(--sg-surface-2)); box-shadow: 0 0 0 1px var(--sg-focus); }
+.wdx .wdx-chip:hover { background: var(--sg-surface-3); }
+/* a piece that needs a look is tinted in its sign's colour; its word and icon are on the second line (never colour alone) */
+.wdx .wdx-chip.wdx-is-experimental { border-color: color-mix(in srgb, var(--sg-sign-yellow) 28%, transparent); }
+.wdx .wdx-chip.wdx-is-refused { border-color: color-mix(in srgb, var(--sg-sign-red) 45%, transparent); background: color-mix(in oklab, var(--sg-sign-red) 9%, var(--sg-surface-2)); }
+.wdx .wdx-chip.wdx-is-sel { border-color: var(--sg-accent-solid); background: color-mix(in oklab, var(--sg-accent-solid) 12%, var(--sg-surface-2)); box-shadow: 0 0 0 1px var(--sg-accent-solid), 0 6px 16px -8px rgb(250 40 137 / .5); }
 .wdx .wdx-chip.wdx-is-hidden .wdx-chip-pic { opacity: .4; }
 .wdx .wdx-chip.wdx-is-hidden .wdx-chip-name { text-decoration: line-through; text-decoration-color: var(--sg-text-3); }
 .wdx .wdx-chip-main {
@@ -55,7 +51,8 @@
 .wdx .wdx-chip-main:focus-visible { outline-offset: -2px; }
 .wdx .wdx-chip-pic {
   flex: none; inline-size: 42px; block-size: 42px; border-radius: var(--sg-radius-sm); object-fit: cover;
-  background: var(--sg-surface-sunken) no-repeat; display: grid; place-items: center; color: var(--sg-text-3);
+  background: radial-gradient(110% 80% at 50% 18%, #8b889f 0%, #5f5c76 48%, #3a3853 100%) no-repeat; display: grid; place-items: center; color: rgb(255 255 255 / .7);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
 }
 .wdx .wdx-chip-pic .icon { inline-size: 1.35rem; block-size: 1.35rem; }
 .wdx .wdx-chip-txt { display: grid; gap: .1rem; min-inline-size: 0; }
@@ -137,13 +134,10 @@
 .wdx .wdx-more { display: grid; gap: .6rem; }
 .wdx .wdx-probs { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .wdx .wdx-prob {
-  padding: .6rem .75rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-1);
-  border: 1px solid var(--sg-line-1); border-inline-start: 3px solid var(--sg-line-2);
+  padding: .6rem .75rem; border-radius: var(--sg-radius-md); background: var(--sg-surface-1); border: 1px solid var(--sg-line-1);
 }
-.wdx .wdx-prob.wdx-is-refused { border-inline-start-color: var(--sg-sign-red); }
-.wdx .wdx-prob.wdx-is-experimental { border-inline-start-color: var(--sg-sign-yellow); }
-.wdx .wdx-prob.wdx-is-added { border-inline-start-color: var(--sg-lagoon); }
-.wdx .wdx-prob.wdx-is-safe { border-inline-start-color: var(--sg-sign-green); }
+.wdx .wdx-prob.wdx-is-refused { border-color: color-mix(in srgb, var(--sg-sign-red) 45%, transparent); background: color-mix(in oklab, var(--sg-sign-red) 7%, var(--sg-surface-1)); }
+.wdx .wdx-prob.wdx-is-experimental { border-color: color-mix(in srgb, var(--sg-sign-yellow) 35%, transparent); background: color-mix(in oklab, var(--sg-sign-yellow) 5%, var(--sg-surface-1)); }
 .wdx .wdx-prob.wdx-is-sel { border-color: var(--sg-focus); }
 .wdx .wdx-prob-h { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
 .wdx .wdx-prob-t { margin: .3rem 0 0; font-size: var(--sg-text-small); }
@@ -193,7 +187,6 @@
   .wdx .wdx-chips { scroll-behavior: auto; }
 }
 @media (forced-colors: active) {
-  .wdx .wdx-chip::before { background: CanvasText; }
   .wdx .wdx-chip.wdx-is-sel { outline: 2px solid Highlight; }
 }
 
