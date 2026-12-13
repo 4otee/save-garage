@@ -370,6 +370,46 @@ class Page(unittest.TestCase):
         self.assertIn("const ST_LIGHT_SLOT = {lf: 'light_tint_front', lr: 'light_tint_rear'};", js)
         self.assertIn('(ST_LIGHT_SLOT[k] && shop.has(ST_LIGHT_SLOT[k]))', js)
 
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+    def test_studio_lamp_tints_without_model_categories(self):
+        import nodescript
+        js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
+
+        def take(a, b):
+            start = js.index(a)
+            return js[start:js.index(b, start)]
+
+        script = (take('  const joaat = ', '  // a mods set') +
+                  take('  function mmHqWords(', '  // a finish by its name') +
+                  take('  const ST_LIGHT = [', "  // EXPCODES' FORK: BODY PAINT AS THE SAVE"))
+        script += r"""
+const assert = require('node:assert/strict');
+const T = String, esc = String, ic = () => '', PM_BADGE = '';
+const front = {slot:'light_tint_front'}, rear = {slot:'light_tint_rear'};
+const car = {kind:'car', v:{mods:{words:['87781935','c92ebbd3'], slots:{
+  light_tint_front:{part:'87781935'}, light_tint_rear:{part:'c92ebbd3'}}}}};
+const MMHQ = {game:{tint:{[0x87781935]:['lf','ffff00','Yellow'], [0xc92ebbd3]:['lr','ffff00','Yellow']}}};
+let slots = [front, rear];
+const geSlots = () => slots, pmStore = () => ({}), geSwaps = () => ({}), stDoorIs = () => false;
+const M = {cats:[{lk:'if'}, {lk:'ir'}], words:[], d:{opts:{}, optCat:new Map()}};
+const panel = () => stLightUi({}, car, M, sl => '[' + sl.slot + ']');
+assert.match(panel(), /Lamp tint[\s\S]*\[light_tint_front\]\[light_tint_rear\]/);
+assert.doesNotMatch(panel(), /data-k="l[fr]"/);
+slots = [front];
+assert.match(panel(), /\[light_tint_front\][\s\S]*data-k="lr"/);
+slots = [front, rear];
+M.cats.push({lk:'lf', slot:front});
+assert.doesNotMatch(panel(), /light_tint_front|data-k="lf"/);
+MMHQ.game = null;  // older pack, no shared tint table
+assert.match(panel(), /\[light_tint_rear\]/);
+assert.doesNotMatch(panel(), /light_tint_front|data-k=/);
+// Clearing the rear tint must remove its old colour from the preview even without an optCat entry.
+const gePicks = () => ({light_tint_rear:'ef849027'});
+assert.deepEqual(mmHqWords('file', car, M.d), [0x87781935, 0xef849027]);
+"""
+        result = nodescript.run(['node', '-e', script], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_labels_in_every_language(self):
         keys = [gm.LABELS[s] for s in NEW] + ['Bike parts', 'Written as the game keeps them: one word in the car’s record. '
                                                             'Only the headlight and tail light tints have been seen in a save so far, so keep a backup.']
