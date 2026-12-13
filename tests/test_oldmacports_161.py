@@ -159,7 +159,7 @@ class GiveBack(unittest.TestCase):
 
 SEND_ERR = {'code': 'send_permission', 'detail': 'bind refused on port TCP 1004 (the command port): [Errno 13] PermissionError',
             'refused': {'kind': 'port', 'port': 1004, 'op': 'bind', 'errno': 13}}
-PAIR_ERR = {'code': 'pair_failed', 'detail': 'Pairing stopped (PermissionError: [Errno 13] Permission denied). Check the PS5, network, and oracle.'}
+PAIR_ERR = {'code': 'pair_failed', 'detail': 'Pairing stopped (PermissionError: [Errno 13] Permission denied). Check the PS5, your network, and this computer\'s firewall.'}
 
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')

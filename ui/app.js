@@ -1417,6 +1417,8 @@
     if (code === 'pair_failed') {
       p.steps = p.steps.map(s => s === PAIR_FIREWALL[''] ? PAIR_FIREWALL[ctx.os] || s : s).filter(s => s !== PAIR_SHARING || ctx.os === 'win');
       if (/no search from the PS5 reached this computer/.test(e.detail || '')) p.why = 'The PS5’s search for Save Garage never reached this computer. A firewall on this computer, or a network that keeps devices apart, stops it.';
+      // #333 (1.61.0): the PS5 asked where to connect (LAUNCH4) and was answered, but its TCP connection never came
+      else if (/never connected to this computer/.test(e.detail || '')) p.why = 'The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.';
       else if (/the PS5's search reached this computer/.test(e.detail || '')) p.why = 'The PS5 found Save Garage, but its connection didn’t get through. A firewall on this computer, or a security suite, is the most common cause.';
     }
     // Windows: pairing nearly always fails at the firewall

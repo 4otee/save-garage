@@ -32,6 +32,12 @@ POWER_BODY_SIZE = 88
 # Save Garage Pairing on the PS5 again, for keyRetry seconds in all. Keys that took KEY_SLOW seconds or more were slow.
 KEY_SLOW = 3.0
 KEY_RETRY_WINDOW = 180
+# The error line's last words: the PS5 asked where to connect but its TCP connection never came (GitHub #333), or any
+# other end of a pairing
+NOT_CONNECTED_HINT = ("Usually this computer's firewall or the network blocks it: allow Save Garage in the firewall for "
+                      "the active network (on Windows, the Private profile), keep the PS5 and this computer on the same "
+                      "router, and use no guest Wi-Fi or VPN.")
+CHECK_HINT = "Check the PS5, your network, and this computer's firewall."
 
 
 class KeysLate(Exception):
@@ -304,6 +310,9 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
             emit("status", message="Pairing listener ready. Select Save Garage Pairing on the PS5.")
             searched = False
             fallback_said = False
+            # GitHub #333: the PS5's "where do I connect" request (LAUNCH4) and its TCP connection, for the Pair step's
+            # details and the timeout's text: LAUNCH4 lost, or answered with the TCP connection never arriving
+            asked = asked_said = reached = False
             while True:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
@@ -330,7 +339,8 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                             continue
                         if address[0] != ps5_ip:
                             continue
-                        reply = discovery_reply(packet.split(b" ", 1)[0], bind_ip, system_version, command_port)
+                        request = packet.split(b" ", 1)[0]
+                        reply = discovery_reply(request, bind_ip, system_version, command_port)
                         if reply is not None:
                             send_past_resets(discovery, reply, address)
                             if not searched:
@@ -342,9 +352,18 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                                     # its searches arrive: they are answered as before, the announcing isn't needed
                                     for stop, _ in announcers:
                                         stop.set()
+                            if request == b"LAUNCH4":
+                                asked = True
+                                if not asked_said:      # once a try: the PS5 may ask more than once
+                                    asked_said = True
+                                    # no "connected" here: job_pair moves to pair_reading on a status line with it
+                                    emit("status", message=f"PS5 asked where to connect; Save Garage Pairing answered "
+                                                           f"{bind_ip}, TCP {command_port}. Waiting for the PS5 to "
+                                                           f"connect on TCP {command_port}.")
                     else:
                         client, address = command.accept()
                         if address[0] == ps5_ip:
+                            reached, asked_said = True, False
                             for stop, _ in announcers:  # the PS5 found us: no more answers to its ports while it talks
                                 stop.set()
                         try:
@@ -378,6 +397,9 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
     raise TimeoutError("pairing timed out before the PS5 request arrived; "
                        + ("the PS5's search reached this computer" if searched
                           else "no search from the PS5 reached this computer")
+                       + (f"; the PS5 connected to this computer on TCP {command_port}" if reached
+                          else f"; the PS5 asked where to connect but never connected to this computer on TCP {command_port}"
+                          if asked else "; the PS5 never asked where to connect" if searched else "")
                        + (f"; Save Garage announced itself to the PS5 at {ps5_ip} from {bind_ip}" if announcers else ""))
 
 
@@ -390,7 +412,8 @@ def main():
         # Do not print the console request, pairing prefix, or account identifier.
         # A timeout's own text says only how far the PS5 got (1.56.0), so it goes in the details.
         why = f": {exc}" if isinstance(exc, TimeoutError) and str(exc).startswith("pairing timed out") else ""
-        emit("error", message=f"Pairing stopped ({type(exc).__name__}{why}). Check the PS5, network, and oracle.")
+        emit("error", message=f"Pairing stopped ({type(exc).__name__}{why}). "
+                              + (NOT_CONNECTED_HINT if "never connected to this computer" in why else CHECK_HINT))
         raise SystemExit(1)
 
 
