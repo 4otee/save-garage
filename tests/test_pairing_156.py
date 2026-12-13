@@ -156,7 +156,7 @@ def free_port(kind):
 
 
 class PairingSearch(unittest.TestCase):
-    def pair(self, search):
+    def pair(self, search, launch=False):
         udp, tcp = free_port(socket.SOCK_DGRAM), free_port(socket.SOCK_STREAM)
         with tempfile.TemporaryDirectory() as folder:
             opts = {'ps5Ip': '127.0.0.1', 'hostId': 'AABBCCDDEEFF', 'systemVersion': '14400005', 'oracleHost': '127.0.0.1',
@@ -169,6 +169,9 @@ class PairingSearch(unittest.TestCase):
                         s.settimeout(2)
                         s.sendto(b'SRCH * HTTP/1.1\ndevice-discovery-protocol-version:00030010\n', ('127.0.0.1', udp))
                         answers.append(s.recvfrom(4096)[0])
+                        for _ in range(2 if launch else 0):     # "where do I connect", twice: one status line
+                            s.sendto(b'LAUNCH4 * HTTP/1.1\ndevice-discovery-protocol-version:00030010\n', ('127.0.0.1', udp))
+                            answers.append(s.recvfrom(4096)[0])
                 threading.Thread(target=ps5, daemon=True).start()
             out = io.StringIO()
             with redirect_stdout(out), self.assertRaises(TimeoutError) as got:
@@ -182,9 +185,26 @@ class PairingSearch(unittest.TestCase):
 
     def test_the_search_arrived_and_was_answered(self):
         msg, events, answers = self.pair(True)
-        self.assertEqual(msg, "pairing timed out before the PS5 request arrived; the PS5's search reached this computer")
+        self.assertEqual(msg, "pairing timed out before the PS5 request arrived; the PS5's search reached this computer; "
+                              "the PS5 never asked where to connect")
         self.assertEqual([e['message'] for e in events if 'search' in e.get('message', '')], ['PS5 search received; Save Garage Pairing answered.'])
         self.assertIn(b'host-name:Save Garage Pairing', answers[0])
+        self.assertNotIn('asked where to connect', json.dumps(events))
+
+    def test_the_ps5_asked_where_to_connect_and_never_connected(self):
+        # GitHub #333: LAUNCH4 is answered with a status line for the Pair step's details, and the timeout says the PS5
+        # asked but its TCP connection never came, so a lost LAUNCH4 and a blocked TCP port read differently
+        msg, events, answers = self.pair(True, launch=True)
+        tcp = re.search(r'on TCP (\d+)$', msg).group(1)
+        self.assertEqual(msg, "pairing timed out before the PS5 request arrived; the PS5's search reached this computer; "
+                              f"the PS5 asked where to connect but never connected to this computer on TCP {tcp}")
+        asked = [e['message'] for e in events if 'asked where to connect' in e.get('message', '')]
+        self.assertEqual(asked, [f'PS5 asked where to connect; Save Garage Pairing answered 127.0.0.1, TCP {tcp}. '
+                                 f'Waiting for the PS5 to connect on TCP {tcp}.'])
+        self.assertTrue(all(e['type'] == 'status' for e in events))
+        self.assertNotIn('connected', asked[0])         # job_pair's pair_reading stage waits for the PS5's TCP connection
+        self.assertIn(b'host-address:00000000000000000000ffff7f000001', answers[1])      # the answers are as before
+        self.assertIn(f'host-request-port:{tcp}'.encode(), answers[2])
 
     def test_the_error_line_carries_how_far_the_ps5_got(self):
         out = io.StringIO()
@@ -194,7 +214,19 @@ class PairingSearch(unittest.TestCase):
             dt_pair.main()
         self.assertEqual(json.loads(out.getvalue())['message'],
                          'Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; no search from the PS5 '
-                         'reached this computer). Check the PS5, network, and oracle.')
+                         "reached this computer). Check the PS5, your network, and this computer's firewall.")
+        out = io.StringIO()                         # asked where to connect, never connected: the firewall and network hint
+        boom = TimeoutError("pairing timed out before the PS5 request arrived; the PS5's search reached this computer; "
+                            "the PS5 asked where to connect but never connected to this computer on TCP 1004")
+        with redirect_stdout(out), patch.object(sys, 'argv', ['dt_pair', '-']), patch.object(sys, 'stdin', io.StringIO('{}\n')), \
+                patch.object(dt_pair, 'pair', side_effect=boom), self.assertRaises(SystemExit):
+            dt_pair.main()
+        msg = json.loads(out.getvalue())['message']
+        self.assertTrue(msg.endswith("on TCP 1004). Usually this computer's firewall or the network blocks it: allow Save Garage "
+                                     "in the firewall for the active network (on Windows, the Private profile), keep the PS5 "
+                                     "and this computer on the same router, and use no guest Wi-Fi or VPN."), msg)
+        self.assertNotIn('oracle', msg)
+        self.assertNotIn('\u2014', msg)
         out = io.StringIO()                         # any other error still says only its type (no console or account values)
         with redirect_stdout(out), patch.object(sys, 'argv', ['dt_pair', '-']), patch.object(sys, 'stdin', io.StringIO('{}\n')), \
                 patch.object(dt_pair, 'pair', side_effect=ValueError('secret AABBCCDDEEFF')), self.assertRaises(SystemExit):
@@ -337,11 +369,13 @@ class Cards(unittest.TestCase):
 
     def test_pairing_says_how_far_the_ps5_got(self):
         out = node("""const f = d => problemOf({code: 'pair_failed', detail: d}, {kind: 'pair', os: 'win'}).why;
-          console.log(JSON.stringify([f("Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; no search from the PS5 reached this computer). Check the PS5, network, and oracle."),
-            f("Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; the PS5's search reached this computer). Check the PS5, network, and oracle."),
-            f('Pairing stopped (TimeoutError). Check the PS5, network, and oracle.')]));""")
+          console.log(JSON.stringify([f("Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; no search from the PS5 reached this computer). Check the PS5, your network, and this computer's firewall."),
+            f("Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; the PS5's search reached this computer). Check the PS5, your network, and this computer's firewall."),
+            f("Pairing stopped (TimeoutError). Check the PS5, your network, and this computer's firewall."),
+            f("Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; the PS5's search reached this computer; the PS5 asked where to connect but never connected to this computer on TCP 1004). Usually this computer's firewall or the network blocks it.")]));""")
         self.assertIn('never reached this computer', out[0])
         self.assertIn('found Save Garage', out[1])
+        self.assertIn('asked where to connect, but its connection never reached this computer', out[3])
         self.assertEqual(out[2], 'Your PS5 didn’t pair with Save Garage in time. A firewall on this computer, or a network that keeps devices apart, is the most common cause.')
 
     def test_the_power_step(self):
@@ -397,7 +431,8 @@ def new_texts():
       html(fwManualHTML({program: 'C:/x/python.exe'})).forEach(x => out.add(x));
       html(powerStuckHint({stage: 'need_power', stageElapsed: 99})).forEach(x => out.add(x));
       for (const st of Object.values(PAIR_FIREWALL)) st.forEach(x => out.add(x));
-      for (const d of ['no search from the PS5 reached this computer', "the PS5's search reached this computer"])
+      for (const d of ['no search from the PS5 reached this computer', "the PS5's search reached this computer",
+                       'the PS5 asked where to connect but never connected to this computer on TCP 1004'])
         out.add(problemOf({code: 'pair_failed', detail: d}).why);
       console.log(JSON.stringify([...out]));""")
     return texts + [

@@ -131,7 +131,7 @@ class XboxNeedsWindows(unittest.TestCase):
 @unittest.skipUnless(HAVE_NODE, 'Node.js is not installed')
 class PairingFixIt(unittest.TestCase):
     TIMEOUT = ('Pairing stopped (TimeoutError: pairing timed out before the PS5 request arrived; no search from the PS5 '
-               'reached this computer). Check the PS5, network, and oracle.')
+               "reached this computer). Check the PS5, your network, and this computer's firewall.")
 
     def test_the_card_names_the_pick_the_codes_and_the_network(self):
         out = cards([[{'code': 'pair_failed', 'detail': self.TIMEOUT}, {'kind': 'pair', 'os': os}] for os in ('win', 'mac', 'linux', '')])
