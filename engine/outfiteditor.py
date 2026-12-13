@@ -618,7 +618,8 @@ def read(b):
     piece of each the picker keeps together at one slot (TIGHTS UNDER UNDERWEAR). 'armourPieces' (1.56.0): torso armour other than
     the shop's vest (outfits.armour_ids), for the page's ARMOUR TIP. 'vestPieces' (1.61.0): the Body Armor vest in any
     colour, the shop's and the costume ones (outfits.vest_ids), for the page's VEST TIP. 'headPieces' (1.61.0): the
-    novelty heads and masks the game often takes off (outfits.head_ids), for the page's HEAD TIP. 'barePreset' (1.56.0): the game's Nudist look for
+    novelty heads and masks the game often takes off (outfits.head_ids), for the page's HEAD TIP. 'photoLockLabels' (1.61.0): the outfit labels the game locks Photo Studio for
+    (outfits.PHOTO_LOCK_LABELS, GitHub #401), for the page's PHOTO_TIP. 'barePreset' (1.56.0): the game's Nudist look for
     this character ({'kits', 'label'} | None), what the Outfit editor's "Remove all clothing" writes into a slot (BARE).
     'barePieces' (1.56.0): every garment the game's Nudist (bare) outfits use (BARE_PIECES, see its note), so the page
     can warn on "Remove all clothing" and on any outfit holding one that a recent game update may stop showing.
@@ -688,7 +689,7 @@ def read(b):
         chars.append(c)
     # the pieces Saved Outfits takes off and a car trunk keeps (outfits.trunk_piece, 1.53.0): the page's trunk tip
     return {'feature': FEATURE, 'characters': chars, 'maxKits': MAX_KITS, 'generic': _hex(GENERIC), 'trunkPieces': O.trunk_ids(), 'maskPieces': O.mask_ids(),
-            'armourPieces': O.armour_ids(), 'vestPieces': O.vest_ids(), 'headPieces': O.head_ids(), 'barePieces': list(BARE_PIECES), 'notShown': tryonpieces.NOT_SHOWN,
+            'armourPieces': O.armour_ids(), 'vestPieces': O.vest_ids(), 'headPieces': O.head_ids(), 'photoLockLabels': list(O.PHOTO_LOCK_LABELS), 'barePieces': list(BARE_PIECES), 'notShown': tryonpieces.NOT_SHOWN,
             'layers': [sorted(_hex(x) for x in p) for p in LAYERS], 'pieceLayers': [sorted(map(_hex, TIGHTS)), sorted(map(_hex, UNDIES))],
             'risk': 'experimental'}
 

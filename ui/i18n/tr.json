@@ -10095,5 +10095,7 @@
 "Put Lucia’s own look back in NPC swap, then try again.": "NPC değişiminde Lucia’nın kendi görünümünü geri koyun, sonra yeniden deneyin.",
 "Put Jason’s own look back in NPC swap, then try again.": "NPC değişiminde Jason’ın kendi görünümünü geri koyun, sonra yeniden deneyin.",
 "Hair from another character’s look": "Başka bir karakterin görünümünden gelen saç",
-"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Bu karakter NPC değişiminden başka bir karakterin görünümünü taşıyor ve Berber bunun hangi parçasının saç olduğunu anlayamıyor, bu yüzden saç olduğu gibi bırakılıyor."
+"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Bu karakter NPC değişiminden başka bir karakterin görünümünü taşıyor ve Berber bunun hangi parçasının saç olduğunu anlayamıyor, bu yüzden saç olduğu gibi bırakılıyor.",
+"The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Bu kıyafet giyiliyken oyun Photo Studio’yu kilitler. Kullanmak için kıyafetinizi değiştirin.",
+"costume cap": "kostüm şapkası"
 }

@@ -1030,6 +1030,13 @@ MODS ("mods": [{"key": record id, "set": {slot: part | null}}], and "mods": {slo
     added or taken. Offered on the models whose own data (a configuration, a part group) or a game-written save has one
     (45 models). Every rear tint word is read as the slot's on any model. Not known: whether a model whose lamps have no
     tint of their own shows it, and whether the game keeps a rear tint the shop didn't fit.
+    1.61.0 REAR TINT NONE (Discord, 13 Dec 2026: "tail light tint None does nothing"): the rear tint's None, the word
+    light_tint_rear_none (ef849027, REAR_TINT_NONE), is taken out instead of written. No save read holds that word:
+    0 of 585 car records in 35 saves read on 13 Dec 2026 hold it (their rear tint words are all blacks and colours),
+    and a car with no rear tint has no rear tint word at all (the test save's
+    cc8a305c, whose model's configurations have an orange one). So None writes what the stock (null) writes: the word
+    out, no row. The headlight tint's None is not this: its "No Tint" (light_tint_front_none, 23ec9125) is a shop item
+    the game itself writes (word and row, 1.55.0 SLOTS), in 90 records of those saves, so it is written as before.
   * per model, as a bumper is (written by the same code: the word in the record and the shop's item in a row at
     slotid_vmod_<model>_base_<suffix>, the shape every row of these slots in the saves read holds): front lights
     (lights_front: headlight and foglight parts), and the bikes' windshield, front and rear fairing, front and rear
@@ -1415,6 +1422,8 @@ TRACKER_ITEMS = {0x2650b00f: 'advanced', 0x24532939: 'integrated'}     # vehicle
 WRITE_TRACKERS = False
 # parts no record Save Garage builds carries: the non-spawnable marker, and the tracker words (TRACKERS)
 OMITTED_PARTS = frozenset({0x41c9fac3}) | frozenset(TRACKER_WORDS)
+# 1.61.0 REAR TINT NONE (MODS): the tail light tint's None, joaat('light_tint_rear_none'): taken out, never written
+REAR_TINT_NONE = 0xef849027
 # a police variant (POLICE VARIANTS) carries no tracker either: the tracker words, and the vehiclemod items in case a
 # part list ever names them (TRACKERS)
 VARIANT_OMITTED = OMITTED_PARTS | frozenset(TRACKER_ITEMS)
@@ -2458,6 +2467,8 @@ def _check_mods(mh, pairs, force=False):
     sl = gmods.slots(mh)
     out = {}
     for slot, part in pairs:
+        if slot == 'light_tint_rear' and part == REAR_TINT_NONE:
+            part = None                                   # REAR TINT NONE: no rear tint is no word, as the game keeps it
         if slot not in sl:
             if not force:
                 raise fl.FeatureError('mod_wrong_slot')

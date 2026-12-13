@@ -10095,5 +10095,7 @@
 "Put Lucia’s own look back in NPC swap, then try again.": "Верните Lucia её собственную внешность в Замене на NPC, затем попробуйте снова.",
 "Put Jason’s own look back in NPC swap, then try again.": "Верните Jason его собственную внешность в Замене на NPC, затем попробуйте снова.",
 "Hair from another character’s look": "Волосы из внешности другого персонажа",
-"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Этот персонаж носит внешность другого персонажа из Замены на NPC, и Барбершоп не может определить, какая её часть является волосами, поэтому волосы остаются как есть."
+"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Этот персонаж носит внешность другого персонажа из Замены на NPC, и Барбершоп не может определить, какая её часть является волосами, поэтому волосы остаются как есть.",
+"The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Пока надет этот наряд, игра блокирует Photo Studio. Смени наряд, чтобы им пользоваться.",
+"costume cap": "костюмная кепка"
 }

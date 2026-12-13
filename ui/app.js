@@ -11925,7 +11925,7 @@
         <div class="w3e-adv-body"><div class="w3e-adv-sec"><h5>Codes</h5><p class="w3e-fine">${esc('Each piece has a code (a hash) that other tools use. Tap one to copy it.')}</p>
           <ul class="w3e-codes">${[...(cur.kits || []).map(k => k.id), ...cur.wornElsewhere].map(id => `<li><span data-no-i18n>${esc(name(id))}</span>${oeHash(id)}</li>`).join('')}</ul></div></div></details>`;
       o = w3eHtml(s, who, c, 'current', {kits: (cur.kits || []).map(k => [k.id, k.state]), ids: [...(cur.kits || []).map(k => k.id), ...elsewhere],
-        title: `What ${whoName(who)} has on`, rows, wearExtra, adv, imp, top: `${oeHasMask(s.file, cur.kits) ? maskTipNote() : ''}${oeHasNotShown(s.file, who, cur.kits) ? notShownNote() : ''}`, stage: ready ? '' : flatStage(`What ${whoName(who)} has on`, null)});
+        title: `What ${whoName(who)} has on`, rows, wearExtra, adv, imp, top: `${oePhotoLocked(D_, c.slots.find(x => x.slot === cur.slot)?.label) ? photoTipNote() : ''}${oeHasMask(s.file, cur.kits) ? maskTipNote() : ''}${oeHasNotShown(s.file, who, cur.kits) ? notShownNote() : ''}`, stage: ready ? '' : flatStage(`What ${whoName(who)} has on`, null)});
     } else {
       const t = oeNow(s.file, who, c, sel), kits = t ? t.kits : [], i = c.slots.findIndex(x => x.slot === sel);
       const labels = c.labels.map(l => `<option value="${l.hash}" ${t && t.label === l.hash ? 'selected' : ''}>${esc(l.name || '0x' + l.hash.toUpperCase())}</option>`).join('');
@@ -11948,7 +11948,8 @@
       const headSet = new Set(D_.headPieces || []), headHit = kits.some(([id]) => headSet.has(id));   // 1.61.0 (HEAD_TIP)
       const bareHit = oeHasBare(s.file, kits);                   // 1.56.0: a bare/Nudist piece a recent game update may stop showing (BARE_UPDATE_NOTE)
       const kitHit = !maskHit && oeKitTrunk(s.file, kits);     // 1.57.0: a try-on kit's own car trunk tip (KIT_TIP)
-      const top = `${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${vestHit ? `<p class="w3e-note">${ic('info')}<span>${esc(VEST_TIP)}</span></p>` : ''}${headHit ? `<p class="w3e-note">${ic('info')}<span>${esc(HEAD_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${oeHasNotShown(s.file, who, kits) ? notShownNote() : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
+      const photoHit = oePhotoLocked(D_, t?.label);            // 1.61.0 (GitHub #401): the Stripper or Nudist label (PHOTO_TIP)
+      const top = `${photoHit ? photoTipNote() : ''}${maskHit ? maskTipNote() : kitHit ? `<div class="w3e-note is-trunk" role="note">${ic('car')}<div><p>${esc(KIT_TIP)}</p></div></div>` : trunkHit ? `<p class="w3e-note">${ic('info')}<span>${esc(TRUNK_TIP)}</span></p>` : ''}${armourHit ? `<p class="w3e-note">${ic('info')}<span>${esc(ARMOUR_TIP)}</span></p>` : ''}${vestHit ? `<p class="w3e-note">${ic('info')}<span>${esc(VEST_TIP)}</span></p>` : ''}${headHit ? `<p class="w3e-note">${ic('info')}<span>${esc(HEAD_TIP)}</span></p>` : ''}${bareHit ? `<p class="w3e-note">${ic('info')}<span>${esc(BARE_UPDATE_NOTE)}</span></p>` : ''}${oeHasNotShown(s.file, who, kits) ? notShownNote() : ''}${c.slots[i].listed === false ? `<p class="w3e-note">${ic('info')}<span>${esc('The game doesn’t show this outfit at the wardrobe, so changes here won’t show in the game.')}</span></p>` : ''}
         ${c.slots[i].unknown ? `<p class="w3e-note">${ic('info')}<span>${esc('Save Garage doesn’t know this outfit’s record (pieces with no outfit name, probably written by another tool), so it can’t be changed here. Empty this outfit under Advanced options clears it (experimental).')}</span></p>` : ''}
         ${heldOutfit && !staged && !c.slots[i].unknown ? `<p class="w3e-note oe-premade">${ic('info')}<span>${esc(OE_PREMADE)}</span></p>` : ''}
         ${staged ? `<div class="w3e-note is-info">${ic('info')}<div><p>${esc(staged.by === 'clear' ? 'Saved outfits will empty this outfit when you save.'
@@ -12667,7 +12668,7 @@
         ${o.src === 'leonida' ? '' : o.src === 'game' ? `<span class="wd3-of-src" title="${o.tested ? 'Built from the game’s own outfit data.' : 'Built from the game’s own outfit data. Not tested on a PS5 yet.'}">From the game’s outfit data</span>`
           : `<span class="wd3-of-src">${o.src === 'both' ? 'Found in 2 players’ saves' : 'Found in 1 player’s save'}</span>`}</span></label>
       <ul class="of-garments" id="${id}-g">${allNames}</ul>
-      ${ofNotes(o).length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length || o.headPieces?.length ? `<ul class="of-tips">${ofLeftOutLi(c.key, o)}${ofNotes(o).map(n => `<li>${esc(n)}</li>`).join('')}${o.notes?.some(n => /car trunk/.test(n)) ? '' : trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}${headTipLi(o.headPieces)}</ul>` : ''}${note ? `<p class="of-note" id="${id}-note">${note}</p>` : ''}${acts}${drawer}</li>`;
+      ${ofNotes(o).length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length || o.headPieces?.length || o.photoLocked ? `<ul class="of-tips">${ofLeftOutLi(c.key, o)}${ofNotes(o).map(n => `<li>${esc(n)}</li>`).join('')}${o.notes?.some(n => /car trunk/.test(n)) ? '' : trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}${headTipLi(o.headPieces)}${photoTipLi(o.photoLocked)}</ul>` : ''}${note ? `<p class="of-note" id="${id}-note">${note}</p>` : ''}${acts}${drawer}</li>`;
   }
   // 1.57.0 (elputoshars on Discord, GitHub #211; engine outfits.py PIECES ONLY AN OWNER CAN WEAR): Lucia's ready-made The
   // Cartel Heist never showed for a player without body armour. An outfit holding the vest the gun shop sells is now
@@ -12698,6 +12699,13 @@
   const HEAD_TIP = 'The game often takes novelty heads and masks off, such as the mascot heads and the animal masks: players found them gone after a load or when the outfit was put on, even at the car trunk. Save Garage writes the mask as you pick it, and nothing in the save can make the game keep it on.';
   const headTipLi = ids => ids?.length ? `<li class="of-head">${esc(HEAD_TIP)}</li>` : '';
   const oeHeads = file => new Set(OE.data[file]?.headPieces || []);
+  // 1.61.0 (GitHub #401; engine outfits.py PHOTO LOCK): the game greys out most of Photo Studio while the Stripper or a
+  // Nudist costume outfit is worn, as in a cutscene. Said on those ready-made outfits ('photoLocked') and in the Outfit
+  // editor on an outfit under one of those labels ('photoLockLabels'), the one worn too
+  const PHOTO_TIP = 'The game locks Photo Studio while this outfit is worn. Change outfit to use it.';
+  const photoTipLi = on => on ? `<li class="of-photo">${esc(PHOTO_TIP)}</li>` : '';
+  const photoTipNote = () => `<p class="w3e-note">${ic('info')}<span>${esc(PHOTO_TIP)}</span></p>`;
+  const oePhotoLocked = (D_, label) => !!label && (D_?.photoLockLabels || []).includes(String(label).toLowerCase());
   const ARMOUR_TIP = 'This outfit has armour, such as the sheriff or SWAT armour. Body armour bought in the game takes its place: a player found the sheriff armour gone after buying armour, and some saved outfits lost too. Keep a copy of your save before you buy armour.';
   // 1.56.0 (several GitHub reports since a GTA VI update whose note says it fixed invisible player character models):
   // a bare or no-clothing look (Remove all clothing, engine outfiteditor.BARE_PIECES, 'barePieces') may stop showing in
@@ -12946,7 +12954,7 @@
     const mos = wd3Mosaic(who, order.map(g => g.id));
     return `<li class="of-srow${picked || has ? ' on' : ''}${mos ? ' wd3-has-pics' : ''}" data-sid="${esc(o.id)}">${mos ? `<button type="button" class="wd3-srow-pics" data-act="of-preview" data-id="${esc(o.id)}" tabindex="-1" aria-hidden="true">${mos}</button>` : ''}<span class="of-srow-main"><span class="of-srow-title">${opts.who || ''}<b>${opts.title ? ofTitleHtml(o, opts.title) : ofStoryTitle(o)}</b> ${tag}</span>
         <span class="of-slot-kits"><span data-no-i18n>${esc(main.join(', '))}</span>${more > 0 ? ` <span>${esc(more === 1 ? '+1 more' : `+${nf.format(more)} more`)}</span>` : ''}</span>
-        ${notes.length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length || o.headPieces?.length ? `<ul class="of-tips">${ofLeftOutLi(who, o)}${notes.map(n => `<li>${esc(n)}</li>`).join('')}${trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}${headTipLi(o.headPieces)}</ul>` : ''}</span>
+        ${notes.length || o.trunkPieces?.length || o.leftOut?.length || o.vestPieces?.length || o.headPieces?.length || o.photoLocked ? `<ul class="of-tips">${ofLeftOutLi(who, o)}${notes.map(n => `<li>${esc(n)}</li>`).join('')}${trunkTipLi(o.trunkPieces)}${vestTipLi(o.vestPieces)}${headTipLi(o.headPieces)}${photoTipLi(o.photoLocked)}</ul>` : ''}</span>
       <span class="of-slot-acts"><button type="button" class="btn small quiet of-pv-btn${isOpen ? ' is-open' : ''}" data-act="of-preview" data-id="${esc(o.id)}" aria-expanded="${isOpen}">${ic('eye')}<span>${isOpen ? 'Hide preview' : 'Preview'}</span></button>${ctl}</span>${drawer}</li>`;
   }
   // the groups' list: a search opens every group with a match and lists only the matches; otherwise a group lists its
@@ -17219,9 +17227,15 @@
   const geWheelType = g => g == null ? '' : g.startsWith('uni_') ? 'uni' : g;
   // a slot's options in the order the page lists them, each with its label: the game's name (a second one of the same
   // name numbered), else "Option N"; named ones first, by name with numbers in order ("Sizing: 2" before "Sizing: 10")
-  function geOptions(file, sl) {
+  // 1.61.0 (Discord, 13 Dec: "tail light tint None does nothing"; engine garage.py REAR TINT NONE): the tail light
+  // tint's None word (light_tint_rear_none) is one no save holds; no rear tint is no word, what the stock writes. So the
+  // lists leave that word out (but for a car that holds it: keep) and name the stock entry None ('light_tint_rear' ?
+  // 'None', in the Mod shop's and the studio's lists, written out there as the studio's tests run those lists alone)
+  const GE_REAR_NONE = 'ef849027';
+  const geNoneWord = (sl, p) => sl.slot === 'light_tint_rear' && p === GE_REAR_NONE;
+  function geOptions(file, sl, keep) {
     const seen = {}, coll = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
-    const out = (sl.options || []).map((p, i) => {
+    const out = (sl.options || []).filter(p => !geNoneWord(sl, p) || p === keep).map((p, i) => {
       const n = geName(file, p);
       if (n) seen[n] = (seen[n] || 0) + 1;
       return {p, i, name: n ? (seen[n] > 1 ? `${n} (${seen[n]})` : n) : null, type: geWheelType(geGroup(file, p))};
@@ -17496,8 +17510,8 @@
     // a part of another model in a slot: a pick, or what read() marks "other" in the record
     const geOther = (sl, p) => swaps[sl.slot]?.part === p || (car.kind === 'car' && car.v.mods?.slots?.[sl.slot]?.part === p && !!car.v.mods.slots[sl.slot].other);
     const partName = (sl, p) => {
-      if (p == null || p === '') return T('Stock');
-      const o = geOptions(s.file, sl).find(x => x.p === p);
+      if (p == null || p === '') return T(sl.slot === 'light_tint_rear' ? 'None' : 'Stock');
+      const o = geOptions(s.file, sl, p).find(x => x.p === p);
       if (o) return o.name || T(`Option ${o.i + 1}`);
       // a part from another car: its game name where the list of its car gave one
       return geOther(sl, p) ? (GE_PS.names[p] ? `${GE_PS.names[p]} (${T('from another car')})` : T('A part from another car')) : T('A part not in the list');
@@ -17510,7 +17524,7 @@
       const locked = car.kind === 'car' && car.v.mods?.slots?.[sl.slot]?.locked;
       // 1.55.0: the game's names; a slot with no 3D part of its own (a finish, a size, an engine stage) says nothing of
       // 3D models; rims by wheel type, with a filter (the shop's shared rims are hundreds)
-      const all = geOptions(s.file, sl), typed = all.some(o => o.type);
+      const all = geOptions(s.file, sl, cur), typed = all.some(o => o.type);
       const wt = typed ? (E.wt || {})[car.id + ':' + sl.slot] || '' : '';
       // a slot most of whose parts have no 3D model (the shop's shared rims) says so once, under its list
       const lacks = o => sl.model3d !== false && src.gv && G3D_MOD_SYNC && !G3D_MOD_SYNC.hasModel(src.gv, o.p);
@@ -17531,7 +17545,7 @@
       const fresh = sl.new && !groupNew ? `<span class="ga-flag ge-new">${esc(T('New, not tested on a PS5'))}</span>` : '';
       return `<div class="ge-slot${changed ? ' is-changed' : ''}"><label for="${id}">${ic(GE_ICON[sl.slot] || 'wrench')}<span>${esc(T(geSlotLabel(sl)))}</span></label>${fresh}
         ${filter}<select id="${id}" data-ge-slot="${esc(sl.slot)}" ${(live || car.kind === 'model') && !locked ? '' : 'disabled'}>
-          ${sl.nullable !== false ? `<option value=""${cur == null ? ' selected' : ''}>${esc(T('Stock'))}</option>` : ''}${opts}${cur != null && !(sl.options || []).includes(cur) ? `<option value="${esc(cur)}" selected>${esc(T(geOther(sl, cur) ? 'A part from another car' : 'A part not in the list'))}</option>` : ''}</select>
+          ${sl.nullable !== false ? `<option value=""${cur == null ? ' selected' : ''}>${esc(T(sl.slot === 'light_tint_rear' ? 'None' : 'Stock'))}</option>` : ''}${opts}${cur != null && !(sl.options || []).includes(cur) ? `<option value="${esc(cur)}" selected>${esc(T(geOther(sl, cur) ? 'A part from another car' : 'A part not in the list'))}</option>` : ''}</select>
         ${sl.slot === 'plate_front_rear' ? gePlateGrid(s.file, sl, cur, (live || car.kind === 'model') && !locked) : src.gv ? pmTiles(car.model, sl.slot, sl.options || [], cur, 'pm-own') : ''}
         ${mostLack ? `<p class="ge-fine">${esc(T(car.kind === 'model' ? 'Most of these have no 3D model yet, so the car is shown without them.' : 'Most of these have no 3D model yet, so the car is shown without them. They are still fitted when you save.'))}</p>` : ''}
         ${changed ? `<span class="ga-flag new">${car.kind === 'model' ? esc(T('Tried on')) : 'Will be changed'}</span>` : ''}${diff}</div>`;
@@ -17663,8 +17677,8 @@
     const has = sl => Object.prototype.hasOwnProperty.call(picks, sl.slot) || ch(sl) !== undefined;
     const cur = sl => ch(sl) !== undefined ? ch(sl) : Object.prototype.hasOwnProperty.call(picks, sl.slot) ? picks[sl.slot] : sw[sl.slot]?.part || now(sl);
     const name = (sl, p) => {
-      if (p == null || p === '') return T('Factory');
-      const o = geOptions(s.file, sl).find(x => x.p === p), n = stName(s.file, p);
+      if (p == null || p === '') return T(sl.slot === 'light_tint_rear' ? 'None' : 'Factory');
+      const o = geOptions(s.file, sl, p).find(x => x.p === p), n = stName(s.file, p);
       if (o) return (o.name ? stCarbonName(o.name) : n) || T(`Option ${o.i + 1}`);
       if (n && (stCarData(car.model)?.o?.[sl.slot] || []).includes(p)) return n;   // an option of the car's full list
       const other = sw[sl.slot]?.part === p || (car.kind === 'car' && car.v.mods?.slots?.[sl.slot]?.part === p && !!car.v.mods.slots[sl.slot].other);
@@ -17727,7 +17741,7 @@
       // (shown only); a list the Mod shop has no slot for is tried on only. Number-sorted, carbon names shortened, each
       // option that the 3D view can't draw says so, and one other cars list too shows how many (fitment)
       const sl = open, cur = info.cur(sl), q = ST.q.trim().toLowerCase(), fit = SD.d?.fit || {};
-      const own = sl.extra ? [] : geOptions(s.file, sl).map(o => ({...o, label: (o.name ? stCarbonName(o.name) : stName(s.file, o.p)) || T(`Option ${o.i + 1}`)}));
+      const own = sl.extra ? [] : geOptions(s.file, sl, cur).map(o => ({...o, label: (o.name ? stCarbonName(o.name) : stName(s.file, o.p)) || T(`Option ${o.i + 1}`)}));
       const ownSet = new Set(own.map(o => o.p));
       // 1.57.0 (studiomerge): the Mod shop's wheel type filter (1.55.0; the shop's shared rims are hundreds), the same
       // choice (E.wt) through the same menu (geSelect 'wt'); the part fitted and the factory part always stay listed
@@ -17739,14 +17753,14 @@
       const plg = plGroups.length > 1 && plGroups.some(g => g.key === E.plg) ? E.plg : '';
       const ownShown = own.filter(o => (!wt || o.type === wt) && (!plg || gePlate(s.file, o.p)?.group === plg) || o.p === cur || (sl.stock || []).includes(o.p));
       const locked = lockedSl(sl);
-      const rest = (cd?.o?.[sl.slot] || []).filter(p => !ownSet.has(p)).map((p, i) => ({p, i: own.length + i, label: stName(s.file, p) || T(`Option ${own.length + i + 1}`)}));
+      const rest = (cd?.o?.[sl.slot] || []).filter(p => !ownSet.has(p) && (sl.slot !== 'light_tint_rear' || p !== 'ef849027' || p === cur)).map((p, i) => ({p, i: own.length + i, label: stName(s.file, p) || T(`Option ${own.length + i + 1}`)}));
       const sortL = l => { const by = new Map(l.map(o => [o.p, o])); return stNumSort(l.map(o => o.p), p => by.get(p).label).map(p => by.get(p)); };
       const hit = o => !q || o.label.toLowerCase().includes(q);
       const tryOn = sl.extra && car.kind === 'model';
       // 1.57.1: the part on the car when neither list has it (a part another editor or the game put there), ticked and
       // named as the row names it, as the Mod shop's list showed it ("A part not in the list")
       const known = new Set([...own, ...rest].map(o => o.p)), odd = cur != null && cur !== '' && !known.has(cur) ? [{p: cur, label: info.name(sl, cur), i: -2, odd: true}] : [];
-      const list = [...(((sl.nullable !== false || forceOn) && !sl.extra) || tryOn ? [{p: '', label: T('Factory'), i: -1}] : []), ...odd, ...sortL(sl.extra ? rest : ownShown)].filter(o => o.odd || hit(o));
+      const list = [...(((sl.nullable !== false || forceOn) && !sl.extra) || tryOn ? [{p: '', label: T(sl.slot === 'light_tint_rear' ? 'None' : 'Factory'), i: -1}] : []), ...odd, ...sortL(sl.extra ? rest : ownShown)].filter(o => o.odd || hit(o));
       // 1.57.1 (Discord: plate frames, wheels and liveries "don't spawn when clicked"): an option the 3D view can't draw on
       // this car says so, as the Mod shop's list did (G3D hasModel on the car's own 3D model; the Mod shop's shared lists
       // of rims, plate frames and liveries are mostly other cars' parts), besides the studio data's own. A list most of
@@ -19569,8 +19583,8 @@
     const now = sl => car.kind === 'car' ? car.v.mods?.slots?.[sl.slot]?.part ?? null : null;
     const cur = sl => has(sl) ? picks[sl.slot] : sw[sl.slot]?.part || now(sl);
     const name = (sl, p) => {
-      if (p == null || p === '') return T('Factory');
-      const o = geOptions(s.file, sl).find(x => x.p === p);
+      if (p == null || p === '') return T(sl.slot === 'light_tint_rear' ? 'None' : 'Factory');
+      const o = geOptions(s.file, sl, p).find(x => x.p === p);
       return (o && o.name) || mmHqLabel(car.model, p) || (o ? T(`Option ${o.i + 1}`) : T('A part from another car'));
     };
     return {slots, picks, has, now, cur, name, changed: sl => has(sl) || !!sw[sl.slot]};
@@ -19908,8 +19922,8 @@
       const sl = open, cur = info.cur(sl), q = ST.q.trim().toLowerCase();
       // a slot the game manages itself (locked) lists its parts without letting one be picked, as the other studio does
       const locked = car.kind === 'car' && !!car.v?.mods?.slots?.[sl.slot]?.locked;
-      const all = geOptions(s.file, sl).map(o => ({...o, label: o.name || mmHqLabel(car.model, o.p) || T(`Option ${o.i + 1}`)}));
-      const list = [...(sl.nullable !== false ? [{p: '', label: T('Factory'), i: -1}] : []), ...all].filter(o => !q || o.label.toLowerCase().includes(q));
+      const all = geOptions(s.file, sl, cur).map(o => ({...o, label: o.name || mmHqLabel(car.model, o.p) || T(`Option ${o.i + 1}`)}));
+      const list = [...(sl.nullable !== false ? [{p: '', label: T(sl.slot === 'light_tint_rear' ? 'None' : 'Factory'), i: -1}] : []), ...all].filter(o => !q || o.label.toLowerCase().includes(q));
       const stock = sl.stock || [];
       panel = `<div class="st-ph"><button type="button" class="st-back" data-act="st-close-list" aria-label="Back">${ic('chevron-right')}</button><h3>${esc(T(geSlotLabel(sl)))}</h3><span class="st-ph-n">${nf.format(all.length)}</span></div>
         <label class="st-search">${ic('search')}<input type="search" data-st-q value="${esc(ST.q)}" placeholder="${esc(T('Search parts…'))}" autocomplete="off"></label>
@@ -20646,6 +20660,7 @@
     return w != null ? {w: w >>> 0, pending: false} : null;
   };
   function stLightPick(s, car, k, w, keep) {
+    if (k === 'lr' && w != null && (w >>> 0) === 0xef849027) w = null;   // 1.61.0: no rear tint is no word (GE_REAR_NONE)
     const st = pmStore(s.file, car, true), key = 'mg:lt:' + k, hex = x => (x >>> 0).toString(16).padStart(8, '0');
     // a tint set stands for all three tints: the record's own three go with it
     const kinds = k === 'gk' && w != null ? ['gk', 'gA', 'gB', 'gC'] : [k];

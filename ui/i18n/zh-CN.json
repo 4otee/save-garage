@@ -10098,5 +10098,7 @@
 "Put Lucia’s own look back in NPC swap, then try again.": "请在 NPC 换装中恢复 Lucia 自己的外观，然后重试。",
 "Put Jason’s own look back in NPC swap, then try again.": "请在 NPC 换装中恢复 Jason 自己的外观，然后重试。",
 "Hair from another character’s look": "来自另一个角色外观的头发",
-"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "这个角色穿着 NPC 换装中另一个角色的外观，理发店无法分辨其中哪一部分是头发，所以头发保持原样。"
+"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "这个角色穿着 NPC 换装中另一个角色的外观，理发店无法分辨其中哪一部分是头发，所以头发保持原样。",
+"The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "穿着这套服装时，游戏会锁定照相馆。换一套服装即可使用。",
+"costume cap": "服装帽"
 }

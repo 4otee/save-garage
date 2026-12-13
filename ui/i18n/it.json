@@ -10095,5 +10095,7 @@
 "Put Lucia’s own look back in NPC swap, then try again.": "Rimetti il look originale di Lucia nello Scambio NPC, poi riprova.",
 "Put Jason’s own look back in NPC swap, then try again.": "Rimetti il look originale di Jason nello Scambio NPC, poi riprova.",
 "Hair from another character’s look": "Capelli dal look di un altro personaggio",
-"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Questo personaggio indossa il look di un altro personaggio dello Scambio NPC e il Barbiere non riesce a capire quale parte siano i capelli, quindi i capelli restano come sono."
+"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "Questo personaggio indossa il look di un altro personaggio dello Scambio NPC e il Barbiere non riesce a capire quale parte siano i capelli, quindi i capelli restano come sono.",
+"The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "Il gioco blocca Photo Studio finché indossi questo outfit. Cambia outfit per usarlo.",
+"costume cap": "berretto da costume"
 }

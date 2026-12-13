@@ -38,6 +38,8 @@ ADDED BY HAND (1.57.0, put back after a regeneration): ALSO (after LABELS), item
   "Wear"; no other garment is near it), and the motel manager script (motelspeaktomanager) uses it six times, which fits
   the game's text "She's holding on to your necklace as collateral" (label 8331d962, the motel rent).
   Discord, adamd5712, asking for "Lucia's Tomas necklace": a search for "Tomas" found nothing.
+  c8d69f59 (1.61.0, GitHub #380), the "Uniform cap" of Jason's Officer XXX costume outfit (outfitdata), also found as
+  "costume cap", the words the player looked for it by. Its name stays.
 CHANGED BY HAND (1.56.0): 94cb20e2, a6e45ac6 (night vision goggles), 0ba2a683 and 37291f24 (the Headliners T-shirt) carry
   their garments.EVIDENCE labels, the 'tested' rows a regeneration would make from them.
 """
@@ -5769,6 +5771,7 @@ import tryonpieces as _tryon  # noqa: E402  (1.54.0: other characters' pieces to
 LABELS.update(_tryon.labels())
 ALSO = {
     "c3a087dc": ["Tomás Pendant", "Tomás necklace"],
+    "c8d69f59": ["costume cap"],
 }
 
 

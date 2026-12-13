@@ -10095,5 +10095,7 @@
 "Put Lucia’s own look back in NPC swap, then try again.": "NPCスワップで Lucia本人の外観に戻してから、もう一度お試しください。",
 "Put Jason’s own look back in NPC swap, then try again.": "NPCスワップで Jason本人の外観に戻してから、もう一度お試しください。",
 "Hair from another character’s look": "別のキャラクターの外観の髪",
-"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "このキャラクターはNPCスワップで別のキャラクターの外観になっていて、理髪店ではどの部分が髪なのか判別できないため、髪はそのままになります。"
+"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "このキャラクターはNPCスワップで別のキャラクターの外観になっていて、理髪店ではどの部分が髪なのか判別できないため、髪はそのままになります。",
+"The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "この衣装を着ている間、ゲームはフォトスタジオをロックします。使うには衣装を着替えてください。",
+"costume cap": "コスチュームキャップ"
 }
