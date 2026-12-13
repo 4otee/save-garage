@@ -19613,8 +19613,7 @@
     const writes = pmWrites(s.file, car);
     const rail = stViewTab() + ST_CATS_HQ.map(([k, label, icon]) => `<button type="button" class="st-rail-b${ST.cat === k ? ' is-on' : ''}" data-act="st-cat" data-cat="${k}" aria-pressed="${ST.cat === k}">
         <span class="st-rail-ic">${ic(icon)}</span><span class="st-rail-t">${esc(T(label === 'Lights & windows' ? 'Lights' : label))}</span>${nCat(k) ? `<span class="st-dot">${nCat(k)}</span>` : ''}</button>`).join('');
-    const row = sl => `<button type="button" class="st-row${info.changed(sl) ? ' is-changed' : ''}" data-act="st-open" data-slot="${esc(sl.slot)}"
-        ${car.v?.mods?.slots?.[sl.slot]?.locked ? `disabled title="${esc(T(ERR.save_mod_slot_locked))}"` : ''}>
+    const row = sl => `<button type="button" class="st-row${info.changed(sl) ? ' is-changed' : ''}" data-act="st-open" data-slot="${esc(sl.slot)}">
         <span class="st-row-n">${esc(T(geSlotLabel(sl)))}${info.changed(sl) ? '<span class="st-mark" aria-label="Changed"></span>' : ''}</span>
         <span class="st-row-v" data-no-i18n>${esc(info.name(sl, info.cur(sl)))}</span>${ic('chevron-right')}</button>`;
     let panel;
@@ -19661,6 +19660,8 @@
         }).join('')) || `<p class="st-note">${esc(T('No part matches.'))}</p>`}</div>`;
     } else if (open) {
       const sl = open, cur = info.cur(sl), q = ST.q.trim().toLowerCase();
+      // a slot the game manages itself (locked) lists its parts without letting one be picked, as the other studio does
+      const locked = car.kind === 'car' && !!car.v?.mods?.slots?.[sl.slot]?.locked;
       const all = geOptions(s.file, sl).map(o => ({...o, label: o.name || mmHqLabel(car.model, o.p) || T(`Option ${o.i + 1}`)}));
       const list = [...(sl.nullable !== false ? [{p: '', label: T('Factory'), i: -1}] : []), ...all].filter(o => !q || o.label.toLowerCase().includes(q));
       const stock = sl.stock || [];
@@ -19670,7 +19671,7 @@
         ${live ? '' : `<p class="st-note">${esc(T(stNoWrite(car, canWrite, gaExpOn(s.file))))}</p>`}
         <div class="st-list" role="listbox" aria-label="${esc(T(geSlotLabel(sl)))}">${list.map(o => {
           const on = (o.p || null) === (cur ?? null);
-          return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(o.p)}" ${live ? '' : 'disabled'}>
+          return `<button type="button" class="st-opt${on ? ' is-on' : ''}" role="option" aria-selected="${on}" data-act="st-pick" data-slot="${esc(sl.slot)}" data-p="${esc(o.p)}" ${live && !locked ? '' : 'disabled'}>
             <span class="st-opt-n" data-no-i18n>${esc(o.label)}</span>${o.p && stock.includes(o.p) ? `<span class="st-tag">${esc(T('Factory'))}</span>` : ''}${on ? `<span class="st-check">${ic('check')}</span>` : ''}</button>`;
         }).join('') || `<p class="st-note">${esc(T('No part matches.'))}</p>`}</div>`;
     } else {
@@ -19707,7 +19708,9 @@
         paint: CH && MMHQ.game?.paint ? stPaintUi(s, car, CH) + stDoorUi(s, car, CH) + stLivUi(s, car, hq, X) : (sw.length ? `<h4 class="st-gh">${esc(T('Body paint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4>${CH ? `<p class="st-note">${esc(T('Where the save keeps the body colour isn’t known yet, so this colours the 3D only. The car starts in its factory colours.'))}</p>` : ''}<div class="st-sw">${sw.map((c, i) => `<button type="button" class="st-swb${c === paint ? ' is-on' : ''}" data-act="ge-paint" data-rgb="${c}" style="--sw:${c}" aria-label="${esc(allSw ? MMHQ.colours[i]?.name || c : c)}" title="${esc(allSw ? MMHQ.colours[i]?.name || c : c)}"></button>`).join('')}</div>` : ''),
         wheels: CH ? stFitUiHq(s, car, CH, X) : '',
         presets: stPreUiHq(s, car, hq, CH, X),
-        lights: (CH ? stLightUi(s, car, CH, row) : '') +
+        // PR #391 (zemabinks): a lamp tint the model's own lists leave out gets the Mod shop's row here; a slot the game
+        // manages itself (locked) can't be opened from it, as the Mod shop's own list can't change it
+        lights: (CH ? stLightUi(s, car, CH, sl => car.v?.mods?.slots?.[sl.slot]?.locked ? row(sl).replace('data-act="st-open"', `data-act="st-open" disabled title="${esc(T(ERR.save_mod_slot_locked))}"`) : row(sl)) : '') +
           (CH && MMHQ.game?.tint ? '' : `<h4 class="st-gh">${esc(T('Window tint'))} <span class="st-only">${esc(T('Shown only'))}</span></h4><div class="st-chips">${GE_TINTS.map((t, i) => `<button type="button" class="st-chip${(E.tint[car.id] || 0) === i ? ' is-on' : ''}" data-act="ge-tint" data-tint="${i}">${esc(T(t))}</button>`).join('')}</div>`),
         plate: car.kind === 'car' && car.v.plateEdit && car.v.key ? `<h4 class="st-gh">${esc(T('Plate text'))}</h4><div class="st-plate">${gaPlateCtl(s.file, car.v, 'st-car')}</div>` : '',
         more: `<h4 class="st-gh">${PM_BADGE} ${esc(T('More tools'))}</h4><button type="button" class="st-row" data-act="st-exit" data-to="merge"><span class="st-row-n">${esc(T('Workbench: parts from other cars'))}</span><span class="st-row-v"></span>${ic('chevron-right')}</button>`,
