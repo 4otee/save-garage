@@ -1867,7 +1867,13 @@ def worn_hair(t, who, hair):
     if st['kits'] is None or st['kits'][1] is None:
         return out, info
     new = st['kits'][1]
-    drawn = [x for x in new if not grooming(who, x[0])]
+    # a look's own brows or beard (extras' look_worn) keep the entry the look wrote: the game writes none for the
+    # player's own, so an entry there is a look's
+    try:
+        had = {_kitid(e) for e in st['cache'][1]} if st['cache'] is not None else set()
+    except fl.FeatureError:
+        had = set()
+    drawn = [x for x in new if x[0] in had or not grooming(who, x[0])]
     _cache_extras(t, who, st, new, drawn, [], None, None, out, info)
     if any(k in hair and k in ALL_CACHE for k, _ in drawn):
         _ptr_extras(st, {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}, out, info)
