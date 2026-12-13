@@ -10041,5 +10041,8 @@
 "Afterwards, quit and start Save Garage the usual way.": "その後、終了していつもどおりSave Garageを起動してください。",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garageは作成したファイルをあなたに戻すので、管理者権限なしでまた使えます。",
 "Or update macOS to {0} or later, if this Mac can.": "またはこのMacで可能なら、macOSを{0}以降にアップデートしてください。",
-"From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。"
+"From {0} on, Save Garage needs no administrator rights for this.": "{0}以降では、Save Garageにこのための管理者権限は不要です。",
+"Save Garage’s backup service couldn’t be reached": "Save Garageのバックアップサービスに接続できませんでした",
+"GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSavesはこの処理を実行できませんでした。Save Garageのバックアップサービスの前にあるWebサーバーも、Save Garageが試すたびにサーバーエラーを返したため、何も行われていません。これはサーバー側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。",
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garageのバックアップサービスに接続できませんでした。その前にあるWebサーバーがサーバーエラーを返し続けました。これはサーバー側の問題で、PS5、ネットワーク、Save Garageには問題ありません。セーブデータはこのコンピューターに安全に残っています。数分待ってから、もう一度お試しください。"
 }

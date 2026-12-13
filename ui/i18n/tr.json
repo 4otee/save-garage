@@ -10041,5 +10041,8 @@
 "Afterwards, quit and start Save Garage the usual way.": "Ardından çıkın ve Save Garage’ı her zamanki gibi başlatın.",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage oluşturduğu dosyaları size geri verir, böylece yönetici hakları olmadan yeniden çalışır.",
 "Or update macOS to {0} or later, if this Mac can.": "Ya da bu Mac destekliyorsa macOS’u {0} veya sonrasına güncelleyin.",
-"From {0} on, Save Garage needs no administrator rights for this.": "{0} ve sonrasında Save Garage bunun için yönetici haklarına ihtiyaç duymaz."
+"From {0} on, Save Garage needs no administrator rights for this.": "{0} ve sonrasında Save Garage bunun için yönetici haklarına ihtiyaç duymaz.",
+"Save Garage’s backup service couldn’t be reached": "Save Garage’ın yedek hizmetine ulaşılamadı",
+"GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves bu işi yapamadı ve Save Garage’ın yedek hizmetinin önündeki web sunucusu, Save Garage her denediğinde bir sunucu hatasıyla yanıt verdi, bu yüzden hiçbir şey yapılmadı. Sorun sunucuların tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz. Kayıtlarınız bu bilgisayarda güvende.",
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "Save Garage’ın yedek hizmetine ulaşılamadı: önündeki web sunucusu sürekli bir sunucu hatasıyla yanıt verdi. Sorun onun tarafında: PS5’iniz, ağınız ve Save Garage sorunsuz ve kayıtlarınız bu bilgisayarda güvende. Birkaç dakika bekleyin, sonra yeniden deneyin."
 }

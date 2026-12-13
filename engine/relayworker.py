@@ -62,6 +62,17 @@ def _signer(token, signer):
     return installtoken.Signer(token)
 
 
+class KeyServiceUnavailable(garlic.Unavailable):
+    """HTTP 5xx from the key relay (/relay/keys): its worker is down or busy (503), or the web server in front of it
+    answered with its own error (FRONT_STATUSES). An Unavailable, so the next key service is asked; named as Save Garage's
+    key service, never as GarlicSaves."""
+
+    def __init__(self, status):
+        self.status = status
+        garlic.GarlicError.__init__(self, "Save Garage's key service is unavailable (HTTP %d%s)"
+                                    % (status, ' from the web server' if status in FRONT_STATUSES else ''))
+
+
 class RelayWorker:
     """Derives transfer keys through the official relay. Its interface is the subset of Garlic that OracleRelay uses for
     failover: derive(client_hex, server_hex, ...) -> 40 bytes, plus check(). Needs a token (official build), else every
@@ -69,6 +80,10 @@ class RelayWorker:
     SERVICE = 'the Save Garage relay'
     CONNECT_TIMEOUT = 8
     KEY_TIMEOUT = 20
+    # 1.61.0: after the web server in front of the relay answered with its own error (FRONT_STATUSES), the keys are asked
+    # once more this many seconds later while they are still wanted; then KeyServiceUnavailable, and the next member of
+    # the chain (poolrouting.KeyChain) or GarlicSaves (garlic.OracleRelay) gives them
+    FRONT_WAIT = 2
 
     def __init__(self, url=None, token=None, version='', signer=None):
         self.url = (url or RELAY_URL).rstrip('/')
@@ -112,8 +127,8 @@ class RelayWorker:
             raise clock_error(headers.get('date'), 'key request')
         if status == 403:
             raise garlic.KeyDisabled(status)             # the relay refused this build's token
-        if 500 <= status <= 599:
-            raise garlic.Unavailable(status)
+        if 500 <= status <= 599:                # the relay's worker down or busy, or the web server in front of it
+            raise KeyServiceUnavailable(status)
         if status != 200:
             raise garlic.GarlicError('relay: HTTP %d' % status)
         return out
@@ -126,7 +141,16 @@ class RelayWorker:
             raise garlic.GarlicError('relay: a request is 32 bytes')
         if on_request:
             on_request()
-        key = self._post(body, self.KEY_TIMEOUT if timeout is None else max(5, int(timeout)))
+        limit = self.KEY_TIMEOUT if timeout is None else max(5, int(timeout))
+        try:
+            key = self._post(body, limit)
+        except KeyServiceUnavailable as e:
+            if e.status not in FRONT_STATUSES or (wanted is not None and not wanted()):
+                raise
+            time.sleep(self.FRONT_WAIT)         # the web server's own error (1.61.0): once more, then the next service
+            if wanted is not None and not wanted():
+                raise
+            key = self._post(body, limit)
         if len(key) != 40:
             raise garlic.GarlicError('relay: the key is the wrong length')
         return key
@@ -243,6 +267,28 @@ class BackupUnavailable(BackupError, garlic.Unavailable):
         self.status = status
 
 
+# 1.61.0 (players on 1.60.0 and 1.60.1, 13 Dec 2026: "BackupError('backup service: refused the request (HTTP 500)')",
+# the job ended as "internal" after 30 to 50 minutes; another got HTTP 520): answers the web servers in front of the relay
+# give of their own, never the relay itself, which always says why in its one-word body (CODE_RE): nginx's 500 when it
+# ran out of connections, its 502 or 504 when it couldn't reach the relay or waited too long for it, and Cloudflare's
+# 520 to 527 (the connection behind it dropped, was refused or timed out, or its certificate failed). Such an answer
+# with no reason in it is BackupFrontError, tried again (FRONT_WAITS, then FailoverGarlic's free wait), never a refusal.
+FRONT_STATUSES = frozenset((500, 502, 504) + tuple(range(520, 528)))
+
+
+def front_answer(status, code):
+    """Whether an answer is the web server's own error in front of the relay (see FRONT_STATUSES), not the relay's."""
+    return status in FRONT_STATUSES and not code
+
+
+class BackupFrontError(BackupUnavailable, garlic.FrontDown):
+    """The web server in front of the backup service answered with an error of its own (front_answer): unavailable, so
+    tried again, and named as such. seconds: how long such answers went on in a row (None: one answer)."""
+
+    def __init__(self, status, seconds=None):
+        garlic.FrontDown.__init__(self, status, seconds)
+
+
 class BackupNetworkError(BackupError, garlic.NetworkError):
     """No answer from the backup service at all. Its text starts with 'network: '."""
 
@@ -268,6 +314,10 @@ class RelayCrypto:
     STALL_TIME = 150                # seconds with no byte sent or received before a request is given up
     BUSY_TRIES = 4                  # tries in all while the service says it is busy (with a Retry-After it can wait for)
     BUSY_WAIT = 60                  # the longest Retry-After it waits for
+    # 1.61.0: seconds before each new try after the web server in front of the service answered with its own error
+    # (front_answer); after the last one the request ends with BackupFrontError, and FailoverGarlic's free wait goes on
+    # trying within the queue-wait setting. No new try with busy_tries=1 (a hedge: it ends at once).
+    FRONT_WAITS = (15, 30, 60)
 
     def __init__(self, url=None, token=None, version='', sleep=time.sleep, signer=None):
         self.url = (url or CRYPT_URL).rstrip('/')
@@ -374,9 +424,11 @@ class RelayCrypto:
     # ---- the request
     def _call(self, op, src, ctype, name, account, dest, on_status, busy_tries=None, stop=None):
         """POST the file src to the relay, signed, and leave a 200's body at dest. Waits and tries again while the relay
-        says it is busy (up to busy_tries or BUSY_TRIES tries, BUSY_WAIT seconds a wait); raises the Backup* errors
-        otherwise. stop, when set, cuts the request or the wait at once (garlic.Cancelled)."""
+        says it is busy (up to busy_tries or BUSY_TRIES tries, BUSY_WAIT seconds a wait), and after each FRONT_WAITS gap
+        while the web server in front of it answers with its own error (front_answer: BackupFrontError after the last);
+        raises the Backup* errors otherwise. stop, when set, cuts the request or the wait at once (garlic.Cancelled)."""
         tries = max(1, busy_tries or self.BUSY_TRIES)
+        front_waits = () if busy_tries == 1 else self.FRONT_WAITS
         if not self.available():
             raise garlic.NotSignedIn()
         h = hashlib.sha256()
@@ -384,7 +436,9 @@ class RelayCrypto:
             for part in iter(lambda: f.read(1024 * 1024), b''):
                 h.update(part)
         digest = h.hexdigest()
-        for attempt in range(1, tries + 1):
+        attempt, fronts, front_since = 0, 0, None
+        while True:
+            attempt += 1
             if on_status:
                 on_status("sent to Save Garage's backup service")
             if stop is not None and stop.is_set():
@@ -401,20 +455,37 @@ class RelayCrypto:
             code = body.strip() if CODE_RE.match(body.strip()) else b''
             wait = retry_after(headers.get('retry-after'))
             if status in (429, 503) and code in (b'busy', b'rate_limited') and wait is not None \
-                    and wait <= self.BUSY_WAIT and attempt < tries:
+                    and wait <= self.BUSY_WAIT and attempt - fronts < tries:
                 if on_status:
                     on_status("Save Garage's backup service is busy, trying again in %d s" % wait)
-                if stop is None or self.sleep is not time.sleep:
-                    self.sleep(wait)
-                elif stop.wait(wait):
-                    raise garlic.Cancelled()
-                if stop is not None and stop.is_set():
-                    raise garlic.Cancelled()
+                self._pause(wait, stop)
                 continue
+            if front_answer(status, code):      # 1.61.0: the web server's own error in front of the service
+                front_since = time.monotonic() if front_since is None else front_since
+                if fronts < len(front_waits):
+                    wait = front_waits[fronts]
+                    fronts += 1
+                    if on_status:
+                        on_status("Save Garage's backup service couldn't be reached (HTTP %d from the web server), "
+                                  'trying again in %d s' % (status, wait))
+                    self._pause(wait, stop)
+                    continue
+                raise BackupFrontError(status, time.monotonic() - front_since if fronts else None)
             raise self._error(status, code.decode('ascii'), headers.get('date'))
+
+    def _pause(self, wait, stop):
+        """Wait `wait` seconds before the next try; stop, when set, ends the wait at once (garlic.Cancelled)."""
+        if stop is None or self.sleep is not time.sleep:
+            self.sleep(wait)
+        elif stop.wait(wait):
+            raise garlic.Cancelled()
+        if stop is not None and stop.is_set():
+            raise garlic.Cancelled()
 
     @staticmethod
     def _error(status, code, date=None):
+        if front_answer(status, code):          # 1.61.0: the web server in front of it, not the service (FRONT_STATUSES)
+            return BackupFrontError(status)
         if status == 429:
             return BackupUnavailable(status, 'busy (too many requests from this computer)')
         if status == 503:

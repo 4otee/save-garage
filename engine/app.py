@@ -515,7 +515,8 @@ def crypto_failover(op, phase, error):
             "only that one" % (op, error, service))
     elif phase == 'start':
         log("GarlicSaves couldn't %s this save (%s), so %s is doing it" % (op, garlic_why(error), service))
-    elif phase in ('wait', 'again', 'park'):    # 1.59.4: a free wait starts; GarlicSaves asked again, or not for now
+    elif phase in ('wait', 'again', 'park', 'unreachable'):    # 1.59.4: a free wait starts; GarlicSaves asked again, or
+        # not for now; 1.61.0: the backup's web server answered with its own error, tried again after a growing gap
         log('%s (%s)' % (str(error)[:1].upper() + str(error)[1:], op))
     elif phase == 'held':                       # 1.59.4: GarlicSaves' try in a free wait ended without the job
         log("GarlicSaves couldn't take this %s yet (%s), so Save Garage keeps waiting" % (op, garlic_why(error)))
@@ -2287,7 +2288,7 @@ GARLIC_REFUSED = {'rate_limited': 'garlic_rate_limited', 'key_disabled': 'garlic
 JOB_FAILED_CODES = (('populated CoW image', 'enc_cow_failed'),)
 # 1.59.1: the endings after which GarlicSaves may still have the job (garlic.Garlic.kept_job): the error says so (kept),
 # and the next try of the same save checks that job first instead of sending a new one.
-KEPT_CODES = ('garlic_result_pending', 'garlic_queue_cap', 'garlic_unavailable', 'garlic_unreachable')
+KEPT_CODES = ('garlic_result_pending', 'garlic_queue_cap', 'garlic_unavailable', 'garlic_unreachable', 'backup_unreachable')
 
 
 def kept_info(e):
@@ -2423,6 +2424,8 @@ def start_job(kind, fn, slots=None):
             failed(GARLIC_REFUSED.get(e.reason, 'internal'), e)
         except garlic.ResultPending as e:       # 1.59.1: GarlicSaves finished; its result didn't come through (kept)
             failed('garlic_result_pending', e, info=kept_info(e))
+        except garlic.FrontDown as e:           # 1.61.0: the backup service's web server kept answering with its own error
+            failed('backup_unreachable', e, info=kept_info(e))
         except garlic.QueueWaitOver as e:      # GitHub #253: waited in GarlicSaves' queue as long as the setting allows
             failed('garlic_queue_cap', e, info=kept_info(e))
         except (garlic.Unavailable, garlic.JobTimedOut) as e:
@@ -4978,6 +4981,8 @@ def decrypt_error(e, t0=None):
         code, detail = GARLIC_REFUSED.get(e.reason, 'internal'), str(e)
     elif isinstance(e, garlic.ResultPending):
         code, detail = 'garlic_result_pending', str(e)
+    elif isinstance(e, garlic.FrontDown):
+        code, detail = 'backup_unreachable', str(e)
     elif isinstance(e, garlic.QueueWaitOver):
         code, detail = 'garlic_queue_cap', str(e)
     elif isinstance(e, (garlic.Unavailable, garlic.JobTimedOut)):

@@ -10044,5 +10044,8 @@
 "Afterwards, quit and start Save Garage the usual way.": "完成后，退出并像平常一样启动 Save Garage。",
 "Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage 会把它创建的文件归还给你，这样它无需管理员权限就能再次正常工作。",
 "Or update macOS to {0} or later, if this Mac can.": "或者，如果这台 Mac 支持，将 macOS 更新到 {0} 或更高版本。",
-"From {0} on, Save Garage needs no administrator rights for this.": "从 {0} 起，Save Garage 不再需要管理员权限来做这件事。"
+"From {0} on, Save Garage needs no administrator rights for this.": "从 {0} 起，Save Garage 不再需要管理员权限来做这件事。",
+"Save Garage’s backup service couldn’t be reached": "无法连接 Save Garage 的备用服务",
+"GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.": "GarlicSaves 无法完成这项任务，而 Save Garage 每次尝试时，Save Garage 备用服务前面的网页服务器都返回了服务器错误，所以什么都没有做。问题出在服务器那边：你的 PS5、网络和 Save Garage 都没有问题。你的存档安全地保存在这台电脑上。",
+"Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.": "无法连接 Save Garage 的备用服务：它前面的网页服务器一直返回服务器错误。问题出在它那边：你的 PS5、网络和 Save Garage 都没有问题，你的存档安全地保存在这台电脑上。请等几分钟，然后再试一次。"
 }
