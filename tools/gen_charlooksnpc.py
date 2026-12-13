@@ -37,8 +37,9 @@ WHO IS OFFERED (classify())
     its outfits wear with the brows and lashes of the first outfit that wears it; face and hair only: a model of many
     people has several skin sets and nothing in the data says which skin goes with which face, so the player's own
     body and skin stay.
-  A story character with no hairstyle in its data (bald) is left out, but for those players asked for (BALD, 1.61.0:
-  Bones), whose look keeps the player's own hair and takes the brows and body decals (Bones' tattoos) of its outfit.
+  A story character with no hairstyle in its data (bald) is left out, but for those of BALD (1.61.0: Bones, Freddie,
+  Big Mike, Dardan, Jermaine Dukes), whose look keeps the player's own hair and takes the brows and body decals
+  (Bones' tattoos) of its outfit.
   Left out: models charlooksdata.py already offers (the hand-made looks stay as they are), the players themselves.
   A look kit that the shops sell (items.ITEMS: a tattoo or a hair item a player may own) is kept out of a generated
   look's groups unless the hand-made looks already treat it as a look kit, so a generated look never takes a bought
@@ -76,8 +77,18 @@ FILL = {'lucia': {'brows': ['2e50b2e8'], 'lashes': ['5305781b']}, 'jason': {'bro
 # wears, and the body decals their outfit wears. Bones' tattoos are those decals (his outfit's five decals on the skin
 # layer c31870ed, two of them his alone): his hands and feet are a skin set 160 models share, so they aren't drawn into
 # his skin. 207b8e64, his outfit's other decorated kit, is his sneakers (npcpiecedata), not a tattoo, and stays out.
-# Other models with no hairstyle (Big Mike, Freddie, Kai, ...) stay out until asked for.
-BALD = frozenset({'cs_bones'})
+# 1.61.0 (baldnpcs; Discord thread 1581335730398036019 asks for Freddie): the same for Freddie (cs_freddie: his outfit's
+# two body decals), Big Mike (cs_big_mike: one decal; no brows in his data, so Jason's, FILL) and the two other skipped
+# story characters whose data has the same shape as Bones': one head set, no hairstyle item at all, no hat or helmet in
+# any outfit, and a head no other look has (adding them changes no other look), Dardan (cs_dardan) and Jermaine Dukes
+# (cs_jermaine_dukes). Left out: Kai and Ricky Billysgang aren't bald (their hairstyle, hairbob_mr1_000 and
+# cs_loz_billysgang_hairafro, carries the lashes tag 2cd31b46 too, so gen_charlooks.role() reads it as lashes; that rule
+# reads the data of 7 offered looks too, cs_raul's among them, so it is a change of its own); Chuck's head is an ambient
+# people look's (adding him moves the ambient looks' faces and three of them go); Club VIP Guest and Valentinabodyguard
+# have two head sets (read as models of many people, where bald() doesn't apply: face and hair only); Dirtycop 01, Kent
+# Andrews, Mangrove Hunter, the Hitman and the Papa assistants wear a hat or helmet in their outfits (their hair is
+# hidden, not missing); Jasir and Papa Assistant 01 have a hairstyle.
+BALD = frozenset({'cs_bones', 'cs_big_mike', 'cs_freddie', 'cs_dardan', 'cs_jermaine_dukes'})
 OWN_HAIR = {'lucia': ['c3705dc9', 'b9691420', '776b20b8', '72c83830'],
             'jason': ['cce8414e', '1aa4451f', '38c92bd2', 'bb795106', 'bdbfef4d', 'ca00e972']}
 

@@ -71,9 +71,10 @@ class Data(unittest.TestCase):
         self.assertFalse(p['faceOnly'])
 
     def test_the_generator_rule(self):
-        """BALD names Bones only; its own hair is the look the game gives each player (charlooks.OWN_LOOK)."""
+        """BALD names Bones (1.61.0, baldnpcs: and the other bald characters, test_baldnpcs_161); its own hair is the
+        look the game gives each player (charlooks.OWN_LOOK)."""
         g = gen()
-        self.assertEqual(g.BALD, frozenset({'cs_bones'}))
+        self.assertIn('cs_bones', g.BALD)
         for who in L.WHO:
             self.assertEqual(g.OWN_HAIR[who], L.OWN_LOOK[who]['hair'], who)
 
