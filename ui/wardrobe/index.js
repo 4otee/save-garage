@@ -639,7 +639,9 @@ function drawNpc(ctx) {
   }
   if (!L || !Array.isArray(L.presets)) { el.hidden = true; el.textContent = ''; delete el.dataset.wdxNpcKey; return; }
   const exp = !!charsInfo(ctx)?.experimental, sel = npc && x.id ? x.id : '', g = p => p.confirmed ? 'confirmed' : p.kind === 'people' ? 'people' : 'story';
-  const key = JSON.stringify([who, label, sel, exp, !!x?.staged, L.presets.length]);
+  // (1.61.0, wdx3d: lane A's hook) the "keeps the player's own model" note only while the stage doesn't draw the NPC's own
+  const m3 = !!sel && (() => { try { return ctx.viewer?.stats?.()?.model === sel; } catch { return false; } })();
+  const key = JSON.stringify([who, label, sel, exp, !!x?.staged, L.presets.length, m3]);
   el.hidden = false;
   if (el.dataset.wdxNpcKey === key) return;                  // the same: no redraw (keeps the picker's focus)
   el.dataset.wdxNpcKey = key;
@@ -652,7 +654,7 @@ function drawNpc(ctx) {
     ${exp ? '' : '<p class="wdx-fine">Turn on Experimental options to pick a model.</p>'}
     ${npc && x.staged ? '<p class="wdx-fine">Not in the save yet: it goes in when you press Save edits.</p>' : ''}
     <details class="wdx-npc-more"><summary>About dressing a model</summary>
-      ${npc ? `<p class="wdx-fine">${E(NPC_3D)}</p>` : ''}
+      ${npc && !m3 ? `<p class="wdx-fine">${E(NPC_3D)}</p>` : ''}
       <p class="wdx-fine" id="wdx-npc-note">${E(NPC_NOTE)}</p></details>`;
 }
 function drawChars(ctx) {

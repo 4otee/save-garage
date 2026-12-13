@@ -4,7 +4,7 @@
 <html><head><meta charset="utf-8"><title>thumbs3d</title>
 <script type="importmap">{"imports": {"three": "/ui/vendor/three/build/three.module.min.js", "three/addons/": "/ui/vendor/three/examples/jsm/"}}</script>
 <style>html,body{margin:0;background:transparent}#h{width:256px;height:256px;position:relative}</style></head>
-<body><div id="h"></div><div id="hh" style="width:256px;height:256px;position:relative"></div>
+<body><div id="h"></div><div id="hh" style="width:256px;height:256px;position:relative"></div><div id="nh" style="width:256px;height:256px;position:relative"></div>
 <script type="module">
 import * as THREE from 'three';
 import {Viewer} from '/ui/viewer3d.js';
@@ -46,6 +46,28 @@ window.hairThumb = async ({base, file, layers, layer, hides}) => {
   hv.controls.target.copy(c); hv.controls.update();
   hv.render();
   return hv.renderer.domElement.toDataURL('image/webp', 0.86);
+};
+// 1.61.0 (render.mjs --npc): a Character look's face (the assets' NPC models, npc/index.json): its base and strand hair,
+// head and shoulders from the front three-quarter, the same framing for every face, the studio lights
+const nv = new Viewer(document.getElementById('nh'), {view: [0.55, 0.06, 1], quality: 'hd', floor: false, lights: 'studio'});
+nv.renderer.setPixelRatio(1);
+nv.resize();
+window.npcThumb = async ({base, hair, layers}) => {
+  await nv.loadBase({url: '/assets/' + base, meshopt: true}, {meshLayers: layers || {}});
+  if (hair) await nv.setSlot('hair', {url: '/assets/' + hair, meshopt: true}, {});
+  else nv.removeSlot?.('hair');
+  nv.cull();
+  nv.root.updateMatrixWorld(true);
+  const hd = nv.base.bones.get('SKEL_Head');
+  const c = hd ? hd.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.06, 0))
+    : new THREE.Box3().setFromObject(nv.base.root).getCenter(new THREE.Vector3());
+  const dist = 0.19 / Math.tan(THREE.MathUtils.degToRad(nv.camera.fov) / 2);
+  nv.camera.near = dist / 50; nv.camera.far = dist * 10; nv.camera.updateProjectionMatrix();
+  nv.controls.minDistance = 0; nv.controls.maxDistance = Infinity;
+  nv.camera.position.copy(c).addScaledVector(nv.view, dist);
+  nv.controls.target.copy(c); nv.controls.update();
+  nv.render();
+  return nv.renderer.domElement.toDataURL('image/webp', 0.86);
 };
 document.title = 'READY';
 </script></body></html>

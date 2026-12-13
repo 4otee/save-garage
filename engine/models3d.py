@@ -88,6 +88,10 @@ def origin_of(base):
 # only: the page reads the file itself and falls back to manifest.json when it isn't there (an older copy of the
 # assets), and the engine never fetches it.
 WARDROBE = {'lucia': 'wardrobe/lucia.json', 'jason': 'wardrobe/jason.json'}
+# 1.61.0 (wdx3d): the 3D models of the Character looks (the NPC a character is dressed as: its own body, head and hair),
+# format save-garage-npc3d/1, by its path under the assets address. A hint as WARDROBE is: the new Wardrobe's viewer
+# (ui/wardrobe/viewer-npc.js) reads it itself and keeps the player's model when it isn't there.
+NPC = 'npc/index.json'
 
 
 def needs_grant(cfg):
@@ -115,6 +119,7 @@ def index(cfg, grant=None):
             assets['gate'] = {'state': str(grant.get('state') or 'unavailable')[:20]}
     if base:
         assets['wardrobe'] = dict(WARDROBE)
+        assets['npc'] = NPC
     return {'feature': FEATURE, 'assets': assets,
             'source': 'Save Garage 3D models, exported from the game files, hosted at savegarage.dev'}
 
