@@ -10120,5 +10120,22 @@
 "The police standouts (Law & Order) are under Police & emergency.": "Les standouts de police (Law & Order) sont dans Police & urgences.",
 "The vehicle count below leaves out these {0}:": "Le nombre de véhicules ci-dessous ne compte pas ces {0} :",
 "The vehicle count below leaves out this one:": "Le nombre de véhicules ci-dessous ne compte pas celui-ci :",
-"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Les tatouages de Bones viennent avec la partie Visage et maquillage : ils sont dessinés sur sa peau dans son look et ne sont pas écrits comme des tatouages, donc la liste des tatouages ne les montre pas et remettre le look d’origine de Jason les retire. Bones est chauve dans les données du jeu, donc la partie Cheveux donne à Jason sa propre coupe rasée."
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Les tatouages de Bones viennent avec la partie Visage et maquillage : ils sont dessinés sur sa peau dans son look et ne sont pas écrits comme des tatouages, donc la liste des tatouages ne les montre pas et remettre le look d’origine de Jason les retire. Bones est chauve dans les données du jeu, donc la partie Cheveux donne à Jason sa propre coupe rasée.",
+"Open a save someone sent you": "Ouvrir une sauvegarde qu’on t’a envoyée",
+"Import this car code": "Importer ce code de voiture",
+"Use this outfit code": "Utiliser ce code de tenue",
+"Look up this item code": "Rechercher ce code d’objet",
+"Find this car by its model hash": "Trouver cette voiture par le hash de son modèle",
+"Use this hash as the player model": "Utiliser ce hash comme modèle du joueur",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "Ouvre Importer une voiture partagée avec le code dans la case. Rien ne change tant que tu ne l’as pas lu et que tu n’as pas ajouté la voiture.",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "Ouvre Importer une tenue partagée avec le code dans la case. Rien ne change tant que tu ne l’as pas lu et que tu n’as pas mis la tenue.",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "Vêtements, cheveux, armes et pièces d’autres personnages, dans Ajouter par code d’objet.",
+"Searches Add a car for this model.": "Cherche ce modèle dans Ajouter une voiture.",
+"An NPC by its model hash, in Player model swap. Experimental.": "Un PNJ par le hash de son modèle, dans Changement de modèle du joueur. Expérimental.",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "Colle un code de voiture, un code de tenue ou un hash d’objet pour voir où il va.",
+"Got a save file someone sent you? Open it here.": "Quelqu’un t’a envoyé une sauvegarde ? Ouvre-la ici.",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Pour une Xbox, choisis Xbox ci-dessus et utilise le propre Ouvrir une sauvegarde de cet ordinateur de la page Xbox.",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "ami amie amis moddée mod quelqu’un envoyé autre sauvegarde sauvegarde d’une autre personne discord site partagée téléchargée",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "partager code coller voiture véhicule ami importer fichier",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "curseur curseurs forme du corps muscles muscle épais plus grand courbes gros mince poids fesses poitrine hanches taille"
 }

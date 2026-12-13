@@ -10123,5 +10123,22 @@
 "The police standouts (Law & Order) are under Police & emergency.": "警用特色车辆（Law & Order）在“警察与紧急车辆”中。",
 "The vehicle count below leaves out these {0}:": "下方的车辆数不包括以下 {0} 辆：",
 "The vehicle count below leaves out this one:": "下方的车辆数不包括以下这辆：",
-"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Bones 的纹身随“面部和妆容”部分一起加入：它们作为外观的一部分画在他的皮肤上，不会作为纹身写入，所以纹身列表里看不到，恢复 Jason 自己的外观时会被去掉。游戏数据里 Bones 是光头，所以头发部分会给 Jason 他自己的贴头寸头。"
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Bones 的纹身随“面部和妆容”部分一起加入：它们作为外观的一部分画在他的皮肤上，不会作为纹身写入，所以纹身列表里看不到，恢复 Jason 自己的外观时会被去掉。游戏数据里 Bones 是光头，所以头发部分会给 Jason 他自己的贴头寸头。",
+"Open a save someone sent you": "打开别人发给你的存档",
+"Import this car code": "导入这个车辆代码",
+"Use this outfit code": "使用这个服装代码",
+"Look up this item code": "查找这个物品代码",
+"Find this car by its model hash": "按模型哈希查找这辆车",
+"Use this hash as the player model": "把这个哈希用作玩家模型",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "打开“导入分享的车辆”，代码已填入框中。在你读取代码并添加车辆之前，什么都不会改变。",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "打开“导入分享的服装”，代码已填入框中。在你读取代码并放入服装之前，什么都不会改变。",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "衣服、头发、枪械和其他角色的部件，在“按物品代码添加”中。",
+"Searches Add a car for this model.": "在“添加车辆”中搜索这个模型。",
+"An NPC by its model hash, in Player model swap. Experimental.": "按模型哈希选择的 NPC，在“玩家模型替换”中。实验性。",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "粘贴车辆代码、服装代码或物品哈希，看看它该放在哪里。",
+"Got a save file someone sent you? Open it here.": "有别人发给你的存档？在这里打开。",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "如果是 Xbox，请在上方选择 Xbox，并使用 Xbox 页面自己的“打开这台电脑上的存档”。",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "朋友 好友 改档 修改 模组 mod 别人 发来 别人的存档 其他存档 discord 网站 分享 下载",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "分享 代码 粘贴 车 车辆 朋友 导入 文件",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "滑块 体型 身材 肌肉 粗 更大 曲线 丰满 胖 瘦 体重 臀部 屁股 胸 胯 身高 尺寸"
 }

@@ -10120,5 +10120,22 @@
 "The police standouts (Law & Order) are under Police & emergency.": "Policyjne wersje standout (Law & Order) są w sekcji Policja i służby ratunkowe.",
 "The vehicle count below leaves out these {0}:": "Liczba pojazdów poniżej nie obejmuje tych pojazdów ({0}):",
 "The vehicle count below leaves out this one:": "Liczba pojazdów poniżej nie obejmuje tego pojazdu:",
-"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Tatuaże postaci Bones przychodzą z częścią Twarz i makijaż: są narysowane na jego skórze jako część wyglądu i nie są zapisywane jako tatuaże, więc lista tatuaży ich nie pokazuje, a przywrócenie własnego wyglądu postaci Jason je usuwa. W danych gry Bones jest łysy, więc część Włosy daje postaci Jason jego własną krótko ogoloną fryzurę."
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Tatuaże postaci Bones przychodzą z częścią Twarz i makijaż: są narysowane na jego skórze jako część wyglądu i nie są zapisywane jako tatuaże, więc lista tatuaży ich nie pokazuje, a przywrócenie własnego wyglądu postaci Jason je usuwa. W danych gry Bones jest łysy, więc część Włosy daje postaci Jason jego własną krótko ogoloną fryzurę.",
+"Open a save someone sent you": "Otwórz zapis, który ktoś ci wysłał",
+"Import this car code": "Importuj ten kod samochodu",
+"Use this outfit code": "Użyj tego kodu stroju",
+"Look up this item code": "Sprawdź ten kod przedmiotu",
+"Find this car by its model hash": "Znajdź ten samochód po hashu modelu",
+"Use this hash as the player model": "Użyj tego hasha jako modelu gracza",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "Otwiera Importuj udostępniony samochód z kodem w polu. Nic się nie zmienia, dopóki go nie odczytasz i nie dodasz samochodu.",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "Otwiera Importuj udostępniony strój z kodem w polu. Nic się nie zmienia, dopóki go nie odczytasz i nie wstawisz stroju.",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "Ubrania, włosy, broń i elementy innych postaci, w Dodaj po kodzie przedmiotu.",
+"Searches Add a car for this model.": "Szuka tego modelu w Dodaj samochód.",
+"An NPC by its model hash, in Player model swap. Experimental.": "NPC po hashu modelu, w Zamiana modelu gracza. Eksperymentalne.",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "Wklej kod samochodu, kod stroju albo hash przedmiotu, żeby zobaczyć, gdzie trafia.",
+"Got a save file someone sent you? Open it here.": "Ktoś wysłał ci zapis? Otwórz go tutaj.",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Dla Xboxa wybierz Xbox powyżej i użyj pola Otwórz zapis z tego komputera na stronie Xboxa.",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "znajomy kolega przyjaciel zmodowany mod ktoś wysłał inny zapis cudzy zapis discord strona udostępniony pobrany",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "udostępnij kod wklej samochód auto pojazd znajomy importuj plik",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "suwak suwaki kształt ciała mięśnie mięsień gruby większy krągły tłuszcz chudy waga pupa tyłek klatka biodra wzrost rozmiar"
 }

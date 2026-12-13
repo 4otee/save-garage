@@ -10120,5 +10120,22 @@
 "The police standouts (Law & Order) are under Police & emergency.": "경찰 스탠드아웃(Law & Order)은 경찰 및 긴급 차량에 있습니다.",
 "The vehicle count below leaves out these {0}:": "아래 차량 수에는 다음 {0}대가 포함되지 않습니다:",
 "The vehicle count below leaves out this one:": "아래 차량 수에는 다음 차량이 포함되지 않습니다:",
-"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Bones의 타투는 얼굴과 메이크업 부분과 함께 들어가요. 외형의 일부로 피부에 그려져 있고 타투로 기록되지 않아서 타투 목록에는 보이지 않으며, Jason 본인의 외형으로 되돌리면 지워져요. 게임 데이터에서 Bones는 대머리라서 머리 부분은 Jason 본인의 짧게 민 버즈컷을 줘요."
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Bones의 타투는 얼굴과 메이크업 부분과 함께 들어가요. 외형의 일부로 피부에 그려져 있고 타투로 기록되지 않아서 타투 목록에는 보이지 않으며, Jason 본인의 외형으로 되돌리면 지워져요. 게임 데이터에서 Bones는 대머리라서 머리 부분은 Jason 본인의 짧게 민 버즈컷을 줘요.",
+"Open a save someone sent you": "다른 사람이 보낸 세이브 열기",
+"Import this car code": "이 차 코드 가져오기",
+"Use this outfit code": "이 의상 코드 사용하기",
+"Look up this item code": "이 아이템 코드 찾아보기",
+"Find this car by its model hash": "모델 해시로 이 차 찾기",
+"Use this hash as the player model": "이 해시를 플레이어 모델로 사용하기",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "코드가 들어간 채로 공유받은 차 가져오기를 열어요. 코드를 읽고 차를 추가하기 전에는 아무것도 바뀌지 않아요.",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "코드가 들어간 채로 공유받은 의상 가져오기를 열어요. 코드를 읽고 의상을 넣기 전에는 아무것도 바뀌지 않아요.",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "옷, 머리, 총, 다른 캐릭터의 부품은 아이템 코드로 추가에 있어요.",
+"Searches Add a car for this model.": "차 추가에서 이 모델을 찾아요.",
+"An NPC by its model hash, in Player model swap. Experimental.": "모델 해시로 고르는 NPC는 플레이어 모델 교체에 있어요. 실험적이에요.",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "차 코드, 의상 코드, 아이템 해시를 붙여 넣으면 어디에 쓰는지 알려 줘요.",
+"Got a save file someone sent you? Open it here.": "누군가 보낸 세이브 파일이 있나요? 여기서 열어요.",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Xbox라면 위에서 Xbox를 고른 뒤 Xbox 페이지에 있는 이 컴퓨터의 세이브 열기를 사용하세요.",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "친구 모드 개조 모딩 누군가 보낸 다른 세이브 남의 세이브 디스코드 사이트 공유 다운로드",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "공유 코드 붙여넣기 차 차량 친구 가져오기 파일",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "슬라이더 체형 근육 두꺼운 더 크게 굴곡 뚱뚱 마른 체중 엉덩이 가슴 골반 키 크기"
 }

@@ -3629,11 +3629,14 @@
   // 1.60.1 (pcport-160, GitHub #394): on Windows, Connect opens on Choose your console, PS5 or Xbox, and the way to open a
   // save on this computer (a PC port of the game, a save from elsewhere) showed only after choosing PS5. A third choice
   // under the two opens the same picker there (open-local-pick, localFold) without choosing a console.
+  // 1.61.x (qolfind-161: about 12 players asked how to open a save someone sent them): the card says so, and that an
+  // Xbox takes it through the Xbox page's own Open a save from this computer (xbox-download.js, sgxb-place).
   const pcLocalChoice = () => onThisComputer() ? `<div class="sgpm-other">
       <button class="sgpm-choice sgpm-local" type="button" data-act="open-local-pick">${ic('folder')}
         <span class="sgpm-name">Open a save file from this computer</span>
+        <span class="sgpm-sub">Got a save file someone sent you? Open it here.</span>
         <span class="sgpm-note">For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.</span>
-      </button>${localFold()}</div>` : '';
+      </button><p class="note sgpm-xnote">For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.</p>${localFold()}</div>` : '';
 
   // 1.61.0 (pairhints-161: mkadmax, motorspor, bigbearzy, GitHub #310, itsgoobie on Linux): on a Mac or Linux the Xbox
   // transfer can't work (it goes through the Xbox app on Windows: state.xboxCloud.supported is false), so Connect is the
@@ -9545,7 +9548,7 @@
   // experimental: true (mmchar.py EXPERIMENTAL). GET /api/mymods/char reads the kits and model (with the catalogue once).
   // Draft: d.mmChar = {lucia: {add: {hex: name}, drop: {hex: name}}, jason: {...}, model: {id, name}}; the edit
   // (mcEdit) {experimental: true, lucia: {add: [hex], drop: [hex]}, jason: {...}, model: hex}.
-  const MC = {data: {}, busy: {}, ref: {}, q: '', fresh: new Set(), t: 0, nowOpen: false};
+  const MC = {data: {}, busy: {}, ref: {}, q: '', fresh: new Set(), t: 0, nowOpen: false, typed: ''};   // typed: a hash Find a feature carried in
   const MC_WHO = ['lucia', 'jason'];
   const MC_BADGE = '';
   const MC_MINE = 'Character glitches writes look pieces and a player model that no save the game wrote has, so it is experimental.';
@@ -9672,7 +9675,7 @@
       + (mp && !models.some(x => x.id === mp.id) ? `<option value="${esc(mp.id)}" selected>${esc(mcLabel(f, mp.id, mp.name))}</option>` : '');
     return `<p class="note"><span>The save loads in as:</span> <b data-no-i18n>${esc(R.modelName || R.model || '?')}</b></p>
       <p class="note">The game may spawn that model, ignore it, refuse the save or crash. Only this one number changes.</p>
-      <div class="mc-find"><select data-mc-model aria-label="${esc(T('Player model'))}">${mopts}</select><input type="text" data-mc-modeltxt placeholder="or any model name / hash" aria-label="Any model name or hash" autocomplete="off" spellcheck="false"><button type="button" class="btn small" data-act="mc-model">Use typed</button></div>
+      <div class="mc-find"><select data-mc-model aria-label="${esc(T('Player model'))}">${mopts}</select><input type="text" data-mc-modeltxt placeholder="or any model name / hash" aria-label="Any model name or hash" autocomplete="off" spellcheck="false" value="${esc(MC.typed)}"><button type="button" class="btn small" data-act="mc-model">Use typed</button></div>
       ${st.model}`;
   }
   // EXPCODES' FORK: NPC LOOKS. Hair, hair colours and tattoos the item database gives to no character (mmchar catalogue c 'npc'):
@@ -9777,6 +9780,7 @@
     else if (a === 'mc-rand' || a === 'mc-randmore') mcRandom(s, who, mine(), a === 'mc-rand');
     else if (a === 'mc-model') {
       const v = (main.querySelector('[data-mc-modeltxt]')?.value || '').trim();
+      MC.typed = '';
       if (!v) return;
       const h = hex(v);
       if (h === MC.data[s.file]?.model) { if (d.mmChar) delete d.mmChar.model; } else (d.mmChar ||= {}).model = {id: h, name: mcName(s.file, h) || v};
@@ -27790,6 +27794,8 @@
     ['Find my PS5', ['Connect'], 'connect console ip address network search', {view: 'connect'}],
     ['Type the PS5’s IP address instead', ['Connect'], 'ip address manual network connection status not found', {view: 'connect', open: 'ipFold'}],
     ['Open a save on this computer', ['Download'], 'victory whiplash xbox pc file folder zip decrypted memory.dat sarc import local offline earlier downloads backup', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
+    // 1.61.x (qolfind-161: about 12 players asked how to use a save from a friend, Discord or a website): their words
+    ['Open a save someone sent you', ['Download'], 'friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
     ['Sign in', ['Sign in'], 'garlicsaves login account code sign out', {view: 'signin'}],
     ['Pair', ['Pair'], 'pairing save garage pairing data transfer ps5', {view: 'pair'}],
     ['Allow Save Garage through Windows Firewall', ['Pair'], 'firewall windows ports 1004 1005 1006 ce-112025-1 private network blocked python avast', {view: 'pair', find: 'Windows Firewall'}],
@@ -27842,6 +27848,8 @@
     ['Tools & hair', [W_EDIT, W_WD], 'tools hair salon', {tab: 'wardrobe', wd: 'tools'}],
     ['Barber', [W_EDIT, W_WD], 'barber hair hairstyle haircut colour color dye beard stubble goatee brows lashes wig tourist trap buzz cut mullet faux hawk', {tab: 'wardrobe', wd: 'barber'}],
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
+    // 1.61.x (qolfind-161: 13 players couldn't find the body sliders)
+    ['Body sliders', [W_EDIT, W_WD, 'Barber & salon', 'Character looks'], 'slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size', {tab: 'wardrobe', wd: 'barber', find: 'Body sliders'}],
     // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],
     ['NPC swap', [W_EDIT], 'npc swap play as character swap change character look like another character mandy vicki sexyy red valentina cal jason lucia face hair body skin reskin model swap proven confirmed', {tab: 'npcswap'}],
@@ -27863,6 +27871,7 @@
     ['Car Editor Studio', [W_EDIT, W_GA], 'mod shop mods livery underglow neon wheels rims spoiler bumper tint paint plate tuning', {tab: 'garage', ga: 'studio'}],
     ['Paint finish', [W_EDIT, W_GA, 'Car Editor Studio'], 'paint finish type holographic hologram rainbow chameleon colour color shift flip flop pearlescent iridescent glitter giorgio zorrusso', {tab: 'garage', ga: 'studio', stcat: 'paint', find: 'Paint finish'}],
     ['Add a car', [W_EDIT, W_GA], 'add car vehicle new spawn bike pulsebike rocket bike', {tab: 'garage', ga: 'add'}],
+    ['Import a shared car', [W_EDIT, W_GA, 'Share & import'], 'share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle', {tab: 'garage', ga: 'share', find: 'Import a shared car'}],
     ['Police & emergency', [W_EDIT, W_GA], 'police cop vcpd sheriff fire ems ambulance lights siren unmarked police spec montagne riot', {tab: 'garage', ga: 'police'}],
     ['Edition & Special', [W_EDIT, W_GA], 'edition standout special planes helicopters tank rhino lazer caracara pulsebike rocket bike', {tab: 'garage', ga: 'special'}],
     ['Standout vehicles', [W_EDIT, W_GA, 'Edition & Special'], 'standout unique', {tab: 'garage', ga: 'special', find: 'Standout vehicles'}],
@@ -27943,20 +27952,50 @@
     for (const [t, line, go] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(line), go, line});
     return list;
   }
-  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Play as another character', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
+  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'Play as another character', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
+  // 1.61.x (qolfind-161: about 25 players asked where a code goes, "where do I put the outfit code", "0x88... shirt"): a
+  // pasted car code, outfit code or 8 digit hex hash gives the places it goes as the first results, the code carried into
+  // that place's box (go.paste, findPaste). Nothing is read or written until the player does it there.
+  function findCode(q) {
+    const t = String(q || '').trim();
+    if (!t || t.length > 20000) return null;
+    const code = /^SG/i.test(t) ? t.replace(/\s+/g, '') : t;
+    if (/^SGV[12]-[0-9A-Z]/i.test(code)) return {kind: 'car', code};
+    if (/^SG[12]-[LJ]-[0-9A-Z]/i.test(code)) return {kind: 'outfit', code};
+    const h = /^(?:0x)?([0-9a-f]{8})$/i.exec(t);
+    return h ? {kind: 'hash', code: '0x' + h[1].toUpperCase()} : null;
+  }
+  function findCodeResults(q) {
+    const c = findCode(q);
+    if (!c) return [];
+    const r = (t, w, go, line) => ({t, w, k: '', go, line, code: c.kind});
+    if (c.kind === 'car') return [r('Import this car code', [W_EDIT, W_GA, 'Share & import'], {tab: 'garage', ga: 'share', find: 'Import a shared car', paste: {vsh: c.code}},
+      'Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.')];
+    if (c.kind === 'outfit') return [r('Use this outfit code', [W_EDIT, W_WD, 'Outfit editor'], {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit', paste: {osh: c.code}},
+      'Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.')];
+    return [r('Look up this item code', [W_EDIT, W_WD, 'Tools & hair'], {tab: 'wardrobe', wd: 'tools', find: 'Add by item code', paste: {ic: c.code}},
+        'Clothes, hair, guns and other characters’ pieces, in Add by item code.'),
+      r('Find this car by its model hash', [W_EDIT, W_GA, 'Add a car'], {tab: 'garage', ga: 'add', paste: {ga: c.code}}, 'Searches Add a car for this model.'),
+      r('Use this hash as the player model', [W_EDIT, 'NPC swap', 'Advanced'], {tab: 'npcswap', find: 'Advanced: Player model swap', paste: {mc: c.code}},
+        'An NPC by its model hash, in Player model swap. Experimental.')];
+  }
   function findResults(q) {
     const all = findIndex();
     const words = fold(q).split(/\s+/).filter(Boolean);
     if (!words.length) return FIND_START.map(t => all.find(e => e.t === t)).filter(Boolean);
+    const codes = findCodeResults(q);
+    if (codes.length && codes[0].code !== 'hash') return codes;      // a share code is nothing else; a hash may be a word too
     const scored = [];
     for (const e of all) {
-      const title = fold(T(e.t)) + ' ' + fold(e.t), where = e.w.map(x => fold(T(x)) + ' ' + fold(x)).join(' '), hay = `${title} ${where} ${e.k} ${fold(T(e.line || ''))}`;
+      // the search words in the page's language too, where an entry's words have a translation (1.61.x: qolfind-161)
+      const title = fold(T(e.t)) + ' ' + fold(e.t), where = e.w.map(x => fold(T(x)) + ' ' + fold(x)).join(' '), kw = e.k && !e.line ? fold(T(e.k)) : '';
+      const hay = `${title} ${where} ${e.k} ${kw === e.k ? '' : kw} ${fold(T(e.line || ''))}`;
       if (!words.every(w => hay.includes(w))) continue;
       const first = words[0];
       const score = (fold(T(e.t)).startsWith(first) || fold(e.t).startsWith(first) ? 0 : title.includes(first) ? 1 : 2) + (e.help ? .5 : 0) + e.w.length * .01;
       scored.push([score, e]);
     }
-    return scored.sort((a, b) => a[0] - b[0]).slice(0, 40).map(x => x[1]);
+    return codes.concat(scored.sort((a, b) => a[0] - b[0]).slice(0, 40).map(x => x[1]));
   }
   let findDlg = null, findSel = 0, findList = [];
   function findOpen() {
@@ -27966,7 +28005,7 @@
       findDlg.innerHTML = `<section class="find-box" aria-labelledby="find-h"><div class="find-head"><h2 class="vh" id="find-h">Find a feature</h2>
           <label class="find-field">${ic('search')}<span class="vh">Find a feature</span><input type="search" id="find-q" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="find-list" placeholder="Find a feature: money, underglow, VIctory, firewall…" autocomplete="off" spellcheck="false"></label>
           <button type="button" class="btn small quiet find-x" data-find-close>Close</button></div>
-        <p class="find-hint" id="find-hint">Every option of Save Garage is here, even the ones under a fold or in another step.</p>
+        <p class="find-hint" id="find-hint"><span>Every option of Save Garage is here, even the ones under a fold or in another step.</span> <span>Paste a car code, an outfit code or an item hash to see where it goes.</span></p>
         <ul class="find-list" id="find-list" role="listbox" aria-label="Results" aria-describedby="find-hint"></ul>
         <p class="vh" role="status" id="find-live"></p></section>`;
       document.body.append(findDlg);
@@ -28018,12 +28057,15 @@
     if (go.foot) { const el = $(go.foot) || $('.foot'); el?.scrollIntoView({block: 'center', behavior: motionOK() ? 'smooth' : 'auto'}); findFlash(el); return; }
     if (go.help) { show('help'); helpGo(go.help[0], go.help[1]); findFlash(document.getElementById('help-' + go.help[1])); return; }
     const st = S.state || {};
+    // Open a save on this computer is on Connect too (1.60.1): there before a PS5 is paired (1.61.x, qolfind-161)
+    if (go.view === 'download' && go.open === 'localPick' && !available('download', st)) go = {...go, view: 'connect'};
     if (go.tab) {
       if (!available('edit', st) || !slotOf(S.slot)) {
         toast(T('Open a save first: download one from your PS5, or open a save on this computer. Then this is in Edit.'));
         show(available('download', st) ? 'download' : 'connect');
         return;
       }
+      if (go.paste) findPaste(go.paste, slotOf(S.slot).file);
       S.tab = go.tab;
       if (go.tab === 'world' && /^(Lucia|Jason)$/.test(go.find || '')) S.pp3Who = go.find.toLowerCase();   // a phone shows that column
       if (go.wd) S.wd.sub = go.wd;
@@ -28045,6 +28087,14 @@
       if (d) d.open = true;
     }
     findLocate(go.find, go.open, go.wd ? '#wd-tab-' + go.wd : go.ga ? '#ga-tab-' + go.ga : go.tab ? '#panel h2, #panel h3, #hub-h' : '');
+  }
+  // a pasted code (findCodeResults) into the box of the place it goes; the player reads, looks up or adds it there
+  function findPaste(p, file) {
+    if (p.vsh) { vshReset(file); VSH.text = p.vsh; }
+    if (p.osh) { oshReset(file); OSH.open = true; OSH.text = p.osh; }
+    if (p.ic && !IC.busy) Object.assign(IC, {code: p.ic, r: null, error: ''});
+    if (p.ga) Object.assign(S.ga, {q: p.ga, cls: '', limit: GA_PAGE});
+    if (p.mc) MC.typed = p.mc;
   }
   // the heading, fold or label the entry names, once the section has read its part of the save (up to 10 s)
   function findLocate(text, open, at) {

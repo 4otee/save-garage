@@ -10120,5 +10120,22 @@
 "The police standouts (Law & Order) are under Police & emergency.": "Полицейские особые машины (Law & Order) находятся в разделе Полиция и экстренные службы.",
 "The vehicle count below leaves out these {0}:": "Число машин ниже не включает эти машины ({0}):",
 "The vehicle count below leaves out this one:": "Число машин ниже не включает эту машину:",
-"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Татуировки Bones приходят вместе с частью «Лицо и макияж»: они нарисованы на его коже как часть внешности и не записываются как татуировки, поэтому в списке татуировок их нет, а возврат собственной внешности Jason их убирает. В данных игры Bones лысый, поэтому часть «Волосы» даёт Jason его собственную короткую стрижку под машинку."
+"Bones’s tattoos come with the Face and make-up part: they are drawn on his skin as part of his look, not written as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own look back takes them off. Bones is bald in the game’s data, so the Hair part gives Jason his own shaved buzz cut.": "Татуировки Bones приходят вместе с частью «Лицо и макияж»: они нарисованы на его коже как часть внешности и не записываются как татуировки, поэтому в списке татуировок их нет, а возврат собственной внешности Jason их убирает. В данных игры Bones лысый, поэтому часть «Волосы» даёт Jason его собственную короткую стрижку под машинку.",
+"Open a save someone sent you": "Открыть сохранение, которое тебе прислали",
+"Import this car code": "Импортировать этот код машины",
+"Use this outfit code": "Использовать этот код наряда",
+"Look up this item code": "Найти этот код предмета",
+"Find this car by its model hash": "Найти эту машину по хешу модели",
+"Use this hash as the player model": "Использовать этот хеш как модель игрока",
+"Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.": "Открывает «Импортировать чужую машину» с кодом в поле. Ничего не меняется, пока ты не прочитаешь его и не добавишь машину.",
+"Opens Import a shared outfit with the code in the box. Nothing changes until you read it and put the outfit in.": "Открывает «Импортировать чужой наряд» с кодом в поле. Ничего не меняется, пока ты не прочитаешь его и не поставишь наряд.",
+"Clothes, hair, guns and other characters’ pieces, in Add by item code.": "Одежда, волосы, оружие и детали других персонажей, в разделе «Добавить по коду предмета».",
+"Searches Add a car for this model.": "Ищет эту модель в разделе «Добавить машину».",
+"An NPC by its model hash, in Player model swap. Experimental.": "NPC по хешу модели, в разделе «Замена модели игрока». Экспериментально.",
+"Paste a car code, an outfit code or an item hash to see where it goes.": "Вставь код машины, код наряда или хеш предмета, чтобы увидеть, куда он идёт.",
+"Got a save file someone sent you? Open it here.": "Тебе прислали сохранение? Открой его здесь.",
+"For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Для Xbox выбери Xbox выше и используй собственное поле «Открыть сохранение с этого компьютера» на странице Xbox.",
+"friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded": "друг друзья подруга модифицированное мод кто-то прислал другое сохранение чужое сохранение дискорд discord сайт поделился скачанное",
+"share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "поделиться код вставить машина авто транспорт друг импорт файл",
+"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "ползунок ползунки форма тела мышцы мышца толстый больше фигуристая жир худой вес попа грудь бедра рост размер"
 }
