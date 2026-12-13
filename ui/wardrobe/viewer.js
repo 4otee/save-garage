@@ -6,6 +6,7 @@
 //   viewer-hair.js    strand hair as shaded, width-true ribbons with coverage and a strand highlight
 //   viewer-look.js    normal map convention, skin light, seam normals, cross-fades and rim glow, texture uploads
 //   viewer-camera.js  presets from the body's bones, eased orbit moves
+//   viewer-npc.js     the NPC a character is dressed as (host.npcLook): that look's own body, head and hair (1.61.0)
 //
 // LOADING. Every piece shows its web file first. With quality 'hd' (High) each worn piece then fetches its HD file
 // (HD+ where the assets have it, else hd) two at a time in the order base, garments by size, face hair, scalp hair, and
@@ -75,6 +76,10 @@ export function create(ctx = {}) {
   let base = null, baseHair = [];                // {key, tier, uniforms, meshes}; [{slot, key, tier, uniforms}]
   let want = [];                                 // the pieces dress() was last asked for: [{id, hidden}]
   let dressJob = 0, dressCtl = null;
+  // (1.61.0) a character's model being made (setCharacter's own count): a dress() meanwhile only keeps the list, so it
+  // neither aborts the new model nor dresses the old one (switching to Jason kept Lucia's body when the builder dressed
+  // him while his model loaded)
+  let charJob = 0, charBusy = 0;
   const hd = {done: 0, total: 0};
   let lit = null, pv = null;                     // highlighted id; the preview: {id, timer, ctl, key, hidden: [ids]}
   const cam = {preset: 'three-quarter', tween: null, side: 'R', turntable: false, active: false, keys: new Set()};
@@ -92,10 +97,11 @@ export function create(ctx = {}) {
   async function parts() {
     if (M) return M;
     const v = q();
-    const [V, S, H, L, Cm, St, Sl] = await Promise.all([host.viewerModule(), import(`./avatar-stream.js${v}`), import(`./viewer-hair.js${v}`),
-      import(`./viewer-look.js${v}`), import(`./viewer-camera.js${v}`), import(`./viewer-stances.js${v}`), import(`./viewer-still.js${v}`)]);
+    const [V, S, H, L, Cm, St, Sl, N] = await Promise.all([host.viewerModule(), import(`./avatar-stream.js${v}`), import(`./viewer-hair.js${v}`),
+      import(`./viewer-look.js${v}`), import(`./viewer-camera.js${v}`), import(`./viewer-stances.js${v}`), import(`./viewer-still.js${v}`),
+      import(`./viewer-npc.js${v}`)]);
     const THREE = await import('three');
-    M = {V, THREE, S, H, L, C: Cm, St, Sl};
+    M = {V, THREE, S, H, L, C: Cm, St, Sl, N};
     return M;
   }
   const chars = () => host.models3d?.()?.manifest || null;
@@ -111,6 +117,27 @@ export function create(ctx = {}) {
       layer: g.layer || '', hides: g.hides || [], hair: !!g.hair}, name: null} : null;
   }
   const srcOf = m3d => (m3d ? {web: m3d.web, hd: m3d.hd, hdp: m3d.hdp} : null);
+  // 1.61.0 (wdx3d): the NPC a character is dressed as (host.npcLook, NPC swap's look picked or in the save) is drawn
+  // with that look's own body, head and hair when the assets have it (viewer-npc.js, <assets>/npc/index.json, read
+  // once). npcWant: the look asked for at the last setCharacter (drawn or not); C.npc: the one drawn
+  let npcIdx = null, npcWant = '';
+  const npcNow = w => { try { return M?.N ? M.N.lookId(host.npcLook?.(w)) : (host.npcLook?.(w)?.id || ''); } catch { return ''; } };
+  function npcIndex() {
+    const a = host.models3d?.()?.assets, b = typeof a?.base === 'string' ? a.base : '';
+    if (!b || !M?.N) return Promise.resolve(null);
+    if (npcIdx?.base === b) return npcIdx.p;
+    const path = typeof a.npc === 'string' && /^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9_./-]{0,200}\.json$/.test(a.npc) ? a.npc : M.N.INDEX;
+    const p = (async () => {
+      try {
+        const r = await fetch(new URL(path, b).href, {credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors', cache: 'no-cache', signal: AbortSignal.timeout?.(20000)});
+        return r.ok ? M.N.readIndex(await r.json(), b) : null;                 // no index (an older copy of the assets): the player's model
+      } catch { return null; }
+    })();
+    npcIdx = {base: b, p};
+    return p;
+  }
+  // a piece the NPC's own body skin stands for (the player's skin of that part of the body): not drawn
+  const underSkin = id => !!(C?.skin?.length && M?.N?.underSkin(C, chars()?.items?.[who]?.[id]));
 
   // ---- the stage
   function mount(region) {
@@ -431,9 +458,13 @@ export function create(ctx = {}) {
   const unpin = key => { if (key) cache?.unpin(key); perf.bytesDirty = true; };
 
   // ---- the character
-  async function setCharacter(w, {shape: sh = ''} = {}) {
+  async function setCharacter(w, opts = {}) {
+    const cj = ++charJob;
+    try { return await makeCharacter(w, opts, cj); } finally { if (charBusy === cj) charBusy = 0; }
+  }
+  async function makeCharacter(w, {shape: sh = ''} = {}, cj = charJob) {
     if (w !== 'lucia' && w !== 'jason') return;
-    const same = w === who && sh === shape && base && view?.renderer;
+    const same = w === who && sh === shape && base && view?.renderer && npcNow(w) === npcWant;
     who = w; shape = sh;
     if (same) { emit('viewer:ready', {who}); return; }
     if (!el || paused) return;
@@ -444,7 +475,15 @@ export function create(ctx = {}) {
       return;
     }
     waitModels = null;
+    charBusy = cj;
     if (!(await ensureView())) return;
+    // the NPC's own model in place of the player's, when the assets have it
+    const nid = npcWant = npcNow(w);
+    if (nid) {
+      const n = (await npcIndex())?.[w]?.[nid];
+      if (w !== who || cj !== charJob) return;                  // another character was asked for meanwhile
+      C = M.N.charFor(C, n) || C;
+    }
     const v = view;
     const job = ++dressJob;
     dressCtl?.abort(); cancelHd();
@@ -461,7 +500,7 @@ export function create(ctx = {}) {
       const hairT = C.hair ? S.tiersFor(C.hair, 'web') : [];
       const [eb, eh] = await Promise.all([template(tiers[0].src, 'web', {signal, priority: -10, kind: 'base'}),
         hairT[0] ? template(hairT[0].src, 'web', {signal, priority: -5}).catch(e => { if (isAbort(e)) throw e; return null; }) : null]);
-      if (job !== dressJob || v !== view) throw abortErr();
+      if (cj !== charJob || v !== view) throw abortErr();
       clearAll();
       const U = L.pieceUniforms(THREE);
       const obj = instance(eb, U, {base: true});
@@ -476,7 +515,8 @@ export function create(ctx = {}) {
       camera(cam.preset, {instant: true});
       ghost(false);
       emit('viewer:ready', {who});
-      if (want.length) await dressNow(want, job);
+      charBusy = 0;
+      if (want.length) await dressNow(want, ++dressJob);         // the list as it is now
       requestAnimationFrame(() => requestAnimationFrame(() => done()));
       startHd();
     } catch (e) {
@@ -552,7 +592,7 @@ export function create(ctx = {}) {
   async function dress(pieces = []) {
     const seen = new Set();
     want = (Array.isArray(pieces) ? pieces : []).filter(p => p && HEX8.test(p.id || '') && !seen.has(p.id) && seen.add(p.id)).map(p => ({id: p.id, hidden: !!p.hidden}));
-    if (!base || !view?.renderer) return;
+    if (!base || !view?.renderer || charBusy) return;           // a model being made dresses itself when drawn
     lookCtl?.abort(); hideLook();
     const job = ++dressJob;
     return dressNow(want, job);
@@ -561,7 +601,7 @@ export function create(ctx = {}) {
   async function dressNow(list, job) {
     const v = view;
     const drawnList = [...slots.values()].map(x => ({id: x.id, hidden: !!x.hidden}));
-    const plan = dressPlan(drawnList, [...loading.keys()], list, id => !!itemOf(id)?.m3d?.web);
+    const plan = dressPlan(drawnList, [...loading.keys()], list, id => !!itemOf(id)?.m3d?.web && !underSkin(id));
     let changed = false;
     for (const [id, hidden] of plan.hide) { const sl = slots.get(id); if (sl) { sl.hidden = hidden; v.setHidden(id, hidden, false); changed = true; } }
     // a piece taken off before it arrived: its load stops (the fetch too, when nothing else wants the file)
@@ -1504,6 +1544,8 @@ export function create(ctx = {}) {
     if (waitModels && host.models3d?.()?.manifest) { const w = waitModels; waitModels = null; setCharacter(w, {shape}); return; }
     const hq = normQ(host.quality?.() || quality);
     if (hq !== quality && !(quality === 'hdp' && hq === 'hd')) setQuality(hq);
+    // another model picked (NPC swap's look, or the own look back): the stage draws it (1.61.0)
+    else if (who && base && !paused && npcNow(who) !== npcWant) setCharacter(who, {shape});
   }
 
   // ---- stage (lane B), pictures, counters
@@ -1568,6 +1610,8 @@ export function create(ctx = {}) {
       gpuBytes: view ? perf.bytes : 0, hd: {...hd}, tier: tiers.size > 1 ? 'mixed' : [...tiers][0] || 'web', quality, cache: cache ? {bytes: cache.bytes, entries: cache.size} : null,
       queue: queue?.stats() || null, slicer: slicer?.stats() || null, hdJobs: [...hdJobs.values()].map(j => `${j.key}:${j.tier}:${j.state}`),
       still: still.obj ? {passes: still.obj.count, of: still.obj.max} : null, pose: armsOut ? 'bind' : stance.key || 'bind',
+      // 1.61.0: the NPC look drawn ('' for the player's own model)
+      model: C?.npc || '', char: base ? who : '', making: !!charBusy,
       // 1.60.0: what is drawn and loading, and the camera (the QA probe checks a piece change never moves it)
       pieces: [...slots.values()].map(x => ({id: x.id, hidden: !!x.hidden})), loading: [...loading.keys()], paused,
       camera: view?.camera ? {preset: cam.preset, moved: !!cam.moved, at: view.camera.position.toArray().map(x => Math.round(x * 1000) / 1000)} : null};
