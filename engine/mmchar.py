@@ -308,7 +308,7 @@ def apply(b, edit):
             # a hair colour added replaces the one there; (1.58.0) so does a beard of Jason's (ONE BEARD above) and
             # (1.61.0) a hairstyle (ONE HAIRSTYLE above)
             swap = {k: {h for h in add if _kind(who, h) == k} for k in REPLACES}
-            hair = swap['style'] | {h for h in drop if _kind(who, h) == 'style'}
+            hair = swap.get('style', set()) | {h for h in drop if _kind(who, h) == 'style'}
             for slot, a, z, names, texts in sorted(recs, key=lambda r: -r[1]):     # from the end: offsets stay right
                 out = {n for n in names if n is not None and any(swap[k] and n not in swap[k] and _kind(who, n) == k
                                                                  for k in REPLACES)}
@@ -330,7 +330,7 @@ def apply(b, edit):
                      'to': '; '.join(name(h) or '%08x' % h for h in add) or '-', 'records': len(recs),
                      'added': added, 'dropped': dropped, 'replaced': replaced, 'experimental': True}
             if hair:                                       # ONE HAIRSTYLE: the outfit she wears and the barber row
-                t, inv0, inv = _hair_extras(sv, t, who, hair, swap['style'], entry, inv0, inv)
+                t, inv0, inv = _hair_extras(sv, t, who, hair, swap.get('style', set()), entry, inv0, inv)
             if added or dropped or 'cache' in entry or 'pointers' in entry or entry.get('styleRow') == 'out':
                 log.append(entry)
         if t != t0:
