@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Rimesso. Va alla tua PS5 con gli altri salvataggi.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Il salvataggio automatico non si può rimuovere: l’opzione Continua del gioco lo carica.",
 "This is the last save left to send, so it can’t be removed.": "È l’ultimo salvataggio rimasto da inviare, quindi non si può rimuovere.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage non è riuscito a tenere l’elenco dei salvataggi rimossi nella cartella di questo download. Non è cambiato nulla."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage non è riuscito a tenere l’elenco dei salvataggi rimossi nella cartella di questo download. Non è cambiato nulla.",
+"You get it later in the story, from this mission:": "Lo ottieni più avanti nella storia, da questa missione:",
+"You get them later in the story, from these missions:": "Li ottieni più avanti nella storia, da queste missioni:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Bloccato a un passaggio in un negozio di vestiti che qui non è elencato, come comprare un completo da Nola in Watch It (Capitolo {0})? Save Garage non sa ancora quali vestiti vendono quei negozi per la missione, quindi non può elencarli né escluderli da Sblocca tutti i vestiti per entrambi.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Rimuovi i vestiti posseduti toglie i vestiti aggiunti, così il negozio ha di nuovo qualcosa da vendere. I vestiti che dà la storia restano. Poi rigioca la missione dal suo inizio.",
+"Open Remove owned clothing": "Apri Rimuovi i vestiti posseduti"
 }

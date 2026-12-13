@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Zurückgelegt. Er geht mit den anderen Spielständen an deine PS5.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Die automatische Speicherung kann nicht entfernt werden: Fortsetzen im Spiel lädt sie.",
 "This is the last save left to send, so it can’t be removed.": "Das ist der letzte Spielstand, der noch gesendet wird, daher kann er nicht entfernt werden.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage konnte die Liste der entfernten Spielstände nicht im Ordner dieses Downloads speichern. Nichts wurde geändert."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage konnte die Liste der entfernten Spielstände nicht im Ordner dieses Downloads speichern. Nichts wurde geändert.",
+"You get it later in the story, from this mission:": "Du bekommst es später in der Story, aus dieser Mission:",
+"You get them later in the story, from these missions:": "Du bekommst sie später in der Story, aus diesen Missionen:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Hängst du an einem Kleidungsladen-Schritt fest, der hier nicht aufgeführt ist, etwa beim Kauf eines Outfits bei Nola in Watch It (Kapitel {0})? Save Garage weiß noch nicht, welche Kleidung diese Läden für die Mission verkaufen, deshalb kann es sie weder auflisten noch bei Alle Kleidung für beide freischalten auslassen.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Besessene Kleidung entfernen nimmt hinzugefügte Kleidung wieder heraus, damit der Laden wieder etwas zu verkaufen hat. Die Kleidung, die die Story vergibt, bleibt. Spiele die Mission dann von ihrem Anfang an erneut.",
+"Open Remove owned clothing": "Besessene Kleidung entfernen öffnen"
 }

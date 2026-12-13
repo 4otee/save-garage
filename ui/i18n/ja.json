@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "戻しました。ほかのセーブデータと一緒にPS5に送られます。",
 "The Autosave can’t be removed: Continue in the game loads it.": "オートセーブは外せません。ゲームの「続きから」で読み込まれるためです。",
 "This is the last save left to send, so it can’t be removed.": "送るセーブデータはこれが最後なので、外せません。",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。"
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garageは、外したセーブデータの一覧をこのダウンロードのフォルダーに保存できませんでした。何も変わっていません。",
+"You get it later in the story, from this mission:": "ストーリーの後半、このミッションで手に入ります：",
+"You get them later in the story, from these missions:": "ストーリーの後半、これらのミッションで手に入ります：",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "ここに載っていない服屋のステップで進めなくなっていますか？たとえば Watch It（チャプター{0}）で Nola の服を買うステップです。Save Garage はそれらの店がミッションで売る服をまだ把握していないため、ここに載せることも、二人の服をすべてアンロックから外すこともできません。",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "所持している服を削除で追加した服を取り除くと、店にまた売る物ができます。ストーリーで渡される服は残ります。その後、ミッションを最初からやり直してください。",
+"Open Remove owned clothing": "所持している服を削除を開く"
 }

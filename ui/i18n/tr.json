@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Geri kondu. Diğer kayıtlarla birlikte PS5’inize gider.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Otomatik kayıt kaldırılamaz: oyunda Devam et onu yükler.",
 "This is the last save left to send, so it can’t be removed.": "Bu, gönderilecek son kayıt, bu yüzden kaldırılamaz.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi.",
+"You get it later in the story, from this mission:": "Bunu hikâyede daha sonra, şu görevde alırsınız:",
+"You get them later in the story, from these missions:": "Bunları hikâyede daha sonra, şu görevlerde alırsınız:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Burada listelenmeyen bir giyim mağazası adımında mı takıldınız, örneğin Watch It’te (Bölüm {0}) Nola’dan kıyafet almak gibi? Save Garage bu mağazaların görev için hangi giysileri sattığını henüz bilmiyor, bu yüzden onları listeleyemez ve Her iki karakter için tüm giysilerin kilidini aç dışında bırakamaz.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Sahip olunan giysileri kaldır, eklenen giysileri çıkarır; böylece mağazanın yine satacak bir şeyi olur. Hikâyenin verdiği giysiler kalır. Sonra görevi başından yeniden oynayın.",
+"Open Remove owned clothing": "Sahip olunan giysileri kaldır’ı aç"
 }

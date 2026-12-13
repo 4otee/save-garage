@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "أُعيد. سيذهب إلى جهاز PS5 مع ملفات الحفظ الأخرى.",
 "The Autosave can’t be removed: Continue in the game loads it.": "لا يمكن إزالة الحفظ التلقائي: اختيار «Continue» (متابعة) في اللعبة يحمّله.",
 "This is the last save left to send, so it can’t be removed.": "هذا آخر ملف حفظ متبقٍّ للإرسال، لذا لا يمكن إزالته.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "تعذّر على Save Garage حفظ قائمة ملفات الحفظ المُزالة في مجلد هذا التنزيل. لم يتغير شيء."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "تعذّر على Save Garage حفظ قائمة ملفات الحفظ المُزالة في مجلد هذا التنزيل. لم يتغير شيء.",
+"You get it later in the story, from this mission:": "ستحصل عليه لاحقًا في القصة، من هذه المهمة:",
+"You get them later in the story, from these missions:": "ستحصل عليها لاحقًا في القصة، من هذه المهام:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "عالق في خطوة متجر ملابس غير مدرجة هنا، مثل شراء زي من Nola في Watch It (الفصل {0})؟ لا يعرف Save Garage بعد أي ملابس تبيعها تلك المتاجر للمهمة، لذلك لا يمكنه إدراجها أو استبعادها من فتح كل الملابس للاثنين.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "إزالة الملابس المملوكة تُخرج الملابس التي أُضيفت، فيصبح لدى المتجر ما يبيعه مرة أخرى. الملابس التي تمنحها القصة تبقى. ثم العب المهمة مرة أخرى من بدايتها.",
+"Open Remove owned clothing": "افتح إزالة الملابس المملوكة"
 }

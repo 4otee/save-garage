@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "되돌려 놓았어요. 다른 세이브와 함께 PS5로 보내져요.",
 "The Autosave can’t be removed: Continue in the game loads it.": "자동 저장은 뺄 수 없어요: 게임에서 ‘Continue’(이어하기)를 고르면 이 세이브를 불러와요.",
 "This is the last save left to send, so it can’t be removed.": "보낼 세이브가 이것 하나만 남아서 뺄 수 없어요.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요.",
+"You get it later in the story, from this mission:": "스토리 후반에 이 미션에서 받아요:",
+"You get them later in the story, from these missions:": "스토리 후반에 이 미션들에서 받아요:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "여기에 없는 옷 가게 단계에서 막혔나요? 예를 들어 Watch It(챕터 {0})에서 Nola 옷을 사는 단계요. Save Garage는 그 가게들이 미션에서 파는 옷을 아직 몰라서, 여기에 표시하거나 두 사람의 모든 의류 잠금 해제에서 뺄 수 없어요.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "보유한 옷 제거로 추가된 옷을 빼면 가게에 다시 팔 물건이 생겨요. 스토리가 주는 옷은 남아요. 그런 다음 미션을 처음부터 다시 플레이하세요.",
+"Open Remove owned clothing": "보유한 옷 제거 열기"
 }

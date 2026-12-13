@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Teruggezet. Hij gaat met de andere savegames naar je PS5.",
 "The Autosave can’t be removed: Continue in the game loads it.": "De savegame Automatisch opgeslagen kan niet worden weggehaald: als je in de game verdergaat, wordt die geladen.",
 "This is the last save left to send, so it can’t be removed.": "Dit is de laatste savegame die nog verstuurd wordt, dus hij kan niet worden weggehaald.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd.",
+"You get it later in the story, from this mission:": "Je krijgt het later in het verhaal, uit deze missie:",
+"You get them later in the story, from these missions:": "Je krijgt ze later in het verhaal, uit deze missies:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Vast bij een stap in een kledingwinkel die hier niet staat, zoals een outfit kopen bij Nola in Watch It (Hoofdstuk {0})? Save Garage weet nog niet welke kleding die winkels voor de missie verkopen, dus het kan ze niet tonen en niet weglaten bij Alle kleding voor beiden vrijspelen.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Kleding in bezit verwijderen haalt toegevoegde kleding weg, zodat de winkel weer iets te verkopen heeft. De kleding die het verhaal geeft blijft. Speel de missie daarna opnieuw vanaf het begin.",
+"Open Remove owned clothing": "Kleding in bezit verwijderen openen"
 }

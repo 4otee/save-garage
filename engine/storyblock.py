@@ -90,6 +90,23 @@ A GARMENT MARKED GIVEN (1.60.0; Discord, .stype, 12 Dec 2026: the Bird in the Ha
   state rather than the row isn't known (not tested on a PS5): the fix now leaves the save as the game has it before the
   mission in both. 'unreadable' names a character whose inventory can't be read, so the page says why nothing is listed
   for them instead of saying nothing is owned.
+
+NOT LISTED YET (1.61.0; Discord: artthebum, a Chapter 2 mission stuck after every garment was added; .baby.boy, a
+  mission that wants a new top and trousers; 65q2; GitHub #358, Watch It)
+  Missions whose clothes shop step sells items with no known ids can't be in MISSIONS (no ids are guessed). The game's
+  text tables name these steps: Watch It (clb_promo, d39f75a7, Chapter 4) "Buy one of the outfits" at the Nola Clothing
+  Store (its sets "Nola Relaxed Attire" / "Nola Refined Attire", labels be9df6b6 / 4c439203, found in no extracted
+  catalogue); Afternoon Delight (mtl_cont, f7fabd00, Chapter 2) "Go to the clothes store", "Change your clothes";
+  Unwanted Attention (com_kbos_colat, Chapter 1) "Buy an outfit at the gun store"; ft_lcloth "Buy an outfit for Jason".
+  Which shop shelves (catalog_shop_sp root 1c51e604) those steps sell from isn't known. The page (ui/app.js
+  sbNotListed) points a player stuck there to Remove owned clothing, which takes out bought garments (not the story's).
+  The bulk adds' toast names the missions the items it left out come from (sbFrom).
+
+XBOX (1.61.0, GitHub #381: Bird in the Hand still stuck on Xbox after the fix)
+  An Xbox session edits the JSAV inside the ASAV container (platforms.py, xboxsave.decode), the same bytes a PS5 save
+  holds, so read() and apply() see the same completion records, inventories and unlock lists, and nothing here or in
+  app.py gates this feature by platform (only Record optional tasks is PS5-only). tests/test_storyclothes_161.py runs
+  the fix inside an Xbox container. What #381's save holds is still to be seen (its Show details).
 """
 import featurelib as fl
 import garmentnames

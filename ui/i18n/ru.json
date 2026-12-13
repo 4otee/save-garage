@@ -9994,5 +9994,10 @@
 "Put back. It goes to your PS5 with the other saves.": "Возвращено. Оно отправится на PS5 вместе с остальными сохранениями.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Автосохранение нельзя убрать: его загружает «Продолжить» в игре.",
 "This is the last save left to send, so it can’t be removed.": "Это последнее сохранение для отправки, поэтому его нельзя убрать.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage не удалось сохранить список убранных сохранений в папке этой загрузки. Ничего не изменилось."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage не удалось сохранить список убранных сохранений в папке этой загрузки. Ничего не изменилось.",
+"You get it later in the story, from this mission:": "Ты получишь это позже по сюжету, в этой миссии:",
+"You get them later in the story, from these missions:": "Ты получишь их позже по сюжету, в этих миссиях:",
+"Stuck at a clothes shop step that isn’t listed here, such as buying an outfit at Nola in Watch It (Chapter {0})? Save Garage doesn’t know yet which clothes those shops sell for the mission, so it can’t list them or leave them out of Unlock all clothing for both.": "Застрял на шаге в магазине одежды, которого здесь нет, например на покупке наряда в Nola в Watch It (Глава {0})? Save Garage пока не знает, какую одежду эти магазины продают для миссии, поэтому не может показать её здесь или пропустить её в Открыть всю одежду для обоих.",
+"Remove owned clothing takes out clothes that were added, so the shop has something to sell again. The clothes the story gives stay. Then play the mission again from its start.": "Убрать имеющуюся одежду убирает добавленную одежду, и у магазина снова есть что продать. Одежда, которую даёт сюжет, остаётся. Затем пройди миссию заново с её начала.",
+"Open Remove owned clothing": "Открыть Убрать имеющуюся одежду"
 }

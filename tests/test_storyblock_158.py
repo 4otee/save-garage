@@ -237,10 +237,10 @@ class Page(unittest.TestCase):
         js = self.JS
         add_all = js[js.index('function wdAddAll('):js.index('function sbTrim(')]
         self.assertIn('const pend = sbPend(file, who)', add_all)
-        self.assertIn('if (pend.has(e.id)) { held++; continue; }', add_all)
+        self.assertIn('if (pend.has(e.id)) { held++; heldIds.push(e.id); continue; }', add_all)   # 1.61.0: named in the toast
         self.assertIn('sbTrim(file, who, added)', add_all)
         clothing = js[js.index('function wdAddClothing('):js.index('function wdRender(')]
-        self.assertIn('if (pend.has(e.id)) { held++; continue; }', clothing)
+        self.assertIn('if (pend.has(e.id)) { held++; titles.push(...sbFrom(file, who, [e.id])); continue; }', clothing)
         guns_all = js[js.index("if (a === 'guns-all' || a === 'guns-none') {"):][:1200]
         self.assertIn('list.filter(g => !pend.has(g.id))', guns_all)
         complete = js[js.index("if (a === 'guns-complete' || a === 'guns-complete-clear') {"):][:1600]
