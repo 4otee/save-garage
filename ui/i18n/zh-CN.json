@@ -10092,5 +10092,10 @@
 "Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows 会再次请求你的许可。然后 Save Garage 为专用和公用网络添加缺少的规则，仅限 Save Garage，且仅限来自你的家庭网络。",
 "Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage 查找了为此程序在专用和公用网络上允许 TCP 端口 {0} 和 {1} 以及 UDP 端口 {2} 的入站规则：",
 "Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "你的网络被设为公用，所以只有专用网络的规则无法让 PS5 连进来。请按下方所示设为专用，或打开“同时在公用网络上允许 Save Garage”。",
-"This outfit has a Body Armor vest. The game treats it as the armour you wear: it can take the vest off when the armour runs out, put a vest you buy in its place, and keep a worn vest on when you change into another outfit, at the car trunk too. If the vest goes, put this outfit on again at a wardrobe, or add the vest again here.": "这套服装带有防弹衣背心。游戏把它当作你穿着的护甲：护甲耗尽时可能会脱下背心，用你买的背心替换它，换成另一套服装时（在后备箱换装也一样）也可能让你继续穿着这件背心。如果背心不见了，请在衣柜重新穿上这套服装，或在这里再次添加背心。"
+"This outfit has a Body Armor vest. The game treats it as the armour you wear: it can take the vest off when the armour runs out, put a vest you buy in its place, and keep a worn vest on when you change into another outfit, at the car trunk too. If the vest goes, put this outfit on again at a wardrobe, or add the vest again here.": "这套服装带有防弹衣背心。游戏把它当作你穿着的护甲：护甲耗尽时可能会脱下背心，用你买的背心替换它，换成另一套服装时（在后备箱换装也一样）也可能让你继续穿着这件背心。如果背心不见了，请在衣柜重新穿上这套服装，或在这里再次添加背心。",
+"This hair comes with another character’s look from NPC swap, so the Barber can’t recolour it. Put the character’s own look back in NPC swap, or pick a Barber hairstyle first.": "这个发型来自 NPC 换装中另一个角色的外观，所以理发店无法给它换颜色。请在 NPC 换装中恢复该角色自己的外观，或先选一个理发店的发型。",
+"Put Lucia’s own look back in NPC swap, then try again.": "请在 NPC 换装中恢复 Lucia 自己的外观，然后重试。",
+"Put Jason’s own look back in NPC swap, then try again.": "请在 NPC 换装中恢复 Jason 自己的外观，然后重试。",
+"Hair from another character’s look": "来自另一个角色外观的头发",
+"This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.": "这个角色穿着 NPC 换装中另一个角色的外观，理发店无法分辨其中哪一部分是头发，所以头发保持原样。"
 }
