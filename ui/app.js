@@ -10167,12 +10167,20 @@
   const CL_OWNSKIN = {lucia: 'Keep Lucia’s own skin', jason: 'Keep Jason’s own skin'};
   const CL_OWNSKIN_NOTE = {lucia: 'For a look not confirmed on a PS5: Lucia keeps her own skin tone, arms and legs. The face, hair and body shape still change.',
     jason: 'For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.'};
+  // 1.61.0 (ownskin; Discord, 1.60.1: "Keep Lucia's own skin" greyed out): the box is only for a look whose skin is
+  // unsure (the engine refuses 'ownSkin' for any other); with another look picked the note under it says why it is off:
+  // a look written as a working save holds it (confirmed, a community save's, proven), or one that brings no other
+  // character's skin tone, arms or legs (most face-and-hair looks, a story disguise), so the own skin stays anyway
+  const CL_OWNSKIN_SAVE = 'Not needed for this look: its skin comes from a save that works in the game.';
+  const CL_OWNSKIN_NONE = {lucia: 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.',
+    jason: 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.'};
   const clOwnSkinOn = (who, pick) => !!(S.wd.clOwnSkin?.[who] ?? pick?.ownSkin);
   function clOwnSkinHtml(who, list, pick, on) {
     if (!list.some(clSkinU)) return '';
     const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null, off = !!picked && !clSkinU(picked);
+    const why = off ? (clCw(picked) || clProven(picked) ? CL_OWNSKIN_SAVE : CL_OWNSKIN_NONE[who]) : '';
     return `<label class="check cl-ownskin"><input type="checkbox" data-cl-ownskin data-who="${who}" ${clOwnSkinOn(who, pick) && !off ? 'checked' : ''} ${on && !off ? '' : 'disabled'} aria-describedby="cl-ownskin-n-${who}"><span>${esc(CL_OWNSKIN[who])}</span></label>
-      <p class="note cl-ownskin-note" id="cl-ownskin-n-${who}">${esc(CL_OWNSKIN_NOTE[who])}</p>`;
+      <p class="note cl-ownskin-note${why ? ' cl-ownskin-why' : ''}" id="cl-ownskin-n-${who}">${esc(why || CL_OWNSKIN_NOTE[who])}</p>`;
   }
   // 1.60.0 (piercings; vitherenegade, Discord: full face piercings and a ponytail after NPC swaps and hairstyle changes):
   // more of the shop's face piercings than a player buys (the engine's 'piercingRows', past charlooks.PIERCINGS_MAX: an
