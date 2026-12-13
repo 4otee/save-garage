@@ -78,7 +78,7 @@ class TheLineInTheSteps(unittest.TestCase):
 const onThisComputer = () => here, ic = n => `<i data-ic="${n}"></i>`, esc = s => String(s), none = () => '';
 const stepChip = none, xboxWinNote = none, returnNote = none, savesSafe = none, st3Ready = none, st3Time = none, empty = none,
   jobBox = none, fw = none, riskTag = none, stepGuide = none, signinFirst = none, keptCard = none, st3Trap = none, advanced = none,
-  helpLink = none, st3Menu = none, openLocal = () => '<section class="local-picker"></section>', running = () => false;
+  helpLink = none, st3Menu = none, vodkaConnect = none, openLocal = () => '<section class="local-picker"></section>', running = () => false;
 const CAPS = [], NOTHING_ON_PS5 = [], JOB_TIME = {};
 const S = {consoles: null, searching: false, keep: {}, state: {job: {}}};
 """ + src + """
