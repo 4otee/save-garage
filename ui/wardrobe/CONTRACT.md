@@ -369,8 +369,9 @@ What the shell draws and does:
   `<dialog>` in the footer region): Lucia or Jason to dress (`ctx.setWho`), the Experimental warning (keep a backup),
   and for each character the Character looks `host.charLooks()` lists (Vicki, Mandy...) with "Use this look" or
   "Remove pick" (`host.useCharLook`, disabled while Experimental options are off, with a button to that switch), then
-  "Open NPC swap" and "Player model swap" (`host.goTo`). The 3D view keeps the character's own look; the sheet
-  says so. A page redraw (a pick redraws it) shows an open dialog as a modal again (`update()`). With more than 24
+  "Open NPC swap" and "Player model swap" (`host.goTo`). The 3D view shows the NPC look's own head, eyes, teeth,
+  skin and hair when `npc/index.json` in the 3D assets has it (viewer-npc.js, wdx3d-161), and the character's own look
+  otherwise; the sheet says which. A page redraw (a pick redraws it) shows an open dialog as a modal again (`update()`). With more than 24
   looks (npcall-158: the game's other people) the sheet has a search on the name (and model name), group headings
   (Confirmed by working saves, Story characters, Other people) and "Show more" per character, 24 at a time; a picked
   look always shows. Generated looks say "Not tested yet"; a 'people' look says it is face and hair only.
