@@ -360,6 +360,7 @@
     save_no_npc_look: 'Wear it now is only for a character with an NPC look on. Pick the look in NPC swap first, or save it.',   // 1.60.0 (npcdress.py)
     save_npc_only: 'A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.',
     save_restore_mismatch: 'The kept copy of the own look doesn’t match this save any more (the game changed the look since). Use “Put back the look the game gives” instead.',
+    save_restore_invalid: 'The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.',   // 1.61.0 (lookback)
     save_experimental_off: 'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.',
     save_several_rows: 'This character has more than one row for a hair item, which only an edited save has. Use the Remove button under Tools & hair first, then pick again.',
     // the Outfit editor (outfiteditor.py): the editor's own check shows these per slot before saving
@@ -9916,7 +9917,8 @@
           ? {worn: {active: v.restore.worn.active, last: v.restore.worn.last}} : {};
         const barber = clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};
         const whole = clWholeOk(v.restore.whole) ? {whole: v.restore.whole} : {};   // 1.60.0 (nikolook)
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber, ...whole}};
+        const anyway = v.restore.anyway === true ? {anyway: true} : {};   // 1.61.0 (lookback): Put it back anyway
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber, ...whole, ...anyway}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
         if (parts.length) out[who] = {preset: v.preset, parts, ...(v.ownSkin === true ? {ownSkin: true} : {})};   // 1.60.0 (npcskin)
@@ -10111,11 +10113,54 @@
   // them to onCharLooks and keeps the keyboard in its own section)
   function clBackHtml(s, who, c, pick, on, pre) {
     const kept = clKept(s.file, who), restoring = !!pick?.restore, ownPick = pick?.preset === 'own';
+    const kb = kept && !restoring && !ownPick && c.now !== 'own' ? clKb(s, who) : null;
+    if (kb && kb.match === false) return clLookbackHtml(who, kb, on, pre);
     return c.now === 'own' && !pick ? '' : `<div class="row cl-back">${restoring || ownPick
       ? `<span class="of-srow-state is-on">${esc(who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span><button type="button" class="btn small quiet" data-act="${pre}-unpick" data-who="${who}">${esc('Remove pick')}</button>`
       : kept ? `<button type="button" class="btn small" data-act="${pre}-restore" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put Jason’s own look back' : 'Put Lucia’s own look back')}</span></button>
         <button type="button" class="btn small quiet" data-act="${pre}-own" data-who="${who}" ${on ? '' : 'disabled'}><span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`
       : `<button type="button" class="btn small" data-act="${pre}-own" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`}</div>`;
+  }
+  // 1.61.0 (lookback; Discord thread 1581567596443213937, chcow1: "Why does Mandy keep spawning in", Lucia swapped to
+  // Mandy and "Put Lucia's own look back" refused at Save edits with save_restore_mismatch; dari.anis stuck with a Vicki
+  // body, luniipaws with body scaling). The game rewrites the look records when it saves (clothes, tattoos and make-up got
+  // since count), so the kept copy can stop matching. Before "Put back" is offered the copy is checked against the save
+  // (POST /api/charlooks/check, charlooks.restore_check; once per save read and copy, kept on R). When it no longer
+  // matches, the card says so and offers the ways back: Put it back anyway (the copy's own face, hair and body over the
+  // records as they are now: the edit's restore with anyway, after a confirm), the look the game gives, an earlier
+  // download, or the Barber, the body sliders and Character looks.
+  const clRestoreOf = kept => ({records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {}),
+    ...(kept.barber ? {barber: kept.barber} : {}), ...(clWholeOk(kept.whole) ? {whole: kept.whole} : {})});
+  function clKb(s, who) {
+    const R = S.items[s.file]?.charLooks, kept = clKept(s.file, who);
+    if (!R || !kept) return null;
+    const k = `${kept.at || ''}|${kept.size || ''}`, kb = (R.kb ||= {})[who];
+    if (kb?.key === k) return kb.data;
+    R.kb[who] = {key: k, data: null};
+    setTimeout(async () => {
+      let r;
+      try { r = await api('/api/charlooks/check', {file: s.file, who, restore: clRestoreOf(kept)}); } catch { r = null; }
+      if (R.kb?.[who]?.key !== k) return;
+      R.kb[who].data = r && typeof r.match === 'boolean' ? r : null;          // no answer: "Put back" as before
+      if (r && r.match === false && S.slot === s.file && (S.tab === 'wardrobe' || S.tab === 'npcswap')) wdRender(true);
+    });
+    return null;
+  }
+  const CL_KB_HEAD = {lucia: 'The kept copy of Lucia’s own look doesn’t match this save any more.', jason: 'The kept copy of Jason’s own look doesn’t match this save any more.'};
+  const CL_KB_WHY = 'The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:';
+  const CL_KB_ANYWAY = {lucia: 'Put Lucia’s own look back anyway', jason: 'Put Jason’s own look back anyway'};
+  const CL_KB_ANYWAY_NOTE = 'The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.';
+  const CL_KB_OWN_NOTE = 'Or the face, hair and body the game gives the character at the start.';
+  const CL_KB_OLD = 'Or open a download from before the swap under Earlier downloads and send that save back. Anything played since then isn’t in it.';
+  const CL_KB_BUILD = 'Or rebuild the look by hand: the Barber for hair and beard, Take every slider out of the save under Body sliders for the body, and Character looks.';
+  const CL_KB_SURE = {lucia: 'Put Lucia’s own look back anyway? The face, hair and body from the kept copy replace the look she has now. Her clothes and what she got since stay. Experimental: keep a backup of your save.',
+    jason: 'Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.'};
+  function clLookbackHtml(who, kb, on, pre) {
+    const own = who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia';
+    return `<div class="callout warn cl-lookback" role="note">${sign('caution')}<div><p><strong>${esc(CL_KB_HEAD[who])}</strong></p><p>${esc(CL_KB_WHY)}</p>
+      <ul class="how cl-kb-ways">${kb.anyway ? `<li><button type="button" class="btn small" data-act="${pre}-anyway" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(CL_KB_ANYWAY[who])}</span></button> <span class="note">${esc(CL_KB_ANYWAY_NOTE)}</span></li>` : ''}
+        <li><button type="button" class="btn small${kb.anyway ? ' quiet' : ''}" data-act="${pre}-own" data-who="${who}" ${on ? '' : 'disabled'}>${kb.anyway ? '' : ic('restore')}<span>${esc(own)}</span></button> <span class="note">${esc(CL_KB_OWN_NOTE)}</span></li>
+        <li><span>${esc(CL_KB_OLD)}</span></li><li><span>${esc(CL_KB_BUILD)}</span></li></ul></div></div>`;
   }
   // 1.59.0 (npcswap): the old places lead to NPC swap, where every look swap is
   const nsLink = who => `<div class="callout info ns-link"><span>${esc('Every look swap, for Lucia and Jason, is in one place now: NPC swap.')}</span>
@@ -10244,7 +10289,8 @@
         <p class="cl-sl-d" id="${hid}" data-no-i18n>${help}</p>` : ''}</div>`;
     }).join('');
     const state = n ? `<span class="of-srow-state is-on">${esc(T(`${nf.format(n)} ${n === 1 ? 'slider' : 'sliders'} set. Written when you save.`))}</span><button type="button" class="btn small quiet" data-act="cl-sl-clear" data-who="${who}">${esc('Undo all sliders')}</button>` : '';
-    const wipe = open && Object.keys(has).length ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : '';
+    // 1.61.0 (lookback; luniipaws: "How do I revert the body scaling back to normal?"): shown with the sliders closed too
+    const wipe = Object.keys(has).length ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : '';
     return `<section class="cl-sliders" aria-labelledby="cl-sl-h-${who}"><div class="cl-sl-head"><h4 id="cl-sl-h-${who}">${esc('Body sliders')}</h4><span class="risk caution">${sign('caution')}${esc('Experimental')}</span>${testedBadge('bodySliders')}</div>
       <p class="note cl-sl-tested">${esc(CL_SL_TESTED)}</p>
       <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
@@ -10382,7 +10428,12 @@
     } else if (a === 'cl-restore') {
       const kept = clKept(s.file, who);
       if (!kept) return;
-      set({restore: {records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {}), ...(kept.barber ? {barber: kept.barber} : {}), ...(clWholeOk(kept.whole) ? {whole: kept.whole} : {})}});
+      set({restore: clRestoreOf(kept)});
+    } else if (a === 'cl-anyway') {               // 1.61.0 (lookback): the kept copy over the look as it is now, after a confirm
+      const kept = clKept(s.file, who);
+      if (!kept || !confirm(T(CL_KB_SURE[who]))) return;
+      const {size: _size, worn: _worn, whole: _whole, ...r} = clRestoreOf(kept);   // not byte for byte: the copy's look only
+      set({restore: {...r, anyway: true}});
     } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_LOOK]});
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;
@@ -10520,7 +10571,8 @@
     if (!s || !['lucia', 'jason'].includes(who) || !wdExp()) return [];
     const L = nw3CharLooks(s.file)?.who?.[who];
     if (!L) return [];
-    const acts = ndActs(id || '', L.picked, L.now === 'preset' || L.now === 'mixed', !!clKept(s.file, who));
+    // (1.61.0, lookback: a kept copy the save no longer matches isn't sent; the look the game gives is)
+    const acts = ndActs(id || '', L.picked, L.now === 'preset' || L.now === 'mixed', !!clKept(s.file, who) && S.items[s.file]?.charLooks?.kb?.[who]?.data?.match !== false);
     for (const a of acts) await onCharLooks(a, {dataset: {who, id: id || ''}});
     if (!id) { const d = draftOf(s.file); if (d.npcDress?.[who]) { delete d.npcDress[who]; if (!ndCount(d.npcDress)) delete d.npcDress; } }   // no NPC look: nothing to wear over it
     wdRender(true);
@@ -10787,7 +10839,7 @@
       $(a === 'ns-f' ? `[data-act="ns-f"][data-f="${CSS.escape(W.nsF)}"]` : '[data-act="ns-more"]')?.focus({preventScroll: true});
       return;
     }
-    const cl = {'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own'}[a];
+    const cl = {'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway'}[a];
     if (!cl) return;
     await onCharLooks(cl, {dataset: {who, id: b.dataset.id || ''}});
     const id = b.dataset.id;

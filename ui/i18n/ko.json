@@ -10099,5 +10099,17 @@
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "이 의상을 입고 있는 동안 게임이 포토 스튜디오를 잠가요. 사용하려면 의상을 갈아입으세요.",
 "costume cap": "코스튬 모자",
 "In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "플레이어 테스트에서 이 차의 차체 장갑 등급은 총알이 뚫고 지나갔습니다. 방탄으로 만들기는 총알을 막는 등급을 장착합니다.",
-"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "체크리스트 개수를 설정해요. Save Garage가 도전의 금메달을 기록할 때 금메달 목표 시간을 몰라서 최고 기록은 함께 기록할 수 없어요. 그래서 게임에서 그 도전을 금메달보다 느리게 완주하면 게임이 메달을 다시 낮추고, 지도에서도 낮아져요. 금메달을 유지하려면 완주하지 말고 도전을 그만두거나 실패하세요."
+"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "체크리스트 개수를 설정해요. Save Garage가 도전의 금메달을 기록할 때 금메달 목표 시간을 몰라서 최고 기록은 함께 기록할 수 없어요. 그래서 게임에서 그 도전을 금메달보다 느리게 완주하면 게임이 메달을 다시 낮추고, 지도에서도 낮아져요. 금메달을 유지하려면 완주하지 말고 도전을 그만두거나 실패하세요.",
+"The kept copy of Lucia’s own look doesn’t match this save any more.": "보관해 둔 Lucia 본인 외형 사본이 더 이상 이 세이브와 맞지 않아요.",
+"The kept copy of Jason’s own look doesn’t match this save any more.": "보관해 둔 Jason 본인 외형 사본이 더 이상 이 세이브와 맞지 않아요.",
+"The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:": "교체 뒤 게임이 저장하면서 외형 기록을 다시 썼어요(그 뒤로 얻은 옷, 타투, 메이크업도 포함돼요). 그래서 사본을 그대로 되돌릴 수 없어요. 되돌리는 방법:",
+"Put Lucia’s own look back anyway": "그래도 Lucia 본인의 외형으로 되돌리기",
+"Put Jason’s own look back anyway": "그래도 Jason 본인의 외형으로 되돌리기",
+"The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.": "보관한 사본의 얼굴, 머리, 체형이 지금 외형을 대신해요. 옷과 그 뒤로 산 것은 그대로 남아요.",
+"Or the face, hair and body the game gives the character at the start.": "또는 게임이 처음에 캐릭터에게 주는 얼굴, 머리, 체형으로 되돌려요.",
+"Or open a download from before the swap under Earlier downloads and send that save back. Anything played since then isn’t in it.": "또는 ‘이전 다운로드’에서 교체 전의 다운로드를 열고 그 세이브를 돌려보내세요. 그 뒤에 플레이한 내용은 들어 있지 않아요.",
+"Or rebuild the look by hand: the Barber for hair and beard, Take every slider out of the save under Body sliders for the body, and Character looks.": "또는 직접 외형을 다시 만드세요. 머리와 수염은 ‘이발소’, 체형은 ‘체형 슬라이더’의 ‘모든 슬라이더를 세이브에서 빼기’, 그리고 ‘캐릭터 외형’.",
+"Put Lucia’s own look back anyway? The face, hair and body from the kept copy replace the look she has now. Her clothes and what she got since stay. Experimental: keep a backup of your save.": "그래도 Lucia 본인의 외형으로 되돌릴까요? 보관한 사본의 얼굴, 머리, 체형이 지금 외형을 대신해요. 옷과 그 뒤로 얻은 것은 남아요. 실험적: 세이브 백업을 남겨 두세요.",
+"Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.": "그래도 Jason 본인의 외형으로 되돌릴까요? 보관한 사본의 얼굴, 머리, 체형이 지금 외형을 대신해요. 옷과 그 뒤로 얻은 것은 남아요. 실험적: 세이브 백업을 남겨 두세요.",
+"The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "보관해 둔 본인 외형 사본은 되돌릴 수 없어요. 캐릭터 본인의 얼굴이 들어 있지 않아요. 대신 ‘게임이 주는 외형으로 되돌리기’를 사용하세요."
 }

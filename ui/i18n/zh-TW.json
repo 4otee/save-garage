@@ -10099,5 +10099,17 @@
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "穿著這套服裝時，遊戲會鎖定照相館。換一套服裝即可使用。",
 "costume cap": "服裝帽",
 "In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "在玩家的測試中，子彈穿過了這輛車現有等級的車身裝甲。「設為防彈」會裝上能擋住子彈的等級。",
-"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "設定清單計數。Save Garage 寫入某項挑戰的金牌時，無法同時寫入最佳時間，因為金牌的目標時間未知。所以如果你在遊戲中以慢於金牌的成績完成該挑戰，遊戲會把它的獎牌重新降下來，地圖上也一樣。想保住金牌，請退出挑戰或讓它失敗，而不是完成它。"
+"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "設定清單計數。Save Garage 寫入某項挑戰的金牌時，無法同時寫入最佳時間，因為金牌的目標時間未知。所以如果你在遊戲中以慢於金牌的成績完成該挑戰，遊戲會把它的獎牌重新降下來，地圖上也一樣。想保住金牌，請退出挑戰或讓它失敗，而不是完成它。",
+"The kept copy of Lucia’s own look doesn’t match this save any more.": "保留的 Lucia 原本造型副本已與此存檔不符。",
+"The kept copy of Jason’s own look doesn’t match this save any more.": "保留的 Jason 原本造型副本已與此存檔不符。",
+"The game rewrote the look records when it saved after the swap (clothes, tattoos or make-up got since count too), so the copy can’t go back exactly. Ways back:": "換裝後遊戲存檔時重寫了造型紀錄（之後取得的衣服、刺青或妝容也算在內），所以副本無法原樣換回。換回的方法：",
+"Put Lucia’s own look back anyway": "仍然換回 Lucia 原本的造型",
+"Put Jason’s own look back anyway": "仍然換回 Jason 原本的造型",
+"The face, hair and body from the kept copy replace the look on now. Clothes and what was bought since stay as they are.": "保留副本中的臉、頭髮和身體會取代目前的造型。衣服和之後購買的東西保持不變。",
+"Or the face, hair and body the game gives the character at the start.": "或者換回遊戲一開始給角色的臉、頭髮和身體。",
+"Or open a download from before the swap under Earlier downloads and send that save back. Anything played since then isn’t in it.": "或者在「之前的下載」中開啟換裝之前的下載，把那個存檔傳回去。之後玩過的內容不在其中。",
+"Or rebuild the look by hand: the Barber for hair and beard, Take every slider out of the save under Body sliders for the body, and Character looks.": "或者手動重建造型：頭髮和鬍子用「理髮店」，身體用「身體滑桿」下的「把所有滑桿從存檔中移除」，以及「角色造型」。",
+"Put Lucia’s own look back anyway? The face, hair and body from the kept copy replace the look she has now. Her clothes and what she got since stay. Experimental: keep a backup of your save.": "仍然換回 Lucia 原本的造型嗎？保留副本中的臉、頭髮和身體會取代她現在的造型。她的衣服和之後取得的東西會保留。實驗性：請保留存檔的備份。",
+"Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.": "仍然換回 Jason 原本的造型嗎？保留副本中的臉、頭髮和身體會取代他現在的造型。他的衣服和之後取得的東西會保留。實驗性：請保留存檔的備份。",
+"The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "保留的原本造型副本無法換回：其中沒有角色原本的臉。請改用「換回遊戲給的造型」。"
 }
