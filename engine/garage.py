@@ -1595,6 +1595,28 @@ for _mh, _m in MODELS.items():
     elif _m['name'] and gtr.source(_m['name']):
         _m['trunk'], TRUNK_FROM[_mh] = gtr.size(_m['name']), gtr.source(_m['name'])
 EDITIONS = {J(name): dict(e, model=name) for name, e in gd.EDITION_CARS.items()}
+# EDITION COPIES (GitHub #425): an edition car whose record names a variant model of its own, the GTA+ Elegy (0x88093e1b,
+# not one of the game's vehicle models), shares its catalogue model with the normal car ('90 Elegy, J('elegy'), the
+# one Yago gives in the story). Share refuses only the edition copy: its record's variant model, its serial (fdc63d86,
+# the fixed one the game gives it) or its slot in the exclusive storage (59fa4022); a code, which holds none of these,
+# by the edition's kit among its rows. The Dominator Buggy's and the '55 Stanier's records name their own catalogue
+# model, so nothing in a record or a code tells a copy apart: they are refused by model, as before.
+EDITION_VARIANT = {mh: e['donor']['model'] for mh, e in EDITIONS.items() if e.get('donor') and e['donor']['model'] != mh}
+
+
+def edition_copy(mh, row=None, rec_model=None, items=()):
+    """True when a car is an edition car Share refuses (share_edition_car): mh its catalogue model, row its vehicle row,
+    rec_model its record's model, items the items of its rows (a code's). EDITION COPIES above."""
+    if rec_model is not None and rec_model in EDITION_VARIANT.values():
+        return True
+    if mh not in EDITIONS:
+        return False
+    if mh not in EDITION_VARIANT:
+        return True
+    e = EDITIONS[mh]
+    if row is not None and ((row['cols'][V_SERIAL] & M32) == e['serial'] or (row['slot'] & M32) == e['slot']):
+        return True
+    return e['kit'] in items
 # TRUNKMARK (1.60.0; module notes TRUNKLESS MODELS): the item database's trunk of four models outside the car classes
 # (dev_scratch/research/trunkgap-157.md). Never written on an add (untested classes); only so game_trunk doesn't call
 # them trunkless.
@@ -7843,7 +7865,8 @@ def read(b):
             share_why = 'share_not_parked' if where != 'garage' or spot_id is None else \
                 'read_only' if ':ambient' in spot_id or modded else 'vehicle_active' if tracked else \
                 'share_no_record' if not (cars.get(r['guid']) or {}).get('key') else \
-                'model_held_back' if mh_inv in HELD_BACK else 'share_edition_car' if mh_inv in EDITIONS else None
+                'model_held_back' if mh_inv in HELD_BACK else \
+                'share_edition_car' if edition_copy(mh_inv, r, _record_model(raw_r)) else None
             vehicles.append({'model': fl.hexid(mh) if mh is not None else None, 'item': fl.hexid(r['item']),
                              'label': label, 'where': where,
                              'storage': storage, 'guid': '%016x' % (r['guid'] & M64), 'tracked': tracked,
