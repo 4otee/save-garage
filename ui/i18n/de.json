@@ -9961,5 +9961,21 @@
 "To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Um alle Tattoos zu entfernen, nutze den Knopf unten oder Kleidung & Stil > Tätowierungen.",
 "Taking a tattoo off is experimental.": "Ein Tattoo zu entfernen ist experimentell.",
 "Open a save file from this computer": "Eine Spielstanddatei von diesem Computer öffnen",
-"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "Für eine PC-Portierung des Spiels oder einen Spielstand von woanders: ein entschlüsselter PS5-Spielstand, ein Spielstand von Xbox, VIctory oder Whiplash oder ein früherer Download."
+"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "Für eine PC-Portierung des Spiels oder einen Spielstand von woanders: ein entschlüsselter PS5-Spielstand, ein Spielstand von Xbox, VIctory oder Whiplash oder ein früherer Download.",
+"The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.": "Das Laufwerk mit dem Datenordner von Save Garage ist voll, daher konnte die Anmeldung dort nicht gespeichert werden.",
+"The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.": "Das Laufwerk mit dem Datenordner von Save Garage ist schreibgeschützt, daher konnte die Anmeldung dort nicht gespeichert werden.",
+"Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.": "Der Datenordner von Save Garage oder die Einstellungsdatei darin gehört einem anderen Benutzer dieses Computers. Das passiert, wenn Save Garage einmal mit sudo oder als Administrator gestartet wurde.",
+"Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "In den Datenordner von Save Garage kann nicht geschrieben werden, daher konnte die Anmeldung dort nicht gespeichert werden.",
+"The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "In die Einstellungsdatei im Datenordner von Save Garage kann nicht geschrieben werden, daher konnte die Anmeldung dort nicht gespeichert werden.",
+"This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.": "Dieser Computer hat Save Garage nicht in seinen Datenordner schreiben lassen, daher konnte die Anmeldung dort nicht gespeichert werden.",
+"In the Finder, choose Go, then Go to Folder.": "Wähle im Finder „Gehe zu“ und dann „Gehe zum Ordner“.",
+"Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.": "Gib ~/Library/Application Support ein und drücke die Eingabetaste. Klicke dann einmal auf den Ordner SaveGarage, um ihn auszuwählen.",
+"Choose File, then Get Info.": "Wähle „Ablage“ und dann „Informationen“.",
+"At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.": "Klicke unten unter „Teilen & Zugriffsrechte“ auf das Schloss und gib dein Mac-Passwort ein.",
+"Set your name to Read & Write.": "Setze deinen Namen auf „Lesen & Schreiben“.",
+"If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.": "Wenn dein Name nicht in der Liste steht, füge ihn mit der Taste + hinzu. Öffne dann unten das Menü (das Zahnrad oder die drei Punkte) und wähle „Auf alle Unterobjekte anwenden“.",
+"Give your user read and write access to Save Garage’s data folder and everything in it.": "Gib deinem Benutzer Lese- und Schreibzugriff auf den Datenordner von Save Garage und alles darin.",
+"In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "Öffne in deinem Dateimanager die Eigenschaften des Ordners und dann die Zugriffsrechte. Gehört der Ordner einem anderen Benutzer, muss ein Administrator das ändern.",
+"Make the drive that holds Save Garage’s data folder writable.": "Mach das Laufwerk mit dem Datenordner von Save Garage wieder beschreibbar.",
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Ist es ein USB-Laufwerk oder eine Speicherkarte, schalte den Schreibschutz aus. Hat der Computer Fehler auf dem Laufwerk gefunden, starte ihn neu."
 }

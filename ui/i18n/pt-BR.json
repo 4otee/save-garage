@@ -9961,5 +9961,21 @@
 "To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Para tirar todas as tatuagens, use o botão abaixo ou Roupas e estilo > Tatuagens.",
 "Taking a tattoo off is experimental.": "Tirar uma tatuagem é experimental.",
 "Open a save file from this computer": "Abra um arquivo de save deste computador",
-"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "Para um port para PC do jogo, ou um save de outro lugar: um save do PS5 descriptografado, um save do Xbox, VIctory ou Whiplash, ou um download anterior."
+"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "Para um port para PC do jogo, ou um save de outro lugar: um save do PS5 descriptografado, um save do Xbox, VIctory ou Whiplash, ou um download anterior.",
+"The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.": "O disco onde fica a pasta de dados do Save Garage está cheio, então o login não pôde ser guardado lá.",
+"The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.": "O disco onde fica a pasta de dados do Save Garage é somente leitura, então o login não pôde ser guardado lá.",
+"Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.": "A pasta de dados do Save Garage, ou o arquivo de configurações dentro dela, pertence a outro usuário deste computador. Isso acontece quando o Save Garage foi aberto uma vez com sudo ou como administrador.",
+"Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "Não dá para gravar na pasta de dados do Save Garage, então o login não pôde ser guardado lá.",
+"The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "Não dá para gravar no arquivo de configurações da pasta de dados do Save Garage, então o login não pôde ser guardado lá.",
+"This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.": "Este computador não deixou o Save Garage gravar na pasta de dados dele, então o login não pôde ser guardado lá.",
+"In the Finder, choose Go, then Go to Folder.": "No Finder, escolha Ir e depois Ir para a Pasta.",
+"Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.": "Digite ~/Library/Application Support e pressione Return. Depois clique uma vez na pasta SaveGarage para selecioná-la.",
+"Choose File, then Get Info.": "Escolha Arquivo e depois Obter Informações.",
+"At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.": "Embaixo, em Compartilhamento e Permissões, clique no cadeado e digite a senha do seu Mac.",
+"Set your name to Read & Write.": "Deixe o seu nome em Ler e Gravar.",
+"If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.": "Se o seu nome não estiver na lista, adicione com o botão +. Depois abra o menu embaixo (a engrenagem ou os três pontos) e escolha Aplicar aos itens inclusos.",
+"Give your user read and write access to Save Garage’s data folder and everything in it.": "Dê ao seu usuário acesso de leitura e gravação à pasta de dados do Save Garage e a tudo dentro dela.",
+"In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "No seu gerenciador de arquivos, abra as Propriedades da pasta e depois Permissões. Se a pasta pertencer a outro usuário, um administrador precisa mudar isso.",
+"Make the drive that holds Save Garage’s data folder writable.": "Deixe o disco onde fica a pasta de dados do Save Garage gravável de novo.",
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Se for um pendrive ou um cartão de memória, desligue a proteção contra gravação. Se o computador encontrou erros no disco, reinicie-o."
 }

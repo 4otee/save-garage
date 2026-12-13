@@ -9961,5 +9961,21 @@
 "To take every tattoo off, use the button below or Clothing & style > Tattoos.": "모든 타투를 지우려면 아래 버튼이나 의류와 스타일 > 타투를 사용하세요.",
 "Taking a tattoo off is experimental.": "타투 지우기는 실험적입니다.",
 "Open a save file from this computer": "이 컴퓨터의 세이브 파일 열기",
-"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "게임의 PC 이식판이나 다른 곳에서 받은 세이브용: 복호화된 PS5 세이브, Xbox, VIctory, Whiplash 세이브 또는 이전 다운로드."
+"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "게임의 PC 이식판이나 다른 곳에서 받은 세이브용: 복호화된 PS5 세이브, Xbox, VIctory, Whiplash 세이브 또는 이전 다운로드.",
+"The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.": "Save Garage 데이터 폴더가 있는 드라이브가 가득 차서 로그인 정보를 거기에 저장하지 못했어요.",
+"The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.": "Save Garage 데이터 폴더가 있는 드라이브가 읽기 전용이라 로그인 정보를 거기에 저장하지 못했어요.",
+"Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.": "Save Garage 데이터 폴더나 그 안의 설정 파일이 이 컴퓨터의 다른 사용자 소유예요. Save Garage를 한 번 sudo나 관리자로 실행하면 이렇게 돼요.",
+"Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "Save Garage 데이터 폴더에 쓸 수 없어서 로그인 정보를 거기에 저장하지 못했어요.",
+"The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "Save Garage 데이터 폴더의 설정 파일에 쓸 수 없어서 로그인 정보를 거기에 저장하지 못했어요.",
+"This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.": "이 컴퓨터가 Save Garage의 데이터 폴더 쓰기를 허용하지 않아서 로그인 정보를 거기에 저장하지 못했어요.",
+"In the Finder, choose Go, then Go to Folder.": "Finder에서 이동을 선택한 다음 폴더로 이동을 선택하세요.",
+"Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.": "~/Library/Application Support를 입력하고 Return 키를 누르세요. 그런 다음 SaveGarage 폴더를 한 번 클릭해 선택하세요.",
+"Choose File, then Get Info.": "파일을 선택한 다음 정보 가져오기를 선택하세요.",
+"At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.": "아래쪽 공유 및 권한에서 자물쇠를 클릭하고 Mac 암호를 입력하세요.",
+"Set your name to Read & Write.": "내 이름을 읽기 및 쓰기로 설정하세요.",
+"If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.": "목록에 내 이름이 없으면 + 버튼으로 추가하세요. 그런 다음 아래쪽 메뉴(톱니바퀴 또는 점 세 개)를 열고 포함된 항목에 적용을 선택하세요.",
+"Give your user read and write access to Save Garage’s data folder and everything in it.": "Save Garage 데이터 폴더와 그 안의 모든 항목에 내 사용자의 읽기 및 쓰기 권한을 주세요.",
+"In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "파일 관리자에서 폴더의 속성을 열고 권한을 여세요. 폴더가 다른 사용자 소유라면 관리자가 바꿔야 해요.",
+"Make the drive that holds Save Garage’s data folder writable.": "Save Garage 데이터 폴더가 있는 드라이브에 다시 쓸 수 있게 하세요.",
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "USB 드라이브나 메모리 카드라면 쓰기 보호를 끄세요. 컴퓨터가 드라이브에서 오류를 찾았다면 컴퓨터를 다시 시작하세요."
 }

@@ -9961,5 +9961,21 @@
 "To take every tattoo off, use the button below or Clothing & style > Tattoos.": "Чтобы удалить все татуировки, используйте кнопку ниже или Одежда и стиль > Татуировки.",
 "Taking a tattoo off is experimental.": "Удаление татуировки экспериментальное.",
 "Open a save file from this computer": "Открой файл сохранения с этого компьютера",
-"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "Для ПК-порта игры или сохранения из другого места: расшифрованное сохранение PS5, сохранение Xbox, VIctory или Whiplash или ранее скачанное сохранение."
+"For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.": "Для ПК-порта игры или сохранения из другого места: расшифрованное сохранение PS5, сохранение Xbox, VIctory или Whiplash или ранее скачанное сохранение.",
+"The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.": "Диск, где находится папка данных Save Garage, заполнен, поэтому вход не удалось там сохранить.",
+"The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.": "Диск, где находится папка данных Save Garage, доступен только для чтения, поэтому вход не удалось там сохранить.",
+"Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.": "Папка данных Save Garage или файл настроек в ней принадлежит другому пользователю этого компьютера. Так бывает, если Save Garage однажды запустили через sudo или от имени администратора.",
+"Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "В папку данных Save Garage нельзя записывать, поэтому вход не удалось там сохранить.",
+"The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.": "В файл настроек в папке данных Save Garage нельзя записывать, поэтому вход не удалось там сохранить.",
+"This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.": "Этот компьютер не дал Save Garage записывать в его папку данных, поэтому вход не удалось там сохранить.",
+"In the Finder, choose Go, then Go to Folder.": "В Finder выбери «Переход», затем «Переход к папке».",
+"Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.": "Введи ~/Library/Application Support и нажми Return. Затем один раз щёлкни папку SaveGarage, чтобы выбрать её.",
+"Choose File, then Get Info.": "Выбери «Файл», затем «Свойства».",
+"At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.": "Внизу, в разделе «Общий доступ и права доступа», нажми на замок и введи пароль от Mac.",
+"Set your name to Read & Write.": "Поставь для своего имени «Чтение и запись».",
+"If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.": "Если твоего имени нет в списке, добавь его кнопкой +. Затем открой меню внизу (шестерёнка или три точки) и выбери «Применить к вложенным объектам».",
+"Give your user read and write access to Save Garage’s data folder and everything in it.": "Дай своему пользователю доступ на чтение и запись к папке данных Save Garage и ко всему, что в ней.",
+"In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.": "В файловом менеджере открой «Свойства» папки, затем «Права». Если папка принадлежит другому пользователю, изменить это должен администратор.",
+"Make the drive that holds Save Garage’s data folder writable.": "Сделай диск с папкой данных Save Garage снова доступным для записи.",
+"If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.": "Если это флешка или карта памяти, сними защиту от записи. Если компьютер нашёл ошибки на диске, перезагрузи его."
 }

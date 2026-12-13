@@ -663,7 +663,31 @@
   // undefined: the card's own steps.
   const SIGNIN_PROXY_STEP = 'Save Garage used a proxy set on this computer (see Show details). If you don’t use a proxy, remove that setting and start Save Garage again.';
   const SIGNIN_REPORT_STEP = 'If websites open but this keeps happening, copy the details below and add them to your report.';
-  const signinSteps = s => s.error !== 'unreachable' ? undefined
+  // 1.60.1 (GitHub #374): why config.json couldn't be saved (state garlic.signin.cause, the engine's config_write_cause),
+  // under Why, and the steps for it on this computer's system. A data folder made with sudo gets the Finder's Get Info
+  // steps on a Mac: never a command to paste. An unknown cause keeps the card's own steps.
+  const NOT_SAVED_WHY = {
+    disk_full: 'The drive that holds Save Garage’s data folder is full, so the sign-in couldn’t be kept there.',
+    read_only: 'The drive that holds Save Garage’s data folder is read-only, so the sign-in couldn’t be kept there.',
+    not_owner: 'Save Garage’s data folder, or the settings file in it, belongs to another user of this computer. That happens when Save Garage was started once with sudo or as an administrator.',
+    folder_not_writable: 'Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
+    file_not_writable: 'The settings file in Save Garage’s data folder can’t be written to, so the sign-in couldn’t be kept there.',
+    denied: 'This computer didn’t let Save Garage write in its data folder, so the sign-in couldn’t be kept there.'};
+  const NOT_SAVED_MAC = [
+    ['In the Finder, choose Go, then Go to Folder.', 'Type ~/Library/Application Support and press Return. Then click the SaveGarage folder once to select it.'],
+    ['Choose File, then Get Info.', 'At the bottom, under Sharing & Permissions, click the lock and enter your Mac password.'],
+    ['Set your name to Read & Write.', 'If your name isn’t in the list, add it with the + button. Then open the menu at the bottom (the gear or the three dots) and choose Apply to enclosed items.']];
+  const NOT_SAVED_LINUX = [['Give your user read and write access to Save Garage’s data folder and everything in it.',
+    'In your file manager, open the folder’s Properties, then Permissions. If the folder belongs to another user, an administrator has to change it.']];
+  const NOT_SAVED_DRIVE = ['Make the drive that holds Save Garage’s data folder writable.', 'If it is a USB drive or a memory card, turn off its write protection. If the computer found errors on the drive, restart it.'];
+  function notSavedSteps(cause) {
+    const again = 'Sign in again.';
+    if (cause === 'disk_full') return [PB.disk_full.steps[0], again];
+    if (cause === 'read_only') return [NOT_SAVED_DRIVE, again];
+    if (!['not_owner', 'folder_not_writable', 'file_not_writable', 'denied'].includes(cause)) return undefined;
+    return [...(IS_MAC ? NOT_SAVED_MAC : IS_WIN ? PB.data_folder_denied.steps.slice(0, 3) : NOT_SAVED_LINUX), again];
+  }
+  const signinSteps = s => s.error === 'not_saved' ? notSavedSteps(s.cause) : s.error !== 'unreachable' ? undefined
     : [...PB.garlic_unreachable.steps, ...(/^proxy: yes\b/m.test(s.detail || '') ? [SIGNIN_PROXY_STEP] : []), ...(s.detail ? [SIGNIN_REPORT_STEP] : [])];
   // the step to come back to after signing in, for a job that needs the sign-in
   const SIGNIN_BACK = {pair: 'pair', download: 'download', 'retry-decrypt': 'download', patch: 'edit', upload: 'send', 'send-prep': 'send', restore: 'send',
@@ -3725,12 +3749,13 @@
     const busy = s.status === 'starting' || s.status === 'waiting' || s.status === 'cooling';
     const err = s.status === 'error' ? `<div class="pb-host" data-pb-key="${esc('signin|' + s.error + '|' + (s.at || s.code || ''))}">${problemCard({code: 'signin_' + (s.error || 'internal'),
         detail: [Number.isInteger(s.http) ? 'HTTP ' + s.http : '', s.detail || ''].filter(Boolean).join('\n')},
-      {ctx: {kind: 'signin', errText: () => signinError(s)}, steps: signinSteps(s)})}</div>` : '';
+      {ctx: {kind: 'signin', errText: () => signinError(s)}, steps: signinSteps(s),
+        whyHtml: s.error === 'not_saved' && NOT_SAVED_WHY[s.cause] ? `<span>${esc(NOT_SAVED_WHY[s.cause])}</span>` : undefined})}</div>` : '';
     if (g.signedIn && !busy) {
       return `
       <section class="title-card st3-head">${chip}<h1>Signed in to GarlicSaves</h1>
         ${g.username ? `<p class="gs-account">GarlicSaves account: <strong data-no-i18n>${esc(g.username)}</strong>${g.priority === true ? ' <span class="chip gs-priority">Priority</span>' : ''}</p>` : ''}
-        ${g.accountCheck || gsPrioFrom(g) ? `<details class="sh-details gs-check"><summary>Show details</summary>${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : ''}${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : ''}</details>` : ''}
+        ${g.accountCheck || gsPrioFrom(g) || g.configNote ? `<details class="sh-details gs-check"><summary>Show details</summary>${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : ''}${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : ''}${g.configNote ? `<pre data-no-i18n>${esc(g.configNote)}</pre>` : ''}</details>` : ''}
         <p>Save Garage needs your sign-in to pair, download, save edits and send saves back.</p></section>
       <div class="stack st3-body">
         ${g.refused ? `<div class="pb-host" data-pb-key="signin-refused">${problemCard('key_disabled', {ctx: {kind: 'signin'}, noFix: true})}</div>` : `<p class="st3-done">${ic('check-circle')}<span>You’re signed in. Nothing more to do here.</span></p>`}

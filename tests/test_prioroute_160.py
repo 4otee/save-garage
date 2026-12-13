@@ -404,9 +404,11 @@ class Page(unittest.TestCase):
     def test_show_details_on_the_sign_in_step(self):
         view = JS[JS.index('  function viewSignin() {'):JS.index('    const link = webLink(s.link);')]
         # 1.59.3: with where what is known of Priority came from (tests/test_priokeep_1593.py)
-        self.assertIn('${g.accountCheck || gsPrioFrom(g) ? `<details class="sh-details gs-check"><summary>Show details</summary>'
+        # 1.60.1 (GitHub #374): and the line saying an unreadable config.json was set aside (tests/test_signinsave_1601.py)
+        self.assertIn('${g.accountCheck || gsPrioFrom(g) || g.configNote ? `<details class="sh-details gs-check"><summary>Show details</summary>'
                       '${gsPrioFrom(g) ? `<p class="detail">${esc(gsPrioFrom(g))}</p>` : \'\'}'
-                      '${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : \'\'}</details>` : \'\'}', view)
+                      '${g.accountCheck ? `<pre data-no-i18n>${esc(g.accountCheck)}</pre>` : \'\'}'
+                      '${g.configNote ? `<pre data-no-i18n>${esc(g.configNote)}</pre>` : \'\'}</details>` : \'\'}', view)
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
     def test_the_cards_and_line(self):
