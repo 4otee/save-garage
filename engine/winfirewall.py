@@ -41,6 +41,14 @@ another firewall. The products left out are in thirdPartyIgnored, with why.
 status() also reads each rule's Group, the same in every language, so evaluate() can tell whether Windows' Network
 discovery and File and printer sharing are on for private networks (sharing_off), for the Pair step to say so.
 
+1.61.0 (quebz, Discord, a PC whose two networks were Public: "Windows said yes, but the rules still aren't there"): the
+add and the check are the same as in 1.59.5 (1.60.0 changed only which powershell.exe runs and how quotes are doubled,
+the same script for a path without quotes), so it is no 1.60.0 regression. What makes the check firmer now: a program
+path in any form Windows writes (a long-path prefix, another case, the same file by another path), a re-read when Windows said
+yes and the rules aren't seen yet, a rule listing that failed counts as not read (unchecked), never as "no rules", an
+elevated run whose exit code Windows didn't give is not taken as a yes, and the Save Garage rules Windows lists, on any
+profile, go in the details. On a Public network the failed card offers the rules for Public networks too.
+
 All take run= (a function like subprocess.run) so the tests can mock Windows."""
 import base64
 import json
@@ -49,6 +57,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 # the two rules, by name: the TCP one has the name the Help's PowerShell command used since 1.37.2, so a player who ran
@@ -61,6 +70,8 @@ MAX_DISABLE = 24                                  # rule Names per elevated run 
 NEEDED = (('TCP', 1004), ('TCP', 1005), ('UDP', 1006))
 NOWIN = 0x08000000 if os.name == 'nt' else 0      # CREATE_NO_WINDOW
 CANCELLED = 1223                                  # ERROR_CANCELLED: the UAC prompt was answered No
+NO_CODE = 5                                       # the elevated run ended, but Windows gave no exit code (1.61.0)
+RECHECK = (1.5, 3.0)                              # seconds before each re-read when Windows said yes and no rule is seen
 
 PS_STATUS = r"""
 $ErrorActionPreference = 'SilentlyContinue'
@@ -69,12 +80,14 @@ $o.profiles = @(Get-NetConnectionProfile | ForEach-Object { [ordered]@{alias = [
 $o.firewall = @(Get-NetFirewallProfile | ForEach-Object { [ordered]@{name = [string]$_.Name; enabled = [string]$_.Enabled} })
 $ports = @{}; Get-NetFirewallPortFilter -All | ForEach-Object { $ports[$_.InstanceID] = $_ }
 $apps = @{}; Get-NetFirewallApplicationFilter -All | ForEach-Object { $apps[$_.InstanceID] = $_ }
-$o.rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True | ForEach-Object {
+$fwErr = $null
+$o.rules = @(Get-NetFirewallRule -Direction Inbound -Enabled True -ErrorVariable fwErr | ForEach-Object {
   $p = $ports[$_.InstanceID]; $a = $apps[$_.InstanceID]
   [ordered]@{name = [string]$_.DisplayName; action = [string]$_.Action; profile = [string]$_.Profile;
              protocol = [string]$p.Protocol; port = (@($p.LocalPort) -join ','); program = [string]$a.Program;
              id = [string]$_.Name; group = [string]$_.DisplayGroup; grp = [string]$_.Group; source = [string]$_.PolicyStoreSource;
              sourceType = [string]$_.PolicyStoreSourceType} })
+$o.rulesError = [string](@($fwErr) | Select-Object -First 1)
 $o.thirdParty = @(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName FirewallProduct | ForEach-Object {
   $x = [Environment]::ExpandEnvironmentVariables([string]$_.pathToSignedProductExe)
   [ordered]@{name = [string]$_.displayName; state = [string]$_.productState; exe = [string]$_.pathToSignedProductExe;
@@ -157,6 +170,10 @@ def _norm_path(x):
     """A Windows path for comparing: variables expanded (%USERPROFILE%), either slash, any case, no . or .. or doubled
     backslash, long form."""
     x = ntpath.expandvars(str(x).strip().strip('"')).replace('/', '\\')     # %VAR%, as Windows writes them
+    for pre, keep in (('\\\\?\\UNC\\', '\\\\'), ('\\??\\UNC\\', '\\\\'), ('\\\\?\\', ''), ('\\??\\', '')):   # 1.61.0: \\?\C:\...
+        if x[:len(pre)].upper() == pre:
+            x = keep + x[len(pre):]
+            break
     head = '\\\\' if x.startswith('\\\\') else ''
     parts = []
     for part in x[len(head):].split('\\'):
@@ -174,7 +191,19 @@ def _any_program(rule_program):
 
 
 def _program_ok(rule_program, program):
-    return _any_program(rule_program) or _norm_path(rule_program) == _norm_path(program)
+    if _any_program(rule_program):
+        return True
+    a, b = _norm_path(rule_program), _norm_path(program)
+    return a == b or (a.rsplit('\\', 1)[-1] == b.rsplit('\\', 1)[-1] and _same_file(rule_program, program))
+
+
+def _same_file(a, b):
+    """1.61.0: two paths to the same file on this computer (a junction, a substituted drive, a redirected folder): Windows
+    lets in the file, whatever path the rule names it by. False when either can't be found (and off Windows' disks)."""
+    try:
+        return os.path.samefile(ntpath.expandvars(str(a).strip().strip('"')), ntpath.expandvars(str(b).strip().strip('"')))
+    except (OSError, ValueError):
+        return False
 
 
 # the programs a Save Garage rule (or one a player adds by hand) names: the bundled Python, or the packaged executable
@@ -375,9 +404,17 @@ def evaluate(raw, program):
     # Save Garage's rules (and python.exe rules) for another program path: they don't count, and the page says so
     elsewhere = sorted({str(r.get('program')).strip().strip('"') for r in rules if _ours_elsewhere(r, program)})
     local_off = local.get('private', '').lower() == 'false'
+    # 1.61.0: the rule listing failed (Windows said why, and gave nothing): not read, which isn't "no rules"
+    rules_error = str(raw.get('rulesError') or '').strip()
+    rules_read = bool(rules) or not rules_error
+    # 1.61.0: the Save Garage rules Windows lists, on any profile and for any program, for the details of a failed add
+    ours = [{'name': str(r.get('name') or ''), 'profile': str(r.get('profile') or 'Any'), 'protocol': str(r.get('protocol') or 'Any'),
+             'port': str(r.get('port') or 'Any'), 'program': str(r.get('program') or 'Any').strip().strip('"') or 'Any',
+             'action': str(r.get('action') or '')}
+            for r in rules if str(r.get('name') or '').startswith('Save Garage PS5')][:8]
     return {'sharingOff': sharing_off(rules, in_use, firewall_on, local_off),'supported': True, 'checked': True, 'firewallOn': firewall_on, 'program': str(program),
             'needed': ['%s %d' % x for x in NEEDED], 'elsewhere': elsewhere,
-            'localRulesOff': local_off,
+            'localRulesOff': local_off, 'rulesRead': rules_read, 'rulesError': rules_error[:300], 'ourRules': ours,
             'serviceOff': bool(service) and service.lower() != 'running',
             'missing': missing, 'blocked': blocked, 'blockRules': listed,
             'needsRules': bool(missing or blocked),
@@ -446,11 +483,11 @@ def powershell_exe(name='powershell', inner=False):
 
 def _elevated(exe, args):
     """PowerShell that runs exe with args elevated (UAC prompt), waits, and exits with its code, or 1223 when the prompt
-    was answered No."""
+    was answered No. 1.61.0: NO_CODE when Windows gave no exit code ('exit $null' is a 0, a yes nobody gave)."""
     return ("try { $p = Start-Process -FilePath %s -ArgumentList @(%s) -Verb RunAs -WindowStyle Hidden "
-            "-Wait -PassThru -ErrorAction Stop; exit $p.ExitCode } catch { $e = $_.Exception; "
+            "-Wait -PassThru -ErrorAction Stop; if ($null -eq $p.ExitCode) { exit %d }; exit $p.ExitCode } catch { $e = $_.Exception; "
             "while ($e -and -not $e.NativeErrorCode) { $e = $e.InnerException }; "
-            "if ($e -and $e.NativeErrorCode -eq 1223) { exit 1223 }; exit 2 }") % (_ps_quote(exe), ', '.join(_ps_quote(x) for x in args))
+            "if ($e -and $e.NativeErrorCode -eq 1223) { exit 1223 }; exit 2 }") % (_ps_quote(exe), ', '.join(_ps_quote(x) for x in args), NO_CODE)
 
 
 def _rules(program, private=True, public=False):
@@ -516,14 +553,16 @@ def _powershell(command, run, timeout):
 #   program     Windows said yes, but the Save Garage rules it lists name another program path (a moved or older
 #               copy, or a path a code page changed), and none names this one
 #   missing     Windows said yes, but the rules still aren't there
+#   (1.61.0: a NO_CODE run counts as a yes only when the rules are there; the check is read again, RECHECK, before a
+#   missing, program, unchecked or third_party is said, and a rule listing that failed is unchecked)
 FAIL_ELEVATION = 2                                # _elevated's exit code when Start-Process -Verb RunAs itself failed
 
 
-def allow(data_dir, program=None, run=subprocess.run, public=False, private=True):
+def allow(data_dir, program=None, run=subprocess.run, public=False, private=True, wait=None):
     """Add the rules, elevated, after the player clicked for it: the two for private networks, and with public=True the
     two for Public networks too. {'result': 'added'|'cancelled'|'failed', 'status': ..., and on 'failed' 'reason': why
     (see above)}. When it can't, the page shows the steps to add them by hand in Windows Security, in clicks: never a
-    command to paste (GitHub #345)"""
+    command to paste (GitHub #345). wait: time.sleep between re-reads (RECHECK); none with a mocked run unless given."""
     if not supported() and run is subprocess.run:
         return {'result': 'failed', 'reason': 'powershell', 'status': {'supported': False}}
     program = program or this_program()
@@ -545,9 +584,17 @@ def allow(data_dir, program=None, run=subprocess.run, public=False, private=True
         return {'result': 'cancelled', 'status': now}
     # status() reads the rules on this computer (the persistent store), so under a policy that ignores them the new rules
     # look present while Windows doesn't use them: that is no success
-    ok = (now.get('checked') and not now.get('missing') and not now.get('blocked') and not (public and now.get('publicMissing'))
-          and not now.get('localRulesOff'))
-    if code == 0 and ok:
+    ok = lambda st: (st.get('checked') and st.get('rulesRead') is not False and not st.get('missing') and not st.get('blocked')
+                     and not (public and st.get('publicMissing')) and not st.get('localRulesOff'))
+    # 1.61.0 (quebz): Windows said yes and the check doesn't see the rules (yet): read again before saying so
+    if wait is None:
+        wait = time.sleep if run is subprocess.run else (lambda s: None)
+    for pause in RECHECK:
+        if reason or code not in (0, NO_CODE) or ok(now) or fail_reason(None, code, now) not in ('missing', 'program', 'unchecked', 'third_party'):
+            break
+        wait(pause)
+        now = status(program, run)
+    if code in (0, NO_CODE) and ok(now):
         return {'result': 'added', 'status': now}
     return {'result': 'failed', 'reason': fail_reason(reason, code, now), 'code': code, 'status': now}
 
@@ -563,9 +610,9 @@ def fail_reason(reason, code, now):
         return 'policy'
     if now.get('serviceOff'):
         return 'service'
-    if not now.get('checked'):
+    if not now.get('checked') or now.get('rulesRead') is False:
         return 'unchecked'
-    if code != 0:
+    if code not in (0, NO_CODE):
         # the elevated add itself failed: that is Windows refusing the rules, whatever else is installed. Until 1.58.0
         # this said another firewall was in charge whenever one was listed, which named one on a PC that has none
         return 'refused'
@@ -600,5 +647,5 @@ def disable_blocks(ids, program=None, run=subprocess.run):
     if code == CANCELLED:
         return {'result': 'cancelled', 'status': now, 'skipped': skipped}
     left = {r['id'] for r in now.get('blockRules', [])} & set(targets)
-    ok = code == 0 and now.get('checked') and not left
+    ok = code in (0, NO_CODE) and now.get('checked') and not left
     return {'result': 'disabled' if ok else 'failed', 'status': now, 'skipped': skipped}

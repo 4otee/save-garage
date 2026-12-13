@@ -4026,11 +4026,18 @@
     program: ['Windows has Save Garage rules, but they are for another copy of Save Garage, in another folder. A rule only lets in the program it names.',
       [FW_MANUAL, 'You can delete the old rules in wf.msc, under Inbound Rules.']],
     missing: ['Windows said yes, but the rules still aren’t there.', [FW_MANUAL]]};
+  // 1.61.0 (quebz, a PC whose networks were Public): on a Public network the failed card says that rules for private
+  // networks don't reach it, and carries the "Also allow Save Garage on Public networks" option with a button that adds
+  // the missing rules for private and Public networks at once (one UAC prompt), for the reasons another try can mend
+  const FW_PUBLIC_RETRY = ['missing', 'program', 'unchecked'];
+  const FW_PUBLIC_WHY = 'This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.';
+  const FW_PUBLIC_STEP = ['Turn on Also allow Save Garage on Public networks, then choose Add the rules again.', 'Or set the network to Private, as the next card shows. That is the better fix.'];
   // 1.57.0: what the check looked for (this program, the three ports, private networks), and the Save Garage rules that
   // name another program path, so a card that stays says what Windows has
   function fwCheckedHTML(f) {
     const other = f?.elsewhere || [];
-    return (f?.program ? `<p class="pb-where"><span>Save Garage looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private networks for this program:</span>
+    return (f?.program ? `<p class="pb-where"><span>${f.askedPublic ? 'Save Garage looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private and Public networks for this program:'
+        : 'Save Garage looked for inbound rules that allow TCP ports 1004 and 1005 and UDP port 1006 on private networks for this program:'}</span>
         <code class="path" data-no-i18n dir="ltr">${esc(f.program)}</code></p>` : '')
       + (other.length ? `<p class="pb-where"><span>${other.length === 1 ? 'Windows has a Save Garage or Python rule for another program path, which doesn’t count:' : 'Windows has Save Garage or Python rules for other program paths, which don’t count:'}</span>
         ${other.slice(0, 6).map(x => `<code class="path" data-no-i18n dir="ltr">${esc(x)}</code>`).join(' ')}</p>` : '');
@@ -4078,9 +4085,14 @@
         <p class="note">Windows asks for your permission first. Save Garage then turns off only the rules listed here that this computer controls. It doesn’t delete them, so you can turn them back on in wf.msc. Nothing changes if you say no.</p>`
         : `<div class="row">${again}</div>`}`;
   }
-  // on a Public network: the rules for Public networks too, only when the player turns this on
-  function fwPublicHTML(f) {
+  // on a Public network: the rules for Public networks too, only when the player turns this on. retry (1.61.0): inside the
+  // failed card, where its button adds what is missing for private and Public networks in one go
+  function fwPublicHTML(f, retry) {
     if (!f.publicMissing?.length) return '';
+    if (retry) return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-fw-public aria-describedby="fw-public-help" ${FW.publicToo ? 'checked' : ''} ${FW.busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Also allow Save Garage on Public networks</label>
+          <p class="help" id="fw-public-help">Off unless you turn it on. Only for a network you trust, such as your home network when Windows calls it Public. Setting the network to Private is the better fix.</p></div>
+        ${FW.publicToo ? `<div class="row"><button class="btn small primary" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Add the rules again</button></div>
+        <p class="note">Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.</p>` : ''}`;
     return `<div class="opt"><label class="toggle small"><input type="checkbox" role="switch" data-fw-public aria-describedby="fw-public-help" ${FW.publicToo ? 'checked' : ''} ${FW.busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Also allow Save Garage on Public networks</label>
           <p class="help" id="fw-public-help">Off unless you turn it on. Only for a network you trust, such as your home network when Windows calls it Public. Setting the network to Private is the better fix.</p></div>
         ${FW.publicToo && !f.missing?.length && !f.blocked?.length ? `<div class="row"><button class="btn small" type="button" data-act="fw-allow" ${FW.busy ? 'disabled aria-busy="true"' : ''}>${ic(FW.busy ? 'spinner' : 'check')}Add the rules for Public networks</button></div>` : ''}`;
@@ -4105,6 +4117,9 @@
     const f = FW.data;
     if (!f?.supported || !f.checked) return '';
     const out = [], third = fwThird(f);
+    // 1.61.0: the failed card carries the Public option (and the Public card then doesn't, so it is on the page once)
+    const failReason = FW.reason === 'third_party' && !third.length ? 'missing' : FW.reason;
+    const pubInFailed = FW.result === 'failed' && !!f.public?.length && !!f.publicMissing?.length && FW_PUBLIC_RETRY.includes(failReason);
     if (f.blocked?.length) out.push(problemCard({pb: true, code: 'firewall_blocked', tone: 'bad', title: 'Windows Firewall blocks Save Garage',
         why: 'A rule in Windows Firewall blocks the PS5’s connections to Save Garage, so pairing and sending back can fail with CE-112025-1.',
         steps: ['Open Windows Security, then Firewall & network protection.', 'Choose Allow an app through firewall.', 'Allow Python or Save Garage on private networks.', 'Come back and choose Check again.'],
@@ -4116,6 +4131,7 @@
           <span class="risk caution">${sign('caution')}Experimental, not tested yet</span></div>
         <p class="note">Windows asks for your permission first. Save Garage then adds two rules for private networks: TCP ports 1004 and 1005, and UDP port 1006, for Save Garage only and from your home network only. Nothing changes if you say no.</p>
         ${f.elsewhere?.length ? fwCheckedHTML(f) : ''}
+        ${f.public?.length && !FW.publicToo ? '<p class="note">Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.</p>' : ''}
         ${FW.publicToo && f.publicMissing?.length ? '<p class="note">As you chose below, it also adds the same two rules for Public networks.</p>' : ''}</div></div>`);
     if (FW.result === 'added') out.push('<div class="callout info" role="status">The firewall rules were added. Start pairing again.</div>');
     else if (FW.result === 'disabled') out.push('<div class="callout info" role="status">The block rules were turned off. Start pairing again.</div>');
@@ -4124,17 +4140,23 @@
       // a firewall the player said isn't there explains nothing: the rules just aren't there
       const reason = FW.reason === 'third_party' && !third.length ? 'missing' : FW.reason;
       const [why, steps] = FW_FAIL[reason] || ['Windows didn’t let Save Garage add its two rules.', [FW_MANUAL]];
+      // 1.61.0: a Public network, and another try can mend it: the Public option is here, with its own button
+      const pub = !!f.public?.length, pubHere = pub && pubInFailed;
+      const ours = (f.ourRules || []).map(r => `${r.name} (${r.action || '?'}, ${r.profile}, ${r.protocol} ${r.port}, ${r.program})`);
       out.push(problemCard({pb: true, code: 'firewall_failed', tone: FW.reason === 'policy' ? 'warn' : 'bad', title: 'The firewall rules couldn’t be added',
-        why, steps: [...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall',
-        raw: 'Reason: ' + (FW.reason || 'unknown') + (FW.code != null ? '. Exit code: ' + FW.code : '') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')},
-        {level: 3, whyHtml: `<span>${esc(why)}</span>${fwCheckedHTML(f)}`, fixHtml: `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
+        why, steps: [...(pubHere ? [FW_PUBLIC_STEP] : []), ...steps, 'Start pairing again.'], help: ['connect', 'ce-112025'], guide: 'firewall',
+        raw: 'Reason: ' + (FW.reason || 'unknown') + (FW.code != null ? '. Exit code: ' + FW.code : '') + (f.missing?.length ? '. Missing: ' + f.missing.join(', ') : '') + (f.elsewhere?.length ? '. Rules for: ' + f.elsewhere.join('; ') : '')
+          + '. Asked for: ' + (f.askedPublic ? 'private and Public networks' : 'private networks') + (pub ? '. Public networks: ' + f.public.join(', ') + (f.publicMissing?.length ? '. Missing on Public: ' + f.publicMissing.join(', ') : '') : '')
+          + '. Save Garage rules Windows lists: ' + (ours.length ? ours.join('; ') : 'none') + (f.rulesError ? '. Rule list error: ' + f.rulesError : '')},
+        {level: 3, whyHtml: `<span>${esc(why)}</span>${fwCheckedHTML(f)}` + (pub && FW_PUBLIC_RETRY.includes(reason) ? `<p class="pb-where"><span>${esc(FW_PUBLIC_WHY)}</span></p>` : ''),
+          fixHtml: (pubHere ? fwPublicHTML(f, true) : '') + `<button class="btn small" type="button" data-act="fw-recheck" ${FW.busy ? 'disabled' : ''}>${ic('refresh')}Check again</button>`})
         + (['blocked', 'third_party', 'timeout', 'service'].includes(reason) ? '' : fwManualHTML(f)));
     }
     else if (FW.result === 'disable_failed') out.push('<div class="callout danger" role="alert">Save Garage couldn’t turn off the block rules. Turn them off by hand in wf.msc, as shown above, then check again.</div>');
     if (f.public?.length) out.push(problemCard({pb: true, code: 'firewall_public', tone: 'warn', title: 'This computer’s network is set to Public',
         why: 'Windows Firewall treats a Public network as untrusted, so rules for private networks don’t apply to it.',
         steps: ['If this is your home network, open Settings, then Network & internet.', 'Choose Wi-Fi or Ethernet, then pick your network.', 'Set Network profile type to Private.', 'Start pairing again.'],
-        raw: 'Public networks: ' + f.public.join(', ')}, {level: 3, fixHtml: fwPublicHTML(f)}));
+        raw: 'Public networks: ' + f.public.join(', ')}, {level: 3, fixHtml: pubInFailed ? '' : fwPublicHTML(f)}));
     // 1.60.0 (Discord: the PS5 never listed Save Garage until the player turned sharing on): Network discovery off for
     // private networks (winfirewall.sharing_off, from the rules the check reads anyway: no administrator rights, nothing
     // to run). File and printer sharing off alone gets no card, only its step on the card and in the details
@@ -4172,7 +4194,8 @@
     const f = FW.data || {};
     const pub = FW.publicToo && !!f.publicMissing?.length;
     FW.busy = true; FW.result = null; showFirewall($('[data-fw-check]'), false);
-    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status || FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.code = r.code ?? null; }
+    // askedPublic (1.61.0): what this add was for, so a failed card says what the check looked for
+    try { const r = await api('/api/firewall/allow', pub ? {public: true, private: !!f.missing?.length} : {}); FW.data = r.status ? {...r.status, askedPublic: pub} : FW.data; FW.result = r.result; FW.reason = r.reason || null; FW.code = r.code ?? null; }
     catch { FW.result = 'failed'; FW.reason = null; FW.code = null; }
     FW.busy = false;
     const el = $('[data-fw-check]'); if (el) el.innerHTML = firewallHTML();

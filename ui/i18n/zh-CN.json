@@ -10084,5 +10084,12 @@
 "Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "看起来还是 Jason 或 Lucia，或者还是原来的头发？再读取一次同一个存档。游戏有时会在第一次读取时构建旧外观。两次读取之间存档里的内容没有任何变化。",
 "Then make a manual save in the game as the new look, and load that save from now on.": "然后以新外观在游戏中手动存档，以后都读取那个存档。",
 "If anything still looks wrong, put the own look back.": "如果还有任何不对，请恢复角色自己的外观。",
-"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "在商店买的面部穿孔会随另一个角色的脸一起去掉，和在 PS5 和 Xbox 上可用的存档一样。恢复角色自己的外观会把它们带回来。"
+"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "在商店买的面部穿孔会随另一个角色的脸一起去掉，和在 PS5 和 Xbox 上可用的存档一样。恢复角色自己的外观会把它们带回来。",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "此外，这台电脑的网络被设为公用。专用网络的规则不适用于它，所以在这个网络上无法让 PS5 连进来。",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "打开“同时在公用网络上允许 Save Garage”，然后选择“再次添加规则”。",
+"Or set the network to Private, as the next card shows. That is the better fix.": "或者按下一张卡片所示，把网络设为专用。这是更好的办法。",
+"Add the rules again": "再次添加规则",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows 会再次请求你的许可。然后 Save Garage 为专用和公用网络添加缺少的规则，仅限 Save Garage，且仅限来自你的家庭网络。",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage 查找了为此程序在专用和公用网络上允许 TCP 端口 {0} 和 {1} 以及 UDP 端口 {2} 的入站规则：",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "你的网络被设为公用，所以只有专用网络的规则无法让 PS5 连进来。请按下方所示设为专用，或打开“同时在公用网络上允许 Save Garage”。"
 }

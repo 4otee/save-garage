@@ -10081,5 +10081,12 @@
 "Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "아직 Jason이나 Lucia 모습이거나 머리가 예전 그대로인가요? 같은 세이브를 한 번 더 불러오세요. 게임이 첫 번째 불러오기에서 예전 외형을 만들 때가 있습니다. 불러오는 사이에 세이브는 바뀌지 않습니다.",
 "Then make a manual save in the game as the new look, and load that save from now on.": "그다음 새 외형인 상태로 게임에서 수동 저장하고, 앞으로는 그 세이브를 불러오세요.",
 "If anything still looks wrong, put the own look back.": "그래도 이상해 보이면 본인 외형으로 되돌리세요.",
-"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "상점에서 산 얼굴 피어싱은 다른 캐릭터의 얼굴로 바꾸면 빠집니다. PS5와 Xbox에서 작동하는 세이브와 같습니다. 본인 외형으로 되돌리면 다시 돌아옵니다."
+"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "상점에서 산 얼굴 피어싱은 다른 캐릭터의 얼굴로 바꾸면 빠집니다. PS5와 Xbox에서 작동하는 세이브와 같습니다. 본인 외형으로 되돌리면 다시 돌아옵니다.",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "또한 이 컴퓨터의 네트워크가 공용으로 설정되어 있습니다. 개인 네트워크용 규칙은 공용 네트워크에 적용되지 않으므로 이 네트워크에서는 PS5를 들여보낼 수 없습니다.",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "‘공용 네트워크에서도 Save Garage 허용’을 켠 다음 ‘규칙 다시 추가’를 선택하세요.",
+"Or set the network to Private, as the next card shows. That is the better fix.": "또는 다음 카드처럼 네트워크를 개인으로 설정하세요. 그것이 더 좋은 방법입니다.",
+"Add the rules again": "규칙 다시 추가",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windows가 다시 허락을 요청합니다. 그러면 Save Garage가 개인 및 공용 네트워크용으로 빠진 규칙을 추가하며, Save Garage에만, 홈 네트워크에서만 적용됩니다.",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garage는 이 프로그램에 대해 개인 및 공용 네트워크에서 TCP 포트 {0}, {1}과 UDP 포트 {2}을(를) 허용하는 인바운드 규칙을 찾았습니다:",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "네트워크가 공용으로 설정되어 있어 개인 네트워크용 규칙만으로는 PS5가 들어올 수 없습니다. 아래처럼 개인으로 설정하거나 ‘공용 네트워크에서도 Save Garage 허용’을 켜세요."
 }

@@ -10081,5 +10081,12 @@
 "Still look like Jason or Lucia, or have the old hair? Load that same save once more. The game sometimes builds the old look on the first load. Nothing in the save changes between loads.": "まだJasonやLuciaのまま、または元の髪のままですか? 同じセーブをもう一度ロードしてください。ゲームは最初のロードで元の外観を作ることがあります。ロードの間にセーブの中身は変わりません。",
 "Then make a manual save in the game as the new look, and load that save from now on.": "そのあと新しい外観のままゲーム内で手動セーブし、今後はそのセーブをロードしてください。",
 "If anything still looks wrong, put the own look back.": "それでもおかしな点があれば、本人の外観に戻してください。",
-"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "ショップで買った顔のピアスは、ほかのキャラクターの顔にすると外れます。PS5とXboxで動作するセーブと同じです。本人の外観に戻すと元に戻ります。"
+"Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.": "ショップで買った顔のピアスは、ほかのキャラクターの顔にすると外れます。PS5とXboxで動作するセーブと同じです。本人の外観に戻すと元に戻ります。",
+"This computer’s network is also set to Public. Rules for private networks don’t apply to it, so they can’t let the PS5 in on this network.": "さらに、このコンピューターのネットワークはパブリックに設定されています。プライベートネットワーク用のルールはパブリックネットワークには適用されないため、このネットワークではPS5を通せません。",
+"Turn on Also allow Save Garage on Public networks, then choose Add the rules again.": "「パブリックネットワークでもSave Garageを許可する」をオンにしてから、「ルールをもう一度追加」を選んでください。",
+"Or set the network to Private, as the next card shows. That is the better fix.": "または、次のカードのとおりネットワークをプライベートにしてください。そのほうがよい解決方法です。",
+"Add the rules again": "ルールをもう一度追加",
+"Windows asks for your permission again. Save Garage then adds the missing rules for private and Public networks, for Save Garage only and from your home network only.": "Windowsがもう一度許可を求めます。そのあとSave Garageが、足りないルールをプライベートとパブリックのネットワーク用に追加します。Save Garageのみ、ホームネットワークからのみです。",
+"Save Garage looked for inbound rules that allow TCP ports {0} and {1} and UDP port {2} on private and Public networks for this program:": "Save Garageは、このプログラムに対してプライベートとパブリックのネットワークでTCPポート{0}と{1}、UDPポート{2}を許可する受信の規則を探しました：",
+"Your network is set to Public, so rules for private networks alone don’t let the PS5 in. Set it to Private, as shown below, or turn on Also allow Save Garage on Public networks.": "ネットワークがパブリックに設定されているため、プライベートネットワーク用のルールだけではPS5を通せません。下のとおりプライベートにするか、「パブリックネットワークでもSave Garageを許可する」をオンにしてください。"
 }
