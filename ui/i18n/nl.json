@@ -9994,5 +9994,16 @@
 "Put back. It goes to your PS5 with the other saves.": "Teruggezet. Hij gaat met de andere savegames naar je PS5.",
 "The Autosave can’t be removed: Continue in the game loads it.": "De savegame Automatisch opgeslagen kan niet worden weggehaald: als je in de game verdergaat, wordt die geladen.",
 "This is the last save left to send, so it can’t be removed.": "Dit is de laatste savegame die nog verstuurd wordt, dus hij kan niet worden weggehaald.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage kon de lijst met weggehaalde savegames niet in de map van deze download bewaren. Er is niets veranderd.",
+"This Mac needs administrator rights to reach the PS5": "Deze Mac heeft beheerdersrechten nodig om de PS5 te bereiken",
+"This Mac runs a macOS older than {0} (Mojave).": "Op deze Mac draait een macOS ouder dan {0} (Mojave).",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "Voor {0} laat macOS een programma netwerkpoorten onder {1} alleen met beheerdersrechten gebruiken, en de PS5 heeft de poorten {2} tot en met {3} nodig.",
+"Quit Save Garage.": "Sluit Save Garage af.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "Klik op de pagina op Save Garage afsluiten, of sluit het venster waarin Save Garage draait.",
+"Start it again with administrator rights, only for this.": "Start het opnieuw met beheerdersrechten, alleen hiervoor.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Dubbelklik op Start Save Garage.command. Typ a als het erom vraagt en druk op Return. Typ daarna het wachtwoord van je Mac.",
+"Afterwards, quit and start Save Garage the usual way.": "Sluit het daarna af en start Save Garage op de gewone manier.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage geeft de bestanden die het maakte aan jou terug, zodat het weer zonder beheerdersrechten werkt.",
+"Or update macOS to {0} or later, if this Mac can.": "Of werk macOS bij naar {0} of nieuwer, als deze Mac dat kan.",
+"From {0} on, Save Garage needs no administrator rights for this.": "Vanaf {0} heeft Save Garage hiervoor geen beheerdersrechten nodig."
 }

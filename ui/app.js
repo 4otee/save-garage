@@ -767,6 +767,22 @@
     'Hyper-V, WSL and Docker can reserve ranges of ports for themselves. Restarting the PC, or the Windows NAT service, usually frees it.'];
   const SP_AV = ['Check your antivirus or security app.', 'If it has a blocked or quarantine list, allow Save Garage there.'];
   const SP_MAC_FILES = ['Let Save Garage use its data folder.', 'System Settings, then Privacy & Security, then Files and Folders: allow Save Garage (or Terminal, if you start it from the zip).'];
+  // oldmacports-161 (GitHub #374, macOS 10.12.6): before macOS 10.14 only an administrator may use a port below 1024, and
+  // the PS5 needs 1004 to 1006 (state.oldMacPorts, engine privports.old_mac_ports). The way through, in words: start
+  // Save Garage with administrator rights only for pairing or sending back (the .command launcher asks for that on such a
+  // Mac), then start it the usual way again; a run with administrator rights gives its files back to the user
+  // (privports.give_back). No command to paste (#345).
+  const OLDMAC_WHY = 'This Mac runs a macOS older than 10.14 (Mojave). Before 10.14, macOS lets a program use network ports below 1024 only with administrator rights, and the PS5 needs ports 1004 to 1006.';
+  const OLDMAC_TITLE = 'This Mac needs administrator rights to reach the PS5';
+  const OLDMAC_QUIT = ['Quit Save Garage.', 'Click Quit Save Garage in the page, or close the window Save Garage runs in.'];
+  const OLDMAC_ADMIN = ['Start it again with administrator rights, only for this.', 'Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.'];
+  const OLDMAC_AFTER = ['Afterwards, quit and start Save Garage the usual way.', 'Save Garage gives the files it made back to you, so it works without administrator rights again.'];
+  const OLDMAC_UPDATE = ['Or update macOS to 10.14 or later, if this Mac can.', 'From 10.14 on, Save Garage needs no administrator rights for this.'];
+  function oldMacCard(p, again) {
+    p.title = OLDMAC_TITLE;
+    p.steps = [OLDMAC_QUIT, OLDMAC_ADMIN, again, OLDMAC_AFTER, OLDMAC_UPDATE];
+    p.cmd = false;
+  }
   const SP_LINUX_OWNER = ['Check that you own Save Garage’s data folder.', 'This happens after Save Garage was started once with sudo: its files then belong to root.'];
   // Linux: ports below 1024 need permission (the permission card's steps, and send_permission's on Linux)
   const LINUX_PORT_STEPS = ['Open a terminal.', ['Run this command:', 'sudo sysctl -w net.ipv4.ip_unprivileged_port_start=1004']];
@@ -1149,7 +1165,7 @@
   // sent, and the card blamed the network. error.refused (engine send_denied) says what: kind 'port' (port, the number),
   // 'file' (path, scrubbed) or 'unknown'. Why says nothing was sent and what was refused; the steps are for that, on
   // this computer's system. No command to paste on Windows or a Mac.
-  function sendPermCard(p, refused, os) {
+  function sendPermCard(p, refused, os, oldMac) {
     const r = refused && typeof refused === 'object' ? refused : {};
     const port = Number.isInteger(r.port) && r.port > 0 ? r.port : null;
     const kind = r.kind === 'file' ? 'file' : r.kind === 'port' && port ? 'port' : 'unknown';
@@ -1168,6 +1184,11 @@
         : [...(linuxPorts ? LINUX_PORT_STEPS : []), [SP_CLOSE.other, other], 'Send again.'];
       p.cmd = linuxPorts;
     } else p.steps = [[SP_CLOSE.other, other], SP_AV, 'Send again.'];
+    // a Mac older than 10.14 refused a port below 1024 (#374): that is the cause, and administrator rights the way through
+    if (os === 'mac' && oldMac === true && kind !== 'file' && (!port || port < 1024)) {
+      oldMacCard(p, 'Send again.');
+      p.why = [SP_SAFE, OLDMAC_WHY, SP_NOT_NETWORK].join(' ');
+    }
     // the file it was refused (scrubbed: <data> is the data folder), and the data folder, under Why
     if (kind === 'file') {
       p.refusedPath = typeof r.path === 'string' && r.path ? r.path.slice(0, 200) : null;
@@ -1310,7 +1331,13 @@
       p.steps.push(PB_KEPT_STEP);
     }
     if (raw === 'save_bad_request' && e.part) p.why = badRequestMessage(e.part, e.field);
-    if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os);
+    if (raw === 'send_permission') sendPermCard(p, e.refused, ctx.os, ctx.oldMac);
+    // a pairing a Mac older than 10.14 refused its ports (#374): administrator rights, not the Linux steps
+    if (code === 'permission' && ctx.os === 'mac' && ctx.oldMac === true) {
+      oldMacCard(p, 'Start pairing again.');
+      p.why = OLDMAC_WHY;
+      delete p.help;
+    }
     // portleft-160: the engine found its own send tool from an earlier send-back holding the port: end it, send again
     if (raw === 'port_in_use' && Number.isInteger(e.ownTool?.pid) && e.ownTool.pid > 0) {
       const own = PB.port_in_use_own;
@@ -28221,7 +28248,7 @@
   // a job's error, or one a request ended with (S.localError), as a problem card in the step's job box. The keys make the
   // card come into view and take focus once, when it first appears, not on every redraw.
   const pbCtx = (kind, e) => ({kind, os: IS_WIN ? 'win' : IS_MAC ? 'mac' : IS_LINUX ? 'linux' : '', firmware: fw(S.state?.console?.firmware || ''), perm: /PermissionError/.test(e?.detail || ''),
-    reachOut: S.state?.reachOut || null});
+    reachOut: S.state?.reachOut || null, oldMac: S.state?.oldMacPorts === true});
   function jobProblem(e, kind, key) {
     const oe = oeErrHtml(e);                       // an outfit the Outfit editor refused: which one, and the way to it
     return `<div class="job err pb-job" data-pb-key="${esc(key)}">${problemCard(e, {ctx: pbCtx(kind, e), whyHtml: oe, fixHtml: oe ? oeFixButton(e) : ''})}</div>`;

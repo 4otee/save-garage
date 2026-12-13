@@ -9994,5 +9994,16 @@
 "Put back. It goes to your PS5 with the other saves.": "Geri kondu. Diğer kayıtlarla birlikte PS5’inize gider.",
 "The Autosave can’t be removed: Continue in the game loads it.": "Otomatik kayıt kaldırılamaz: oyunda Devam et onu yükler.",
 "This is the last save left to send, so it can’t be removed.": "Bu, gönderilecek son kayıt, bu yüzden kaldırılamaz.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage, kaldırılan kayıtların listesini bu indirmenin klasöründe tutamadı. Hiçbir şey değişmedi.",
+"This Mac needs administrator rights to reach the PS5": "Bu Mac’in PS5’e ulaşmak için yönetici haklarına ihtiyacı var",
+"This Mac runs a macOS older than {0} (Mojave).": "Bu Mac, {0} (Mojave) sürümünden eski bir macOS çalıştırıyor.",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "{0} öncesinde macOS, bir programın {1} altındaki ağ bağlantı noktalarını yalnızca yönetici haklarıyla kullanmasına izin verir ve PS5’in {2} ile {3} arasındaki bağlantı noktalarına ihtiyacı var.",
+"Quit Save Garage.": "Save Garage’dan çıkın.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "Sayfada Save Garage’dan çık düğmesine tıklayın veya Save Garage’ın çalıştığı pencereyi kapatın.",
+"Start it again with administrator rights, only for this.": "Yalnızca bunun için yönetici haklarıyla yeniden başlatın.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Start Save Garage.command dosyasına çift tıklayın. Sorduğunda a yazıp Return tuşuna basın, ardından Mac parolanızı girin.",
+"Afterwards, quit and start Save Garage the usual way.": "Ardından çıkın ve Save Garage’ı her zamanki gibi başlatın.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage oluşturduğu dosyaları size geri verir, böylece yönetici hakları olmadan yeniden çalışır.",
+"Or update macOS to {0} or later, if this Mac can.": "Ya da bu Mac destekliyorsa macOS’u {0} veya sonrasına güncelleyin.",
+"From {0} on, Save Garage needs no administrator rights for this.": "{0} ve sonrasında Save Garage bunun için yönetici haklarına ihtiyaç duymaz."
 }

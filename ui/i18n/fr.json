@@ -9994,5 +9994,16 @@
 "Put back. It goes to your PS5 with the other saves.": "Remise. Elle part vers ta PS5 avec les autres sauvegardes.",
 "The Autosave can’t be removed: Continue in the game loads it.": "La sauvegarde automatique ne peut pas être retirée : l’option Continuer du jeu la charge.",
 "This is the last save left to send, so it can’t be removed.": "C’est la dernière sauvegarde à envoyer, elle ne peut donc pas être retirée.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage n’a pas pu garder la liste des sauvegardes retirées dans le dossier de ce téléchargement. Rien n’a changé."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage n’a pas pu garder la liste des sauvegardes retirées dans le dossier de ce téléchargement. Rien n’a changé.",
+"This Mac needs administrator rights to reach the PS5": "Ce Mac a besoin des droits d’administrateur pour joindre la PS5",
+"This Mac runs a macOS older than {0} (Mojave).": "Ce Mac utilise une version de macOS antérieure à {0} (Mojave).",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "Avant {0}, macOS ne laisse un programme utiliser les ports réseau inférieurs à {1} qu’avec les droits d’administrateur, et la PS5 a besoin des ports {2} à {3}.",
+"Quit Save Garage.": "Quitte Save Garage.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "Clique sur Quitter Save Garage dans la page, ou ferme la fenêtre dans laquelle Save Garage tourne.",
+"Start it again with administrator rights, only for this.": "Relance-le avec les droits d’administrateur, uniquement pour cela.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Double-clique sur Start Save Garage.command. Quand il le demande, tape a et appuie sur Entrée, puis saisis le mot de passe de ton Mac.",
+"Afterwards, quit and start Save Garage the usual way.": "Ensuite, quitte et relance Save Garage comme d’habitude.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage te rend les fichiers qu’il a créés, pour qu’il fonctionne à nouveau sans droits d’administrateur.",
+"Or update macOS to {0} or later, if this Mac can.": "Ou mets à jour macOS vers {0} ou une version ultérieure, si ce Mac le permet.",
+"From {0} on, Save Garage needs no administrator rights for this.": "À partir de {0}, Save Garage n’a plus besoin des droits d’administrateur pour cela."
 }

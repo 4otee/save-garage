@@ -9994,5 +9994,16 @@
 "Put back. It goes to your PS5 with the other saves.": "되돌려 놓았어요. 다른 세이브와 함께 PS5로 보내져요.",
 "The Autosave can’t be removed: Continue in the game loads it.": "자동 저장은 뺄 수 없어요: 게임에서 ‘Continue’(이어하기)를 고르면 이 세이브를 불러와요.",
 "This is the last save left to send, so it can’t be removed.": "보낼 세이브가 이것 하나만 남아서 뺄 수 없어요.",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요."
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage가 뺀 세이브 목록을 이 다운로드의 폴더에 보관하지 못했어요. 아무것도 바뀌지 않았어요.",
+"This Mac needs administrator rights to reach the PS5": "이 Mac에서 PS5에 연결하려면 관리자 권한이 필요합니다",
+"This Mac runs a macOS older than {0} (Mojave).": "이 Mac은 {0}(Mojave)보다 오래된 macOS를 실행 중입니다.",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "{0} 이전의 macOS에서는 {1} 미만의 네트워크 포트를 관리자 권한이 있는 프로그램만 쓸 수 있는데, PS5에는 {2}부터 {3}까지의 포트가 필요합니다.",
+"Quit Save Garage.": "Save Garage를 종료하세요.",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "페이지에서 Save Garage 종료를 클릭하거나, Save Garage가 실행 중인 창을 닫으세요.",
+"Start it again with administrator rights, only for this.": "이 작업을 위해서만 관리자 권한으로 다시 시작하세요.",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "Start Save Garage.command를 더블 클릭하세요. 물어보면 a를 입력하고 Return 키를 누른 다음 Mac 암호를 입력하세요.",
+"Afterwards, quit and start Save Garage the usual way.": "그런 다음 종료하고 Save Garage를 평소처럼 시작하세요.",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage가 만든 파일을 다시 사용자에게 돌려주므로, 관리자 권한 없이 다시 작동합니다.",
+"Or update macOS to {0} or later, if this Mac can.": "또는 이 Mac에서 가능하다면 macOS를 {0} 이상으로 업데이트하세요.",
+"From {0} on, Save Garage needs no administrator rights for this.": "{0}부터는 Save Garage에 이 작업을 위한 관리자 권한이 필요 없습니다."
 }

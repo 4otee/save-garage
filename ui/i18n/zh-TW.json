@@ -9994,5 +9994,16 @@
 "Put back. It goes to your PS5 with the other saves.": "已放回。它會和其他存檔一起傳回 PS5。",
 "The Autosave can’t be removed: Continue in the game loads it.": "自動存檔不能移除：遊戲中的「繼續」會讀取它。",
 "This is the last save left to send, so it can’t be removed.": "這是最後一個要傳回的存檔，所以不能移除。",
-"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 無法在這次下載的資料夾中儲存已移除存檔的清單。沒有任何更改。"
+"Save Garage couldn’t keep the list of removed saves in this download’s folder. Nothing changed.": "Save Garage 無法在這次下載的資料夾中儲存已移除存檔的清單。沒有任何更改。",
+"This Mac needs administrator rights to reach the PS5": "這台 Mac 需要管理者權限才能連線到 PS5",
+"This Mac runs a macOS older than {0} (Mojave).": "這台 Mac 執行的 macOS 早於 {0}（Mojave）。",
+"Before {0}, macOS lets a program use network ports below {1} only with administrator rights, and the PS5 needs ports {2} to {3}.": "在 {0} 之前，macOS 只允許具有管理者權限的程式使用 {1} 以下的網路埠，而 PS5 需要 {2} 到 {3} 埠。",
+"Quit Save Garage.": "退出 Save Garage。",
+"Click Quit Save Garage in the page, or close the window Save Garage runs in.": "在頁面中按一下「退出 Save Garage」，或關閉 Save Garage 執行所在的視窗。",
+"Start it again with administrator rights, only for this.": "僅為此以管理者權限重新啟動它。",
+"Double-click Start Save Garage.command. When it asks, type a and press Return, then type your Mac password.": "按兩下 Start Save Garage.command。詢問時，輸入 a 並按 Return 鍵，然後輸入你的 Mac 密碼。",
+"Afterwards, quit and start Save Garage the usual way.": "完成後，退出並照平常方式啟動 Save Garage。",
+"Save Garage gives the files it made back to you, so it works without administrator rights again.": "Save Garage 會把它建立的檔案還給你，這樣它不需要管理者權限也能再次正常運作。",
+"Or update macOS to {0} or later, if this Mac can.": "或者，如果這台 Mac 支援，將 macOS 更新到 {0} 或更新版本。",
+"From {0} on, Save Garage needs no administrator rights for this.": "從 {0} 起，Save Garage 不再需要管理者權限來做這件事。"
 }
