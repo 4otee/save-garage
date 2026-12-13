@@ -94,6 +94,58 @@ class Bulletproof(unittest.TestCase):
         self.assertTrue(copied['add'][0]['bulletproof'])
         self.assertEqual(len(g.read(g.apply(base_save(), copied)[0])['vehicles'][0]['protection']), 3)
 
+    def test_stack_standard_and_tsunami_zorrusso(self):
+        src = base_save()
+        model = fl.hexid(g.J('zorrusso'))
+        tsunami, = [s for s in g.read(src)['standouts'] if s['model'] == model and s['name'] == 'Tsunami Zorrusso']
+        for extra, first in (({}, TYRES), (dict(standout=tsunami['preset']), OLD_TYRES)):
+            with self.subTest(build=extra):
+                add = dict(model=model, record='donor', spot='72254fb4:0', **extra)
+                def build(mode):
+                    return g.apply(src, dict(experimental=True, add=[dict(add, bulletproof=mode)]))[0]
+                single, queued = build(True), build('stack')
+                v, = g.read(single)['vehicles']
+                key = int(v['key'], 16)
+                self.assertFalse(v.get('protectionStacked'))
+                stacked, log = change(single, 'stack', v['key'])
+                self.assertEqual(fl.Save(queued).secs, fl.Save(stacked).secs)
+                self.assertIn('5', log[-1]['to'])
+                saved, = g.read(stacked)['vehicles']
+                self.assertTrue(saved['protectionEdit'] and saved['protectionStacked'])
+                self.assertEqual(saved['protection'], ['glass', 'tyres', 'body'])
+                before, after = g.record_words(record(single, key)), g.record_words(record(stacked, key))
+                self.assertIn(first, before)
+                self.assertEqual(after[:len(before)], before)
+                self.assertCountEqual([w for w in after if w in g.PROTECTION_WORDS],
+                                      [GLASS, TYRES, OLD_TYRES, BODY, OLD_BODY])
+                self.assertEqual(fl.Save(single).text(g.SEC_INV), fl.Save(stacked).text(g.SEC_INV))
+                self.assertEqual(change(stacked, 'stack', v['key']), (stacked, []))
+                for mode in (True, False):
+                    reverted, _ = change(stacked, mode, v['key'])
+                    self.assertEqual(record(reverted, key), record(build(mode), key))
+
+    def test_stack_preserves_existing_grades_and_checks_input(self):
+        for parts in ((), (GLASS,), (OLD_TYRES,), (GLASS, OLD_TYRES, OLD_BODY), (BODY, TYRES, GLASS)):
+            with self.subTest(parts=parts):
+                src = car(*parts, street=True)
+                stacked, _ = change(src, 'stack')
+                self.assertEqual(record(change(stacked, True)[0]), record(change(src, True)[0]))
+                self.assertEqual(record(change(stacked, False)[0]), record(car(street=True)))
+        with self.assertRaisesRegex(fl.FeatureError, 'experimental_only'):
+            g.apply(car(), dict(bulletproof=[dict(key='00001001', on='stack')]))
+        for mode in ('STACK', 'single', 1, ['stack'], None):
+            with self.subTest(mode=mode), self.assertRaises(fl.FeatureError):
+                change(car(), mode)
+        for parts in ((GLASS, TYRES, OLD_TYRES, BODY, BODY), (GLASS, TYRES, OLD_TYRES, BODY, OLD_BODY, OLD_BODY)):
+            self.assertFalse(g.read(car(*parts))['vehicles'][0]['protectionEdit'])
+            with self.assertRaises(fl.FeatureError):
+                change(car(*parts), 'stack')
+        with self.assertRaises(fl.FeatureError):
+            change(car(), 'stack', mmSwaps=[dict(key='00001001', put=['701436fd'])])
+        add = dict(model=FURIA, spot='72254fb4:0', record='donor', bulletproof='stack')
+        copied = copyedits._garage(base_save(), dict(experimental=True, add=[add]), [])
+        self.assertEqual(copied['add'][0]['bulletproof'], 'stack')
+
     def test_refusals(self):
         src = car()
         entry = dict(key='00001001', on=True)
@@ -152,6 +204,14 @@ class Bulletproof(unittest.TestCase):
                     raw, crc = g._record_raw_bytes(dict(d, bulletproof=on), key=1234)
                     self.assertEqual(zlib.crc32(raw), crc & g.M32)
                     self.assertEqual(g.record_words(raw), expected)
+                stacked, crc = g._record_raw_bytes(dict(d, bulletproof='stack'), key=1234)
+                self.assertEqual(zlib.crc32(stacked), crc & g.M32)
+                words = g.record_words(stacked)
+                self.assertEqual(words[:len(before)], before)
+                self.assertCountEqual([w for w in words if w in g.PROTECTION_WORDS],
+                                      [GLASS, TYRES, OLD_TYRES, BODY, OLD_BODY])
+                self.assertEqual(g._protection_words(words, True), list(before + extra))
+                self.assertEqual(g._protection_words(words, False), list(bare))
                 self.assertEqual(g._record_raw_bytes(d, key=1234), original)
 
 
@@ -176,10 +236,15 @@ for (let mask = 0; mask < 8; mask++) {
   for (const label of ['Bulletproof windows', 'Run-flat tyres', 'Body armour']) assert.ok(draw().includes(label));
   assert.equal(draw().includes(' checked'), mask === 7);
   assert.equal(draw().includes(' data-partial'), mask > 0 && mask < 7);
-  for (const on of [true, false]) {
+  for (const on of [true, false, 'stack']) {
     gaBulletproofPick('f', 'car-old', on);
     const edit = gaEdit(g);
-    if (mask === (on ? 7 : 0)) assert.equal(edit, null);
+    if (on === 'stack') {
+      assert.ok(draw().includes('Stacked · 5/5'));
+      assert.ok(draw().includes('Use one grade'));
+      assert.equal((draw().match(/×2/g) || []).length, 2);
+    }
+    if (on !== 'stack' && mask === (on ? 7 : 0)) assert.equal(edit, null);
     else {
       assert.deepEqual(edit, {bulletproof: [{key: v.key, on}], experimental: true});
       const same = {}, other = {};
@@ -192,6 +257,18 @@ for (let mask = 0; mask < 8; mask++) {
     assert.equal(gaEdit(g), null);
   }
 }
+v.protectionStacked = true;
+assert.ok(draw().includes('Stacked · 5/5'));
+gaBulletproofPick('f', 'car-old', 'stack');
+assert.equal(gaEdit(g), null);
+gaBulletproofPick('f', 'car-old', true);
+assert.equal(gaEdit(g).bulletproof[0].on, true);
+assert.ok(draw().includes('Full · 3/3'));
+gaBulletproofPick('f', 'car-old', false);
+assert.equal(gaEdit(g).bulletproof[0].on, false);
+gaBulletproofPick('f', 'car-old', null);
+assert.equal(gaEdit(g), null);
+v.protectionStacked = false;
 const box = {};
 gaBulletproofMount({querySelectorAll: () => [box]});
 assert.equal(box.indeterminate, true);
@@ -201,7 +278,7 @@ gaBulletproofPick('f', 'car-old', false);
 assert.equal(gaEdit(g), null);
 const a = gaPut(g, {model: '3e3d1f59', record: 'donor'});
 assert.ok(gaBulletproofCtl('f', null, a).includes(' data-partial'));
-for (const on of [true, false]) {
+for (const on of [true, false, 'stack']) {
   gaBulletproofPick('f', 'add-' + a.uid, on);
   const edit = gaEdit(g), d = {};
   assert.equal(edit.add[0].bulletproof, on);
@@ -213,6 +290,7 @@ gaBulletproofPick('f', 'add-' + a.uid, null);
 assert.ok(!('bulletproof' in gaEdit(g).add[0]));
 a.record = 'none';
 assert.ok(gaBulletproofCtl('f', null, a).includes(' disabled'));
+assert.ok(!gaBulletproofCtl('f', null, a).includes('Stack both grades'));
 exp = false;
 assert.equal(draw(), '');
 assert.equal(gaBulletproofCtl('f', null, a), '');

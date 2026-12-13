@@ -2663,9 +2663,22 @@ def _protection(words):
     return [name for name, group in PROTECTION.items() if any(w in words for w in group)]
 
 
+def _protection_stacked(words):
+    return bool(words) and PROTECTION_WORDS.issubset(words) and \
+        sum(w in PROTECTION_WORDS for w in words) == len(PROTECTION_WORDS)
+
+
 def _protection_ok(words):
-    # Refuse ambiguous records, including two grades of the same part.
-    return bool(words) and sum(w in PROTECTION_WORDS for w in words) == len(_protection(words))
+    # Only the complete five distinct parts are a recognised stack. Repeated IDs
+    # and incomplete pairs of grades still have no known safe interpretation.
+    return bool(words) and (sum(w in PROTECTION_WORDS for w in words) == len(_protection(words))
+                            or _protection_stacked(words))
+
+
+def _protection_label(words):
+    if _protection_stacked(words):
+        return 'glass, both tyre and body grades (5 parts)'
+    return ', '.join(_protection(words)) or 'none'
 
 
 def _protection_words(words, on):
@@ -2673,8 +2686,17 @@ def _protection_words(words, on):
         raise fl.FeatureError('mod_slot_locked')
     if not on:
         return [w for w in words if w not in PROTECTION_WORDS]
+    # Complete the ordinary set first, then append only missing alternatives.
+    # Keeping the first grade in record order undoes our stack without metadata.
+    if on is True and _protection_stacked(words):
+        drop = {next(w for w in reversed(words) if w in group)
+                for group in PROTECTION.values() if len(group) > 1}
+        return [w for w in words if w not in drop]
     have = _protection(words)
-    return list(words) + [group[0] for name, group in PROTECTION.items() if name not in have]
+    result = list(words) + [group[0] for name, group in PROTECTION.items() if name not in have]
+    if on == 'stack':
+        result.extend(w for group in PROTECTION.values() for w in group if w not in result)
+    return result
 
 
 def _build_protection(d):
@@ -2684,7 +2706,7 @@ def _build_protection(d):
 
 
 def _check_bulletproof(on, exp, pairs, swap):
-    if type(on) is not bool:
+    if type(on) is not bool and on != 'stack':
         raise fl.FeatureError('bad_request')
     if not exp:
         raise fl.FeatureError('experimental_only')
@@ -2975,8 +2997,8 @@ def _apply_mods(b, req):
         if 'bulletproof' in p:
             log.append({'what': 'garage', 'step': 'mods', 'model': fl.hexid(mh), 'key': p['state']['key'],
                         'label': 'Make Bulletproof (experimental): %s (%s)' % (model_label(mh), place),
-                        'from': ', '.join(_protection(p['state']['words'])) or 'none',
-                        'to': ', '.join(_protection(p['words'])) or 'none', 'experimental': True, 'tested': False})
+                        'from': _protection_label(p['state']['words']),
+                        'to': _protection_label(p['words']), 'experimental': True, 'tested': False})
             continue
         if 'finish' in p:                                # PAINT FINISH (1.57.0)
             f = gpaint.FINISHES[p['finish']]
@@ -6856,8 +6878,9 @@ def apply(b, choice):
     look or variant with it), 'policeSpec': bool (optional, the record on <model>_police_spec as for an add: POLICE
     SPEC)}], 'shared': [{'code': text | 'car': dict,
     'spot' | 'replace' (optional), 'plate' (optional), 'name' (optional)}] (experimental only: SHARED CARS),
-    'bulletproof': [{'key': record id, 'on': bool}] (experimental, #370). An add with a record takes 'bulletproof': bool.
-    True fits missing glass, run-flats and body armour. False removes all three. Omit to keep the original parts.
+    'bulletproof': [{'key': record id, 'on': bool | 'stack'}] (experimental, #370). An add accepts the same values.
+    True fits one grade per category (first fitted grade wins). 'stack' fits glass plus both tyre and body grades,
+    unverified in game. False removes all protection. Omit to keep the original parts.
     'condition': [{'key': record id, 'repair': bool, 'refuel': bool, 'clean': bool}] (optional, experimental only:
     VEHICLE STATS AND CONDITION), 'renumber': 'all' | [record id ...] (optional, experimental only: RECORD NUMBERS,
     after untrack), 'experimental': bool,
@@ -7375,7 +7398,8 @@ def _apply_main(b, req):
             a = o.get('add')
             if a and 'bulletproof' in a:
                 got = record_words(bytes(by_key[o['key']][K_REC_BYTES]['$data']))
-                if not _protection_ok(got) or _protection(got) != (list(PROTECTION) if a['bulletproof'] else []):
+                if not _protection_ok(got) or _protection(got) != (list(PROTECTION) if a['bulletproof'] else []) or \
+                        _protection_stacked(got) != (a['bulletproof'] == 'stack'):
                     raise fl.FeatureError('verify_failed')
             if not a or not a.get('mods') or not o['key']:
                 continue
@@ -7806,6 +7830,7 @@ def read(b):
                              'modWhy': (car_mods.get(r['guid']) or {'why': 'layout'})['why'],
                              'mods': _mods_view(car_mods.get(r['guid'])),
                              'protection': _protection(words_r) if words_r else None,
+                             'protectionStacked': _protection_stacked(words_r),
                              'protectionEdit': _protection_ok(words_r) and mh_inv not in HELD_BACK
                              and (car_mods.get(r['guid']) or {}).get('why', 'layout') in (None, 'no_slots'),
                              # PAINT FINISH (1.57.0; EXPERIMENTAL): the finish its paint type words are, and whether
