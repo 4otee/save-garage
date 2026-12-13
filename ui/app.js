@@ -3463,8 +3463,17 @@
       ${jobBox('recover')}</section>`;
   }
 
+  // 1.60.1 (pcport-160, GitHub #394): on Windows, Connect opens on Choose your console, PS5 or Xbox, and the way to open a
+  // save on this computer (a PC port of the game, a save from elsewhere) showed only after choosing PS5. A third choice
+  // under the two opens the same picker there (open-local-pick, localFold) without choosing a console.
+  const pcLocalChoice = () => onThisComputer() ? `<div class="sgpm-other">
+      <button class="sgpm-choice sgpm-local" type="button" data-act="open-local-pick">${ic('folder')}
+        <span class="sgpm-name">Open a save file from this computer</span>
+        <span class="sgpm-note">For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.</span>
+      </button>${localFold()}</div>` : '';
+
   function viewConnect() {
-    if (window.SGPlatformChoice.needsChoice()) return window.SGPlatformChoice.platformChoiceHTML();
+    if (window.SGPlatformChoice.needsChoice()) return window.SGPlatformChoice.platformChoiceHTML(pcLocalChoice());
     return (window.SGPlatformChoice.isSupported() ? '<div class="sgpm-return-row"><button class="btn quiet sgpm-return" type="button" data-sgpm-choice="reset">Choose your console</button></div>' : '') + viewPSConnect();
   }
 
