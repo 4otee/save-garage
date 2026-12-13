@@ -365,10 +365,14 @@ def running(system=None, proc='/proc'):
             if r.returncode != 0:
                 return None
             names = {line.split('","', 1)[0].strip('"').lower() for line in r.stdout.decode('utf-8', 'replace').splitlines() if line}
+            if not names:                            # no process listed at all: the check told nothing
+                return None
             return any(n in names for n in RUNTIME_EXES)
         if system == 'linux':
             with os.scandir(proc) as it:
                 pids = [d.path for d in it if d.name.isdigit()]
+            if not pids:                             # no process seen at all (not /proc, or hidden): unknown
+                return None
             for d in pids:
                 try:
                     with open(os.path.join(d, 'cmdline'), 'rb') as fh:
@@ -445,8 +449,8 @@ def write_slot(root, rel, slot, asav, backup_root, is_running=None, now=None):
     if h.slot != slot:
         raise VodkaError('platform_slot_mismatch', 'the save is %s, the slot %s' % (h.slot, slot))
     state = running() if is_running is None else is_running
-    if state:
-        raise VodkaError('vodka_running', 'close VODKA first')
+    if state is not False:                            # running, or it can't be told (the check failed): never write
+        raise VodkaError('vodka_running', 'close VODKA first' if state else 'cannot tell whether VODKA runs')
     prov = provider_at(root, rel)
     cdir = prov / P.container_folder(slot)
     old, existed = None, os.path.lexists(cdir)
@@ -494,9 +498,20 @@ def write_slot(root, rel, slot, asav, backup_root, is_running=None, now=None):
             except OSError:
                 pass
         raise
-    back = current(cdir)
-    got, gh, _ = read_slot(root, rel, slot)
-    if back is None or back['number'] != number or got != bytes(asav):
+    try:
+        back = current(cdir)
+        got, gh, _ = read_slot(root, rel, slot)
+        ok = back is not None and back['number'] == number and got == bytes(asav)
+    except (X.XboxSaveError, OSError):
+        ok = False
+    if not ok:                                        # never leave a version that isn't the save as the newest one
+        try:
+            os.rename(final, tmp)                     # ours alone; a .new folder is one VODKA skips and removes
+            shutil.rmtree(tmp, ignore_errors=True)
+            if made:
+                cdir.rmdir()
+        except OSError:
+            pass
         raise VodkaError('xbox_verify_failed', 'the new version does not read back as written')
     return {'slot': slot, 'version': number, 'previous': old['number'] if old else None, 'provider': rel,
             'folder': cdir.name, 'backup': str(saved) if saved else None, 'title': gh.title, 'time': gh.time,

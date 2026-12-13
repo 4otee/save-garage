@@ -147,7 +147,7 @@ class ReadOnly(unittest.TestCase):
 
     def test_lists_story_saves_and_changes_nothing(self):
         c = self.prov / P.container_folder('SARC0003')
-        commit(c, 1, 'SARC0003', 'SARC0003', story_blobs(xbox_save(cash=1)))      # an older version VODKA hasn't pruned
+        commit(c, 1, 'SARC0003', 'SARC0003', story_blobs(xbox_save(title='(Test) Other config')))      # an older version VODKA hasn't pruned
         (c / 'v4').mkdir()
         (c / 'v4' / 'manifest').write_bytes(b'torn')                              # a torn newer one: the v3 stays
         (c / 'v5.new').mkdir()                                                    # a staged write left by a crash
@@ -323,6 +323,36 @@ class Write(unittest.TestCase):
         self.assertEqual(snapshot(self.data), before)
 
 
+    # review161c: a write must refuse when Save Garage can't tell whether VODKA runs (the check failed), not go ahead
+    def test_unknown_running_state_refuses_and_changes_nothing(self):
+        before = snapshot(self.data)
+        with patch.object(V, 'running', return_value=None), self.assertRaises(V.VodkaError) as e:
+            V.write_slot(self.data, self.rel, 'SARC0003', self.edited(), self.backups)
+        self.assertEqual(e.exception.code, 'vodka_running')
+        self.assertEqual(snapshot(self.data), before)
+        self.assertFalse(self.backups.exists())
+
+    def test_a_check_that_sees_no_process_at_all_is_not_an_answer(self):
+        with patch.object(V.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, b'', b'')):
+            self.assertIsNone(V.running('windows'))
+        with TemporaryDirectory() as proc:
+            self.assertIsNone(V.running('linux', proc))                            # no /proc entries: nothing was seen
+
+    # review161c: a version that doesn't read back as written must not stay the newest one VODKA loads
+    def test_a_write_that_does_not_read_back_is_taken_out_again(self):
+        before = snapshot(self.data)
+        real = V.read_slot
+        with patch.object(V, 'read_slot', lambda *a: (b'not the save',) + real(*a)[1:]), self.assertRaises(V.VodkaError) as e:
+            V.write_slot(self.data, self.rel, 'SARC0003', self.edited(), self.backups, is_running=False)
+        self.assertEqual(e.exception.code, 'xbox_verify_failed')
+        after = snapshot(self.data)
+        self.assertEqual(after, before)
+        new = X.encode(money_jsav(cash=5), template(version=X.XBOX, slot='SARC0006', index=6), KEYS)
+        with patch.object(V, 'read_slot', side_effect=V.VodkaError('platform_bad_manifest', 'x')), self.assertRaises(V.VodkaError):
+            V.write_slot(self.data, self.rel, 'SARC0006', new, self.backups, is_running=False)
+        self.assertEqual(snapshot(self.data), before)                              # no slot folder left either
+
+
 class VodkaApi(unittest.TestCase):
     """The /api/vodka/ endpoints on a real server, with a synthetic VODKA folder found where VODKA keeps it. The server,
     the made-up keys and the edit come from test_platforms_api's helpers (its tests aren't run again here)."""
@@ -428,6 +458,22 @@ class VodkaApi(unittest.TestCase):
         self.assertEqual(code, 200, out)
         code, s = self.call('POST', '/api/vodka/folder', {'forget': True})
         self.assertEqual((code, s['chosen']), (200, None))
+
+
+    # review161c: a save opened from one of VODKA's config folders goes back into that folder, not into the first folder
+    # that has the same slot
+    def test_write_back_goes_to_the_config_it_came_from(self):
+        self.with_keys()
+        other = self.prov.parent / 'zz-config'                                    # a second config folder, after SCID
+        commit(other / P.container_folder('SARC0003'), 3, 'SARC0003', 'SARC0003', story_blobs(xbox_save(title='(Test) Other config')))
+        code, st = self.call('POST', '/api/vodka/open', {'root': str(self.vdata), 'provider': USER + '/zz-config', 'slot': 'SARC0003'})
+        self.assertEqual(code, 200, st)
+        self.save_edit(st, 4242)
+        code, out = self.call('POST', '/api/vodka/write', {'selectionId': st['selectionId'], 'root': str(self.vdata)})
+        self.assertEqual(code, 200, out)
+        self.assertEqual((out['provider'], out['version']), (USER + '/zz-config', 4))
+        self.assertEqual(V.read_slot(self.vdata, USER + '/' + SCID, 'SARC0003')[0], self.a3)   # the other config as it was
+        self.assertEqual(sorted(os.listdir(other / P.container_folder('SARC0003'))), ['v3', 'v4'])
 
 
 # ---------------------------------------------------------------- the page

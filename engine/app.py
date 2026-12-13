@@ -9391,7 +9391,7 @@ def platform_source(body):
         slot = info.get('slot') or (xboxsave.AUTOSAVE_SLOT if sl['inner'] == 'memory.dat' else sl['inner'])
         return {'jsav': jsav, 'slot': slot, 'title': info.get('title') or sl.get('subtitle') or '', 'container': kept.get('container'),
                 'containerSha256': kept.get('containerSha256'), 'base': kept.get('base'), 'source': info.get('source') or 'ps5',
-                'name': sl['inner']}
+                'name': sl['inner'], 'vodka': info.get('vodka')}
     if JOB['status'] == 'running':
         raise Fail('busy')
     sl = slot_by_file(body.get('file') or '') if STATE['session'] else None
@@ -9649,6 +9649,10 @@ def vodka_write(body):
     keys = xbox_keys()
     if keys is None:
         raise Fail('xbox_keys_missing')
+    came = src.get('vodka') if isinstance(src.get('vodka'), dict) else {}
+    if not body.get('provider') and isinstance(came.get('root'), str) and \
+            os.path.normcase(came['root']) == os.path.normcase(str(root)):
+        body = dict(body, provider=came.get('provider'))   # review161c: back into the config folder it came from
     rel = body.get('provider') or vodka.default_provider(root, dest)
     if not isinstance(rel, str) or not rel:
         raise Fail('vodka_no_saves_yet')
