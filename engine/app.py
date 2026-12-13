@@ -20,6 +20,7 @@ import privports
 import models3d
 import pagecheck
 import assetgrant
+import keepawake
 
 MAX_RECOVERY = 32 * 1024 * 1024
 # secapp-160: the largest request body taken at all (the biggest upload is encsave.MAX_UPLOAD, 192 MiB), and the largest
@@ -1530,6 +1531,18 @@ def cleanup_session_pairings():
 
 atexit.register(cleanup_session_pairings)
 
+# awake-161 (GitHub #380, Discord): while a job runs (a save job waiting in GarlicSaves' queue or for the backup service,
+# a send-back) or saves are being decrypted in the background, the computer is kept from sleeping (engine/keepawake.py:
+# system sleep only, the display may sleep), and let sleep again once the last of them ends, fails or is cancelled, and
+# when Save Garage exits (awake_off). state.awake says so to the page. A failing OS call is said once in the job log.
+AWAKE = keepawake.KeepAwake(log=lambda m: log(m), enabled=False)     # main() enables it: never in tests
+atexit.register(AWAKE.shutdown)
+
+
+def awake_off():
+    """Let the computer sleep again before Save Garage exits or restarts (the os._exit paths skip atexit). Never raises."""
+    AWAKE.shutdown()
+
 
 def _valid_prefix(path):
     try:
@@ -2400,7 +2413,8 @@ def start_job(kind, fn, slots=None):
 
     def run():
         try:
-            run_job()
+            with AWAKE.keep():                  # awake-161: the computer doesn't sleep while the job runs
+                run_job()
         finally:
             scans_changed()                     # statespeed-161: a download, a send-back or saved edits: read again
             line_turn_end()                     # the Save Garage line hears how a transfer turn went
@@ -5200,6 +5214,11 @@ def decrypts_idle(timeout=None):
 
 
 def _decrypt_worker():
+    with AWAKE.keep():                          # awake-161: awake while saves wait or are decrypted in the background
+        _decrypt_worker_loop()
+
+
+def _decrypt_worker_loop():
     while True:
         with LOCK:
             if not DECRYPTS['queue']:
@@ -8794,6 +8813,7 @@ def public_state(polling=False):
         s['pool'] = pool_state()
         s['keyService'] = key_service_state()
         s['queueWait'] = queue_state()
+        s['awake'] = AWAKE.active()                     # awake-161: the computer is kept from sleeping for a job now
         s['saveLine'] = line_state()
         s['reachOut'] = reach_out_state()
         s['oldMacPorts'] = OLD_MAC_PORTS                  # #374: macOS before 10.14, not root: the ports need admin rights
@@ -10656,7 +10676,7 @@ class H(BaseHTTPRequestHandler):
                 if JOB['status'] == 'running' and JOB['stage'] in ('console_connected', 'transferring', 'waiting_receipts'):
                     raise Fail('busy')
                 self._send(200, {'ok': True})
-                threading.Thread(target=lambda: (time.sleep(0.3), kill_proc(), cleanup_session_pairings(), os._exit(0)), daemon=True).start()
+                threading.Thread(target=lambda: (time.sleep(0.3), kill_proc(), cleanup_session_pairings(), awake_off(), os._exit(0)), daemon=True).start()
                 return
             if path == '/api/pair/settings':           # {"remember": false} keeps pairings for this session only
                 set_remember_pairing(body.get('remember'))
@@ -11067,6 +11087,7 @@ def lifeline_watch():
         pass
     kill_proc()
     cleanup_session_pairings()
+    awake_off()
     os._exit(0)
 
 
@@ -11075,7 +11096,7 @@ def idle_watch():
     while True:
         time.sleep(30)
         if JOB['status'] != 'running' and time.time() - LAST_SEEN['t'] > 600:
-            kill_proc(); cleanup_session_pairings(); os._exit(0)
+            kill_proc(); cleanup_session_pairings(); awake_off(); os._exit(0)
 
 
 def open_browser(url):
@@ -11160,6 +11181,7 @@ def main():
     if open_ui:
         open_browser(url)
     UPDATER.start()
+    AWAKE.enable()                              # awake-161: from now on a job keeps the computer from sleeping
     ACCOUNT_INFO['live'] = True
     account_check()                             # the signed-in account's name and Priority (1.59.0), in the background
     srv.serve_forever()
@@ -11167,6 +11189,7 @@ def main():
         srv.server_close()
         kill_proc()
         cleanup_session_pairings()
+        awake_off()
         print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
         updater.restart_process(chosen=UPDATER.chosen)
 

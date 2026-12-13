@@ -10167,5 +10167,6 @@
 "With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.": "Jeśli masz już każde ubranie, na tym kroku może nie zostać nic do kupienia i misja nie pójdzie dalej. Save Garage jeszcze nie wie, jakie ubrania sprzedają te sklepy, więc przyciski dodające wszystko nie mogą ich pominąć. Dopóki te misje nie są ukończone, dodawaj tylko ubrania, które chcesz.",
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "Już tam utknąłeś? Usuń posiadane ubrania znów wyjmuje dodane ubrania, więc sklep ma co sprzedać. Potem zagraj misję od jej początku.",
 "There may be nothing left to buy there now.": "Teraz może tam nie być nic do kupienia.",
-"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "Jeśli misja utknie na tym kroku, Usuń posiadane ubrania znów wyjmuje dodane ubrania."
+"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "Jeśli misja utknie na tym kroku, Usuń posiadane ubrania znów wyjmuje dodane ubrania.",
+"Save Garage keeps this computer awake while it waits.": "Save Garage nie pozwala temu komputerowi przejść w uśpienie, dopóki czeka."
 }

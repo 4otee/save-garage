@@ -92,6 +92,7 @@ The whole app state, polled about once a second by the UI.
              "alone": true, "last": {"ok": true, "jobs": true, "keys": true, "jobsWhy": null, "keysWhy": null, "ago": 12} | null},
   "pool": {"available": true, "keys": false, "crypt": false},
   "queueWait": {"on": true, "minutes": 30, "default": 30},
+  "awake": true,
   "saveLine": {"on": false, "available": true, "forced": false, "needsQueueWait": false},
   "reachOut": {"available": false, "on": false, "after": 0}
 }
@@ -1358,6 +1359,17 @@ at once, any other refusal at once. An `upload_id` that isn't letters, digits, `
 before anything more is sent. Each part is written to a folder of its own in the system's temporary folder, given to
 curl by its plain ASCII name from that folder on Windows (as the save itself is), and that folder is removed however
 the upload ends. `job.crypto` stays at `sending` until the job has its ID.
+
+### Keeping the computer awake
+
+awake-161 (GitHub #380). While a job runs (`start_job`: a download, a send-back, saved edits, a save job waiting in
+GarlicSaves' queue or for the backup service) or saves are decrypted in the background, the engine keeps the computer
+from sleeping (`engine/keepawake.py`, reference-counted): `SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)`
+from a thread of its own on Windows, `/usr/bin/caffeinate -i -w <engine pid>` on macOS, `systemd-inhibit --what=sleep`
+on Linux when it is there (nothing otherwise). Only system sleep is held off; the display may sleep. It lets go when the
+last of them ends, fails or is cancelled, and when Save Garage exits. A failing OS call is said once in the job log and
+never fails the job. `state.awake` is `true` while the computer is being kept awake (held, and the OS took it); the
+waiting cards then say "Save Garage keeps this computer awake while it waits."
 
 ### Waiting in GarlicSaves' queue
 

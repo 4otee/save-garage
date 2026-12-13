@@ -10167,5 +10167,6 @@
 "With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.": "如果你已經擁有每件服裝，那一步可能沒有東西可買，任務就無法繼續。Save Garage 還不知道那些商店販售哪些服裝，所以批次按鈕無法略過它們。在完成這些任務之前，請只加入你想要的服裝。",
 "Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "已經卡在那裡了嗎？移除已擁有的服裝會再次取出加入的服裝，讓商店有東西可賣。然後從頭重新進行該任務。",
 "There may be nothing left to buy there now.": "現在那裡可能已經沒有東西可買了。",
-"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "如果任務卡在那一步，移除已擁有的服裝會再次取出加入的服裝。"
+"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "如果任務卡在那一步，移除已擁有的服裝會再次取出加入的服裝。",
+"Save Garage keeps this computer awake while it waits.": "等待期間，Save Garage 會讓這台電腦保持喚醒，不進入睡眠。"
 }
