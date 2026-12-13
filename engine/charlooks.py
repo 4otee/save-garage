@@ -1591,13 +1591,15 @@ def recipe_copy(t, who, b, recs):
     return out
 
 
-def cache_for(entries, worn, who='lucia', look=None):
+def cache_for(entries, worn, who='lucia', look=None, gone=()):
     """The cache with the entries of the worn record's look kits in it (CW: a working save's bytes; the rest built
     from the game's data, charlookscache.py), as the working saves hold them: the second zone (entries 12-21) takes them
     first (a CW look's in its working save's order; any other look's head, eyes, hair, hands, feet, lashes, eye caps
     and teeth), then the entries that were in that zone before; what doesn't fit follows entry 22, with the body
     decals, skin overlays, make-up and tattoos last. A worn record without such kits gives the cache the game wrote.
-    look: a community save's look (1.59.1): its own entries, in its save's order (zone, then after and looked)."""
+    look: a community save's look (1.59.1): its own entries, in its save's order (zone, then after and looked).
+    gone: kits whose entries come out even when no look holds them (1.61.0, GitHub #427: a hairstyle the write took out
+    of the worn record, the game's own entry for an NPC style among them)."""
     if len(entries) < CACHE_N:
         raise fl.FeatureError('looks_layout', 'cache')
     ours = [k for k in dict.fromkeys(k for k, _ in worn) if k in ALL_CACHE]
@@ -1608,7 +1610,7 @@ def cache_for(entries, worn, who='lucia', look=None):
         ar = {k: i for i, k in enumerate(look['after'] + look['looked'])}
         zone = sorted((k for k in ours if k in zr), key=zr.get)
         after = sorted((k for k in ours if k not in zr), key=lambda k: ar.get(k, len(ar)))
-        return _cache_seq(entries, zone, after, src)
+        return _cache_seq(entries, zone, after, src, gone)
     # the places of the working save these kits come from (looks share kits: Valentina wears Mandy's hands and lashes)
     d = max(CW.LOOKS.values(), key=lambda d: len(set(d['zone'] + d['after']) & set(ours)), default=None)
     if d and set(ours) <= set(CW_CACHE):                  # a working save's look: as before (1.57.0)
@@ -1622,14 +1624,14 @@ def cache_for(entries, worn, who='lucia', look=None):
         rank = lambda k: wr.index(ROLES[k]) if ROLES.get(k) in wr else 99  # noqa: E731
         zone = sorted((k for k in ours if ROLES.get(k) in zr), key=lambda k: zr.index(ROLES[k]))
         after = sorted((k for k in ours if ROLES.get(k) not in zr), key=rank)
-    return _cache_seq(entries, zone, after, src)
+    return _cache_seq(entries, zone, after, src, gone)
 
 
-def _cache_seq(entries, zone, after, src):
+def _cache_seq(entries, zone, after, src, gone=()):
     """The cache with these look entries (src: kit -> entry) in the second zone first, then the entries that were there
-    that no look holds, then the rest past entry 22."""
+    that no look holds (but those of gone), then the rest past entry 22."""
     rest = entries[CACHE_A:CACHE_A + CACHE_B] + entries[CACHE_A + CACHE_B + 1:]
-    user = [e for e in rest if _kitid(e) != '00000000' and _kitid(e) not in ALL_CACHE]
+    user = [e for e in rest if _kitid(e) != '00000000' and _kitid(e) not in ALL_CACHE and _kitid(e) not in gone]
     seq = [src[k] for k in zone] + user + [src[k] for k in after]
     zb = seq[:CACHE_B] + [EMPTY_ENTRY] * max(0, CACHE_B - len(seq))
     return entries[:CACHE_A] + zb + [entries[CACHE_A + CACHE_B]] + seq[CACHE_B:]
@@ -1650,6 +1652,33 @@ def pieces_out(who, kits, p, on):
         e = items.ITEMS.get(int(k, 16)) if slots and HEX.match(k or '') else None
         return bool(e and e.get('s') in slots and code in e.get('c', ''))
     return [(k, s) for k, s in kits if k not in PIECE_KITS and not theirs(k)]
+
+
+def is_style_kit(who, kit):
+    """(1.61.0, GitHub #427) A hairstyle kit, as look_styles and the Barber count one (barber._kind 'style': the barber's,
+    the story's, the NPC styles, the game's and a Character looks hair kit). Never a grooming kit (a Jason look's barber
+    beard worn as his brows, her brows and lashes), never a hair colour."""
+    if not HEX.match(kit or '') or grooming(who, kit):
+        return False
+    return (_bkind(who, kit) == 'style' or (ROLES.get(kit) or C.OWN[who].get(kit)) == 'hair'
+            or SH.is_style(int(kit, 16)))
+
+
+def swaps_style(who, p, groups):
+    """(1.61.0, GitHub #427) Whether a write of this look takes every other hairstyle out of the worn record: one with
+    'hair' among the parts that brings a hairstyle of its own (look_styles). 'own' leaves the worn record as before."""
+    return 'hair' in groups and p.get('id') != 'own' and bool(look_styles(who, p))
+
+
+def worn_styles_out(who, kits, p):
+    """(1.61.0, GitHub #427, TBradshaww, Xbox) The worn record's kits less every hairstyle that isn't the look's own. A
+    hairstyle already there (Story hairstyles' NPC style 1e21faa6 "like Vicki's", a Character glitches hairstyle, a
+    community save's) stayed beside the look's when only Hair was ticked: the look records got the new style and the
+    colour, the outfit she wears kept the old style, and in the game the colour changed but the style didn't. The
+    look records already end with one hairstyle (reskin, barber.DOUBLED); the outfit she wears now does too. Its
+    render-cache entry comes out with it (extras, _cache_extras 'gone')."""
+    mine = look_styles(who, p)
+    return [(k, s) for k, s in kits if k in mine or not is_style_kit(who, k)]
 
 
 def worn_for(who, kits, choice):
@@ -1681,6 +1710,8 @@ def worn_for(who, kits, choice):
             new = own_grooming_out(who, new, p)
         if takes_piercings(p, groups):              # 1.61.0 (GitHub #400): her shop face piercings go with the face
             new = [(k, s) for k, s in new if not shop_piercing(k)]
+        if swaps_style(who, p, groups):             # 1.61.0 (GitHub #427): one hairstyle, the look's (worn_styles_out)
+            new = worn_styles_out(who, new, p)
         have = {k for k, _ in new}
         return pieces_out(who, new, p, bool(pieces)) + [x for x in worn if x[0] not in have] + pieces
     drop = {k for k, _ in kits if look_group(who, k, p) in groups} | (PIECE_KITS & {k for k, _ in kits})
@@ -1788,7 +1819,12 @@ def extras(t, who, choice):
     # ('cacheSkipped', the job's Show details): CACHE_SKIP.
     # 1.60.0 (nikolook): a recipe's cache taken off with the kept copy goes back as the copy holds it, text for text;
     # any other write over it (another look, 'own', a restore without that copy) makes its entries empty ones first
-    _cache_extras(t, who, st, new, drawn, looked, arg[0] if kind == 'preset' else None, whole, out, info)
+    # 1.61.0 (GitHub #427): a hairstyle a look with hair took out of the worn record takes its entry with it, the game's
+    # own entry for an NPC style (1e21faa6 on the Hulk & Vicki Xbox save) too, which no look holds
+    gone = set()
+    if kind == 'preset' and 'hair' in arg[1]:
+        gone = {k for k, _ in kits if is_style_kit(who, k)} - {k for k, _ in new}
+    _cache_extras(t, who, st, new, drawn, looked, arg[0] if kind == 'preset' else None, whole, out, info, gone)
     want = None
     if kind == 'preset' and (arg[0].get('cw') or any(k in ALL_CACHE for k, _ in drawn)):
         want = {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}      # she wears the record the look's pieces are in
@@ -1804,11 +1840,11 @@ def extras(t, who, choice):
     return out, info
 
 
-def _cache_extras(t, who, st, new, drawn, looked, look, whole, out, info):
+def _cache_extras(t, who, st, new, drawn, looked, look, whole, out, info, gone=()):
     """The render cache's part of extras() (and of worn_hair()): its new text into out and info, or why it is left as
     the game wrote it (info 'cacheSkipped'). new: the worn record's kits after the write; drawn: those of them that take
     an entry; looked: a working save's look kits it has an entry for but doesn't wear; look: the preset (a community
-    look's own order); whole: a kept copy's."""
+    look's own order); whole: a kept copy's; gone: hairstyles the write took out of the worn record (cache_for)."""
     nk_on = st['cache'] is not None and any(e in NK_ENTRIES for e in st['cache'][1])
     if nk_on and whole and whole.get('cache') is not None:
         cspan, _ = st['cache']
@@ -1830,9 +1866,13 @@ def _cache_extras(t, who, st, new, drawn, looked, look, whole, out, info):
             if len(entries) < CACHE_N:
                 why = 'short'
             else:
-                got = cache_for(blank, drawn + looked, who, look)
+                got = cache_for(blank, drawn + looked, who, look, gone)
                 if not any(k in ALL_CACHE for k in ours):                # first write: the way back must be exact
-                    if cache_for(got, [x for x in new if x[0] not in ALL_CACHE], who) != entries:
+                    back = [x for x in new if x[0] not in ALL_CACHE]
+                    # a gone entry can't come back with the way back: on a first write it stays, as before 1.61.0
+                    if gone and cache_for(got, back, who) != entries:
+                        got = cache_for(blank, drawn + looked, who, look)
+                    if cache_for(got, back, who) != entries:
                         why = 'layout'
             if why:
                 if any(k in ALL_CACHE for k, _ in drawn):
