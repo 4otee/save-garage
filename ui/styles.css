@@ -4109,7 +4109,7 @@ details.note-fold > summary:focus-visible { outline: 2px solid var(--sg-focus); 
 .exp-mark svg, .exp-switch > svg { width: .9rem; height: .9rem; flex: none; }
 .exp-switch { flex-wrap: wrap; row-gap: .25rem; }
 .exp-switch > svg { color: var(--sg-sign-yellow); margin-inline-end: -.35rem; }
-.exp-switch input:checked + .track { background: var(--sg-sign-yellow) padding-box, var(--sg-sign-yellow) border-box;
+.exp-switch input:checked + .track { background: var(--sg-sign-yellow);
   box-shadow: 0 0 0 1px rgb(246 215 50 / .9), 0 0 8px rgb(246 215 50 / .45); }
 .exp-switch input:checked + .track::after { background: var(--sg-night-900); }
 
