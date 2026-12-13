@@ -29049,6 +29049,9 @@
   // how long a running job usually takes, in plain words, in its job box (1.53.0, st3)
   const JOB_TIME = {pair: 'Pairing waits up to 5 minutes for you.', download: 'Usually a few minutes. Keep this page open.',
     upload: 'Usually a few minutes. Keep this page open until it says Done.', 'send-prep': 'Usually a few minutes. Keep this page open.'};
+  // 1.61.0 (GitHub #380: "Usually a few minutes" next to a 460-minute wait): a job waiting in a line (GarlicSaves' queue,
+  // the backup service's line, the key gate) or running past 10 minutes doesn't promise a few minutes
+  const jobWaitsInLine = job => !!(job.line || job.queue || job.stage === 'key_gate' || (job.elapsed || 0) > 600);
   // 1.56.0 (kingdesta: the press did nothing on a PS5 just reset; swetoon: a beep, then the PS5's own wait ran out): when the
   // power step hasn't moved on for a while (state.job.stageElapsed), what to check, before the PS5 gives up by itself
   const POWER_STUCK_AFTER = 90;
@@ -29082,7 +29085,7 @@
           const refusal = sendRefusal(job), noFiles = !!refusal;
           html = `<div class="job"><div class="stage">${esc(stage)}</div>
             ${noFiles ? uploadNoFilesHelp(refusal.hint, refusal) : ''}
-            ${JOB_TIME[job.kind] && !noFiles ? st3Time(JOB_TIME[job.kind]) : ''}
+            ${JOB_TIME[job.kind] && !noFiles && !jobWaitsInLine(job) ? st3Time(JOB_TIME[job.kind]) : ''}
             ${p ? `<div class="detail">${p.total ? `File ${p.files} of ${p.total}` : `${p.files} files so far`}</div>` : ''}
             ${est ? `<div class="detail eta">${est.late ? '<span>Taking longer than usual</span>' : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`}</div>` : ''}
             ${job.stage === 'key_rate_wait' && job.wait != null ? `<div class="detail">Trying again in ${esc(job.wait)} s</div>` : ''}
