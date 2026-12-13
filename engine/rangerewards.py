@@ -9,6 +9,10 @@ THE GAP
   records, which is what the Progress page and the map read. The rewards are a separate grant the game makes from the
   range's own script when a challenge ends: sauronshotdogs (#117, PS5) got them only after starting and failing a
   challenge at each range. A player who doesn't do that has gold everywhere and none of the rewards.
+  It is per range (1.61.0, GitHub #378 howard929, #117, #278): each range's rewards (its exclusive gun, finishes,
+  wraps, the TMR) come once a challenge is started at THAT range and then quit or finished, a failed run counting too.
+  So after Save Garage's golds the page says: in the game, start a challenge at each range and quit it (or finish it);
+  each range's rewards unlock after that, one range at a time.
 
 WHAT THE REWARDS ARE (the game's award catalogue, catalog_awards_sp: root 94f14fc3, map 43b7248b)
   Twelve awards, none with an item, money or garment in it (their item tree c53812ff is empty): each only unlocks
@@ -70,8 +74,8 @@ THE HILLINGER M306 TMR (1.60.0 research, Discord 1581154859669786636, xorj2: "go
     medals gold), still no TMR. Then he started a challenge at a course Save Garage made gold and failed it: on exit the
     TMR and the gold-unlock shop variant unlocked. He never used this edit. So, like the other range rewards (#117), the
     game gives it when a range challenge ends, failed or not, once every course reads gold with its records; it is
-    not tied to winning the last course. Still not written here: the game hands it out itself on the next challenge
-    end, and the page says so on the shooting ranges.
+    not tied to winning the last course. Still not written here: the game hands it out itself when a challenge at its
+    range is quit or finished (per range, THE GAP), and the page says so on the shooting ranges.
 
 REFUSED (FeatureError): bad_request, experimental_off, range_not_gold (rewards missing and a course below gold),
   range_character (the save doesn't say who it was made as), range_rewards_layout (an inventory without AwardIds, or

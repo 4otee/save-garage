@@ -195,7 +195,8 @@ SHOOTING RANGE RECORDS (ContentPools ba7a26ca, 1.51.0; from pull request #128 by
               gold medal on the map (3-Point Range: Beginner, Intermediate and Advanced), while the gun shop still had
               the Griffin exclusive Pocketblast DSG locked ("Get gold in all Griffin ranges"). So the page says: the
               range rewards (the exclusive guns and the silver and gold finishes) unlock in the game once a challenge
-              is started at each range, even a failed one; a range never opened gets no medals until it is opened once
+              is started at each range and quit or finished, even a failed one, each range's own rewards one range
+              at a time (1.61.0, GitHub #378); a range never opened gets no medals until it is opened once
               and the line applied again.
   refused     from the same pull request: removing dnf/failed pairs (the 100% saves keep them), creating a range's pool
               the game hasn't made, and rewriting the whole ContentPools text.

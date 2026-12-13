@@ -208,7 +208,7 @@ class Page(unittest.TestCase):
           'Bronze, silver, None and a lower medal than a course has are experimental.',
           'A lower medal lowers the medal counters too, but the map can still show the medal the game recorded.',
           'Turn on Experimental at the top of this tab to pick them.',
-          'Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.',
+          'Once every course is gold, start a challenge at each range in the game and quit it (or finish it). Each range’s rewards, the Hillinger M306 TMR among them, unlock after that, one range at a time.',
           'Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.',
           'After this edit: {0} of {1}.', 'Courses at gold', 'Set', 'Set all to gold',
           'Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.']
@@ -223,7 +223,7 @@ class Page(unittest.TestCase):
         self.assertIn("riskTag('experimental')", fn)           # Experimental, not tested on a PS5 yet
         self.assertIn('Courses with gold: ${gold} of ${total}.', fn)
         self.assertIn('After this edit: ${after} of ${total}.', fn)
-        self.assertIn('Once every course is gold, the Hillinger M306 TMR comes the next time a range challenge ends in the game, even if you fail it.', fn)
+        self.assertIn('Once every course is gold, start a challenge at each range in the game and quit it (or finish it). Each range’s rewards, the Hillinger M306 TMR among them, unlock after that, one range at a time.', fn)
         self.assertIn('Pick the whole shooting ranges line, not single courses: until every course reads gold, single courses change only the medals the progress menu reads, not the map’s.', fn)
         self.assertNotIn('the last course in game', JS)    # GitHub #378: a challenge end gives it, not the last win
         # not gold, and not the medal a course has: only with Experimental on

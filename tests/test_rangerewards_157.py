@@ -298,7 +298,7 @@ class Page(unittest.TestCase):
           'This gives them the way the game records them: on the character this save was made as, once each, only with gold on every course.',
           'Range rewards in this save: {0} of {1}', 'Shooting range rewards given (experimental)',
           '{0} of {1} range rewards in this save.',
-          'To get the rest, start a challenge at each range in the game, even one you fail, or give them under Experiments, Shooting range rewards.',
+          'To get the rest, start a challenge at each range in the game and quit it (or finish it). Each range’s rewards unlock after that, one range at a time. Or give them under Experiments, Shooting range rewards.',
           'The shooting range rewards go with gold on all {0} courses. Pick the shooting ranges under Activities too, or win the rest in the game first.',
           'This save doesn’t say which character it was made as, so the shooting range rewards can’t be given. Try a save the game wrote itself.',
           'This save’s inventory or unlock lists don’t look the way Save Garage expects, so the shooting range rewards are left out.',

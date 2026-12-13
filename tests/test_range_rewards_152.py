@@ -9,8 +9,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-NOTE = ('The range rewards (the exclusive guns like the Pocketblast DSG and the silver and gold finishes) unlock in the '
-        'game once you start a challenge at each range, even if you fail it. A range you’ve never opened gets no medals: '
+NOTE = ('Then in the game, start a challenge at each range and quit it (or finish it). Each range’s rewards (the '
+        'exclusive guns like the Pocketblast DSG, the silver and gold finishes and the Hillinger M306 TMR) unlock after '
+        'that, one range at a time. A range you’ve never opened gets no medals: '
         'open it once, then Apply again.')
 HEAD = ('{0} of {1}. Wins gold on every course, with the medal and unlock counters a completed save has. Scores aren’t '
         'written. With every course picked, it also writes each course’s own medals the way a completed save holds them, '
@@ -41,7 +42,9 @@ class RangeRewards(unittest.TestCase):
         row = next(x for x in (ROOT / 'README.md').read_text('utf-8').splitlines() if x.startswith('| **Completion** |'))
         self.assertIn('tested on a PS5 by sauronshotdogs and .88888: the map shows gold', row)
         self.assertIn(".88888 saw gold medal icons on every course on the map on a PS5", row)
-        self.assertIn('unlock in the game once you start a challenge at each range, even if you fail it', row)
+        self.assertIn('start a challenge at each range and quit it (or finish it): each range', row)
+        self.assertIn('unlock after that, one range at a time', row)
+        self.assertNotIn('even if you fail it', row)
         self.assertNotIn("the reward gun didn't unlock in that test", row)
 
     def test_engine_docstring(self):
