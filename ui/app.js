@@ -272,6 +272,9 @@
     key_disabled: 'GarlicSaves refused your sign-in for key requests. It may have been turned off, or it may have expired. Sign in again, then try once more.',
     garlic_rate_limited: RATE_LIMITED,
     garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more.',
+    // 1.61.0: the web server in front of Save Garage's backup service kept answering with its own error (nginx's 500,
+    // Cloudflare's 520 to 527) until Save Garage stopped trying (garlic.FrontDown)
+    backup_unreachable: 'Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
     // GarlicSaves (or Cloudflare in front of it) answered a decrypt, encrypt or re-sign with an HTTP 5xx
     garlic_unavailable: 'GarlicSaves is down or restarting right now: it answered with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
     not_signed_in: 'Sign in to GarlicSaves first. Save Garage needs your sign-in to pair, download, save edits and send saves back.',
@@ -888,6 +891,11 @@
     // (relayworker.RelayCrypto._error, "Save Garage's backup service is busy (HTTP 503)"), found by pbCode in the details
     backup_busy: {tone: 'warn', title: 'GarlicSaves and the backup service are both busy',
       why: 'GarlicSaves couldn’t do this job, and Save Garage’s backup service was busy with other saves each time Save Garage tried it, so nothing was done. That is on their side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
+      steps: PB_WAIT_TRY, fix: {retry: true}},
+    // 1.61.0: the backup service's web server (nginx, Cloudflare) kept answering with its own error, 500 or 520 to 527,
+    // each time Save Garage tried it, until the tries or the queue-wait setting ran out (engine code backup_unreachable)
+    backup_unreachable: {tone: 'warn', title: 'Save Garage’s backup service couldn’t be reached',
+      why: 'GarlicSaves couldn’t do this job, and the web server in front of Save Garage’s backup service answered with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: your PS5, your network and Save Garage are fine. Your saves are safe on this computer.',
       steps: PB_WAIT_TRY, fix: {retry: true}},
     not_signed_in: {tone: 'warn', title: 'Sign in to GarlicSaves first', why: ERR.not_signed_in, steps: ['Sign in to GarlicSaves.', 'Come back here and try again.'],
       fix: {act: 'signin', label: 'Sign in to GarlicSaves', back: true}},

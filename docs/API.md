@@ -149,7 +149,14 @@ the backup is asked again 30 s after each busy answer, GarlicSaves again once it
 `garlic-limits.json`), at least 60 s after its last try, when its free queue is open or due to reopen (every 5 minutes
 while it reads closed with no reopen time). The first good result is used; only once the queue-wait setting is used up
 does the job end, with `garlic_queue_cap`. Meanwhile `job.crypto[...]` carries `"wait": {"why": "closed" | "limited",
-"waiting"}`, `waiting` the free queue's count when the stats give it. Priority accounts go to GarlicSaves as before. "Save edits to all saves" encrypts two saves at a time and imports them in order.
+"waiting"}`, `waiting` the free queue's count when the stats give it. Priority accounts go to GarlicSaves as before. 1.61.0:
+an HTTP 500, 502, 504 or 520 to 527 from the backup service with none of its one-word reasons comes from the web server
+in front of it (nginx, Cloudflare), not the service: it is tried again 15, 30 and 60 s later, then counts as the backup
+being busy (in a free wait it is asked again after 30 s, then twice as long each time, at most 5 minutes). A job that
+ends that way (the tries, or the queue-wait setting, used up) ends with `backup_unreachable` and a `detail` such as
+`Save Garage's backup service couldn't be reached (HTTP 500 from the web server) for 34 minutes`, never `internal`; the
+relay's own refusals (401, 403, 422) are as before. The key relay's 5xx from its web server is asked once more 2 s later,
+then the next key service (or GarlicSaves) gives the keys. "Save edits to all saves" encrypts two saves at a time and imports them in order.
 
 `ownPs5` (1.56.0, GitHub #200) is the user's own jailbroken PS5 running GarlicTransfer's save helper
 (engine/localworker.py), the Sign in step's "Use my own jailbroken PS5 (GarlicTransfer helper)". `on`: it is set;
