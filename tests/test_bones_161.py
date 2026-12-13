@@ -71,9 +71,10 @@ class Data(unittest.TestCase):
         self.assertFalse(p['faceOnly'])
 
     def test_the_generator_rule(self):
-        """BALD names Bones only; its own hair is the look the game gives each player (charlooks.OWN_LOOK)."""
+        """BALD names Bones (1.61.0, baldnpcs: and the other bald characters, test_baldnpcs_161); its own hair is the
+        look the game gives each player (charlooks.OWN_LOOK)."""
         g = gen()
-        self.assertEqual(g.BALD, frozenset({'cs_bones'}))
+        self.assertIn('cs_bones', g.BALD)
         for who in L.WHO:
             self.assertEqual(g.OWN_HAIR[who], L.OWN_LOOK[who]['hair'], who)
 
@@ -91,7 +92,7 @@ class Data(unittest.TestCase):
         """The look's note: his tattoos are part of his look (the face part), not tattoos, and he is bald."""
         d = L.LOOK_NOTES[KEY]
         self.assertEqual(sorted(d['tattoos']), sorted(TATTOOS))
-        self.assertEqual(L.LOOK_TATTOOS, frozenset(TATTOOS))
+        self.assertTrue(frozenset(TATTOOS) <= L.LOOK_TATTOOS)
         e = next(x for x in L.generated()['jason'] if x['id'] == 'bones')
         self.assertEqual(e['lookNote'], d['note'])
         for s in ('Face and make-up', 'Tattoos list', 'bald', 'own look back'):
@@ -142,12 +143,12 @@ class Page(unittest.TestCase):
         self.assertIn("const clNote = p => (typeof p?.lookNote === 'string' && p.lookNote) || '';", APP)
         self.assertIn('<span class="ns-card-note">${esc(clNote(p))}</span>', APP)
         self.assertIn('<li class="cl-note">${esc(clNote(p))}</li>', APP)
-        self.assertIn('note: clNote(p), model: p.model', APP)
+        self.assertIn('note: clNote(p), aka: clAka(p), model: p.model', APP)   # 1.61.0 baldnpcs: 'aka'
         self.assertIn('<span class="wdx-ch-sub wdx-ch-note">${E(p.note)}</span>', INDEX)
 
     def test_search_finds_him(self):
         """NPC swap's search is on the name and the model name: "Bones" and "cs_bones" both find him."""
-        self.assertIn("clFold(`${p.name} ${p.model || ''}`).includes(w)", APP)
+        self.assertIn("clFold(`${p.name} ${clAka(p)} ${p.model || ''}`).includes(w)", APP)   # 1.61.0 baldnpcs: 'aka'
         e = next(x for x in L.generated()['jason'] if x['id'] == 'bones')
         for q in ('bones', 'cs_bones'):
             self.assertIn(q, ('%s %s' % (e['name'], e['model'])).lower())

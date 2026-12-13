@@ -738,12 +738,13 @@ function drawChars(ctx) {
     : /^wdx-ch-(lucia|jason)-\d+$/.test(was) ? dlg.querySelector(`[aria-describedby="${was}"]`) : null;
   (back && !back.disabled ? back : dlg.querySelector('h2'))?.focus();
 }
-// the sheet's search (1.58.0, npcall): every word in the name (accents ignored), or in the model name
+// the sheet's search (1.58.0, npcall): every word in the name (accents ignored), or in the model name, or (1.61.0) in
+// the host's 'aka' (Freddie Gibbs)
 const CHARS_PAGE = 24;
 const fold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function charsFind(list, q) {
   const words = fold(q).split(/\s+/).filter(Boolean);
-  return words.length ? list.filter(p => words.every(x => fold(`${p.name} ${p.model || ''}`).includes(x))) : list;
+  return words.length ? list.filter(p => words.every(x => fold(`${p.name} ${p.aka || ''} ${p.model || ''}`).includes(x))) : list;
 }
 let charsTimer = 0;
 function charsSearch(ctx, el) {
