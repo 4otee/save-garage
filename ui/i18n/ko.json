@@ -10162,5 +10162,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "이 외형에는 필요 없어요. 피부가 게임에서 작동하는 세이브에서 왔어요.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "이 외형에는 필요 없어요. 다른 캐릭터의 피부 톤, 팔, 다리를 가져오지 않아서 Lucia는 자신의 것을 유지해요.",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "이 외형에는 필요 없어요. 다른 캐릭터의 피부 톤, 팔, 다리를 가져오지 않아서 Jason은 자신의 것을 유지해요.",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5가 Save Garage를 찾아서 어디로 연결할지 물었지만, 연결이 이 컴퓨터에 끝내 도착하지 않았어요. 보통 이 컴퓨터의 방화벽이나 기기끼리 분리하는 네트워크(게스트 Wi-Fi, VPN)가 막아요."
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5가 Save Garage를 찾아서 어디로 연결할지 물었지만, 연결이 이 컴퓨터에 끝내 도착하지 않았어요. 보통 이 컴퓨터의 방화벽이나 기기끼리 분리하는 네트워크(게스트 Wi-Fi, VPN)가 막아요.",
+"Not finished yet in this save, with a step that has you buy clothes at a shop:": "이 세이브에서 아직 끝내지 않은, 가게에서 옷을 사는 단계가 있는 미션:",
+"With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.": "모든 옷을 이미 가지고 있으면 그 단계에서 살 것이 남지 않아 미션이 진행되지 않을 수 있어요. Save Garage는 그 가게들이 파는 옷을 아직 몰라서, 한꺼번에 추가하는 버튼이 그 옷을 뺄 수 없어요. 그 미션들을 끝낼 때까지는 원하는 옷만 추가하세요.",
+"Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "이미 거기서 막혔나요? 보유한 옷 제거로 추가된 옷을 다시 빼면 가게에 팔 물건이 생겨요. 그런 다음 미션을 처음부터 다시 플레이하세요.",
+"There may be nothing left to buy there now.": "지금은 거기서 살 것이 남지 않았을 수 있어요.",
+"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "미션이 그 단계에서 막히면 보유한 옷 제거로 추가된 옷을 다시 뺄 수 있어요."
 }
