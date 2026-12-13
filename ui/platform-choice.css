@@ -11,6 +11,9 @@
 .sgpm-note { color: var(--sg-text-2); font-size: var(--sg-text-small); }
 @media (hover: hover) and (pointer: fine) { .sgpm-choice:hover { background: var(--sg-surface-2); border-color: rgb(255 255 255 / .24); } }
 .sgpm-choice:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 3px; }
+.sgpm-other { display: grid; gap: var(--sg-space-3, .75rem); margin-top: var(--sg-space-4, 1rem); }
+.sgpm-local { width: 100%; min-height: 0; }
+.sgpm-other > details.other-save { margin: 0; }
 .sgpm-return-row { display: flex; justify-content: flex-end; margin: 0 0 .5rem; }
 .sgpm-return { font-size: var(--sg-text-small); white-space: nowrap; }
 @media (max-width: 620px) { .sgpm-platforms { grid-template-columns: 1fr; } .sgpm-choice { min-height: 0; } }
