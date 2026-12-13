@@ -18,6 +18,7 @@ import garage as g
 
 GLASS, TYRES, BODY = 0xb8f23806, 0x814a5969, 0xf9951ee2           # the grade written first in each group
 OLD_TYRES, OLD_BODY = 0x701436fd, 0x06f8b9a9                       # the other grades (kept when the car has them)
+LOW_BODY = (0xcdfb47ab, 0xdb37e224)                                # body _01, _02: _03 takes their place
 OTHER = (0x11111111, 0xc34221e6, 0x859bdb84, 0x22222222)
 FURIA = fl.hexid(g.J('furia'))
 
@@ -43,18 +44,20 @@ class Bulletproof(unittest.TestCase):
         for glass, tyres, body in itertools.product((None, GLASS), (None, TYRES, OLD_TYRES), (None, BODY, OLD_BODY)):
             with self.subTest(glass=glass, tyres=tyres, body=body):
                 present = tuple(w for w in (glass, tyres, body) if w)
-                missing = tuple(w for have, w in zip((glass, tyres, body), (GLASS, TYRES, BODY)) if not have)
+                # body counts only with _03: an _04 alone gets _03 next to it (BODY ARMOUR GRADES)
+                missing = tuple(w for have, w in zip((glass, tyres, body == BODY), (GLASS, TYRES, BODY)) if not have)
                 src = car(*present, signed_crc=True)
                 before = record(src)
                 view, = g.read(src)['vehicles']
-                self.assertEqual(view['protection'], [k for k, w in zip(('glass', 'tyres', 'body'), (glass, tyres, body)) if w])
+                self.assertEqual(view['protection'], [k for k, w in zip(('glass', 'tyres', 'body'), (glass, tyres, body == BODY)) if w])
+                self.assertEqual(view['protectionWeak'], body == OLD_BODY)
                 self.assertTrue(view['protectionEdit'])
                 after, log = change(src, True)
                 raw = record(after)
                 self.assertEqual(g.record_words(raw), OTHER + present + missing)
                 self.assertEqual(bool(log), bool(missing))
                 self.assertEqual(before[4:26], raw[4:26])
-                self.assertEqual(before[42 + 4 * len(OTHER + present):], raw[42 + 4 * (len(OTHER) + 3):])
+                self.assertEqual(before[42 + 4 * len(OTHER + present):], raw[42 + 4 * len(OTHER + present + missing):])
                 self.assertEqual(fl.Save(src).text(g.SEC_INV), fl.Save(after).text(g.SEC_INV))
                 self.assertEqual(change(after, True), (after, []))
                 removed, _ = change(after, False)
@@ -165,7 +168,7 @@ class Bulletproof(unittest.TestCase):
                      dict(mods=[dict(key=entry['key'], set={'bumper_f': 'b8f23806'}, force=True)])):
             with self.assertRaisesRegex(fl.FeatureError, 'mod_slot_locked'):
                 change(src, True, **args)
-        for parts in [(GLASS, GLASS), (TYRES, OLD_TYRES), (OLD_BODY, BODY)]:
+        for parts in [(GLASS, GLASS), (TYRES, OLD_TYRES), (BODY, BODY), LOW_BODY, (LOW_BODY[0], LOW_BODY[0])]:
             dup = car(*parts)
             self.assertFalse(g.read(dup)['vehicles'][0]['protectionEdit'])
             with self.assertRaises(fl.FeatureError):
@@ -198,20 +201,23 @@ class Bulletproof(unittest.TestCase):
                 original = g._record_raw_bytes(d, key=1234)
                 before = g.record_words(original[0])
                 self.assertEqual(g._build_protection(d).get('protection', []), g._protection(before))
-                extra = tuple(group[0] for group in groups if not set(group).intersection(before))
+                low = next((w for w in before if w in LOW_BODY), None)
+                placed = tuple(BODY if w == low and BODY not in before else w for w in before if w != low or BODY not in before)
+                extra = tuple(group[0] for group in groups[:2] if not set(group).intersection(before)) + \
+                    (() if BODY in placed else (BODY,))
                 bare = tuple(w for w in before if not any(w in group for group in groups))
-                for on, expected in ((True, before + extra), (False, bare)):
+                for on, expected in ((True, placed + extra), (False, bare)):
                     raw, crc = g._record_raw_bytes(dict(d, bulletproof=on), key=1234)
                     self.assertEqual(zlib.crc32(raw), crc & g.M32)
                     self.assertEqual(g.record_words(raw), expected)
                 stacked, crc = g._record_raw_bytes(dict(d, bulletproof='stack'), key=1234)
                 self.assertEqual(zlib.crc32(stacked), crc & g.M32)
                 words = g.record_words(stacked)
-                self.assertEqual(words[:len(before)], before)
+                self.assertEqual(words[:len(placed)], placed)
                 self.assertCountEqual([w for w in words if w in g.PROTECTION_WORDS],
                                       [GLASS, TYRES, OLD_TYRES, BODY, OLD_BODY])
-                self.assertEqual(g._protection_words(words, True), list(before + extra))
-                self.assertEqual(g._protection_words(words, False), list(bare))
+                self.assertEqual(g._protection_words(words, True), list(placed + extra))
+                self.assertEqual(g._protection_words(words, False, low), list(bare))
                 self.assertEqual(g._record_raw_bytes(d, key=1234), original)
 
 
@@ -373,8 +379,8 @@ class Languages(unittest.TestCase):
         import json
         import re
         app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        consts = dict(re.findall(r"const (GA_BP_WHAT|GA_BP_TESTED) = '([^']+)';", app))
-        self.assertEqual(len(consts), 2)
+        consts = dict(re.findall(r"const (GA_BP_WHAT|GA_BP_TESTED|GA_BP_WEAK) = '([^']+)';", app))
+        self.assertEqual(len(consts), 3)
         keys = [*consts.values(), 'Make Bulletproof', 'Bulletproof', 'Bulletproof windows', 'Run-flat tyres', 'Body armour',
                 'Stack both grades', 'Use one grade', 'Will install', 'Will remove', 'Protection',
                 'Players saw a higher strength rating with all five parts than with one grade of each.',
