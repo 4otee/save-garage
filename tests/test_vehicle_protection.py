@@ -234,6 +234,7 @@ for (let mask = 0; mask < 8; mask++) {
   v.protection = ['glass', 'tyres', 'body'].filter((k, i) => mask & (1 << i));
   assert.equal((draw().match(/type="checkbox"/g) || []).length, 1);
   for (const label of ['Bulletproof windows', 'Run-flat tyres', 'Body armour']) assert.ok(draw().includes(label));
+  assert.ok(draw().includes('In PS5 tests, the vehicle strength stat was higher'));
   assert.equal(draw().includes(' checked'), mask === 7);
   assert.equal(draw().includes(' data-partial'), mask > 0 && mask < 7);
   for (const on of [true, false, 'stack']) {
@@ -242,6 +243,7 @@ for (let mask = 0; mask < 8; mask++) {
     if (on === 'stack') {
       assert.ok(draw().includes('Stacked · 5/5'));
       assert.ok(draw().includes('Use one grade'));
+      assert.ok(draw().includes('higher with all five parts than with one grade per category'));
       assert.equal((draw().match(/×2/g) || []).length, 2);
     }
     if (on !== 'stack' && mask === (on ? 7 : 0)) assert.equal(edit, null);
@@ -291,6 +293,7 @@ assert.ok(!('bulletproof' in gaEdit(g).add[0]));
 a.record = 'none';
 assert.ok(gaBulletproofCtl('f', null, a).includes(' disabled'));
 assert.ok(!gaBulletproofCtl('f', null, a).includes('Stack both grades'));
+assert.ok(!gaBulletproofCtl('f', null, a).includes('In PS5 tests'));
 exp = false;
 assert.equal(draw(), '');
 assert.equal(gaBulletproofCtl('f', null, a), '');

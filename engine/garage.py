@@ -6879,8 +6879,9 @@ def apply(b, choice):
     SPEC)}], 'shared': [{'code': text | 'car': dict,
     'spot' | 'replace' (optional), 'plate' (optional), 'name' (optional)}] (experimental only: SHARED CARS),
     'bulletproof': [{'key': record id, 'on': bool | 'stack'}] (experimental, #370). An add accepts the same values.
-    True fits one grade per category (first fitted grade wins). 'stack' fits glass plus both tyre and body grades,
-    unverified in game. False removes all protection. Omit to keep the original parts.
+    True fits one grade per category (first fitted grade wins). 'stack' fits glass plus both tyre and body grades.
+    PS5 tests showed higher vehicle strength with all five parts. False removes all protection.
+    Omit to keep the original parts.
     'condition': [{'key': record id, 'repair': bool, 'refuel': bool, 'clean': bool}] (optional, experimental only:
     VEHICLE STATS AND CONDITION), 'renumber': 'all' | [record id ...] (optional, experimental only: RECORD NUMBERS,
     after untrack), 'experimental': bool,

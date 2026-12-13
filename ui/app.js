@@ -17964,9 +17964,11 @@
     const count = changed ? gaProtectionSize(on) : stacked ? 5 : parts?.length || 0;
     const full = count >= all.length, partial = count > 0 && !full;
     const detail = !edit ? (a ? 'Choose a car record to edit protection.' : 'This record cannot be edited safely.')
-      : stacked ? 'Both tyre and armour grades are selected. Their combined effect is unverified. Uncheck to remove all five parts.'
+      : stacked ? 'Both tyre and armour grades are selected. Uncheck to remove all five parts.'
       : wasStacked && on === true ? 'Keeps the first tyre and armour grades in the record.'
       : full ? 'Uncheck to remove all three parts.' : 'Check to fit the missing parts.';
+    const stackHelp = !edit ? '' : (stacked ? '' : ' ' + T('Stacking fits windows and both tyre and armour grades.'))
+      + ' ' + T('In PS5 tests, the vehicle strength stat was higher with all five parts than with one grade per category.');
     const pills = parts ? all.map(k => {
       const has = parts.includes(k), next = changed ? !!on : has;
       const paired = k !== 'glass' && stacked;
@@ -17985,7 +17987,7 @@
         ${edit ? `<button type="button" class="btn small" id="ga-bp-grades-${target}" data-act="ga-bulletproof-grades" data-key="${target}" data-mode="${stacked ? 'single' : 'stack'}" aria-describedby="ga-bp-note-${target}">${esc(T(stacked ? 'Use one grade' : 'Stack both grades'))}</button>` : ''}
         ${changed ? `<button type="button" class="btn small quiet" data-act="ga-bulletproof-reset" data-key="${target}">${ic('restore')}Reset</button>` : ''}</div>
       <div id="ga-bp-note-${target}">${pills ? `<div class="ga-parts-list">${pills}</div>` : ''}
-        <p class="ga-mod-note note">${esc(T(detail))}${edit && !stacked ? ' ' + esc(T('Stacking adds both tyre and armour grades plus windows. The effect is unverified.')) : ''}</p>
+        <p class="ga-mod-note note">${esc(T(detail) + stackHelp)}</p>
         ${edit ? `<p class="ga-mod-note note">${esc(T('Run-flat tyres can still deflate on spikes. Damaged windows may stay open.'))}</p>` : ''}</div>
     </div>`;
   }
