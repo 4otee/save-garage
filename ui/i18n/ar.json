@@ -10104,5 +10104,8 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "يستغرق Save Garage وقتًا طويلًا للرد. انتظر لحظة، ثم حاول مرة أخرى.",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "لم يرد في الوقت المحدد. غالبًا ما يزال يعمل: قد يؤخره قرص بطيء أو مشغول (فحص من برنامج مكافحة الفيروسات، أو مجلد متزامن مع السحابة، أو تنزيلات كثيرة). لم يتغير شيء في ملفات حفظك.",
 "Wait a moment, then try again.": "انتظر لحظة، ثم حاول مرة أخرى.",
-"If it keeps happening, close Save Garage completely and start it again.": "إذا استمر ذلك، فأغلق Save Garage تمامًا وشغّله مرة أخرى."
+"If it keeps happening, close Save Garage completely and start it again.": "إذا استمر ذلك، فأغلق Save Garage تمامًا وشغّله مرة أخرى.",
+"The police standouts (Law & Order) are under Police & emergency.": "المركبات المميزة للشرطة (Law & Order) موجودة في قسم الشرطة والطوارئ.",
+"The vehicle count below leaves out these {0}:": "عدد المركبات أدناه لا يشمل هذه المركبات ({0}):",
+"The vehicle count below leaves out this one:": "عدد المركبات أدناه لا يشمل هذه المركبة:"
 }

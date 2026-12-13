@@ -43,7 +43,7 @@ const S = {garage: {}, ga: {}};
 eval(line('  const GA_PRIO =') + line('  const gaCap =') + line('  const gaSpotOrder =') + line('  const gaStandoutGarage =')
   + line('  const gaKey =') + line('  const gaPut =') + take('  const ga3Problem =', '  const ga3ExpBtn') + line('  const ga3ExpBtn =')
   + grab('gaPlan') + grab('gaStandoutRoom') + grab('gaStandoutMakeRoom') + take('  const GA_SO_WHY =', '  function gaStandoutWhy(')
-  + grab('gaStandoutWhy') + grab('gaStandouts') + `
+  + grab('gaStandoutWhy') + grab('gaPoliceStandoutNote') + grab('gaStandouts') + `
 const spot = (id, garage, free) => { const [property, a, b] = id.split(':'); return {id, property, garage, ambient: a === 'ambient', index: Number(b ?? a), free}; };
 // SARC0005's garages: two standard garage_02s with spot 0 free, the Billionaire penthouse (garage_03, two free, and its
 // parking), an edition garage full

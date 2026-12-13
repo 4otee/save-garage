@@ -10104,5 +10104,8 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage долго не отвечает. Подожди немного, затем попробуй снова.",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "Он не ответил вовремя. Обычно он всё ещё работает: медленный или занятый диск (проверка антивирусом, папка, синхронизируемая с облаком, много загрузок) может его задерживать. В твоих сохранениях ничего не изменено.",
 "Wait a moment, then try again.": "Подожди немного, затем попробуй снова.",
-"If it keeps happening, close Save Garage completely and start it again.": "Если это повторяется, полностью закрой Save Garage и запусти его снова."
+"If it keeps happening, close Save Garage completely and start it again.": "Если это повторяется, полностью закрой Save Garage и запусти его снова.",
+"The police standouts (Law & Order) are under Police & emergency.": "Полицейские особые машины (Law & Order) находятся в разделе Полиция и экстренные службы.",
+"The vehicle count below leaves out these {0}:": "Число машин ниже не включает эти машины ({0}):",
+"The vehicle count below leaves out this one:": "Число машин ниже не включает эту машину:"
 }

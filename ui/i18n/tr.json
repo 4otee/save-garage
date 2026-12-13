@@ -10104,5 +10104,8 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage’ın yanıt vermesi uzun sürüyor. Biraz bekleyin, sonra yeniden deneyin.",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "Zamanında yanıt vermedi. Genellikle hâlâ çalışıyordur: yavaş ya da meşgul bir sürücü (bir virüs taraması, bulutla eşitlenen bir klasör, çok sayıda indirme) onu yavaşlatabilir. Kayıtlarınızda hiçbir şey değişmedi.",
 "Wait a moment, then try again.": "Biraz bekleyin, sonra yeniden deneyin.",
-"If it keeps happening, close Save Garage completely and start it again.": "Tekrar tekrar olursa Save Garage’ı tamamen kapatın ve yeniden başlatın."
+"If it keeps happening, close Save Garage completely and start it again.": "Tekrar tekrar olursa Save Garage’ı tamamen kapatın ve yeniden başlatın.",
+"The police standouts (Law & Order) are under Police & emergency.": "Polis öne çıkanları (Law & Order) Polis ve acil durum altında.",
+"The vehicle count below leaves out these {0}:": "Aşağıdaki araç sayısı şu {0} aracı içermez:",
+"The vehicle count below leaves out this one:": "Aşağıdaki araç sayısı şu aracı içermez:"
 }

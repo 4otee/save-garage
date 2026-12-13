@@ -10104,5 +10104,8 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage 回應時間較長。請稍等片刻，然後重試。",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "它沒有及時回應。通常它仍在工作：緩慢或忙碌的磁碟（防毒軟體掃描、與雲端同步的資料夾、大量下載）可能會拖慢它。你的存檔沒有任何更改。",
 "Wait a moment, then try again.": "請稍等片刻，然後重試。",
-"If it keeps happening, close Save Garage completely and start it again.": "如果反覆出現，請完全關閉 Save Garage 並重新啟動。"
+"If it keeps happening, close Save Garage completely and start it again.": "如果反覆出現，請完全關閉 Save Garage 並重新啟動。",
+"The police standouts (Law & Order) are under Police & emergency.": "警用特色車輛（Law & Order）在「警察與緊急車輛」中。",
+"The vehicle count below leaves out these {0}:": "下方的車輛數不包括以下 {0} 輛：",
+"The vehicle count below leaves out this one:": "下方的車輛數不包括以下這輛："
 }

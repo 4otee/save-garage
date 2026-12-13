@@ -10104,5 +10104,8 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage met du temps à répondre. Attends un moment, puis réessaie.",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "Il n’a pas répondu à temps. En général, il travaille encore : un disque lent ou occupé (une analyse antivirus, un dossier synchronisé avec le cloud, de nombreux téléchargements) peut le ralentir. Rien n’a été modifié dans tes sauvegardes.",
 "Wait a moment, then try again.": "Attends un moment, puis réessaie.",
-"If it keeps happening, close Save Garage completely and start it again.": "Si ça continue, ferme complètement Save Garage et relance-le."
+"If it keeps happening, close Save Garage completely and start it again.": "Si ça continue, ferme complètement Save Garage et relance-le.",
+"The police standouts (Law & Order) are under Police & emergency.": "Les standouts de police (Law & Order) sont dans Police & urgences.",
+"The vehicle count below leaves out these {0}:": "Le nombre de véhicules ci-dessous ne compte pas ces {0} :",
+"The vehicle count below leaves out this one:": "Le nombre de véhicules ci-dessous ne compte pas celui-ci :"
 }

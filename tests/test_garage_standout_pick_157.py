@@ -59,7 +59,7 @@ S.garage.f = {maxVehicles: 40, vehicles: [], spots: [spot('72254fb4:0', 'garage_
 eval(line('  const GA_PRIO =') + line('  const gaCap =') + line('  const gaSpotOrder =') + line('  const gaStandoutGarage =')
   + line('  const gaKey =') + line('  const gaPut =') + line('  const gaCount =') + take('  const ga3Problem =', '  const ga3ExpBtn') + line('  const ga3ExpBtn =')
   + grab('gaPlan') + grab('gaTidy') + grab('gaStandoutRoom') + grab('gaStandoutMakeRoom') + take('  const GA_SO_WHY =', '  function gaStandoutWhy(')
-  + grab('gaStandoutWhy') + grab('gaStandouts') + grab('gaSpotSelect') + grab('onGarage') + grab('gaEdit') + `
+  + grab('gaStandoutWhy') + grab('gaPoliceStandoutNote') + grab('gaStandouts') + grab('gaSpotSelect') + grab('onGarage') + grab('gaEdit') + `
 const gaUpCount = () => 0, gaPickList = () => '';
 const fresh = () => ({add: {}, give: {}, plates: {}, upgrades: {}, remove: {}, replace: {}, untag: {}, untrack: {}, trunks: {}, mods: {}, modsForce: {},
   swaps: {}, mm: {}, finish: {}, sirens: {}, owners: {}, shared: {}, moves: [], specs: {}, condition: {}, exp: true, seq: 0});

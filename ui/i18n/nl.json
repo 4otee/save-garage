@@ -10104,5 +10104,8 @@
 "Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage doet er lang over om te antwoorden. Wacht even en probeer het dan opnieuw.",
 "It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "Het antwoordde niet op tijd. Meestal is het nog bezig: een trage of drukke schijf (een virusscan, een map die met de cloud synchroniseert, veel downloads) kan het ophouden. Er is niets aan je savegames veranderd.",
 "Wait a moment, then try again.": "Wacht even en probeer het dan opnieuw.",
-"If it keeps happening, close Save Garage completely and start it again.": "Blijft het gebeuren, sluit Save Garage dan helemaal af en start het opnieuw."
+"If it keeps happening, close Save Garage completely and start it again.": "Blijft het gebeuren, sluit Save Garage dan helemaal af en start het opnieuw.",
+"The police standouts (Law & Order) are under Police & emergency.": "De politie-standouts (Law & Order) staan onder Politie & hulpdiensten.",
+"The vehicle count below leaves out these {0}:": "Het aantal voertuigen hieronder telt deze {0} niet mee:",
+"The vehicle count below leaves out this one:": "Het aantal voertuigen hieronder telt deze niet mee:"
 }

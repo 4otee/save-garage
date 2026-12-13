@@ -54,7 +54,7 @@ const gaIndex = () => ({props: PROPS, standouts: new Map([['m:p', {model: 'm', p
 const S = {garage: {}, ga: {}};
 eval(line('  const GA_PRIO =') + line('  const gaCap =') + line('  const gaSpotOrder =') + line('  const gaStandoutGarage =')
   + take('  const ga3Problem =', '  const ga3ExpBtn') + line('  const ga3ExpBtn =') + grab('gaPropName') + line('  const gaPropText =')
-  + grab('gaPlan') + grab('gaStandoutRoom') + take('  const GA_SO_WHY =', '  function gaStandoutWhy(') + grab('gaStandoutWhy') + grab('gaStandouts') + `
+  + grab('gaPlan') + grab('gaStandoutRoom') + take('  const GA_SO_WHY =', '  function gaStandoutWhy(') + grab('gaStandoutWhy') + grab('gaPoliceStandoutNote') + grab('gaStandouts') + `
 const spot = (id, garage, free) => { const [property, a, b] = id.split(':'); return {id, property, garage, ambient: a === 'ambient', index: Number(b ?? a), free}; };
 // the reporter's garages (8 Dec 2026): every standard garage full, Crosstown full, Port Gellhorn Station Garage's one
 // spot free, the penthouse's indoor garage full and three of its parking spots free
