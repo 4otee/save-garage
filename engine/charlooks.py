@@ -600,6 +600,33 @@ LOOK_NOTES = {
                                  'part of his look, not written as tattoos, so the Tattoos list doesn’t show them and '
                                  'putting Jason’s own look back takes them off. Bones is bald in the game’s data, so '
                                  'the Hair part gives Jason his own shaved buzz cut.'},
+    # 1.61.0 (baldnpcs; Discord thread 1581335730398036019 asks for "Freddie Gibbs"): the other bald characters of
+    # gen_charlooksnpc BALD, the same way. Their decals' decorations have no names in the game's data and other models
+    # (tattoo parlour patrons among them) share them, so the note says skin decals, tattoos or marks. 'aka': a name
+    # players use that the game's text doesn't give (the game calls him Freddie), for the search only.
+    ('jason', 'freddie'): {'tattoos': frozenset({'8cd5268b', 'dbea0733'}), 'aka': 'Freddie Gibbs',
+                           'note': 'Freddie’s skin decals (his tattoos or skin marks) come with the Face and make-up '
+                                   'part: they are drawn on his skin as part of his look, not written as tattoos, so the '
+                                   'Tattoos list doesn’t show them and putting Jason’s own look back takes them off. '
+                                   'Freddie has no hairstyle in the game’s data, so the Hair part gives Jason his own '
+                                   'shaved buzz cut.'},
+    ('jason', 'big_mike'): {'tattoos': frozenset({'3e0977fa'}),
+                            'note': 'Big Mike’s skin decal (a tattoo or skin mark) comes with the Face and make-up '
+                                    'part: it is drawn on his skin as part of his look, not written as a tattoo, so the '
+                                    'Tattoos list doesn’t show it and putting Jason’s own look back takes it off. Big '
+                                    'Mike has no hairstyle in the game’s data, so the Hair part gives Jason his own '
+                                    'shaved buzz cut.'},
+    ('jason', 'dardan'): {'tattoos': frozenset({'8f7da0f0'}),
+                          'note': 'Dardan’s skin decal (a tattoo or skin mark) comes with the Face and make-up part: it '
+                                  'is drawn on his skin as part of his look, not written as a tattoo, so the Tattoos '
+                                  'list doesn’t show it and putting Jason’s own look back takes it off. Dardan has no '
+                                  'hairstyle in the game’s data, so the Hair part gives Jason his own shaved buzz cut.'},
+    ('jason', 'jermaine_dukes'): {'tattoos': frozenset({'67c9e614', '3e73af87', 'bd20cc39'}),
+                                  'note': 'Jermaine Dukes’s skin decals (his tattoos or skin marks) come with the Face '
+                                          'and make-up part: they are drawn on his skin as part of his look, not written '
+                                          'as tattoos, so the Tattoos list doesn’t show them and putting Jason’s own '
+                                          'look back takes them off. Jermaine Dukes has no hairstyle in the game’s '
+                                          'data, so the Hair part gives Jason his own shaved buzz cut.'},
 }
 LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos'])
 GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
@@ -1925,7 +1952,8 @@ def npc_only(who, kits):
 def _short(p):
     """read()'s entry for a generated look (1.58.0), short (a thousand of them): its outfit's kits as one string ('item'
     or 'item.state', space-separated: the page expands it), the outfit pieces left out as a count, and (1.60.0,
-    npcslot) how many of its pieces only NPCs can wear (npc_only) as 'npcOnly', and (1.61.0) 'lookNote' (look_note)."""
+    npcslot) how many of its pieces only NPCs can wear (npc_only) as 'npcOnly', and (1.61.0) 'lookNote' and 'aka'
+    (look_note)."""
     kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
     return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
             'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p), **({'skinUnsure': True} if skin_unsure(p) else {}),
@@ -1937,9 +1965,10 @@ def _short(p):
 
 
 def look_note(p):
-    """read()'s 'lookNote' of a look with LOOK_NOTES (1.61.0, bones: how its tattoos come), {} for every other look."""
+    """read()'s 'lookNote' of a look with LOOK_NOTES (1.61.0, bones: how its tattoos come) and its 'aka' (baldnpcs: a
+    name players search for, absent when it has none), {} for every other look."""
     d = LOOK_NOTES.get((p['who'], p['id']))
-    return {'lookNote': d['note']} if d else {}
+    return {'lookNote': d['note'], **({'aka': d['aka']} if d.get('aka') else {})} if d else {}
 
 
 def pieces_entry(p):
@@ -1993,7 +2022,7 @@ def read(b, lazy=False):
     may not match its character and 'ownSkin' is offered (skin_unsure, 1.60.0; absent otherwise), 'playerConfirmed': {'platform', 'note',
     'source'} when players reported it working (PLAYER_CONFIRMED, 1.59.0; absent otherwise), 'fromSave': True for a
     community save's look (COMMUNITY, 1.59.1; absent otherwise), 'lookNote': how the look's tattoos come (LOOK_NOTES,
-    1.61.0; absent otherwise)}]}, 'characters': {who:
+    1.61.0; absent otherwise), 'aka': another name the search finds it by (LOOK_NOTES; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
     (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
@@ -2080,7 +2109,8 @@ def look_tattoos(who, recs):
     aren't the character's own (C.OWN), sorted. The Tattoos list and the Remove button never see them (tattoos.read
     lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
     them out with the rest of the look (the group 'body'), so the page points there. 1.61.0 (bones): and a look's
-    tattoos that are body decals of its outfit (LOOK_TATTOOS, Bones'). Read only."""
+    tattoos that are body decals of its outfit (LOOK_TATTOOS: Bones', and Freddie's, Big Mike's, Dardan's and
+    Jermaine Dukes's skin decals). Read only."""
     return sorted({k for _, _, kits in recs for k, _ in kits or ()
                    if (ROLES.get(k) == 'tattoo' or k in LOOK_TATTOOS) and k not in C.OWN[who]})
 
