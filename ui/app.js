@@ -4748,6 +4748,7 @@
                          nexus: `<span class="risk caution">${sign('caution')}Experimental: the save loads on a PS5 (tested by NexusRisen)</span>`,   // sidemissions.py
                          ps5Player: `<span class="risk caution">${sign('caution')}Experimental: tested on a PS5 by a player</span>`,   // stunt challenges on the map (#231)
                          xboxPlayer: `<span class="risk caution">${sign('caution')}Experimental: tested on an Xbox by a player</span>`,   // encounters.py (#193)
+                         xboxPs5Players: `<span class="risk caution">${sign('caution')}Experimental: tested by players on an Xbox and a PS5</span>`,   // encounters.py (#193, #412)
                          tpOnce: `<span class="risk caution">${sign('caution')}Experimental, doesn’t fully work yet</span>`,   // Teleport (teleport.py PS5 TEST, ROAD DECKS)
                          platform: `<span class="risk caution">${sign('caution')}Experimental, not tested yet</span>`,   // saves from other platforms
                          stacks: `<span class="risk caution">${sign('caution')}May not be spendable</span>`,
@@ -25255,10 +25256,11 @@
 
   // ---- street encounters that won't come back (engine/encounters.py, 1.58.0, GitHub #193, experimental): the game
   // gives every record of an encounter family a cooldown that never ends (ExpireTimes 4294967295) once it's done, and
-  // AnthonyDB90 brought the Dumpster Lawyer back on an Xbox by setting his six to 0. GET /api/completion carries
-  // 'encounters' (1.58.0: the Dumpster Lawyer only, the one tested; every other family is counted in 'others', read
-  // only, no names, nothing to pick); picks go in draftOf(file).completion.encounters as {experimental: true, families:
-  // [ids]}, only with Experimental on, and change no 100% line. The name is never translated
+  // AnthonyDB90 brought the Dumpster Lawyer back on an Xbox by setting his six to 0, and luezoid the VR guy at the Key
+  // Lento house on a PS5 the same way (1.61.0, #412). GET /api/completion carries 'encounters' (the tested families
+  // only, each with the console it was tested on in 'tested'; every other family is counted in 'others', read only, no
+  // names, nothing to pick); picks go in draftOf(file).completion.encounters as {experimental: true, families: [ids]},
+  // only with Experimental on, and change no 100% line. A name is translated where it has a translation (the VR guy's)
   const ecResettable = C => (C && !C.problem ? C.families || [] : []).filter(f => f.canReset);
   function encounterReset(s) {
     const C = S.comp[s.file].encounters;
@@ -25277,12 +25279,12 @@
         ...f.rows.map(r => `record ${r.index}: VariationIndices ${r.variation}, Categories ${r.category}, ExpireTimes ${r.expires}${r.state === 'never' ? ' -> 0' : ' (stays)'}`),
         ...(f.engagement ? [`FamilyEngagement: AttractCounts ${f.engagement.attract}, EngageCounts ${f.engagement.engage}, ExhaustCounts ${f.engagement.exhaust} (stay)`] : [])];
       const details = f.records ? `<details class="cp3-details"><summary>Show details</summary><pre data-no-i18n>${esc(lines.join('\n'))}</pre></details>` : '';
-      return `<div class="field"><div class="name"><span data-no-i18n>${esc(f.name)}</span> ${riskTag('xboxPlayer')}<span class="help">${esc(now)}</span>${details}</div>
+      return `<div class="field"><div class="name"><span>${esc(f.name)}</span> ${riskTag(f.tested === 'ps5' ? 'ps5Player' : 'xboxPlayer')}<span class="help">${esc(now)}</span>${details}</div>
         <div class="inputs">${ctl}</div></div>`;
     };
     const o = C.others || {};
-    return `<div class="group"><div class="section-head"><h3>Street encounters</h3>${riskTag('xboxPlayer')}
-        <p><span>Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.</span> <span>This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.</span> <span>Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.</span> <span>Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.</span> <span>Keep a copy of your save.</span></p></div>
+    return `<div class="group"><div class="section-head"><h3>Street encounters</h3>${riskTag('xboxPs5Players')}
+        <p><span>Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.</span> <span>This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.</span> <span>Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.</span> <span>Not known yet: whether his Dumpster K17 MCD comes again.</span> <span>Tested on a PS5 by a player with the VR guy at the Key Lento house: he came back on the second visit, and the player got the safe and its watch.</span> <span>Keep a copy of your save.</span></p></div>
         ${exp ? '' : cp3Problem(esc('This is an experiment, and experiments are off.'), esc('Turn on Experimental at the top of this tab.')) + compExpBtn()}
         <div class="fields">${C.families.map(row).join('')}</div>
         ${o.families ? `<p class="note">${esc(`Other encounter families in this save: ${nf.format(o.families)}. Their records: ${nf.format(o.records)}, never ending: ${nf.format(o.never)}. They aren’t offered, because none of them is tested yet.`)}</p>` : ''}</div>`;
@@ -25336,7 +25338,7 @@
         ${si ? cp3Fold('compShopIntros', S.keep.compShopIntros ?? siPick, 'Mod shop intros', si.problem ? '' : !si.missing ? 'All recorded as seen' : exp ? `${nf.format(si.missing)} not seen yet` : 'Only with Experimental on', shopIntros(s), siPick) : ''}
         ${rr ? cp3Fold('compRangeRewards', S.keep.compRangeRewards ?? (rrPick || !!rr.canGive), 'Shooting range rewards', rr.problem ? '' : !rr.missing ? 'All given' : exp ? `${nf.format(rr.missing)} not given yet` : 'Only with Experimental on', rangeRewards(s), rrPick) : ''}
         ${C.stunts ? cp3Fold('compStuntTicks', S.keep.compStuntTicks ?? (stPick || stAgain), 'Stunt challenges on the map', !stLeft ? 'All ticked' : stAgain ? 'A repair is offered for this save' : exp ? `${nf.format(stLeft)} not ticked yet` : 'Only with Experimental on', stuntTicks(s), stPick) : ''}
-        ${ec ? cp3Fold('compEncounters', S.keep.compEncounters ?? ecPick, 'Street encounters', ec.problem ? '' : !ecOk ? 'Nothing to reset in this save' : !exp ? 'Only with Experimental on' : '1 can be reset', encounterReset(s), ecPick) : ''}
+        ${ec ? cp3Fold('compEncounters', S.keep.compEncounters ?? ecPick, 'Street encounters', ec.problem ? '' : !ecOk ? 'Nothing to reset in this save' : !exp ? 'Only with Experimental on' : ecOk === 1 ? '1 can be reset' : `${nf.format(ecOk)} can be reset`, encounterReset(s), ecPick) : ''}
         </div></section>`;
   }
 

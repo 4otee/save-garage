@@ -1,8 +1,8 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """Street encounters that won't come back (Save Garage feature module, the Completion tab's Experiments, 1.58.0;
 GitHub #193): put the cooldown records of one kind of street encounter back to 0, so the game can start it again.
-EXPERIMENTAL: the Dumpster Lawyer was tested on an Xbox by a player, nothing on a PS5; only with choice
-{'experimental': True}.
+EXPERIMENTAL: the Dumpster Lawyer was tested on an Xbox by a player, the VR guy at the Key Lento house (1.61.0, GitHub
+#412) on a PS5 by a player; only with choice {'experimental': True}.
 
 THE REPORT (GitHub #193, AnthonyDB90, Xbox, 11 Dec 2026)
   After the Dumpster Lawyer's three variations (refused drugs, the cigarette, hiding in his dumpster) he never came back.
@@ -10,7 +10,13 @@ THE REPORT (GitHub #193, AnthonyDB90, Xbox, 11 Dec 2026)
   0x3a4319f1, VariationIndices 0 to 2 by Categories 1 and 2), each with ExpireTimes 4294967295 (0xFFFFFFFF). He set the
   six ExpireTimes to 0, deleted nothing and left FamilyEngagement as it was. On the Xbox the lawyer came up again at
   once when approaching a dumpster, and hiding in his dumpster worked again. Not known yet: whether the weapon reward
-  (the Dumpster K17 MCD) comes again, and what a PS5 does.
+  (the Dumpster K17 MCD) comes again.
+
+THE PS5 REPORT (GitHub #412, luezoid, PS5, 13 Dec 2026)
+  The VR guy at the Key Lento house (family 0x8cb946ac = joaat('vrsexsession')) never came back. His FamilyCooldowns
+  records (VariationIndices 0 / Categories 1 and VariationIndices 4 / Categories 2) held ExpireTimes 4294967295. He set
+  both to 0 by hand, nothing else, in all his manual saves; on the PS5 the VR guy came back on the second visit, and the
+  safe and its watch were obtained. That is exactly the write below, and the first PS5 test of it.
 
 WHERE IT LIVES (section Cooldowns 749dffa7, CodeSaveBlock wrapper)
   CooldownGroups c7328abf {Names, ExpireTimes}: not read or written here (gangs.py: a gang location joins it after a
@@ -25,8 +31,8 @@ WHERE IT LIVES (section Cooldowns 749dffa7, CodeSaveBlock wrapper)
   the same length (26 to 301 records), every family has one to four records, and 0xFFFFFFFF holds for whole families
   (the Dumpster Lawyer's two records from A5 on, nervousclerk, mistakenvalet, ...), while others hold running times.
 
-THE FAMILY OFFERED (FAMILIES, 1.58.0: the Dumpster Lawyer only)
-  Only a family someone has tested is offered: the Dumpster Lawyer. Every other family in the save is counted on the
+THE FAMILIES OFFERED (FAMILIES: the Dumpster Lawyer since 1.58.0, the VR guy since 1.61.0)
+  Only a family someone has tested is offered: the Dumpster Lawyer (Xbox) and the VR guy (PS5). Every other family in the save is counted on the
   page as 'other encounter families' (how many, their records, how many never end), read only, with no names and
   nothing to pick. 18 of them have script names in the community GTA 6 hash database whose joaat matches the save's
   hash (nervousclerk 0xdea69078, mistakenvalet 0xab4596f9, armoredcarrobbery 0x6a20753b, ...); they stay out until one
@@ -53,11 +59,14 @@ K_NAMES, K_EXPIRE = '$0x126c38b0', '$0x3fe7456c'   # FamilyNames, ExpireTimes
 K_VAR, K_CAT = '$0x2db5fcdb', '$0x3e37b632'        # VariationIndices, Categories
 K_ATTRACT, K_ENGAGE, K_EXHAUST = '$0x781a1d67', '$0xda3b659a', '$0x144f6d73'
 NEVER = 0xffffffff                                 # ExpireTimes that never ends
-# family hash -> (script name, name on the page, tested). The page shows the names as they are (data-no-i18n).
+# family hash -> (script name, name on the page, tested on: 'xbox' or 'ps5'). The page translates a name that has a
+# translation (the VR guy's) and shows the others as they are (the Dumpster Lawyer).
 FAMILIES = {
     0x3a4319f1: ('dumpsterped', 'Dumpster Lawyer', 'xbox'),        # GitHub #193, AnthonyDB90 on an Xbox
+    0x8cb946ac: ('vrsexsession', 'The VR guy (Key Lento)', 'ps5'),  # GitHub #412, luezoid on a PS5
 }
 DUMPSTER = 0x3a4319f1
+VRGUY = 0x8cb946ac
 
 
 def _ints(t, obj, k, signed=False):
@@ -111,8 +120,8 @@ def _family(h, names, expires, var, cat, eng):
 
 
 def read(b):
-    """The street encounters of this save (GET /api/completion's 'encounters'): the family offered (the Dumpster Lawyer,
-    listed even with no records yet) with its records and how many never end ('never'), are on a running cooldown
+    """The street encounters of this save (GET /api/completion's 'encounters'): the families offered (the Dumpster Lawyer
+    and the VR guy, each listed even with no records yet) with its records and how many never end ('never'), are on a running cooldown
     ('timed') or are free; and the other encounter families, counted only ('others': families, records, never)."""
     try:
         _, names, expires, var, cat, eng = _table(fl.Save(b).text(SEC))

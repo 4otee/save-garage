@@ -1930,22 +1930,24 @@ the game writes one, for each shop the list lacks, after the rows already there 
 No row is removed or changed. Without `"experimental": true` it is refused with `experimental_off`; a list in a shape
 the game doesn't write with `layout_changed`. Experimental, not tested on a PS5.
 
-### Street encounters (Completion tab, experimental, 1.58.0, GitHub #193)
+### Street encounters (Completion tab, experimental, 1.58.0, GitHub #193 and #412)
 
 ```jsonc
-"completion": {"encounters": {"experimental": true, "families": ["3a4319f1"]}}
+"completion": {"encounters": {"experimental": true, "families": ["3a4319f1", "8cb946ac"]}}
 ```
 
 `encounters` in GET /api/completion reads Cooldowns' FamilyCooldowns (FamilyNames, ExpireTimes, VariationIndices,
-Categories): `families`, in 1.58.0 only the Dumpster Lawyer `3a4319f1` (the one tested, listed even with no records
-yet), with `id`, `script`, `name`, `tested` (`"xbox"`), `records`, `never` (ExpireTimes 4294967295, never ends),
+Categories): `families`, the tested ones only (the Dumpster Lawyer `3a4319f1`, `dumpsterped`, since 1.58.0; the VR guy
+at the Key Lento house `8cb946ac`, `vrsexsession`, since 1.61.0; each listed even with no records yet), with `id`,
+`script`, `name`, `tested` (`"xbox"` or `"ps5"`, the console a player tested it on), `records`, `never` (ExpireTimes 4294967295, never ends),
 `timed`, `free`, `canReset`, `rows` (`index`, `variation`, `category`, `expires`, `state`) and `engagement`
 (FamilyEngagement's `attract`, `engage`, `exhaust`, read only); `records`; `others` (`families`, `records`, `never`:
 every other encounter family, counted only, never named or offered) and `problem`. The edit sets ExpireTimes to 0 on
 every record of each family picked that holds 4294967295. No record is added or removed, a running cooldown keeps its
 time, FamilyEngagement and everything else stay as they are. The log lists each record changed. Without
 `"experimental": true` it is refused with `experimental_off`, any other family with `not_offered`. Experimental:
-the Dumpster Lawyer was tested on an Xbox by a player (he came back), nothing on a PS5.
+the Dumpster Lawyer was tested on an Xbox by a player (he came back), the VR guy on a PS5 by a player (he came back on
+the second visit, #412).
 
 ### Robberies (Completion tab)
 

@@ -72,7 +72,7 @@ class Read(unittest.TestCase):
         self.assertEqual([(x['index'], x['variation'], x['category'], x['state']) for x in d['rows']],
                          [(1, 0, 1, 'never'), (2, 0, 2, 'never'), (4, 1, 1, 'never'), (6, 1, 2, 'never'), (7, 2, 1, 'never'), (9, 2, 2, 'never')])
         self.assertEqual(d['engagement'], {'attract': 8, 'engage': 4, 'exhaust': 4})
-        self.assertEqual([f['id'] for f in r['families']], ['3a4319f1'])   # 1.58.0: the tested one only
+        self.assertEqual([f['id'] for f in r['families']], ['3a4319f1', '8cb946ac'])   # the tested ones only (1.61.0: + the VR guy, #412)
         self.assertEqual(r['others'], {'families': 3, 'records': 5, 'never': 3})   # counted, never named or offered
         self.assertNotIn('nervousclerk', json.dumps(r))
         self.assertNotIn('unnamed', r)
@@ -81,7 +81,7 @@ class Read(unittest.TestCase):
         r = E.read(save([(CLERK, NEVER, 0, 1)], engagement=False))
         d = fam(r, 'Dumpster Lawyer')
         self.assertEqual((d['records'], d['canReset'], d['engagement']), (0, False, None))
-        self.assertEqual([f['name'] for f in r['families']], ['Dumpster Lawyer'])
+        self.assertEqual([f['name'] for f in r['families']], ['Dumpster Lawyer', 'The VR guy (Key Lento)'])
         self.assertEqual(r['others'], {'families': 1, 'records': 1, 'never': 1})
 
     def test_layout_changed(self):
@@ -92,8 +92,9 @@ class Read(unittest.TestCase):
             E.apply(bad, PICK)
         self.assertEqual(str(e.exception), 'layout_changed')
 
-    def test_only_the_dumpster_lawyer_is_offered(self):
-        self.assertEqual(E.FAMILIES, {DUMP: ('dumpsterped', 'Dumpster Lawyer', 'xbox')})
+    def test_only_the_tested_families_are_offered(self):
+        self.assertEqual(E.FAMILIES[DUMP], ('dumpsterped', 'Dumpster Lawyer', 'xbox'))
+        self.assertEqual(set(E.FAMILIES), {DUMP, 0x8cb946ac})              # + the VR guy (1.61.0, #412)
         self.assertEqual(money.joaat('dumpsterped'), DUMP)
 
 
@@ -175,12 +176,13 @@ class Page(unittest.TestCase):
           'Some street encounters, like the Dumpster Lawyer, stop coming once you’ve played them: the game gives each of their records a cooldown that never ends.',
           'This clears those cooldowns, so the game can start the encounter again. No record is deleted, a cooldown that runs out on its own is left as it is, and how often you’ve met the encounter stays the same.',
           'Tested on an Xbox by a player with the Dumpster Lawyer: he came up again at a dumpster, and hiding in his dumpster worked again.',
-          'Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.',
+          'Not known yet: whether his Dumpster K17 MCD comes again.',
           'Other encounter families in this save: {0}. Their records: {1}, never ending: {2}. They aren’t offered, because none of them is tested yet.',
           'Nothing to reset in this save', '1 can be reset', 'Street encounter reset: {0} (experimental)']
     GONE = ['The other encounters are listed by their names in the game’s scripts, and none of them is tested.',
             '1 more kind of encounter in this save has no known name, so it isn’t offered.',
-            '{0} more kinds of encounter in this save have no known name, so they aren’t offered.', '{0} can be reset']
+            '{0} more kinds of encounter in this save have no known name, so they aren’t offered.',
+            'Not known yet: whether his Dumpster K17 MCD comes again. Not tested on a PS5 yet.']   # 1.61.0: tested on a PS5 (#412)
 
     def test_wired_in(self):
         js = self.JS
@@ -196,7 +198,7 @@ class Page(unittest.TestCase):
         for s in self.GONE[:2]:
             self.assertNotIn(s, js)
         self.assertNotIn('more kinds of encounter', js)
-        self.assertNotIn('can be reset`', js)                            # only the one family: '1 can be reset'
+        self.assertIn("ecOk === 1 ? '1 can be reset' : `${nf.format(ecOk)} can be reset`", js)   # two families since 1.61.0
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("('encounters', lambda: encounters.read(b))", app)
 
