@@ -27138,9 +27138,14 @@
   // done, read only (engine/missions.py: the game's replay list, its titles and replay text, the save's completion
   // records and stats). The chapter pictures are the game's loading screens on the assets host (tools/gen_missionart.py,
   // missions/manifest.json beside thumbs/); with no picture, or offline, each chapter keeps a drawn sky with its number.
+  // A mission's own picture is GTABase.com's (the owner's decision, 13 Dec 2026; tools/gen_missionimages.py, the
+  // manifest's "missions" key, credited at the bottom of the tab and in Credits): shown for every mission, done or not
+  // (a picture alone isn't a spoiler), dimmed for one not played yet; without one, or when it doesn't load, the card
+  // keeps its drawn band with the mission's number.
   // Mission titles and bios are the game's own English text (data-no-i18n). A bio is a mission's replay text, so it
   // gives the story away: shown for missions done, and for the rest only when the player asks.
-  const MS = {ch: {}, f: 'all', q: '', sort: 'order', spoil: false, open: new Set(), art: null, artBase: '', artBusy: false, drawn: new Set()};
+  const MS = {ch: {}, f: 'all', q: '', sort: 'order', spoil: false, open: new Set(), art: null, pics: {}, artBase: '', artBusy: false, drawn: new Set()};
+  const MS_CREDIT = 'https://www.gtabase.com/gta-6/missions/';
   const msOf = file => S.missions?.[file];
   const msPct = d => d.percent != null ? d.percent : d.percentFromRecords;
   const msTime = ms => { const t = Math.round(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
@@ -27149,7 +27154,7 @@
     if (MS.art || MS.artBusy) return;
     MS.artBusy = true;
     (async () => {
-      let base = '', chapters = {};
+      let base = '', chapters = {}, pics = {};
       try {
         base = S.models3d?.assets?.base || '';
         if (!base) { try { base = (await api('/api/models3d'))?.assets?.base || ''; } catch { base = new URL('/assets3d/', location.href).href; } }
@@ -27159,10 +27164,13 @@
             const ok = f => typeof f === 'string' && /^missions\/[a-z0-9-]+\.webp$/.test(f);
             if (/^[1-5]$/.test(n) && ok(x?.file) && ok(x?.sm)) chapters[n] = {file: x.file, sm: x.sm};
           }
+          for (const [id, x] of Object.entries(j.missions && typeof j.missions === 'object' ? j.missions : {})) {   // the missions' pictures
+            if (/^[a-z0-9_]+$/.test(id) && typeof x?.file === 'string' && x.file === `missions/m/${id}.webp`) pics[id] = x.file;
+          }
         }
       } catch { /* no pictures: the drawn skies */ }
-      Object.assign(MS, {art: chapters, artBase: base, artBusy: false});
-      if (Object.keys(chapters).length && S.tab === 'missions') msRefresh();
+      Object.assign(MS, {art: chapters, pics, artBase: base, artBusy: false});
+      if ((Object.keys(chapters).length || Object.keys(pics).length) && S.tab === 'missions') msRefresh();
     })();
   }
   // a chapter's picture (the drawn sky under it stays when it's missing or fails: the 'error' listener below removes it)
@@ -27199,8 +27207,10 @@
     const meta = [m.optional ? '<span class="ms-side">Side mission, counts for the story</span>' : '',
       m.parts > 1 && !m.done && m.partsDone ? `<span>${esc(`${m.partsDone} of ${m.parts} parts done`)}</span>` : '',
       m.bestTime ? `<span class="ms-time">${ic('time')}<span>Best time</span> <span class="fig" data-no-i18n>${esc(msTime(m.bestTime))}</span></span>` : ''].filter(Boolean).join('');
+    // its picture (alt: the game's title, kept in English), over the drawn band, which shows again if the picture fails
+    const pic = MS.pics[m.id] && MS.artBase ? `<img data-ms-img class="ms-pic" src="${esc(new URL(MS.pics[m.id], MS.artBase).href)}" alt="${esc(m.title)}" data-no-i18n width="640" height="360" loading="lazy" decoding="async">` : '';
     return `<li class="ms-card ${state}${m.optional ? ' is-side' : ''}">
-      <div class="ms-band" aria-hidden="true"><span class="ms-band-n fig">${String(m.order).padStart(2, '0')}</span></div>
+      <div class="ms-band${pic ? ' has-pic' : ''}">${pic}<span class="ms-band-n fig" aria-hidden="true">${String(m.order).padStart(2, '0')}</span></div>
       <div class="ms-card-b"><h4 class="ms-card-t" data-no-i18n>${esc(m.title)}</h4>${pill}
         ${meta ? `<p class="ms-meta">${meta}</p>` : ''}${bio}</div></li>`;
   }
@@ -27257,7 +27267,8 @@
       <section class="ms-ch" id="ms-ch" role="tabpanel" aria-labelledby="ms-tab-${C.n}" data-ms-file="${esc(s.file)}">
         <div class="ms-ch-head"><h3 class="ms-ch-t">${esc(`Chapter ${C.n}`)}</h3><p class="ms-ch-c"><span>${esc(`${C.done} of ${C.of} story missions done`)}</span>${C.optionalOf ? `<span>${esc(`${C.optionalDone} of ${C.optionalOf} side missions done`)}</span>` : ''}</p></div>
         <div data-ms-body>${msChapterBody(d, C.n)}</div>
-      </section>${unknown}${how}`;
+      </section>${unknown}${how}
+      <p class="ms-credit">Mission images: <a href="${MS_CREDIT}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTABase.com</a></p>`;
   }
   // after a filter, search or sort: only the chapter's list, so the focus stays where it was
   function msRefresh(bodyOnly) {
@@ -27310,8 +27321,10 @@
     }
     msRefresh(true);
   });
-  document.addEventListener('error', e => {           // a chapter picture that doesn't load: the drawn sky under it stays
-    if (e.target?.matches?.('img[data-ms-img]')) e.target.remove();
+  document.addEventListener('error', e => {           // a picture that doesn't load: the drawn sky or band under it stays
+    if (!e.target?.matches?.('img[data-ms-img]')) return;
+    e.target.closest?.('.ms-band')?.classList.remove('has-pic');
+    e.target.remove();
   }, true);
   document.addEventListener('load', e => {
     if (e.target?.matches?.('img[data-ms-img]')) e.target.classList.add('is-in');
@@ -27839,6 +27852,9 @@
           <h3>Weapons</h3>${pics('weapons', ART.credits.weapons)}
           <h3>Vehicles</h3>${pics('vehicles', ART.credits.vehicles)}
           <p>Standout vehicle photos: DKSus17’s own, taken on his PS5.</p></section>
+        <section aria-labelledby="cr-missions"><h2 id="cr-missions">Mission images</h2>
+          <p>The mission pictures on the Missions tab are from GTABase.com, resized.</p>
+          <ul class="src-links" data-no-i18n><li>${outLink(MS_CREDIT, 'gtabase.com/gta-6/missions')}</li></ul></section>
         <section aria-labelledby="cr-3d"><h2 id="cr-3d">3D models</h2>
           <p>The 3D views use Save Garage’s own 3D models, exported from the game’s files and hosted at savegarage.dev, not bundled with the app. The viewer uses three.js, MIT licence, and meshoptimizer by Arseny Kapoulkine, MIT licence. The Teleport map’s city models come from GTA VI Explorer (six.mics.dev) by Mic Scripts, a fan website about the game’s files.</p>
           <ul class="src-links" data-no-i18n><li>${outLink('https://six.mics.dev', 'six.mics.dev')}</li><li>${outLink('vendor/three/LICENSE', 'three.js LICENSE')}</li><li>${outLink('vendor/meshoptimizer/LICENSE.md', 'meshoptimizer LICENSE')}</li></ul></section>

@@ -10207,5 +10207,8 @@
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "章节内的顺序是通常的游玩顺序。有些任务可以按别的顺序玩，标为计入故事的支线任务也会加到加载菜单的百分比里。",
 "Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "任务名称和描述是游戏自己的文本，为英文。章节图片是游戏的加载画面。",
 "{0} of {1} story missions done": "{1} 个剧情任务中已完成 {0} 个",
-"{0} of {1} side missions done": "{1} 个支线任务中已完成 {0} 个"
+"{0} of {1} side missions done": "{1} 个支线任务中已完成 {0} 个",
+"Mission images:": "任务图片：",
+"Mission images": "任务图片",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "“任务”标签页中的任务图片来自 GTABase.com，已缩小。"
 }

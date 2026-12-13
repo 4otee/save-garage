@@ -10204,5 +10204,8 @@
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "L’ordine in un capitolo è il solito ordine di gioco. Alcune missioni si possono giocare in un altro ordine, e le missioni secondarie segnate come valide per la storia aumentano anche la percentuale del menu di caricamento.",
 "Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "I titoli e le descrizioni delle missioni sono il testo del gioco stesso, in inglese. Le immagini dei capitoli sono le schermate di caricamento del gioco.",
 "{0} of {1} story missions done": "{0} di {1} missioni della storia fatte",
-"{0} of {1} side missions done": "{0} di {1} missioni secondarie fatte"
+"{0} of {1} side missions done": "{0} di {1} missioni secondarie fatte",
+"Mission images:": "Immagini delle missioni:",
+"Mission images": "Immagini delle missioni",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "Le immagini delle missioni nella scheda Missioni provengono da GTABase.com, in formato ridotto."
 }

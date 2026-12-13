@@ -10204,5 +10204,8 @@
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "De volgorde in een hoofdstuk is de gewone speelvolgorde. Sommige missies kun je in een andere volgorde spelen, en zijmissies die als meetellend voor het verhaal gemarkeerd zijn, tellen ook mee voor het percentage in het laadmenu.",
 "Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "Missietitels en beschrijvingen zijn de eigen tekst van het spel, in het Engels. De hoofdstukafbeeldingen zijn de laadschermen van het spel.",
 "{0} of {1} story missions done": "{0} van {1} verhaalmissies gedaan",
-"{0} of {1} side missions done": "{0} van {1} zijmissies gedaan"
+"{0} of {1} side missions done": "{0} van {1} zijmissies gedaan",
+"Mission images:": "Missieafbeeldingen:",
+"Mission images": "Missieafbeeldingen",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "De missieafbeeldingen op het tabblad Missies komen van GTABase.com, verkleind."
 }

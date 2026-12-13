@@ -62,6 +62,9 @@ def main(argv):
     o = Path(out) / 'missions'
     o.mkdir(parents=True, exist_ok=True)
     man = {'format': 'save-garage-missions-art/1', 'chapters': {}}
+    if (o / 'manifest.json').exists():      # keep what gen_missionimages.py added (the missions' pictures, their credit)
+        old = json.loads((o / 'manifest.json').read_text(encoding='utf-8'))
+        man.update({k: v for k, v in old.items() if k not in man})
     for c, (n, what) in CHAPTERS.items():
         im = compose(src, n)
         big = im.resize((1600, 800), Image.LANCZOS)
@@ -69,7 +72,7 @@ def main(argv):
         im.resize((800, 400), Image.LANCZOS).save(o / ('chapter-%d-sm.webp' % c), 'WEBP', quality=78, method=6)
         man['chapters'][str(c)] = {'file': 'missions/chapter-%d.webp' % c, 'sm': 'missions/chapter-%d-sm.webp' % c,
                                    'w': 1600, 'h': 800, 'source': 'loading_screen_%02d' % n, 'shows': what}
-    (o / 'manifest.json').write_text(json.dumps(man, indent=1) + '\n', encoding='utf-8')
+    (o / 'manifest.json').write_text(json.dumps(man, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     print('wrote', o)
     return 0
 

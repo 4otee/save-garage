@@ -10204,5 +10204,8 @@
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "Bir bölümdeki sıra, olağan oynanış sırasıdır. Bazı görevler başka bir sırayla oynanabilir ve hikâyeye sayıldığı işaretlenen yan görevler de yükleme menüsündeki yüzdeye eklenir.",
 "Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "Görev adları ve açıklamaları oyunun kendi metnidir, İngilizce. Bölüm resimleri oyunun yükleme ekranlarıdır.",
 "{0} of {1} story missions done": "{1} hikâye görevinden {0} tanesi bitti",
-"{0} of {1} side missions done": "{1} yan görevden {0} tanesi bitti"
+"{0} of {1} side missions done": "{1} yan görevden {0} tanesi bitti",
+"Mission images:": "Görev görselleri:",
+"Mission images": "Görev görselleri",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "Görevler sekmesindeki görev görselleri GTABase.com’dan alındı ve yeniden boyutlandırıldı."
 }

@@ -10204,5 +10204,8 @@
 "The order in a chapter is the usual play order. Some missions can be played in another order, and side missions marked as counting for the story add to the load menu’s percentage too.": "チャプター内の順番は通常のプレイ順です。別の順番でプレイできるミッションもあり、ストーリーに含まれると表示されたサイドミッションもロードメニューの割合に加算されます。",
 "Mission titles and descriptions are the game’s own text, in English. The chapter pictures are the game’s loading screens.": "ミッション名と説明はゲーム自体のテキスト（英語）です。チャプターの画像はゲームのロード画面です。",
 "{0} of {1} story missions done": "ストーリーミッション {1} 件中 {0} 件完了",
-"{0} of {1} side missions done": "サイドミッション {1} 件中 {0} 件完了"
+"{0} of {1} side missions done": "サイドミッション {1} 件中 {0} 件完了",
+"Mission images:": "ミッション画像:",
+"Mission images": "ミッション画像",
+"The mission pictures on the Missions tab are from GTABase.com, resized.": "ミッションタブのミッション画像はGTABase.comのものを縮小して使用しています。"
 }

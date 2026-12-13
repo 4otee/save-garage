@@ -9,7 +9,10 @@ and the load menu's story percentage, read only (engine/missions.py, ui/app.js p
 - The owner's game-written playthrough saves (skipped where they aren't): every story record named, the percentage
   what the records give, no mission done before its chapter, and the same read inside an Xbox container.
 - The page under Node: tabs, filters, search, sort, spoilers, the pictures and their fallback, game names kept out
-  of translation; the new words in all 14 languages; the tab in Find a feature and the API."""
+  of translation; the new words in all 14 languages; the tab in Find a feature and the API.
+- The missions' pictures (GTABase.com's, tools/gen_missionimages.py): the mapping names only missions the list has, no
+  picture twice, every mission accounted for; a card shows its picture (16:9, lazy, alt the title) for a mission done
+  or not, and its drawn band without one or when it fails; the credit line at the bottom of the tab and in Credits."""
 import json
 import os
 import pathlib
@@ -42,7 +45,12 @@ NEW = ('Missions', 'The chapter you’re in', 'Up next:', '{0} of {1} story miss
        'Side mission, counts for the story', '{0} of {1} parts done', 'Best time', 'Less',
        'No mission here matches that search.', 'How Save Garage reads this',
        'Save Garage can’t read this save’s mission records, so no mission is marked done.',
-       '{0} story records in this save aren’t named here yet.', '{0} of {1} story missions done', '{0} of {1} side missions done')
+       '{0} story records in this save aren’t named here yet.', '{0} of {1} story missions done', '{0} of {1} side missions done',
+       'Mission images:')
+NEW_CREDITS = ('Mission images', 'The mission pictures on the Missions tab are from GTABase.com, resized.')   # the Credits view
+MAPPING = ROOT / 'tools' / 'missionimages_gtabase.json'
+STAGED = pathlib.Path('/home/helm/sandbox/gamefiles/web3d/staging162/missions')
+CREDIT_URL = 'https://www.gtabase.com/gta-6/missions/'
 
 
 def _read(recs=None, stats=None, chapter=(1, 0), pct=None):
@@ -284,6 +292,15 @@ ctx.S.missions.f = D.done; out.finished = A.panelMissions({file: 'f'});
 ctx.S.missions.f = D.full;
 A.MS.art = {'2': {file: 'missions/chapter-2.webp', sm: 'missions/chapter-2-sm.webp'}}; A.MS.artBase = 'https://savegarage.dev/assets3d/';
 out.art = A.panelMissions({file: 'f'});
+A.MS.pics = {mtl_wake: 'missions/m/mtl_wake.webp', mtl_drive: 'missions/m/mtl_drive.webp'};
+out.pics = A.panelMissions({file: 'f'});
+const cls = new Set(['ms-band', 'has-pic']), band = {classList: {remove: c => cls.delete(c)}};
+let removed = 0;
+const img = {matches: q => q === 'img[data-ms-img]', closest: q => q === '.ms-band' ? band : null, remove() { removed++; }};
+const other = {matches: () => false, closest: () => band, remove() { removed += 100; }};
+for (const f of listeners.error) { f({target: img}); f({target: other}); }
+out.fallback = {removed, hasPic: cls.has('has-pic'), band: [...cls]};
+A.MS.pics = {};
 out.listeners = Object.fromEntries(Object.entries(listeners).map(([k, v]) => [k, v.length]));
 console.log(JSON.stringify(out));
 """
@@ -358,7 +375,50 @@ class Page(unittest.TestCase):
         self.assertIn('src="https://savegarage.dev/assets3d/missions/chapter-2-sm.webp" alt="" width="800" height="400" loading="lazy"', a)
         self.assertEqual(a.count('<img'), 2)                                 # chapter 2 only: the others keep their sky
         self.assertEqual(self.r['listeners'].get('error'), 1)
-        self.assertIn("if (e.target?.matches?.('img[data-ms-img]')) e.target.remove();", APP)
+        self.assertNotIn('class="ms-pic"', a)                                 # no mission pictures in the manifest
+
+    def test_mission_pictures(self):
+        h = self.r['pics']
+        cards = dict(re.findall(r'<li class="ms-card ([^"]*)">\s*(<div class="ms-band.*?</div>)', h, re.S))
+        self.assertEqual(h.count('class="ms-pic"'), 2)
+        wake = '<img data-ms-img class="ms-pic" src="https://savegarage.dev/assets3d/missions/m/mtl_wake.webp" alt="What&#39;s in the Bag?" data-no-i18n width="640" height="360" loading="lazy" decoding="async">'
+        self.assertIn('<div class="ms-band has-pic">' + wake, h)
+        # Girls' Trip isn't played in this save: its picture shows anyway (no spoiler switch), on a dimmed card
+        self.assertRegex(h, r'<li class="ms-card is-left">\s*<div class="ms-band has-pic"><img data-ms-img class="ms-pic" src="https://savegarage\.dev/assets3d/missions/m/mtl_drive\.webp" alt="Girls&#39; Trip"')
+        self.assertNotIn('missions/m/mtl_drive.webp', self.r['full'])
+        # the others keep the drawn band with their number, and the number is never read out
+        plain = [b for b in re.findall(r'<div class="ms-band[^"]*">.*?</div>', h, re.S) if 'has-pic' not in b]
+        self.assertTrue(plain)
+        for b in plain:
+            self.assertNotIn('<img', b)
+            self.assertIn('<span class="ms-band-n fig" aria-hidden="true">', b)
+        self.assertTrue(cards)
+        css = (ROOT / 'ui' / 'styles.css').read_text(encoding='utf-8')
+        self.assertIn('.ms-band.has-pic { height: auto; aspect-ratio: 16 / 9; }', css)
+        self.assertIn('.ms-card.is-left .ms-pic.is-in { opacity: .55; filter: grayscale(.65); }', css)
+
+    def test_a_picture_that_fails_falls_back_to_the_band(self):
+        f = self.r['fallback']
+        self.assertEqual(f['removed'], 1)                                    # only the mission picture, nothing else
+        self.assertFalse(f['hasPic'])
+        self.assertEqual(f['band'], ['ms-band'])
+
+    def test_credit_line(self):
+        line = f'<p class="ms-credit">Mission images: <a href="{CREDIT_URL}" target="_blank" rel="noopener noreferrer" data-no-i18n>GTABase.com</a></p>'
+        for k in ('full', 'pics', 'unknown', 'finished', 'ch3'):
+            with self.subTest(k=k):
+                h = self.r[k]
+                self.assertIn(line, h)
+                self.assertTrue(h.rstrip().endswith(line))                     # the bottom of the tab
+                self.assertEqual(re.findall(r'href="([^"]+)"', h), [CREDIT_URL])   # the only link on the tab
+        block = APP[APP.index('  // ---- Missions (1.62.0'):APP.index('  // ---- after the edit view renders')]
+        self.assertEqual(set(re.findall(r'https?://[^\s\'"`<]+', block)) - {CREDIT_URL}, set())
+        cr = APP[APP.index('  function viewCredits()'):APP.index('  // ---- Help (issue #31)')]
+        self.assertIn('<h2 id="cr-missions">Mission images</h2>', cr)
+        self.assertIn("outLink(MS_CREDIT, 'gtabase.com/gta-6/missions')", cr)
+        self.assertIn("const MS_CREDIT = 'https://www.gtabase.com/gta-6/missions/';", APP)
+        credits = (ROOT / 'CREDITS.md').read_text(encoding='utf-8')
+        self.assertIn(f"[GTABase.com's GTA 6 missions guide]({CREDIT_URL})", credits)
 
     def test_unreadable_and_finished(self):
         self.assertIn('Save Garage can’t read this save’s mission records, so no mission is marked done.', self.r['unknown'])
@@ -379,11 +439,52 @@ class Page(unittest.TestCase):
         self.assertIn('return self._send(200, missions.read(slot_bytes(slot)))', src)
 
 
+class Images(unittest.TestCase):
+    """The mapping of our missions to GTABase.com's pictures (tools/gen_missionimages.py map)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.m = json.loads(MAPPING.read_text(encoding='utf-8'))
+
+    def test_every_mapped_id_exists_and_no_picture_twice(self):
+        got = self.m['missions']
+        self.assertTrue(set(got) <= set(MS.BY_ID))
+        for k in ('image', 'slug'):
+            vals = [x[k] for x in got.values()]
+            self.assertEqual(len(vals), len(set(vals)), k)
+        for mid, x in got.items():
+            self.assertEqual(x['title'], MS.BY_ID[mid]['title'])
+            self.assertRegex(mid, r'^[a-z0-9_]+$')
+            self.assertRegex(x['image'], r'^[a-z0-9-]+$')
+
+    def test_every_mission_accounted_for(self):
+        got, un, no = set(self.m['missions']), set(self.m['unmatched']), set(self.m['noImage'])
+        self.assertEqual(got | un | no, set(MS.BY_ID))
+        self.assertFalse(got & un or got & no or un & no)
+        self.assertIn('ant_recov', un)                         # GTABase's Dubious Provenance is the chapter 3 one only
+        self.assertEqual(self.m['missions']['ant_intro']['slug'], 'dubious-provenance')
+        self.assertEqual(self.m['missions']['cti_pil_rd_bc_parent']['slug'], 'clean-up-after-donnie')   # findings' rename
+        self.assertEqual(self.m['source']['url'], CREDIT_URL)
+
+    @unittest.skipUnless((STAGED / 'manifest.json').exists(), 'the staged pictures are not on this machine')
+    def test_staged_pictures(self):
+        man = json.loads((STAGED / 'manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual(man['format'], 'save-garage-missions-art/1')
+        self.assertEqual(set(man['chapters']), {'1', '2', '3', '4', '5'})
+        self.assertEqual(set(man['missions']), set(self.m['missions']))
+        self.assertEqual(man['credit']['url'], CREDIT_URL)
+        for mid, x in man['missions'].items():
+            self.assertEqual(x['file'], f'missions/m/{mid}.webp')
+            p = STAGED / 'm' / f'{mid}.webp'
+            self.assertTrue(p.is_file(), mid)
+            self.assertLessEqual(x['w'], 640)
+            self.assertEqual(p.read_bytes()[8:12], b'WEBP')
+
+
 class Words(unittest.TestCase):
     def test_strings_in_every_language(self):
         for code in LANGS:
             d = json.loads((ROOT / 'ui' / 'i18n' / ('%s.json' % code)).read_text(encoding='utf-8'))
-            for k in NEW:
+            for k in NEW + NEW_CREDITS:
                 with self.subTest(lang=code, k=k[:40]):
                     v = d.get(k)
                     self.assertTrue(v and v.strip())
@@ -398,6 +499,8 @@ class Words(unittest.TestCase):
                 continue
             probe = k.split('{')[0].strip() or k.split('}')[-1].strip()
             self.assertIn(probe[:30].replace('’', '’'), block, k)
+        for k in NEW_CREDITS:
+            self.assertIn(k, APP[APP.index('  function viewCredits()'):APP.index('  // ---- Help (issue #31)')])
 
     def test_no_em_dash(self):
         block = APP[APP.index('  // ---- Missions (1.62.0'):APP.index('  // ---- after the edit view renders')]
