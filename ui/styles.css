@@ -4775,6 +4775,8 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 /* a calm link out to the matching savegarage.dev page, under a step's intro (1.56.0) */
 .st3-guide { margin: var(--sg-space-2) 0 0; font-size: var(--sg-text-label); }
 .st3-head > .st3-guide { margin-top: var(--sg-space-2); }
+/* importfind-161: Got a save file someone sent you? under the guide link: apart enough that their 44px hit areas don't meet */
+.st3-head > .st3-guide + .st3-got { margin-top: var(--sg-space-3); }
 .guide-link { color: var(--sg-text-2); }
 .st3-time > .icon, .st3-done > .icon { margin-top: .1rem; }
 .st3-done { font-size: var(--sg-text-lead); font-weight: 600; }

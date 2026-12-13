@@ -3654,6 +3654,12 @@
         <span class="sgpm-note">For a PC port of the game, or a save from somewhere else: a decrypted PS5 save, an Xbox, VIctory or Whiplash save, or an earlier download.</span>
       </button><p class="note sgpm-xnote">For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.</p>${localFold()}</div>` : '';
 
+  // 1.61.x (importfind-161: alienss0875, armandofiglioditroia "where I put this", nuttinginher "how do I add the saves
+  // people send", 17pr0max): a save file posted on Discord (SARC0000, memory.dat) opens through Open a save on this
+  // computer, at the foot of Connect and Download, while a new player reads the top of the step. One line under the
+  // step's heading opens that same fold (open-local-pick) and brings it into view.
+  const gotSave = () => onThisComputer() && !returnFile ? `<p class="st3-guide st3-got"><button class="link help-link" type="button" data-act="open-local-pick">${ic('folder', 1)}Got a save file someone sent you? Open it here.</button></p>` : '';
+
   // 1.61.0 (pairhints-161: mkadmax, motorspor, bigbearzy, GitHub #310, itsgoobie on Linux): on a Mac or Linux the Xbox
   // transfer can't work (it goes through the Xbox app on Windows: state.xboxCloud.supported is false), so Connect is the
   // PS5's and Open a save file's, as before, and one line says why there is no Xbox. A choice of Xbox kept in this
@@ -3675,7 +3681,7 @@
     const list = S.consoles, found = !!list?.length;
     return `
       <section class="title-card st3-head">${stepChip('connect', S.state)}<h1>Find your PS5</h1>
-        <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p></section>
+        <p>Save Garage talks to your PS5 over your home network, so it finds it first.</p>${gotSave()}</section>
       <div class="stack st3-body">
         ${xboxWinNote()}
         ${returnFile ? returnNote() : ''}
@@ -4297,7 +4303,7 @@
     return `
       <section class="title-card st3-head">${stepChip('download', S.state)}<h1>Download your save</h1>
         <p>Save Garage copies your GTA VI saves from the PS5 to this computer, so you can edit them.</p>
-        ${stepGuide('download')}</section>
+        ${stepGuide('download')}${gotSave()}</section>
       <div class="stack st3-body">
         ${returnFile && (!S.state.hasSession || !S.state.paired) ? returnNote() : ''}
         ${signinFirst('download')}
@@ -27930,8 +27936,9 @@
     ['Find my PS5', ['Connect'], 'connect console ip address network search', {view: 'connect'}],
     ['Type the PS5’s IP address instead', ['Connect'], 'ip address manual network connection status not found', {view: 'connect', open: 'ipFold'}],
     ['Open a save on this computer', ['Download'], 'victory whiplash xbox pc file folder zip decrypted memory.dat sarc import local offline earlier downloads backup', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
-    // 1.61.x (qolfind-161: about 12 players asked how to use a save from a friend, Discord or a website): their words
-    ['Open a save someone sent you', ['Download'], 'friend friends modded mod someone sent another save other persons save someone elses discord website shared downloaded', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
+    // 1.61.x (qolfind-161: about 12 players asked how to use a save from a friend, Discord or a website): their words;
+    // importfind-161 (alienss0875, armandofiglioditroia, nuttinginher, 17pr0max): import save, someone's save, save file, SARC
+    ['Open a save someone sent you', ['Download'], 'friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add', {view: 'download', open: 'localPick', find: 'Open a save on this computer'}],
     ['Sign in', ['Sign in'], 'garlicsaves login account code sign out', {view: 'signin'}],
     ['Pair', ['Pair'], 'pairing save garage pairing data transfer ps5', {view: 'pair'}],
     ['Allow Save Garage through Windows Firewall', ['Pair'], 'firewall windows ports 1004 1005 1006 ce-112025-1 private network blocked python avast', {view: 'pair', find: 'Windows Firewall'}],
