@@ -351,6 +351,9 @@
     // the Barber (barber.py)
     save_barber_layout: 'This character’s looks in this save aren’t stored the way the game writes them, so their hair is left as it is.',
     save_barber_no_hair: 'None of this character’s looks in this save holds a hairstyle yet, so there is nothing to change. Play past the prologue, save, and try again.',
+    // 1.61.0 (GitHub #400, engine barber.py HAIR FROM A CHARACTER LOOK): hair that came with an NPC swap look
+    save_barber_look_hair: 'This hair comes with another character’s look from NPC swap, so the Barber can’t recolour it. Put the character’s own look back in NPC swap, or pick a Barber hairstyle first.',
+    save_barber_look_face: 'This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.',
     // Character looks (charlooks.py)
     save_looks_layout: 'This character’s look records in this save aren’t stored the way the game writes them, so their look is left as it is.',
     save_no_look: 'None of this character’s look records in this save holds a face yet. Play past the prologue, save, and try again.',
@@ -9299,20 +9302,25 @@
   function bbSection(s, who, kind, R, c, on) {
     const W = S.wd, d = draftOf(s.file), pick = d.barber?.[who]?.[kind] || '', cur = c.current?.[kind];
     const list = R.offer?.[who]?.[kind] || [];
-    const curName = cur ? (cur.name || '0x' + cur.id.toUpperCase()) : '';
+    // 1.61.0 (#400): a hairstyle that came with an NPC swap look (engine barber.py HAIR FROM A CHARACTER LOOK) has no name of its own
+    const curName = cur ? (cur.name || (cur.look ? 'Hair from another character’s look' : '0x' + cur.id.toUpperCase())) : '';
     // a story kit's name is Save Garage's own words (translated); a barber item's is the game's (kept as the game writes it)
-    const curNoI18n = cur && list.some(x => (x.source === 'story' || x.source === 'npc') && (x.id === cur.id || x.wears === cur.id)) ? '' : ' data-no-i18n';
+    const curNoI18n = cur && (cur.look && !cur.name || list.some(x => (x.source === 'story' || x.source === 'npc') && (x.id === cur.id || x.wears === cur.id))) ? '' : ' data-no-i18n';
     const now = curName ? `<p class="bb-now"><span>Now:</span> <b${curNoI18n}>${esc(curName)}</b></p>` : `<p class="bb-now note">${esc('None in the looks now.')}</p>`;
     const keepLbl = 'Keep as it is';
     const radio = (id, checked) => `<input type="radio" class="sg-radio" name="bb-${who}-${kind}" data-bb="${kind}" data-bb-who="${who}" data-bb-id="${esc(id)}" ${checked ? 'checked' : ''} ${on ? '' : 'disabled'}>`;
     const srcTag = x => x.source === 'barber' ? `<span class="bb-src is-barber">${esc('Barber')}</span>`
       : x.source === 'npc' ? `<span class="bb-src is-npc">${esc('Other characters')}</span>` : `<span class="bb-src is-story">${esc('Story')}</span>`;
     const isNow = x => cur && (cur.id === x.wears || cur.id === x.id);
+    // 1.61.0 (#400): the hair of an NPC swap look whose colour no barber sells can't take a barber colour, unless a
+    // barber hairstyle is picked with it (engine barber.py HAIR FROM A CHARACTER LOOK)
+    const lookHair = kind === 'colour' && c.lookHair && !c.lookHair.recolour && !d.barber?.[who]?.style;
     if (kind === 'colour' || kind === 'beardColour') {
-      const opts = list.map(x => `<li><label class="bb-col${pick === x.id ? ' on' : ''}">${radio(x.id, pick === x.id)}${bbSwatch(R, x.id)}<span class="bb-col-nm"${x.source === 'barber' ? ' data-no-i18n' : ''}>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>` : ''}${x.source === 'story' ? srcTag(x) : ''}</label></li>`).join('');
+      const opts = lookHair ? '' : list.map(x => `<li><label class="bb-col${pick === x.id ? ' on' : ''}">${radio(x.id, pick === x.id)}${bbSwatch(R, x.id)}<span class="bb-col-nm"${x.source === 'barber' ? ' data-no-i18n' : ''}>${esc(x.name)}</span>${isNow(x) ? `<span class="sub">${esc('Has it now')}</span>` : ''}${x.source === 'story' ? srcTag(x) : ''}</label></li>`).join('');
       return `<section class="group bb-sec" aria-labelledby="bb-h-${kind}"><div class="section-head"><h3 id="bb-h-${kind}">${esc(BB_HEAD[kind])}</h3></div>${now}
+        ${lookHair ? `<p class="note">${esc(ERR.save_barber_look_hair)}</p>` : ''}
         <ul class="bb-cols" aria-labelledby="bb-h-${kind}"><li><label class="bb-col is-keep${pick ? '' : ' on'}">${radio('', !pick)}<span class="bb-sw is-keep" aria-hidden="true">${ic('restore')}</span><span class="bb-col-nm">${esc(keepLbl)}</span></label></li>${opts}</ul>
-        <p class="note">The swatches are close to the game’s colours, not exact.</p>
+        ${lookHair ? '' : '<p class="note">The swatches are close to the game’s colours, not exact.</p>'}
         ${kind === 'beardColour' ? '<p class="note">These are the five beard colours the barber sells. The game writes each as its own beard colour and four matching shades, copied here from game saves.</p>' : ''}</section>`;
     }
     // hairstyles, beards, brows and lashes: a picture card each (the hair pictures of the Save Garage assets, else
@@ -9358,7 +9366,9 @@
         <p>Not tested on a PS5 yet. After loading the save, check the hair, save in the game, load again, and visit a barber once to check it still works. Keep a backup of your save.</p>`);
     if (!R || !c) return intro + `<div class="callout">${esc('The Barber can’t read this save.')}</div>`;
     if (c.problem) return intro + how + wd3Problem({title: who === 'jason' ? 'Jason’s hair can’t be changed in this save' : 'Lucia’s hair can’t be changed in this save',
-      what: esc(ERR['save_' + c.problem] || ERR.save_barber_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
+      what: esc(ERR['save_' + c.problem] || ERR.save_barber_layout), fix: esc(/^barber_look_/.test(c.problem)
+        ? (who === 'jason' ? 'Put Jason’s own look back in NPC swap, then try again.' : 'Put Lucia’s own look back in NPC swap, then try again.')
+        : 'Load a save the game wrote after the prologue, then try again.')})
       + (c.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '');
     const d = draftOf(s.file), on = wdExp() || !!bbCount(d.barber);
     const head = `<div class="bb-head">${riskTag('experimental')}${on ? '' : `<p class="note">${esc(WD_EXP_GO)}</p>`}</div>`;
