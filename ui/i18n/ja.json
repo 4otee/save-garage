@@ -10116,5 +10116,8 @@
 "Or rebuild the look by hand: the Barber for hair and beard, Take every slider out of the save under Body sliders for the body, and Character looks.": "または手で外観を作り直します。髪とひげは「理髪店」、体は「体型スライダー」の「すべてのスライダーをセーブから外す」、そして「キャラクターの外観」。",
 "Put Lucia’s own look back anyway? The face, hair and body from the kept copy replace the look she has now. Her clothes and what she got since stay. Experimental: keep a backup of your save.": "それでもLucia本人の外観に戻しますか？保管したコピーの顔、髪、体が今の外観と置き換わります。服とその後に手に入れたものは残ります。実験的: セーブのバックアップを取っておいてください。",
 "Put Jason’s own look back anyway? The face, hair and body from the kept copy replace the look he has now. His clothes and what he got since stay. Experimental: keep a backup of your save.": "それでもJason本人の外観に戻しますか？保管したコピーの顔、髪、体が今の外観と置き換わります。服とその後に手に入れたものは残ります。実験的: セーブのバックアップを取っておいてください。",
-"The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "保管していた本人の外観のコピーは戻せません。キャラクター本人の顔が含まれていません。代わりに「ゲームが与える外観に戻す」を使ってください。"
+"The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.": "保管していた本人の外観のコピーは戻せません。キャラクター本人の顔が含まれていません。代わりに「ゲームが与える外観に戻す」を使ってください。",
+"The police standouts (Law & Order) are under Police & emergency.": "警察のスタンドアウト（Law & Order）は「警察・緊急車両」にあります。",
+"The vehicle count below leaves out these {0}:": "下の台数には次の{0}台は含まれません：",
+"The vehicle count below leaves out this one:": "下の台数には次の車両は含まれません："
 }

@@ -226,7 +226,7 @@ class Standout(unittest.TestCase):
             'Standout vehicles',
             'The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research.',
             'Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own.',
-            'Police standouts are under Police & emergency.',
+            'The police standouts (Law & Order) are under Police & emergency.',
             'Tested on a PS5 by DKSus17 ({0} December {1}, firmware {2}): all of these loaded, worked and stayed after saving and reloading, added by an earlier Save Garage.',
             'This version adds them the same way but without a tracker, which a PS5 has not shown yet.',
             'Photos by DKSus17.',

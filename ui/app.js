@@ -16601,6 +16601,16 @@
     }).filter(Boolean);
     return lines.length ? `<ul class="ga3-problem-why">${lines.join('')}</ul>` : '';
   }
+  // GitHub #380: the game's police standouts, its "Law & Order" set (the Alpha Bison, Enforcer Coquette and Valiant
+  // Tempesta; garage.py POLICE VARIANTS, garagepolicevariants.py), are offered only under Police & emergency and are not
+  // in this list (standout.py), so players counted this list's cars and thought they were missing. Where they are, how
+  // many, and that this list's count leaves them out: the catalogue's police variants with 'standout' (a preset)
+  function gaPoliceStandoutNote(G) {
+    const names = (G?.catalogue || []).flatMap(m => (m.policeVariants || []).filter(v => v.standout).map(v => v.label)).sort((a, b) => a.localeCompare(b));
+    if (!names.length) return '';
+    const count = names.length === 1 ? 'The vehicle count below leaves out this one:' : `The vehicle count below leaves out these ${nf.format(names.length)}:`;
+    return `<div class="callout info ga-target so-police-note"><span>The police standouts (Law & Order) are under Police & emergency.</span> <span>${esc(count)}</span> <span data-no-i18n>${esc(names.join(', '))}.</span><button type="button" class="btn small" data-act="ga-sub" data-sub="police">${ic('arrow-right', true)}Police & emergency</button></div>`;
+  }
   function gaStandouts(s, plan) {
     const G = S.garage[s.file], X = gaIndex(G), W = S.ga, g = gaDraft(s.file);
     if (!X.standouts.size) return '';
@@ -16634,8 +16644,9 @@
       ? `<div class="callout info ga-target"><span>${esc(T('Choosing a replacement for'))}</span> <span class="nm" data-no-i18n>${esc(rep.label || rep.ident)}</span>: <span>${esc(T('pick a configuration below to put in its spot.'))}</span><button class="btn small quiet" data-act="ga-repl-cancel">${esc(T('Cancel'))}</button></div>`
       : ga3Problem(T('A configuration can only replace a car parked inside a standard garage.'), T('Cancel this replacement and pick a car in a standard garage, or add this configuration to a free spot instead.'), `<button class="btn small" data-act="ga-repl-cancel">${esc(T('Cancel'))}</button>`)) : '';
     return `<div class="group ga-standouts" id="ga-standouts"><div class="section-head"><h3>Standout vehicles</h3>${riskTag('experimental')}
-        <p>The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research. Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own. Police standouts are under Police & emergency.</p>
+        <p>The game’s standout looks of ordinary cars, each with its own parts and wheels, from DKSus17’s research. Each recipe is checked before anything is written, and each car goes in without a tracker, into a free spot of a garage you already own.</p>
         <p>Tested on a PS5 by DKSus17 (4 December 2026, firmware 14.40): all of these loaded, worked and stayed after saving and reloading, added by an earlier Save Garage. This version adds them the same way but without a tracker, which a PS5 has not shown yet. Photos by DKSus17.</p></div>
+      ${gaPoliceStandoutNote(G)}
       ${exp ? '' : ga3Problem('Standout vehicles are added only with Experimental on.', 'Turn on Experimental at the top of this tab.', ga3ExpBtn(), 'so-exp-note')}
       ${rep || room ? '' : gaBlockNote(s.file, plan, 'limit', false, 'so-limit-note')}
       ${rep ? repNote : noSpot}
