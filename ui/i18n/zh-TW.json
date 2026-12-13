@@ -10162,5 +10162,10 @@
 "Not needed for this look: its skin comes from a save that works in the game.": "這個造型不需要：它的皮膚來自一個在遊戲中可用的存檔。",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.": "這個造型不需要：它不會帶來其他角色的膚色、手臂或腿，所以 Lucia 保留自己的。",
 "Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.": "這個造型不需要：它不會帶來其他角色的膚色、手臂或腿，所以 Jason 保留自己的。",
-"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 找到了 Save Garage 並詢問要連線到哪裡，但它的連線始終沒有到達這台電腦。通常是這台電腦的防火牆，或是把裝置彼此隔開的網路（訪客 Wi-Fi、VPN）擋住了它。"
+"The PS5 found Save Garage and asked where to connect, but its connection never reached this computer. This computer’s firewall, or a network that keeps devices apart (guest Wi-Fi, a VPN), usually blocks it.": "PS5 找到了 Save Garage 並詢問要連線到哪裡，但它的連線始終沒有到達這台電腦。通常是這台電腦的防火牆，或是把裝置彼此隔開的網路（訪客 Wi-Fi、VPN）擋住了它。",
+"Not finished yet in this save, with a step that has you buy clothes at a shop:": "這個存檔中尚未完成、且有在商店購買服裝步驟的任務：",
+"With every garment already owned there may be nothing left to buy at that step, and the mission can’t go on. Save Garage doesn’t know yet which clothes those shops sell, so the bulk buttons can’t leave them out. Until those missions are done, add only the clothes you want.": "如果你已經擁有每件服裝，那一步可能沒有東西可買，任務就無法繼續。Save Garage 還不知道那些商店販售哪些服裝，所以批次按鈕無法略過它們。在完成這些任務之前，請只加入你想要的服裝。",
+"Already stuck there? Remove owned clothing takes added clothes out again, so the shop has something to sell. Then play the mission again from its start.": "已經卡在那裡了嗎？移除已擁有的服裝會再次取出加入的服裝，讓商店有東西可賣。然後從頭重新進行該任務。",
+"There may be nothing left to buy there now.": "現在那裡可能已經沒有東西可買了。",
+"If a mission gets stuck at that step, Remove owned clothing takes added clothes out again.": "如果任務卡在那一步，移除已擁有的服裝會再次取出加入的服裝。"
 }

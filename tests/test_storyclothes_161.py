@@ -84,7 +84,7 @@ class Card(unittest.TestCase):
     def test_not_listed_note_and_button(self):
         fix = APP[APP.index('function storyBlockFix('):]
         fix = fix[:fix.index('\n  }\n')]
-        self.assertIn('${sbNotListed()}', fix)
+        self.assertIn('${sbNotListed(s.file)}', fix)
         note = APP[APP.index('const sbNotListed = '):]
         note = note[:note.index('</div></div>`;')]
         self.assertIn('Watch It (Chapter 4)', note)

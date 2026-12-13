@@ -102,6 +102,19 @@ NOT LISTED YET (1.61.0; Discord: artthebum, a Chapter 2 mission stuck after ever
   sbNotListed) points a player stuck there to Remove owned clothing, which takes out bought garments (not the story's).
   The bulk adds' toast names the missions the items it left out come from (sbFrom).
 
+SHOP STEPS (1.61.0; Discord, echtluca, 13 Dec 2026: stuck in Chapter 2 at 29.7% at "buy Lucia a top and a pair of
+  pants at a clothing store" after unlocking all clothes; dev_scratch/ch2shop_findings.md)
+  The only main Chapter 2 mission whose text table has a clothes shop step is Afternoon Delight (mtl_cont.json,
+  american_final: 501db4fc "Change your clothes", f8e73950 "Go to the ~o~clothes store~s~"; German "Ziehe dich um.",
+  "Begib dich zum Bekleidungsgeschaeft."). Thrillbillies' merch stall (mtl_mud) is optional and in MISSIONS already; the
+  other Chapter 2 tables (mtl_wake, mtl_ambul, ft_motel_shop, mtl_drive, com_mech_intr, cti_mech_stfc, mtl_pain,
+  mtl_mont, ho_par_frint, bil_motel) have no clothes step. Its completion record f7fabd00 is in every save on the
+  development machine past Coffee Break (22 saves) and in none before it. Which garments the step sells, or whether a
+  garment already owned counts, isn't known (no save between Coffee Break and Afternoon Delight here), so nothing is
+  left out for it. SHOP_STEPS lists the missions with such a step and a known record (Watch It's Nola outfits too), and
+  read()'s 'shopSteps' says which of them the save hasn't finished, so the page warns before and after a bulk clothing
+  add (sbShopNote, sbShopToast) and points to Remove owned clothing; with the progress unreadable it says nothing.
+
 XBOX (1.61.0, GitHub #381: Bird in the Hand still stuck on Xbox after the fix)
   An Xbox session edits the JSAV inside the ASAV container (platforms.py, xboxsave.decode), the same bytes a PS5 save
   holds, so read() and apply() see the same completion records, inventories and unlock lists, and nothing here or in
@@ -179,6 +192,12 @@ MISSIONS = (
                'Given at the end of Chapter 4 or the start of Chapter 5, just before Bird in the Hand')},
 )
 BY_ID = {m['id']: m for m in MISSIONS}
+# missions with a clothes shop step whose items aren't known (SHOP STEPS): id, the game's title, chapter, records (any one
+# marks it done). Nothing is left out or taken out for these; read() only says which the save hasn't finished.
+SHOP_STEPS = (
+    {'id': 'afternoondelight', 'title': 'Afternoon Delight', 'chapter': 2, 'done': (0xf7fabd00,)},   # mtl_cont
+    {'id': 'watchit', 'title': 'Watch It', 'chapter': 4, 'done': (0xd39f75a7,)},                    # clb_promo, Nola
+)
 ROOM = money.ITEM_RESERVE                       # Items entries the bulk adds keep free below ITEM_MAX while one is pending
 
 
@@ -269,13 +288,16 @@ def read(b):
     'title', 'chapter', 'how', 'kind', 'done', 'items': {who: [hex]}, 'owned': {who: [{'id', 'name', 'worn' or
     'carried'}]} and 'marked': {who: [{'id', 'name', 'state'}]} (A GARMENT MARKED GIVEN; both only for a mission not
     done), 'canFix'}], 'pending': {who: [hex]} (every item of the missions not done), 'unreadable': [who] (an inventory
-    that can't be read, so nothing of that character is listed), 'room': ROOM, 'roomCap': ITEM_MAX less ROOM, 'risk'}.
+    that can't be read, so nothing of that character is listed), 'shopSteps': [{'id', 'title', 'chapter', 'done'}]
+    (SHOP STEPS; empty when the progress can't be read), 'room': ROOM, 'roomCap': ITEM_MAX less ROOM, 'risk'}.
     Read only."""
     done = _done(b)
     out = {'feature': FEATURE, 'known': done is not None, 'missions': [], 'pending': {w: [] for w in CHARACTERS},
-           'unreadable': [], 'room': ROOM, 'roomCap': items.ITEM_MAX - ROOM, 'risk': 'experimental'}
+           'unreadable': [], 'shopSteps': [], 'room': ROOM, 'roomCap': items.ITEM_MAX - ROOM, 'risk': 'experimental'}
     if done is None:
         return out
+    out['shopSteps'] = [{'id': m['id'], 'title': m['title'], 'chapter': m['chapter'], 'done': any(r in done for r in m['done'])}
+                        for m in SHOP_STEPS]
     hold = _holdings(b)
     out['unreadable'] = [w for w in CHARACTERS if hold[w] is None]
     marked = _marked(b, [m for m in MISSIONS if not any(r in done for r in m['done'])], hold)
