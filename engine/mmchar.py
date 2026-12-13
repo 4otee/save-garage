@@ -10,8 +10,9 @@ LOOK KITS
   every record that is not a saved-outfit slot) list IncludedKits {KitName, StateName}: hair style, hair colour,
   tattoos, piercings, garments. 'add' puts a kit at StateName BASE into every one of those records (the game keeps
   the same kits in each of them, see storyhair.py); 'drop' takes kits with that KitName out of them. Nothing checks
-  that the kit is the character's own: Jason's tattoos on Lucia, other characters' hair models, two hair styles at
-  once. The game may drop or swap a kit it doesn't like on load (npcgarments.SWAPPED_LOOKS), or the look may glitch.
+  that the kit is the character's own: Jason's tattoos on Lucia, other characters' hair models (two hairstyles only
+  when both are added in one edit, ONE HAIRSTYLE below). The game may drop or swap a kit it doesn't like on load
+  (npcgarments.SWAPPED_LOOKS), or the look may glitch.
   A hair colour is the exception (1.58.0): one added takes the place of the hair colour a look has (barber._kind
   'colour'), as the barber does, rather than going in beside it. Two hair colours in every look made the Barber's
   hair colour fail the whole save until 1.58.0 (Discord #support: "save_barber_layout / two_colours (record
@@ -20,6 +21,26 @@ LOOK KITS
   of Jason's (barber._kind 'beard') added takes the place of the beard a look has, the same way. Added beside it, both
   stayed in every look: the game's barber changes one beard kit and the other stays on (likely, not tested on a PS5),
   and the Barber here skipped such a look (two_beard) until 1.58.0, when a beard picked there leaves one.
+  ONE HAIRSTYLE (1.61.0, glitchhair; GitHub #408, ashk-a11y, Xbox, 1.60.1: a hairstyle added from the search or as
+  a typed hash never showed in the game, with Lucia's ponytail taken off every time): a hairstyle (barber._kind
+  'style': the barber's, the story's, the game's and a Character looks hair kit) added takes the place of the
+  hairstyle a look has, as a colour and a beard do; until 1.61.0 it went in beside it. And the rest of what a look's
+  hair is written with, as Character looks (charlooks.py) writes it, since its Hair-only swap is what showed for her:
+  * the outfit she wears (charlooks.WORN 9d26590d, the record the working look saves wear): its kits are a look
+    record's here, so the old hairstyle comes out of it and the new one goes in, as before. A hairstyle with a
+    render-cache entry (charlooks.ALL_CACHE: the hair of the looks Character looks offers) gets that entry in the
+    entry's render cache and both outfit pointers on the record, and an entry of hair no longer worn comes out
+    (charlooks.worn_hair, extras()' own code). A hairstyle with no entry (every one the search offers today: the
+    game's, the barber's and the NPC styles) has none written, as for any look: one save on hand (saves/SARC0000 (4),
+    Lucia, the NPC style 1e21faa6 "like Vicki's" in place of a Vicki look's bun) wears such a hairstyle there with an
+    entry for it that the game wrote itself. A render cache that can't be changed safely is left as the game wrote
+    it, and the log says why ('cacheSkipped', charlooks.CACHE_SKIP).
+  * her barber hairstyle row in the inventory comes out (barber.cut_style, items.py's Remove write and its checks),
+    unless it names the hairstyle added: the game keeps no row beside other hair, and the row's style is the ponytail
+    that came back (charlooks.py THE BARBER'S HAIRSTYLE ROW). Jason's too, as a look with hair of its own takes his.
+    The log says 'styleRow' 'out' and which item, or 'kept' and why.
+  Dropping a hairstyle writes the cache again (an entry of hair no longer worn comes out); the row stays. Not tested
+  on a console yet: the fix of an Xbox report, not tried on a PS5 or an Xbox.
   Saved-outfit slots (storyhair.OUTFIT_SLOTS) are never read or written.
 
 MODEL SWAP
@@ -46,6 +67,7 @@ import json
 import re
 
 import featurelib as fl
+import money
 import player as P
 import storyhair as H
 
@@ -56,7 +78,7 @@ PED, K_MODEL = 0xe528fe31, '$0x4e97df33'
 WHO = ('lucia', 'jason')
 HEX = re.compile(r'(?:0x)?([0-9a-fA-F]{8})')
 KIT_TXT = '{"$0x65121749":{"$data":"0x%08x"},"$0x3eaddcd7":{"$data":"0x%08x"}}'
-REPLACES = ('colour', 'beard')                    # kinds a kit added replaces in a look rather than going in beside (barber._kind)
+REPLACES = ('colour', 'beard', 'style')           # kinds a kit added replaces in a look rather than going in beside (barber._kind)
 MAX_KITS = 4000                                    # one edit's adds or drops per character: more than every kit offered
 MODELS = (('player_lucia', 'Lucia'), ('player_jason', 'Jason'), ('player_story000_00', 'player_story000_00 (guess)'),
           ('player_story000_01', 'player_story000_01 (guess)'), ('cs_andy', 'Andy'), ('cs_valentina', 'Valentina'),
@@ -271,19 +293,22 @@ def _norm(edit):
 
 def apply(b, edit):
     """edit (see EDIT) applied to the save -> (new bytes, log). Only the look records' IncludedKits of the characters
-    named and, with 'model', the one PlayerPed number change; an edit that changes nothing returns b itself."""
+    named, with a hairstyle the outfit she wears and the character's barber hairstyle row (ONE HAIRSTYLE), and with
+    'model' the one PlayerPed number change; an edit that changes nothing returns b itself."""
     plan, model = _norm(edit)
     sv = fl.Save(b)
-    log, want = [], {}
+    log, want, inv0, inv = [], {}, None, None
     if plan:
-        t = bytes(sv.text(LOOKS))
+        t0 = t = bytes(sv.text(LOOKS))
         for who, (add, drop) in plan.items():
             recs = _records(t, who)
             if not recs:
                 raise fl.FeatureError('glitch_no_looks', who)
             added = dropped = replaced = 0
-            # a hair colour added replaces the one there; (1.58.0) so does a beard of Jason's (ONE BEARD below)
+            # a hair colour added replaces the one there; (1.58.0) so does a beard of Jason's (ONE BEARD above) and
+            # (1.61.0) a hairstyle (ONE HAIRSTYLE above)
             swap = {k: {h for h in add if _kind(who, h) == k} for k in REPLACES}
+            hair = swap['style'] | {h for h in drop if _kind(who, h) == 'style'}
             for slot, a, z, names, texts in sorted(recs, key=lambda r: -r[1]):     # from the end: offsets stay right
                 out = {n for n in names if n is not None and any(swap[k] and n not in swap[k] and _kind(who, n) == k
                                                                  for k in REPLACES)}
@@ -299,15 +324,19 @@ def apply(b, edit):
                 json.loads(arr)
                 t = t[:a] + arr + t[z:]
             want[who] = (set(add) - drop, drop - set(add))
-            if not (added or dropped):
-                continue
-            log.append({'what': FEATURE, 'feature': FEATURE, 'character': who,
-                        'label': 'Character glitch (%s)' % P.NAME[who],
-                        'from': '%d kits taken off' % dropped if dropped else '-',
-                        'to': '; '.join(name(h) or '%08x' % h for h in add) or '-', 'records': len(recs),
-                        'added': added, 'dropped': dropped, 'replaced': replaced, 'experimental': True})
-        if log:
+            entry = {'what': FEATURE, 'feature': FEATURE, 'character': who,
+                     'label': 'Character glitch (%s)' % P.NAME[who],
+                     'from': '%d kits taken off' % dropped if dropped else '-',
+                     'to': '; '.join(name(h) or '%08x' % h for h in add) or '-', 'records': len(recs),
+                     'added': added, 'dropped': dropped, 'replaced': replaced, 'experimental': True}
+            if hair:                                       # ONE HAIRSTYLE: the outfit she wears and the barber row
+                t, inv0, inv = _hair_extras(sv, t, who, hair, swap['style'], entry, inv0, inv)
+            if added or dropped or 'cache' in entry or 'pointers' in entry or entry.get('styleRow') == 'out':
+                log.append(entry)
+        if t != t0:
             sv.set_text(LOOKS, t)
+        if inv is not None and inv != inv0:
+            sv.set_text(money.SEC_INV, inv)
     if model is not None:
         pt = bytes(sv.text(PED))
         vs, ve, old = _model(pt)
@@ -321,17 +350,82 @@ def apply(b, edit):
     if not log:
         return b, log
     out = sv.build()
-    _verify(b, out, want, model)
+    _verify(b, out, want, model, inv is not None and inv != inv0)
     return out, log
 
 
-def _verify(b, out, want, model):
-    """The new save read back: the same sections, each changed character's look records holding every kit added and
-    none taken off, the model as asked. verify_failed otherwise."""
+def _looks():
+    """charlooks.py (imported when first needed: its look data is large)."""
+    import charlooks
+    return charlooks
+
+
+def _hair_extras(sv, t, who, hair, styles, entry, inv0, inv):
+    """ONE HAIRSTYLE: the render cache and the outfit pointers of the outfit she wears as charlooks.worn_hair gives
+    them, and with a hairstyle added (styles) her barber hairstyle row out (barber.cut_style), unless it names one of
+    them. -> (look text, inventory as read, inventory now); what changed goes into the log entry."""
+    L = _looks()
+    try:
+        more, info = L.worn_hair(t, who, {'%08x' % h for h in hair})
+    except fl.FeatureError:                            # an entry charlooks can't read: the look records are still written
+        more, info = [], {'cacheSkipped': 'layout'}
+    for x, y, nb in sorted(more, key=lambda c: -c[0]):
+        t = t[:x] + nb + t[y:]
+    if more and L.worn_hair(t, who, {'%08x' % h for h in hair})[0]:
+        raise fl.FeatureError('verify_failed', 'worn')  # the same write again changes nothing
+    if 'cache' in info:
+        entry['cache'] = True
+    if info.get('ptr'):
+        entry['pointers'] = sorted(info['ptr'])
+    if info.get('cacheSkipped'):
+        entry['cacheSkipped'] = info['cacheSkipped']
+        _note(entry, '%s: the hairstyle was written without its render-cache entry, because %s. The game may not draw '
+                     'it until it adds it itself.' % (entry['label'], L.CACHE_SKIP[info['cacheSkipped']]))
+    if not styles:
+        return t, inv0, inv
+    import barber as BB
+    if inv is None:
+        try:
+            inv0 = inv = bytes(sv.text(money.SEC_INV))
+        except Exception:                              # no inventory to read: the looks are still written
+            entry['styleRow'] = 'kept'
+            _note(entry, BB.ROW_KEPT % (entry['label'], P.NAME[who], BB.ROW_WHY['layout']))
+            return t, inv0, inv
+    keep = {'%08x' % h for h in styles}
+    new, kept, why = BB.cut_style(inv, who, keep)
+    if kept is not None:
+        if BB.cut_style(new, who, keep)[1] is not None:  # the same edit again changes nothing
+            raise fl.FeatureError('verify_failed', 'hairstyle row')
+        inv = new
+        entry['styleRow'], entry['styleItem'] = 'out', kept['item']
+        if kept.get('several'):
+            entry['styleItems'] = kept['items']
+            _note(entry, BB.several_note(entry['label'], who, kept))
+    elif why in BB.ROW_WHY:
+        entry['styleRow'] = 'kept'
+        _note(entry, BB.ROW_KEPT % (entry['label'], P.NAME[who], BB.ROW_WHY[why]))
+    return t, inv0, inv
+
+
+def _note(entry, text):
+    entry['note'] = (entry['note'] + ' ' + text) if entry.get('note') else text
+
+
+def _verify(b, out, want, model, inv=False):
+    """The new save read back: the same sections, every one but the look section, the PlayerPed section and (with a
+    hairstyle row taken out, inv) the inventory byte for byte, each changed character's look records holding every kit
+    added and none taken off, the model as asked. verify_failed otherwise."""
     try:
         s1, s2 = fl.Save(b), fl.Save(out)
         if len(s2.secs) != len(s1.secs):
             raise ValueError('sections')
+        edited = {s1.index(LOOKS)} if want else set()
+        if model is not None:
+            edited.add(s1.index(PED))
+        if inv:
+            edited.add(s1.index(money.SEC_INV))
+        if any(x != y for i, (x, y) in enumerate(zip(s1.secs, s2.secs)) if i not in edited):
+            raise ValueError('other sections')
         if want:
             t = s2.text(LOOKS)
             for who, (add, drop) in want.items():

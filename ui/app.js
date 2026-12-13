@@ -9584,7 +9584,8 @@
 
   // ---- EXPCODES' FORK: CHARACTER GLITCHES (engine/mmchar.py), ported in 1.57.0 from expcodes' fork (github.com/expcodes/save-garage, GPL-3.0) with permission of the licence; credited in CREDITS.md and in
   // MC_MINE. Any look kit on Lucia or Jason (the other one's tattoos and clothes, other characters' hair, NPC-only hair,
-  // colours and tattoos the story doesn't sell, two hairstyles at once), kits taken off, and the player model swap.
+  // colours and tattoos the story doesn't sell; 1.61.0, GitHub #408: a hairstyle added replaces the one worn, mmchar.py ONE
+  // HAIRSTYLE), kits taken off, and the player model swap.
   // EXPERIMENTAL: usable only with the Wardrobe's Experimental options on (wdExp); off, the block is one line with
   // WD_EXP_GO, and the picks already staged stay listed and can be taken back. The engine refuses the edit without
   // experimental: true (mmchar.py EXPERIMENTAL). GET /api/mymods/char reads the kits and model (with the catalogue once).
@@ -9691,8 +9692,8 @@
     const kindName = {tattoo: 'Tattoo', hair: 'Hair', piercing: 'Piercing', clothing: 'Clothing', colour: 'Hair colour'};
     const whose = c => c === 'L' ? 'Lucia’s' : c === 'J' ? 'Jason’s' : c === 'LJ' ? 'Both' : c === 'npc' ? 'Not in the story' : 'Game';
     const list = hits.map(x => `<li><button type="button" class="mc-hit${add[x.id] ? ' is-on' : ''}" data-act="mc-add" data-id="${esc(x.id)}" data-n="${esc(x.n)}" data-who="${who}" aria-pressed="${!!add[x.id]}"><span data-no-i18n>${esc(x.n)}</span><span class="ge-fine"><span>${kindName[x.k] || esc(x.k)}</span> · <span>${whose(x.c)}</span></span></button></li>`).join('');
-    const intro = who === 'jason' ? 'Puts any look piece on Jason: Lucia’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of his looks.'
-      : 'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear, two hairstyles at once. It goes into every one of her looks.';
+    const intro = who === 'jason' ? 'Puts any look piece on Jason: Lucia’s tattoos and clothes, hair other characters wear. It goes into every one of his looks. A hairstyle added replaces his hair (not tested in the game yet).'
+      : 'Puts any look piece on Lucia: Jason’s tattoos and clothes, hair other characters wear. It goes into every one of her looks. A hairstyle added replaces her hair (not tested in the game yet).';
     const nowSum = who === 'jason' ? `What Jason wears now (${nf.format(cur.length)})` : `What Lucia wears now (${nf.format(cur.length)})`;
     return `<div class="mc is-standalone">${head}${warn}
       <p class="note">${esc(intro)}</p>
