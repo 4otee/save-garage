@@ -14,6 +14,8 @@ start (1.60.1 explains that; it can't undo it, as a normal user can't change a f
   in its data folder is given back to that user, so a normal start later can read and write it all again. Only paths
   inside the data folder, only what root owns (never another user's file), and never through a symbolic link: each
   entry is looked at with lstat, a link is left as it is and never followed, and chown itself doesn't follow one.
+  A file with hard links is given back only when all its names are inside the data folder: a hard link put there
+  to a file of root's elsewhere (a system file) is that file, and stays root's.
 """
 import os
 import platform
@@ -118,6 +120,21 @@ def give_back(data, paths=None, owner=None, recurse=True, chown=None):
     except OSError:
         return 0
     changed = [0]
+    names = {}
+
+    def names_inside(st):
+        """How many names the data folder has for this file (its hard links there), counted once per call."""
+        if not names:
+            names[None] = 0
+            for folder, dirs, files in os.walk(data, followlinks=False):
+                for name in files:
+                    try:
+                        s = os.lstat(os.path.join(folder, name))
+                    except OSError:
+                        continue
+                    if stat.S_ISREG(s.st_mode) and s.st_nlink > 1:
+                        names[s.st_dev, s.st_ino] = names.get((s.st_dev, s.st_ino), 0) + 1
+        return names.get((st.st_dev, st.st_ino), 0)
 
     def fix(path):
         try:
@@ -126,6 +143,10 @@ def give_back(data, paths=None, owner=None, recurse=True, chown=None):
             return None
         if stat.S_ISLNK(st.st_mode):            # a link is never followed nor changed
             return None
+        # a hard link to a file outside the data folder (root's /etc/sudoers, put there before this run) is that file:
+        # it is given back only when every name it has is in the data folder (Save Garage's own links, mmhq, removedsaves)
+        if not stat.S_ISDIR(st.st_mode) and st.st_nlink > 1 and names_inside(st) < st.st_nlink:
+            return st
         if st.st_uid == 0:                      # what root made; another user's file stays theirs
             try:
                 chown(path, uid, gid, follow_symlinks=False)

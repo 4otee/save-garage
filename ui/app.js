@@ -9844,7 +9844,7 @@
   // 1.61.0 (GitHub #400: Lucia's piercings on Vicki, back after every restart): another character's face takes the
   // shop's face piercings out of the look records, as the working saves hold none (charlooks.py THE PLAYER'S SHOP PIERCINGS)
   const CL_PIERCE_OFF = 'Face piercings bought at the shop come off with another character’s face, as in the saves that work on PS5 and Xbox. Putting the own look back returns them.';
-  const clAuto = s => s?.file === 'sdimg_sce_sdmemory';         // the Autosave (AUTOSAVE): loaded with Continue
+  const clAuto = s => !!s && isAuto(s);                         // the Autosave (AUTOSAVE, an Xbox's SARC0015 too): loaded with Continue
   const clSteps = auto => `<div class="cl-steps"><p><strong>${esc(CL_STEPS_H)}</strong></p><ol class="how cl-steps-list">${[auto ? CL_STEP_AUTO : CL_STEP_LOAD, CL_STEP_AGAIN, CL_STEP_KEEP]
     .map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol></div>`;
   // 1.59.0 (jasonlook, GitHub #328): a look written without its render-cache entries (charlooks 'cacheSkipped' in the
