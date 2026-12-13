@@ -121,7 +121,7 @@ class KeptSend(unittest.TestCase):
     def kept(self, build, open_name=None):
         with tempfile.TemporaryDirectory() as folder, patch.object(app, 'DATA', Path(folder)), \
                 patch.dict(app.STATE, {'console': CONSOLE, 'session': None, 'localEdit': False}), \
-                patch.dict(app.KEPT_SEND, {'key': None}):
+                patch.object(app, 'SCANS', {'gen': 0, 'entries': {}, 'busy': set()}):
             sessions = Path(folder) / 'consoles' / CONSOLE['hostId'] / 'sessions'
             build(sessions)
             if open_name:

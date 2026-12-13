@@ -10099,5 +10099,10 @@
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "이 의상을 입고 있는 동안 게임이 포토 스튜디오를 잠가요. 사용하려면 의상을 갈아입으세요.",
 "costume cap": "코스튬 모자",
 "In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "플레이어 테스트에서 이 차의 차체 장갑 등급은 총알이 뚫고 지나갔습니다. 방탄으로 만들기는 총알을 막는 등급을 장착합니다.",
-"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "체크리스트 개수를 설정해요. Save Garage가 도전의 금메달을 기록할 때 금메달 목표 시간을 몰라서 최고 기록은 함께 기록할 수 없어요. 그래서 게임에서 그 도전을 금메달보다 느리게 완주하면 게임이 메달을 다시 낮추고, 지도에서도 낮아져요. 금메달을 유지하려면 완주하지 말고 도전을 그만두거나 실패하세요."
+"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "체크리스트 개수를 설정해요. Save Garage가 도전의 금메달을 기록할 때 금메달 목표 시간을 몰라서 최고 기록은 함께 기록할 수 없어요. 그래서 게임에서 그 도전을 금메달보다 느리게 완주하면 게임이 메달을 다시 낮추고, 지도에서도 낮아져요. 금메달을 유지하려면 완주하지 말고 도전을 그만두거나 실패하세요.",
+"Save Garage is taking long to answer": "Save Garage의 응답이 오래 걸리고 있어요",
+"Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage의 응답이 오래 걸리고 있어요. 잠시 기다린 다음 다시 시도하세요.",
+"It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "제때 응답하지 않았어요. 보통은 아직 작업 중이에요: 느리거나 바쁜 드라이브(백신 검사, 클라우드와 동기화되는 폴더, 많은 다운로드)가 늦출 수 있어요. 세이브는 아무것도 바뀌지 않았어요.",
+"Wait a moment, then try again.": "잠시 기다린 다음 다시 시도하세요.",
+"If it keeps happening, close Save Garage completely and start it again.": "계속 생기면 Save Garage를 완전히 닫고 다시 시작하세요."
 }

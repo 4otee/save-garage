@@ -10099,5 +10099,10 @@
 "The game locks Photo Studio while this outfit is worn. Change outfit to use it.": "穿著這套服裝時，遊戲會鎖定照相館。換一套服裝即可使用。",
 "costume cap": "服裝帽",
 "In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.": "在玩家的測試中，子彈穿過了這輛車現有等級的車身裝甲。「設為防彈」會裝上能擋住子彈的等級。",
-"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "設定清單計數。Save Garage 寫入某項挑戰的金牌時，無法同時寫入最佳時間，因為金牌的目標時間未知。所以如果你在遊戲中以慢於金牌的成績完成該挑戰，遊戲會把它的獎牌重新降下來，地圖上也一樣。想保住金牌，請退出挑戰或讓它失敗，而不是完成它。"
+"Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.": "設定清單計數。Save Garage 寫入某項挑戰的金牌時，無法同時寫入最佳時間，因為金牌的目標時間未知。所以如果你在遊戲中以慢於金牌的成績完成該挑戰，遊戲會把它的獎牌重新降下來，地圖上也一樣。想保住金牌，請退出挑戰或讓它失敗，而不是完成它。",
+"Save Garage is taking long to answer": "Save Garage 回應時間較長",
+"Save Garage is taking long to answer. Wait a moment, then try again.": "Save Garage 回應時間較長。請稍等片刻，然後重試。",
+"It didn’t answer in time. It is usually still working: a slow or busy drive (an antivirus scan, a cloud-synced folder, many downloads) can hold it up. Nothing in your saves was changed.": "它沒有及時回應。通常它仍在工作：緩慢或忙碌的磁碟（防毒軟體掃描、與雲端同步的資料夾、大量下載）可能會拖慢它。你的存檔沒有任何更改。",
+"Wait a moment, then try again.": "請稍等片刻，然後重試。",
+"If it keeps happening, close Save Garage completely and start it again.": "如果反覆出現，請完全關閉 Save Garage 並重新啟動。"
 }
