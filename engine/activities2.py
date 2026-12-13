@@ -143,6 +143,20 @@ RACE CHALLENGE GOLD MEDALS 0/10 (racechallenges; gold encoding inferred from the
               ranges' scale; the line stays 'inferred'.
   writes      highestmedal = 4 (GOLD) where lower; the counter is raised to the number of challenges at gold (never
               lowered, so a 1.36 save's 13 at silver become 13 at gold, counted once). Times and scores are left at 0.
+  best time   (1.61.0, GitHub #278, jasonfrancey594-sketch, Xbox) after the gold edit the Gellhorn Raceway trial read
+              gold on the map; he then finished it in the game with silver and the map went back to silver. With
+              besttime 0 (and the ScriptContentPersistent best time int, 3740a1c1 for this trial) there is no record
+              to beat, so the game takes the slower run as the record and sets the medal from it. The fields are known
+              (besttime, ms; the int before the medal int), the gold targets are not: no game data table here holds
+              them (searched the engine, research_notes, research/, the hash database), and the game-written golds
+              only give times under a target, not the target. They agree with the player's list (below): SARC0001
+              has the Gellhorn Raceway trial at silver with 202992 (3:22.992 > 3:15), SARC0000 (2) the Gellhorn drag
+              strip at silver with 11196 (> 11.000), in ms. So no best time is written; the page
+              tells players that a slower finished run lowers the medal again. The player's targets (#278, a
+              cross-check only, not game data): Ambrosia Raceway Trial 15.000, Boone Speedway Trial 21.000, Gellhorn
+              Dragway Trial 11.000, Kalaga Cycling Trial 1:05.000, Gellhorn Raceway Trial 3:15.000. A game data
+              source for them (or one save per challenge with a run exactly at the target) would let 'full' write a
+              best time at the target where the save's own is 0 or slower.
 
 SHOOTING RANGE GOLD MEDALS 0/42 (shootingranges; verified against VIC's genuine completion)
   courses     griffin<3point|hook|loop>range x beginner/intermediate/advanced, griffin<compound|maze|villa>range x

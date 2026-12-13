@@ -25492,7 +25492,11 @@
       : l.confidence === 'verified' ? 'Marks each one played.'
       : l.key === 'races' ? 'Marks every race won, with the game’s own race results for Hit \'n\' Run VC, Animal Crackers, and the Gellhorn Raceway and Mud Club races whose ids are known. Tested on a PS5: the trophy Earn Cash, Not Kudos came.'
       : l.key === 'drones' ? 'Marks every route flown under its par time and every venue found, with each route’s own result, the way a save with every route flown holds them. Best times aren’t written. Tested on a PS5: the trophy Top Fun came. Tested on a PS5 by sauronshotdogs: with the routes’ own results written, the drone races count as finished and the drone reward came to his residence.'
-      : l.key === 'bret' ? 'Sets the count only: deck progress isn’t in the save.' : 'Sets the checklist count; the individual results aren’t written, since no save has one played to copy.';
+      : l.key === 'bret' ? 'Sets the count only: deck progress isn’t in the save.'
+      // 1.61.0 (#278): the gold edit writes no best time (the gold target times aren't known), so a slower run the
+      // player finishes becomes the record and sets the medal back down, map included
+      : l.key === 'racechallenges' ? 'Sets the checklist count. Where Save Garage writes a challenge’s gold medal, it can’t write a best time with it, since the gold target times aren’t known. So if you finish that challenge in the game slower than gold, the game sets its medal back down, on the map too. To keep gold, quit or fail the challenge instead of finishing it.'
+      : 'Sets the checklist count; the individual results aren’t written, since no save has one played to copy.';
     // 1.57.0 (#251): Bret's decks count the Total, what the game's progress menu shows; where his contact page's own
     // counter differs (as Save Garage 1.56.0 left it), both are shown
     const count = l => l.key === 'bret' && l.contact != null && l.contact !== l.counter
