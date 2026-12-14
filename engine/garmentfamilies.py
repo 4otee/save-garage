@@ -21,6 +21,9 @@ ADDED BY HAND (1.57.0, put back after a regeneration): the Body Armor colours an
   (the lines after the try-on pieces).
 ADDED BY HAND (1.54.0, put back after a regeneration): the families and variants of the other try-on pieces, from
   tryonpieces.py (the lines after VARIANTS); a family the table has (the Mascot costume's pieces) gets their ids added.
+CHANGED BY HAND (GitHub #383, put back after a regeneration): 9909f547 and ff5e50aa are two colour slots of the one
+  Delights Cap family (J:hatcapcasual_mr1_009:0117514a) the game names the same, "Black & Pink"; the game's colour slot
+  number is added ("#8", "#13", colours 008/013 of their internal names) so the two swatches read apart. See garmentnames.
 """
 FAMILIES = {
     "J:armorarmmotorcross_mr1_000": ["jason", "armorarmmotorcross_mr1_000", "armorarmmotorcross", None, None, [], ["7a223a03"]],
@@ -5647,7 +5650,7 @@ VARIANTS = {
     "98d147cd": ["L:watchblancgiroux_fr1_001:64e77c25", "Platinum & White", "game", "#f4f5f0", "swatch", "white"],
     "98f34eb2": ["J:tshirtcrewneck_mr1_026:fda59cf6", "Black", "game", "#212121", "preset", "black"],
     "9903a28a": ["L:pantsjeans_fr1_044:29770e0c", "Indigo Pinstripe", "game", "#1a1f32", "swatch", "black"],
-    "9909f547": ["J:hatcapcasual_mr1_009:0117514a", "Black & Pink", "game", "#212121", "swatch", "black"],
+    "9909f547": ["J:hatcapcasual_mr1_009:0117514a", "Black & Pink, #8", "game", "#212121", "swatch", "black"],
     "99170d20": ["J:tshirtcrewneck_mr1_024:527870a1", "Black", "game", "#212121", "swatch", "black"],
     "991d5deb": ["L:tshirtcrewneck_fr1_037:766cd5c2", "Faded White Heather Melange", "game", "#e6e2dc", "swatch", "white"],
     "992397a1": ["L:tshirtcrewneck_fr1_033:75089b36", "Gray & Pink-Orange Ombré", "game", "#333131", "swatch", "black"],
@@ -7774,7 +7777,7 @@ VARIANTS = {
     "ff542e8d": ["J:wrapbalaclava_mr1_001:6252932a", "Green Gun Pattern", "game", "#272a00", "swatch", "black"],
     "ff56c990": ["L:tshirtcrewneck_fr1_028:44e23f1e", "Muted Brown", "game", "#7a6c52", "swatch", "grey"],
     "ff589435": ["L:shadeswrap_fr1_001:2c144088", "black", "tag", "#212121", "preset", "black"],
-    "ff5e50aa": ["J:hatcapcasual_mr1_009:0117514a", "Black & Pink", "game", "#212121", "swatch", "black"],
+    "ff5e50aa": ["J:hatcapcasual_mr1_009:0117514a", "Black & Pink, #13", "game", "#212121", "swatch", "black"],
     "ff627064": ["L:shoessneakers_fr1_057:3c25a271", "Oxblood, Sandstone & Pink", "game", "#270a10", "swatch", "black"],
     "ff72b62f": ["L:piercingshoop_fr1_009", "gold", "tag", "#c4a972", "thumb", "khaki"],
     "ff7b17bc": ["L:specsrectangle_fr1_006:4a656dda", "Gold & Clear", "game", "#d5be88", "swatch", "khaki"],
