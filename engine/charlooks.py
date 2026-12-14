@@ -1666,8 +1666,16 @@ def is_style_kit(who, kit):
 
 def swaps_style(who, p, groups):
     """(1.61.0, GitHub #427) Whether a write of this look takes every other hairstyle out of the worn record: one with
-    'hair' among the parts that brings a hairstyle of its own (look_styles). 'own' leaves the worn record as before."""
-    return 'hair' in groups and p.get('id') != 'own' and bool(look_styles(who, p))
+    'hair' among the parts that brings a hairstyle of its own (look_styles).
+    1.62.0 (ownhair): 'own' too (Put back the look the game gives her, with Hair): its look records get her own
+    hairstyle (c3705dc9; Jason's cce8414e), and a hairstyle another feature left in the outfit she wears (Story
+    hairstyles' NPC style 1e21faa6, a Character glitches hairstyle 4582082d, a community save's) comes out of it, so
+    she wears her own in the game instead of keeping that one. Her own hairstyle stays where it was; grooming kits
+    (Jason's beard worn as brows, her brows and lashes) are never hairstyles (is_style_kit). The style's render-cache
+    entry goes as for every other look (extras 'gone'): on a first write over a cache that holds no look's entry it
+    stays, because the game's entry for an NPC style can't be rebuilt and the own look's copy kept just before must
+    give the file back byte for byte (_cache_extras)."""
+    return 'hair' in groups and bool(look_styles(who, p))
 
 
 def worn_styles_out(who, kits, p):
