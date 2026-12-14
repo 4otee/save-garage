@@ -6045,3 +6045,34 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
   .ms-sky-n, .ms-band-n { color: CanvasText; -webkit-text-stroke: 0; }
 }
 /* ==== end Missions ==== */
+
+/* ==== Join Discord (1.62.0, discordtab-162): its pill in the masthead, beside Help, and its page (app.js viewDiscord).
+   The mark is Discord's blurple, lightened for the dark top bar and darkened for the light theme; the page is quiet,
+   with its one primary the invite. ==== */
+#discord-pill .icon, .dc-head .chip .icon { color: #a5acff; }
+:root[data-theme="light"] :is(#discord-pill, .dc-head .chip) .icon { color: #4752c4; }
+.dc-head .chip .icon { width: 1rem; height: 1rem; }
+.dc-join { margin-top: var(--sg-space-2); }
+.dc-join .note { margin: 0; }
+.dc-places { list-style: none; margin: var(--sg-space-4) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--sg-space-4); }
+.dc-place { display: flex; align-items: flex-start; gap: var(--sg-space-4); min-width: 0; padding: var(--sg-space-5); border-radius: var(--sg-radius-lg);
+  background: var(--sg-surface-1); border: 1px solid var(--sg-line-2); }
+.dc-place .porthole { width: 2.75rem; height: 2.75rem; border-width: 1.5px; color: var(--sg-text-2); }
+.dc-place .porthole .icon { width: 1.25rem; height: 1.25rem; }
+.dc-place-b { min-width: 0; }
+.dc-place h3 { margin: 0; font-size: var(--sg-text-body); }
+.dc-chan { margin: .2rem 0 .45rem; font: 600 var(--sg-text-small)/1.4 var(--sg-font-mono); color: var(--sg-text-accent); direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+.dc-place p:last-child { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.5; }
+.dc-safe { max-width: var(--sg-measure); }
+@media (max-width: 600px) {
+  /* the mark alone (its name stays for screen readers), in the row with the other pills rather than the corner where
+     styles.css pins Help and the heart; relative and above, as the VIP pill, so #find-pill's hit area doesn't take it */
+  #discord-pill { position: relative; z-index: 1; inset: auto; width: 2rem; padding: 0; justify-content: center; }
+  #discord-pill::after { inset: -6px; }
+  #discord-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .dc-place { padding: var(--sg-space-4); }
+}
+@media (forced-colors: active) {
+  #discord-pill .icon, .dc-head .chip .icon { color: CanvasText; }
+}
+/* ==== end Join Discord ==== */

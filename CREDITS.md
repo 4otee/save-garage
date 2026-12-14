@@ -193,7 +193,7 @@ These are not covered by the GPL, which covers Save Garage's own code and drawin
 | **[Archivo](https://github.com/Omnibus-Type/Archivo)** font | Omnibus-Type | SIL Open Font License 1.1 (`ui/fonts/Archivo-OFL.txt`) |
 | **[Onest](https://fonts.google.com/specimen/Onest)** font | The Onest project authors | SIL Open Font License 1.1 (`ui/fonts/Onest-OFL.txt`) |
 | **[Lucide](https://lucide.dev)** icons | Lucide Icons and contributors | ISC licence (`ui/icons-LICENSE.txt`) |
-| **GitHub mark** | [Simple Icons](https://simpleicons.org) | CC0 |
+| **GitHub and Discord marks** | [Simple Icons](https://simpleicons.org) | CC0 |
 | **Teleport map data** (`ui/map`) | Derived from GTA VI's own files (the world height maps, the water, the road graph, the map regions and the navigation mesh) by `tools/gen_teleportmap.py`: height grids, terrain heights, a coastline, the roads, county borders, building boxes, the game's place names and a picture of the map drawn from those heights (no game picture is used) | Game data (c) Rockstar Games / Take-Two Interactive, used in a fan-made tool. Only the numbers and pictures made from it ship; no game file is included |
 
 - **GTA VI artwork and game images are (c) Rockstar Games / Take-Two Interactive**, used in a fan-made tool. Save
