@@ -141,7 +141,7 @@ class OddCache(unittest.TestCase):
         self.assertEqual(x['cacheSkipped'], 'short')
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("if x.get('what') == 'charlooks' and x.get('note'):", app)
-        self.assertIn("log(str(x['note']))", app)
+        self.assertIn("log_lines(str(x['note']))", app)          # 1.62.0 (lucianpc-162): the note in whole lines
 
 
 if __name__ == '__main__':
