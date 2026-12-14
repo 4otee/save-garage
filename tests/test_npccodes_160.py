@@ -42,7 +42,8 @@ BASE = '44e21c90'
 EMPTY_J = 0x563e915a                     # an outfit slot, empty in test_outfits' fixture
 WORN = 0x9d26590d                        # the game slot the characters wear
 KITS = '/home/helm/projects/gta-6-save/GTA6-Wardrobe-Research-Developer-Handoff/data/derived/outfit-kits.json'
-VARS = ('/home/helm/sandbox/gamefiles/work/npcall158/batches', '/home/helm/sandbox/gamefiles/work/npcreskin157_vars')
+VARS = ('/home/helm/sandbox/gamefiles/work/npcall158/batches', '/home/helm/sandbox/gamefiles/work/npcreskin157_vars',
+        '/home/helm/sandbox/gamefiles/work/gangpeds162/vars')     # 1.62.0: PTT Youngin$ (gen_charlooksnpc EXTRA)
 KEYS = (
     'NPC piece: a player got one to show in the game by mixing it into an outfit with the character’s own clothes. An outfit made only of NPC pieces comes out empty.',
     'Experimental: only a few NPC pieces are confirmed on a PS5.',
