@@ -10147,7 +10147,6 @@
 "For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Voor een Xbox kies je hierboven Xbox en gebruik je het eigen Een save van deze computer openen op de Xbox-pagina.",
 "friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add": "vriend vriendin vrienden gemod mod iemand gestuurd andere save save van iemand anders discord website gedeeld gedownload importeren bestand savebestand sarc laden gekregen ontvangen waar zetten toevoegen",
 "share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "delen code plakken auto voertuig vriend importeren bestand",
-"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "schuif schuiven lichaamsvorm spieren spier dik groter rondingen vet dun gewicht billen kont borst heupen lengte maat",
 "Autosave: loaded with Continue": "Autosave: wordt geladen met Verdergaan",
 "Tip: a manual save is safer to edit and load.": "Tip: een handmatige save is veiliger om te bewerken en te laden.",
 "The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "Het spel overschrijft de autosave zodra het weer opslaat, dus wijzigingen eraan gaan makkelijk verloren. Maak in de game een handmatige save (pauzemenu, Game, Opslaan), open die savegame dan hier en breng je wijzigingen aan. Laad hem via Spel laden.",
@@ -10261,5 +10260,17 @@
 "The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "De PS5 vroeg om zijn console-instellingen nadat de savebestanden over waren, omdat Console-instellingen aangevinkt staat bij Dataoverdracht. Save Garage verstuurt nooit console-instellingen en stopte de overdracht daar zonder er een te versturen.",
 "On the PS5, untick Console Settings.": "Vink op de PS5 Console-instellingen uit.",
 "Tick only User data, then send again.": "Vink alleen Gebruikersgegevens aan en verstuur opnieuw.",
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Zo niet, vink dan op de PS5 Console-instellingen uit, vink alleen Gebruikersgegevens aan en verstuur opnieuw."
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Zo niet, vink dan op de PS5 Console-instellingen uit, vink alleen Gebruikersgegevens aan en verstuur opnieuw.",
+"Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.": "Gewicht, spieren, borst, billen en heupen voor Lucia en Jason, en lichaamscodes om te delen.",
+"The body sliders and body codes have their own section now.": "De lichaamsschuiven en lichaamscodes hebben nu een eigen onderdeel.",
+"Paste a body code": "Een lichaamscode plakken",
+"A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Een lichaamscode begint met SGBODY1. Hij zet de schuiven op de waarden van de code, voor Lucia of Jason. Er verandert niets in je save tot je je wijzigingen opslaat.",
+"Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Verander het lichaam van Lucia of Jason met de eigen regelaars van het spel: gewicht en spieren voor elk deel van het lichaam, borst, billen en heupen. Er verandert niets in je save tot je je wijzigingen opslaat.",
+"Experimental options are on: you can use the sliders and body codes.": "Experimentele opties staan aan: je kunt de schuiven en lichaamscodes gebruiken.",
+"Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.": "Zet Experimentele opties aan om de schuiven en lichaamscodes te gebruiken. Dezelfde schakelaar staat bovenaan Kleding en uitrusting.",
+"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "lichaamsschuiven schuif schuiven lichaamsvorm spieren spier dik groter rondingen vet dun gewicht billen kont borst borsten heupen dij lengte maat lichaamscode sgbody",
+"body code sgbody sgbody1 paste share import copy friend sliders": "lichaamscode sgbody sgbody1 plakken delen importeren kopiëren vriend schuiven",
+"Use this body code": "Deze lichaamscode gebruiken",
+"Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Opent Lichaamsschuiven met de code in het vak. Er verandert niets tot je hem gebruikt en je wijzigingen opslaat.",
+"the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.": "het idee om de Lichaamsschuiven makkelijk vindbaar te maken: een eigen onderdeel in Bewerken, met Een lichaamscode plakken bovenaan."
 }

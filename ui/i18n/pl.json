@@ -10147,7 +10147,6 @@
 "For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Dla Xboxa wybierz Xbox powyżej i użyj pola Otwórz zapis z tego komputera na stronie Xboxa.",
 "friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add": "znajomy kolega przyjaciel zmodowany mod ktoś wysłał inny zapis cudzy zapis discord strona udostępniony pobrany importuj import plik plik zapisu sarc wczytaj dostałem otrzymany gdzie wrzucić dodać",
 "share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "udostępnij kod wklej samochód auto pojazd znajomy importuj plik",
-"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "suwak suwaki kształt ciała mięśnie mięsień gruby większy krągły tłuszcz chudy waga pupa tyłek klatka biodra wzrost rozmiar",
 "Autosave: loaded with Continue": "Autozapis: wczytuje go Kontynuuj",
 "Tip: a manual save is safer to edit and load.": "Wskazówka: zapis ręczny jest bezpieczniejszy do edycji i wczytania.",
 "The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "Gra nadpisuje autozapis, gdy tylko znów zapisuje, więc zmiany w nim łatwo stracić. W grze zrób zapis ręczny (menu pauzy, Gra, Zapisz), potem otwórz tutaj ten zapis i wprowadź swoje zmiany. Wczytaj go przez Wczytaj grę.",
@@ -10261,5 +10260,17 @@
 "The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "PS5 poprosiła o swoje ustawienia konsoli, gdy pliki zapisu już przeszły, bo w Przenoszeniu danych zaznaczone są Ustawienia konsoli. Save Garage nigdy nie wysyła ustawień konsoli, więc zatrzymał przenoszenie w tym miejscu i żadnych nie wysłał.",
 "On the PS5, untick Console Settings.": "Na PS5 odznacz Ustawienia konsoli.",
 "Tick only User data, then send again.": "Zaznacz tylko Dane użytkownika i wyślij ponownie.",
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Jeśli nie, odznacz Ustawienia konsoli na PS5, zaznacz tylko Dane użytkownika i wyślij ponownie."
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Jeśli nie, odznacz Ustawienia konsoli na PS5, zaznacz tylko Dane użytkownika i wyślij ponownie.",
+"Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.": "Waga, mięśnie, klatka, pupa i biodra dla postaci Lucia i Jason oraz kody ciała do udostępniania.",
+"The body sliders and body codes have their own section now.": "Suwaki ciała i kody ciała mają teraz własną sekcję.",
+"Paste a body code": "Wklej kod ciała",
+"A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Kod ciała zaczyna się od SGBODY1. Ustawia suwaki na wartości z kodu, dla postaci Lucia lub Jason. Nic w zapisie się nie zmieni, dopóki nie zapiszesz zmian.",
+"Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Zmień ciało postaci Lucia lub Jason własnymi suwakami gry: waga i mięśnie każdej części ciała, klatka, pupa i biodra. Nic w zapisie się nie zmieni, dopóki nie zapiszesz zmian.",
+"Experimental options are on: you can use the sliders and body codes.": "Opcje eksperymentalne są włączone: możesz używać suwaków i kodów ciała.",
+"Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.": "Włącz Opcje eksperymentalne, aby używać suwaków i kodów ciała. Ten sam przełącznik jest u góry sekcji Garderoba i wyposażenie.",
+"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "suwaki ciała suwak suwaki kształt ciała mięśnie mięsień gruby większy krągły tłuszcz chudy waga pupa tyłek klatka piersi biodra udo wzrost rozmiar kod ciała sgbody",
+"body code sgbody sgbody1 paste share import copy friend sliders": "kod ciała sgbody sgbody1 wklej udostępnij importuj kopiuj znajomy suwaki",
+"Use this body code": "Użyj tego kodu ciała",
+"Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Otwiera Suwaki ciała z kodem w polu. Nic się nie zmieni, dopóki go nie użyjesz i nie zapiszesz zmian.",
+"the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.": "pomysł, by Suwaki ciała łatwo było znaleźć: własna sekcja w Edycji, z Wklej kod ciała na samej górze."
 }

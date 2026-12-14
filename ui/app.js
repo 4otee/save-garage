@@ -48,7 +48,7 @@
     pair: ['texture-sunset-palms-1600.webp', '50% 50%'], download: ['extra-vice-city-sign-1600.webp', '40% 70%'],
     edit: ['texture-night-city-1600.webp', '50% 62%'], send: ['place-port-gellhorn-1600.webp', '30% 40%']};
   // the Edit step's sections, as round buttons: [tab, name, icon]; Overview shows Lucia, Jason and the bank
-  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
+  const SECTIONS = [['overview', 'Overview', 'gauge'], ['money', 'Money', 'cash'], ['ammo', 'Guns and ammo', 'gun'], ['consumables', 'Consumables', 'health'], ['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'], ['body', 'Body sliders', 'sliders'], ['garage', 'Garage', 'car'], ['stats', 'Stats', 'stats'],
     ['completion', 'Completion', 'checklist'], ['missions', 'Missions', 'flag'], ['world', 'World', 'world'], ['teleport', 'Teleport', 'pin'], ['all', 'All stats', 'search'], ['data', 'Save data', 'data'], ['trophies', 'Trophies', 'trophy'],
     ['fix', 'Fix a problem', 'wrench']];
   // 1.53.0: the Edit step opens on what people come to do, not on the save's parts (players asked where things live:
@@ -58,6 +58,8 @@
   const TASKS = [
     ['money', 'Money', 'Bank, Family Savings, cash, the bed stash and BuckMe deposits.', 'cash', 'money', '', ['money']],
     ['clothes', 'Clothes and outfits', 'Unlock clothing, saved and story outfits, the outfit editor, hair and tattoos.', 'shirt', 'wardrobe', 'clothing', ['wardrobe']],
+    // 1.62.0 (sliders-162, Vix (The Chud)'s idea): the body sliders, a task of their own instead of a block deep in NPC swap
+    ['body', 'Body sliders', 'Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.', 'sliders', 'body', '', ['body']],
     ['guns', 'Guns and ammo', 'Fill ammo, add guns, standout weapons, finishes and parts.', 'gun', 'ammo', '', ['ammo']],
     ['cars', 'Cars and garages', 'Add, remove and customise cars, plates, police cars and garages.', 'car', 'garage', '', ['garage']],
     ['complete', '100% and trophies', 'The 100% checklist, collectibles, medals, missed events and trophies.', 'checklist', 'completion', '', ['completion', 'trophies']],
@@ -4892,6 +4894,7 @@
     if (S.tab === 'money') return panelMoney(s);
     if (S.tab === 'wardrobe') return S.catalog?.failed ? failed(S.catalog.failed) : S.items[s.file]?.failed ? failed(S.items[s.file].failed) : panelWardrobe(s);
     if (S.tab === 'npcswap') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelNpcSwap(s) : loading('Reading this save…');
+    if (S.tab === 'body') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelBodySliders(s) : loading('Reading this save…');
     if (S.tab === 'garage') return S.garage[s.file]?.failed ? failed(S.garage[s.file].failed) : S.garage[s.file] ? panelGarage(s) : loading('Reading this save…');
     if (S.tab === 'teleport') return S.world[s.file]?.failed ? failed(S.world[s.file].failed) : S.world[s.file] ? panelTeleport(s) : loading('Reading this save…');
     const d = S.detail[s.file];
@@ -10254,7 +10257,7 @@
     try { r = await api('/api/charlooks/now?file=' + encodeURIComponent(f)); } catch (e) { r = {error: e.code || 'request_failed'}; }
     if (CLN.busy[f] !== k) return;              // saved again meanwhile: that read is the one that counts
     CLN.data[f] = r; CLN.key[f] = k; CLN.busy[f] = null;
-    if (S.slot === f && (S.tab === 'wardrobe' || S.tab === 'npcswap')) wdRender(true);
+    if (S.slot === f && ['wardrobe', 'npcswap', 'body'].includes(S.tab)) wdRender(true);
   }
   // the character as the "now" line reads it: R's, with 'now' and 'cacheMissing' of the save as written; null while
   // that is read. Only for what is said: the put-back buttons and the kept own look go by the download (R), as the edits do
@@ -10482,6 +10485,12 @@
   // 1.59.0 (npcswap): the old places lead to NPC swap, where every look swap is
   const nsLink = who => `<div class="callout info ns-link"><span>${esc('Every look swap, for Lucia and Jason, is in one place now: NPC swap.')}</span>
       <button type="button" class="btn small primary" data-act="ns-open" data-who="${who}">${ic('user')}<span>${esc('Open NPC swap')}</span>${ic('chevron-right', 1)}</button></div>`;
+  // 1.62.0 (sliders-162): where the body sliders were (here and in NPC swap), a link to their own section (panelBodySliders);
+  // with sliders in the save, "Take every slider out of the save" stays here too (1.61.0, lookback: easy to find)
+  const bsCount = d => Object.values(clEdit(d.charLooks)).reduce((n, p) => n + Object.keys(p?.shape || {}).length, 0);
+  const bsLink = (who, c, on) => `<div class="callout info bs-link"><span>${esc('The body sliders and body codes have their own section now.')}</span>
+      <button type="button" class="btn small primary" data-act="ns-body" data-who="${who}">${ic('sliders')}<span>${esc('Body sliders')}</span>${ic('chevron-right', 1)}</button>${Object.keys(c?.shape || {}).length
+        ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : ''}</div>`;
   function wdCharLooksStage(s, who) {
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who];
     const head = `<div class="section-head"><h3 id="cl-h-${who}">${esc('Character looks')}</h3></div>`;
@@ -10503,7 +10512,7 @@
       + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
     const partsHtml = clPartsHtml(who, list, pick, on, c), back = clBackHtml(s, who, c, pick, on, 'cl');
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
-    return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + clSliders(s, who, R, c, pick, on)
+    return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + bsLink(who, c, on)
       + (list.length ? clList(s, who, list, pick, on, room) : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
       + `<div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>`;
   }
@@ -10585,10 +10594,12 @@
     for (const k of kits) { const l = layer.get(k); if (!l || Object.hasOwn(out, l)) return null; out[l] = k; }
     return out;
   }
-  function clSliders(s, who, R, c, pick, on) {
+  // full (1.62.0, the Body sliders section): the sliders always open, and the body code's box at the top of the section
+  // (bsCode) instead of in the card
+  function clSliders(s, who, R, c, pick, on, full) {
     const SL = (Array.isArray(R.sliders) ? R.sliders : []).filter(x => clHex(x?.id) && typeof x.name === 'string' && Array.isArray(x.opts) && x.opts.length);
     if (!SL.length) return '';
-    const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!S.wd.clSl?.[who] || n > 0;
+    const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!full || !!S.wd.clSl?.[who] || n > 0;
     let grp = '';
     const rows = !open ? '' : SL.map(x => {
       const staged = x.id in sh, kit = staged ? sh[x.id] : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
@@ -10613,7 +10624,7 @@
       <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
         : 'The game’s own body controls for Lucia: chest, butt, hips, and weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body she has, her own or a look’s. A slider you don’t touch leaves that part as it is.')}</p>
       <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${wipe}</div>
-      ${open ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" ${on ? '' : 'disabled'}>
+      ${open && !full ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
       ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p><div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
   }
@@ -10734,6 +10745,7 @@
       if (Object.keys(sh).length) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
       if (!clCount(d.charLooks)) delete d.charLooks;
       (S.wd.clSl ||= {})[who] = true;
+      S.wd.bsTyped = '';                                     // a code carried in from Find a feature (findPaste): used
       toast(T(`Body code used: ${nf.format(Object.keys(got).length)} sliders. They are written when you save.`), 'ok');
     }
     else if (!wdExp() && a !== 'cl-outfit') return;
@@ -10767,7 +10779,7 @@
       toast(T(`Added to Outfit ${n} in the Outfit editor. Check it, then press Save edits to this save.`), 'ok', {act: 'oe-undo', label: T('Undo')});
     }
     wdRender(true);
-    $(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+    ($(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`) || $(`.bs-view [data-act="${CSS.escape(a)}"][data-who="${CSS.escape(who)}"]`))?.focus({preventScroll: true});
   }
 
   // ---- Play as another character, on the Edit step's main view (1.57.0, playas; owner: "i want the changing models
@@ -11169,20 +11181,59 @@
         ${back}${clPartsHtml(who, list, pick, on || !!pick, c)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
         <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>`;
-    // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too
-    const sliders = `<section class="group ns-sliders">${clSliders(s, who, R, c, pick, on || !!pick)}</section>`;
-    return top + whoHtml + pickHtml + sliders + nsAdvanced(s, who);
+    // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
+    // their own section, with a link here where they were (bsLink)
+    return top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who);
   }
   // open NPC swap (for a character, or at its Advanced part); on another step it opens the Edit step first
   function nsOpen(who, adv) {
     if (['lucia', 'jason'].includes(who)) S.wd.who = who;
     findGo({tab: 'npcswap', find: adv ? 'Advanced: Player model swap' : ''});
   }
+
+  // ---- Body sliders (1.62.0, sliders-162; the idea is Vix (The Chud)'s). Players kept asking where the body sliders are
+  // (Discord helpers: "On the sliders", "Scroll down", "Under the NPC tab", "turn off 3d preview and scroll down"): they
+  // sat in NPC swap under the whole list of characters, and in Barber & salon's Character looks. Now they are an Edit
+  // section of their own (SECTIONS 'body', its task card on the Edit home, Find a feature), with Paste a body code at the
+  // top. The card is the same Character looks block (clSliders, full: always open), with its Experimental tag, its
+  // "Tested on PS5" badge and its notes as they were; the actions are Character looks' own (onCharLooks: its
+  // Experimental gate, the kept copy of the own look, d.charLooks). Who is changing is the Wardrobe's S.wd.who (nsWho's
+  // cards, NPC swap's own). The old places keep a short link here (bsLink).
+  // Paste a body code, at the top of the section: the box Character looks' "Use this code" and "Copy my body code" read
+  // and fill (#cl-sl-code-<who>); a code from Find a feature waits in it (S.wd.bsTyped, findPaste), never used by itself
+  const bsCode = (who, on) => `<div class="bs-code"><div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Paste a body code')}</label>
+        <input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" value="${esc(S.wd.bsTyped || '')}" aria-describedby="bs-code-d" ${on ? '' : 'disabled'}>
+        <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>
+      <p class="note" id="bs-code-d">${esc('A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.')}</p></div>`;
+  function panelBodySliders(s) {
+    const R = S.items[s.file]?.charLooks, who = S.wd.who === 'jason' ? 'jason' : 'lucia';
+    const on = wdExp(), c = R?.characters?.[who];
+    const head = `<div class="section-head bs-head"><h2>Body sliders</h2>
+        <p class="wd3-lead">${esc('Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.')}</p></div>`;
+    // the Experimental options switch (the Wardrobe's own, kept in this browser), as in NPC swap
+    const gate = `<div class="ga-exp-top wd-exp-top ns-exp${on ? ' is-on' : ''}"><label class="toggle exp-switch"><input type="checkbox" role="switch" data-wd-exp aria-describedby="bs-exp-help" ${on ? 'checked' : ''}><span class="track" aria-hidden="true"></span> ${sign('caution')}<strong>Experimental options</strong></label>
+        <p class="note${on ? ' warn' : ''}" id="bs-exp-help">${esc(on ? 'Experimental options are on: you can use the sliders and body codes.' : 'Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.')}</p></div>`;
+    const wrap = h => `<div class="bs-view">${h}</div>`;
+    if (!R?.characters) return wrap(head + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
+    const whoHtml = nsWho(s, R, who);
+    if (!c || c.problem) return wrap(head + whoHtml + wd3Problem({title: who === 'jason' ? 'Jason’s look can’t be changed in this save' : 'Lucia’s look can’t be changed in this save',
+      what: esc(ERR['save_' + (c?.problem || 'looks_layout')] || ERR.save_looks_layout), fix: esc('Load a save the game wrote after the prologue, then try again.')})
+      + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : ''));
+    const pick = clEdit(draftOf(s.file).charLooks)[who], card = clSliders(s, who, R, c, pick, on || !!pick, true);
+    if (!card) return wrap(head + whoHtml + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
+    return wrap(head + gate + whoHtml + `<section class="group bs-sec" aria-label="${esc(T('Body sliders'))}">${bsCode(who, on)}${card}</section>`);
+  }
+  // open Body sliders (for a character); on another step it opens the Edit step first
+  function bsOpen(who) {
+    if (['lucia', 'jason'].includes(who)) S.wd.who = who;
+    findGo({tab: 'body'});
+  }
   // NPC swap's buttons: who, the filters, the next page, and Character looks' own actions (onCharLooks), the keyboard
   // kept on the card or the button pressed
   async function onNpcSwap(a, b) {
     const who = ['lucia', 'jason'].includes(b.dataset.who) ? b.dataset.who : null, W = S.wd;
     if (a === 'ns-open') { nsOpen(who, !!b.dataset.adv); return; }
+    if (a === 'ns-body') { bsOpen(who); return; }       // 1.62.0: from where the body sliders were (bsLink)
     if (a === 'ns-tools') { if (who) W.who = who; findGo({tab: 'wardrobe', wd: 'tools', find: 'Character glitches'}); return; }
     // 1.60.0 (kodakoutfit): from the clothes part's note to Wear it now with this look (the Outfit editor's card)
     if (a === 'ns-dress') { if (who) W.who = who; findGo({tab: 'wardrobe', wd: 'editor'}); return; }
@@ -27533,10 +27584,11 @@
         S.mainKey = ''; renderMain(); return;
       }
     }
-    if (S.tab === 'npcswap' && !S.items[file]) {                   // the looks, as the Wardrobe reads them (GET /api/items, itemsGet)
+    if ((S.tab === 'npcswap' || S.tab === 'body') && !S.items[file]) {   // the looks, as the Wardrobe reads them (GET /api/items, itemsGet); Body sliders (1.62.0) too
+      const tab = S.tab;
       try { S.items[file] = await itemsGet(file); } catch (e) { S.items[file] = {failed: e.code || 'request_failed'}; }
       if (!S.items[file].failed) ofPrune(file);
-      if (S.slot === file && S.tab === 'npcswap') { S.mainKey = ''; renderMain(); }
+      if (S.slot === file && S.tab === tab) { S.mainKey = ''; renderMain(); }
       return;
     }
     if (S.tab === 'garage') m3dLoad();
@@ -27592,6 +27644,7 @@
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
     n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks) + ndCount(d.npcDress);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, expcodes' fork)
     n.npcswap = nsCount(d);                    // NPC swap (1.59.0): the same Character looks and model swap picks, counted where they are made too
+    n.body = bsCount(d);                       // Body sliders (1.62.0): the sliders staged, Lucia's and Jason's
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
     for (const k of Object.keys(d.stats)) n[stunt.has(k) ? 'completion' : feat.has(k) ? 'stats' : 'all']++;
     for (const el of $$('[data-count]')) el.textContent = n[el.dataset.count] || '';
@@ -27986,7 +28039,8 @@
     ['marczukmichal', '', 'the Outfit editor, Equip item by hash and the garment notes, seven StateName words (the tucked T-shirts among them) and the black surgical mask’s hash.'],
     ['NexusRisen', '', 'fixes for cash stats, edit ordering and GarlicSaves outages, and the plate idea.'],
     ['ShujiJaeger', '', 'the strength, cardio and focus levels and the capacity bars.'],
-    ['slaysohard', '(on Discord)', 'the fully unlocked save used to research garages, clothing, properties, the bank tier and the full map.']];
+    ['slaysohard', '(on Discord)', 'the fully unlocked save used to research garages, clothing, properties, the bank tier and the full map.'],
+    ['Vix (The Chud)', '', 'the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.']];
   const outLink = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
   function viewCredits() {
     const pics = (kind, rows) => `<ul class="credit-list">${(rows || []).map(([name, file, page, by, pd]) => `<li><img src="art/${kind}/${esc(file)}" alt="" width="${kind === 'weapons' ? '192" height="96' : '320" height="180'}" loading="lazy" decoding="async">
@@ -28421,8 +28475,10 @@
     ['Tools & hair', [W_EDIT, W_WD], 'tools hair salon', {tab: 'wardrobe', wd: 'tools'}],
     ['Barber', [W_EDIT, W_WD], 'barber hair hairstyle haircut colour color dye beard stubble goatee brows lashes wig tourist trap buzz cut mullet faux hawk', {tab: 'wardrobe', wd: 'barber'}],
     ['Character looks', [W_EDIT, W_WD, 'Barber & salon'], 'character look looks face head skin body npc vicki mandy replace lucia jason play as other character reskin', {tab: 'wardrobe', wd: 'barber', find: 'Character looks'}],
-    // 1.61.x (qolfind-161: 13 players couldn't find the body sliders)
-    ['Body sliders', [W_EDIT, W_WD, 'Barber & salon', 'Character looks'], 'slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size', {tab: 'wardrobe', wd: 'barber', find: 'Body sliders'}],
+    // 1.61.x (qolfind-161: 13 players couldn't find the body sliders); 1.62.0 (sliders-162, Vix (The Chud)'s idea): a
+    // section of their own, with Paste a body code at its top
+    ['Body sliders', [W_EDIT], 'body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody', {tab: 'body'}],
+    ['Paste a body code', [W_EDIT, 'Body sliders'], 'body code sgbody sgbody1 paste share import copy friend sliders', {tab: 'body', find: 'Paste a body code'}],
     // 1.57.0 (playas): the sheet on the Edit step's main view, under the words players use for it
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],
     ['NPC swap', [W_EDIT], 'npc swap play as character swap change character look like another character mandy vicki sexyy red valentina cal jason lucia face hair body skin reskin model swap proven confirmed', {tab: 'npcswap'}],
@@ -28526,7 +28582,7 @@
     for (const [t, line, go] of FIXES) list.push({t, w: [W_EDIT, 'Fix a problem'], k: fold(line), go, line});
     return list;
   }
-  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'Play as another character', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
+  const FIND_START = ['Open a save on this computer', 'Which save should I edit?', 'Bank account', 'Unlock all clothing for both', 'Add a car', 'Import a shared car', 'Import a shared outfit', 'Play as another character', 'Body sliders', 'Allow Save Garage through Windows Firewall', 'What does Experimental mean?', 'My edits don’t show in the game'];
   // 1.61.x (qolfind-161: about 25 players asked where a code goes, "where do I put the outfit code", "0x88... shirt"): a
   // pasted car code, outfit code or 8 digit hex hash gives the places it goes as the first results, the code carried into
   // that place's box (go.paste, findPaste). Nothing is read or written until the player does it there.
@@ -28534,6 +28590,7 @@
     const t = String(q || '').trim();
     if (!t || t.length > 20000) return null;
     const code = /^SG/i.test(t) ? t.replace(/\s+/g, '') : t;
+    if (/^SGBODY1-[0-9A-F]/i.test(code)) return {kind: 'body', code};   // 1.62.0: a body code (read strictly in Body sliders, clShapeRead)
     if (/^SGV[12]-[0-9A-Z]/i.test(code)) return {kind: 'car', code};
     if (/^SG[12]-[LJ]-[0-9A-Z]/i.test(code)) return {kind: 'outfit', code};
     const h = /^(?:0x)?([0-9a-f]{8})$/i.exec(t);
@@ -28543,6 +28600,8 @@
     const c = findCode(q);
     if (!c) return [];
     const r = (t, w, go, line) => ({t, w, k: '', go, line, code: c.kind});
+    if (c.kind === 'body') return [r('Use this body code', [W_EDIT, 'Body sliders'], {tab: 'body', find: 'Paste a body code', paste: {body: c.code}},
+      'Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.')];
     if (c.kind === 'car') return [r('Import this car code', [W_EDIT, W_GA, 'Share & import'], {tab: 'garage', ga: 'share', find: 'Import a shared car', paste: {vsh: c.code}},
       'Opens Import a shared car with the code in the box. Nothing changes until you read it and add the car.')];
     if (c.kind === 'outfit') return [r('Use this outfit code', [W_EDIT, W_WD, 'Outfit editor'], {tab: 'wardrobe', wd: 'editor', find: 'Import a shared outfit', paste: {osh: c.code}},
@@ -28669,6 +28728,7 @@
     if (p.ic && !IC.busy) Object.assign(IC, {code: p.ic, r: null, error: ''});
     if (p.ga) Object.assign(S.ga, {q: p.ga, cls: '', limit: GA_PAGE});
     if (p.mc) MC.typed = p.mc;
+    if (p.body) S.wd.bsTyped = p.body;
   }
   // the heading, fold or label the entry names, once the section has read its part of the save (up to 10 s)
   function findLocate(text, open, at) {

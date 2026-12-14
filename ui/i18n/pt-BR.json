@@ -10147,7 +10147,6 @@
 "For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Para um Xbox, escolha Xbox acima e use o próprio Abrir um save deste computador da página do Xbox.",
 "friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add": "amigo amiga amigos modificado modado mod alguém enviou outro save save de outra pessoa discord site compartilhado baixado importar arquivo arquivo de save sarc carregar recebi onde colocar adicionar",
 "share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "compartilhar código colar carro veículo amigo importar arquivo",
-"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "controles forma do corpo músculos músculo grosso maior curvas gordo magro peso bunda peito quadril altura tamanho",
 "Autosave: loaded with Continue": "Salvamento automático: carregado com Continuar",
 "Tip: a manual save is safer to edit and load.": "Dica: um save manual é mais seguro para editar e carregar.",
 "The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "O jogo sobrescreve o salvamento automático assim que salva de novo, então as edições nele se perdem com facilidade. No jogo, faça um save manual (menu de pausa, Jogo, Salvar), depois abra esse save aqui e faça suas edições. Carregue-o em Carregar jogo.",
@@ -10261,5 +10260,17 @@
 "The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "O PS5 pediu as configurações do console depois que os arquivos do save passaram, porque Configurações do console está marcado em Transferência de dados. O Save Garage nunca envia configurações do console, então interrompeu a transferência ali e não enviou nenhuma.",
 "On the PS5, untick Console Settings.": "No PS5, desmarque Configurações do console.",
 "Tick only User data, then send again.": "Marque só Dados do usuário e envie de novo.",
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Se não estiverem, desmarque Configurações do console no PS5, marque só Dados do usuário e envie de novo."
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Se não estiverem, desmarque Configurações do console no PS5, marque só Dados do usuário e envie de novo.",
+"Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.": "Peso, músculo, peito, bunda e quadril para Lucia e Jason, e códigos de corpo para compartilhar.",
+"The body sliders and body codes have their own section now.": "Os controles do corpo e os códigos de corpo agora têm uma seção própria.",
+"Paste a body code": "Colar um código de corpo",
+"A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "Um código de corpo começa com SGBODY1. Ele coloca os controles nos valores do código, para Lucia ou Jason. Nada muda no seu save até você salvar suas edições.",
+"Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "Mude o corpo de Lucia ou de Jason com os controles do próprio jogo: peso e músculo de cada parte do corpo, peito, bunda e quadril. Nada muda no seu save até você salvar suas edições.",
+"Experimental options are on: you can use the sliders and body codes.": "As Opções experimentais estão ligadas: você pode usar os controles e os códigos de corpo.",
+"Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.": "Ative as Opções experimentais para usar os controles e os códigos de corpo. O mesmo botão fica no topo de Guarda-roupa e equipamento.",
+"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "controles do corpo controle deslizante forma do corpo músculos músculo grosso maior curvas gordo magro peso bunda peito seios quadril coxa altura tamanho código de corpo sgbody",
+"body code sgbody sgbody1 paste share import copy friend sliders": "código de corpo sgbody sgbody1 colar compartilhar importar copiar amigo controles",
+"Use this body code": "Usar este código de corpo",
+"Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "Abre Controles do corpo com o código na caixa. Nada muda até você usá-lo e salvar suas edições.",
+"the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.": "a ideia de deixar os Controles do corpo fáceis de achar: uma seção própria em Editar, com Colar um código de corpo logo no topo."
 }

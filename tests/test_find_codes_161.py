@@ -75,7 +75,8 @@ console.log(JSON.stringify(out));"""
             self.assertEqual(k[i][0], 'outfit')
         self.assertEqual(k[6], ['hash', '0x0DB60FAF'])
         self.assertEqual(k[7], ['hash', '0xD0CA3DF5'])                  # without 0x, any case: written the one way
-        for i in range(8, len(k)):
+        self.assertEqual(k[14], ['body', 'SGBODY1-0a0b0c0d'])             # 1.62.0: a body code goes to Body sliders
+        for i in [i for i in range(8, len(k)) if i != 14]:
             self.assertIsNone(k[i], i)                                  # junk, other codes, too long: no code result
 
     def test_car_code_points_to_import_with_the_code(self):
@@ -124,7 +125,7 @@ class FindStatic(unittest.TestCase):
         self.assertIn("['Open a save someone sent you', ['Download'], ", find)
         self.assertIn("{view: 'download', open: 'localPick', find: 'Open a save on this computer'}],", find)
         self.assertIn("{tab: 'garage', ga: 'share', find: 'Import a shared car'}]", find)
-        self.assertIn("{tab: 'wardrobe', wd: 'barber', find: 'Body sliders'}]", find)
+        self.assertIn("['Body sliders', [W_EDIT], ", find)                     # 1.62.0: a section of its own
         for w in ('friend', 'modded', 'someone', 'sent', 'another', 'persons', 'elses'):
             self.assertIn(w, KW[0].split())
         for w in ('slider', 'shape', 'muscles', 'thick', 'bigger', 'curvy'):

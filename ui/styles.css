@@ -2757,6 +2757,14 @@ button.w3e-wpic { cursor: pointer; }
 .ns-adv .mc-find { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
 .ns-adv .mc-find select, .ns-adv .mc-find input { flex: 1 1 14rem; min-width: 0; }
 .ns-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+/* 1.62.0 (sliders-162): Body sliders, an Edit section of its own (app.js panelBodySliders): Paste a body code at the top,
+   then the Character looks card, always open; the old places keep a link to it (bsLink) */
+.bs-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); margin-block: var(--sg-space-3); }
+.bs-sec { display: grid; gap: var(--sg-space-3); }
+.bs-sec > .cl-sliders { margin: 0; }
+.bs-code { padding: .75rem 1rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); background: var(--sg-surface-1); }
+.bs-code .cl-sl-share { margin: 0; }
+.bs-code .note { margin: .5rem 0 0; }
 @media (max-width: 600px) {
   .ns-who { grid-template-columns: minmax(0, 1fr); }
   .ns-who-card { min-block-size: 4.25rem; }
