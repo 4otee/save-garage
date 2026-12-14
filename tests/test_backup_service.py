@@ -263,8 +263,24 @@ class FailoverToTheBackup(Base):
             self.assertEqual(heard, [('decrypt', 'start'), ('decrypt', 'done')])
             self.assertEqual(f.failovers['decrypt'], 1)
 
+    def test_a_refused_key_goes_to_the_backup(self):
+        # keydis-161 (14 Dec 2026): GarlicSaves turned a player's key down for encrypting (HTTP 403) and signing in again
+        # didn't help; the backup service doesn't use that key, so it does the job
+        for err in (garlic.KeyDisabled(403), garlic.KeyDisabled(401)):
+            FakeCrypt.seen = []
+            g, f = self.failover(err)
+            out = self.dir / ('enc-%d' % err.status)
+            self.assertEqual(Path(f.encrypt(str(self.ws), ACCOUNT, str(out))), out)
+            self.assertEqual([s['op'] for s in FakeCrypt.seen], ['encrypt'])
+            self.assertEqual(f.failovers['encrypt'], 1)
+        g, f = self.failover(garlic.KeyDisabled(403), allowed=lambda: False)
+        FakeCrypt.seen = []
+        with self.assertRaises(garlic.KeyDisabled):
+            f.encrypt(str(self.ws), ACCOUNT, str(self.dir / 'off'))
+        self.assertEqual(FakeCrypt.seen, [])
+
     def test_a_refusal_never_goes_to_the_backup(self):
-        for err in (garlic.BadRequest(400), garlic.KeyDisabled(403), garlic.KeyDisabled(401), garlic.JobFailed('failed'),
+        for err in (garlic.BadRequest(400), garlic.JobFailed('failed'),
                     garlic.NotSignedIn(), garlic.GarlicError('unsafe archive')):
             FakeCrypt.seen = []
             g, f = self.failover(err)

@@ -564,6 +564,8 @@ def garlic_why(error):
                                                    and not isinstance(error, garlic.Challenged) and G.limited()):
         left = G.limit_left()
         why = 'it is limiting requests' + (', for about %d s more' % left if left else '')
+    elif isinstance(error, garlic.KeyDisabled):     # keydis-161: the backup steps in for a refused key too
+        why = 'it turned the request down for this sign-in (HTTP %s)' % error.status
     elif isinstance(error, garlic.Unavailable):
         why = 'it is down or overloaded (HTTP %s)' % error.status
     else:

@@ -145,7 +145,7 @@ class FailoverRouting(unittest.TestCase):
             self.assertEqual(f.failovers['decrypt'], 1)
 
     def test_bad_save_errors_never_fail_over(self):
-        for err in (garlic.BadRequest(400), garlic.KeyDisabled(403)):
+        for err in (garlic.BadRequest(400),):
             g = Recorder('G', {'encrypt': err})
             w = Recorder('W')
             f = garlic.FailoverGarlic(g, w)
@@ -153,6 +153,32 @@ class FailoverRouting(unittest.TestCase):
                 f.encrypt('ws', 'acct', 'out')
             self.assertEqual(w.calls, [])                 # a bad save is not retried on the worker
             self.assertEqual(f.failovers['encrypt'], 0)
+
+    # keydis-161 (14 Dec 2026): GarlicSaves refused a player's key for encrypting (HTTP 403) and signing in again didn't
+    # help; the backup doesn't use that key, so it does the job
+    def test_a_refused_key_fails_over_for_every_op(self):
+        args = {'decrypt': ('img', 'out'), 'encrypt': ('ws', 'acct', 'out'), 'resign': ('img', 'acct', 'out')}
+        for op, status in (('decrypt', 401), ('encrypt', 403), ('resign', 403)):
+            with self.subTest(op=op):
+                seen = []
+                g, w = Recorder('G', {op: garlic.KeyDisabled(status)}), Recorder('W')
+                f = garlic.FailoverGarlic(g, w, notify=lambda *n: seen.append(n))
+                self.assertEqual(getattr(f, op)(*args[op]), 'W:%s' % op)
+                self.assertEqual(f.failovers[op], 1)
+                self.assertEqual([n[1] for n in seen], ['start', 'done'])
+                self.assertIsInstance(seen[0][2], garlic.KeyDisabled)
+
+    def test_a_refused_key_with_the_backup_off_or_failing_ends_as_before(self):
+        g, w = Recorder('G', {'encrypt': garlic.KeyDisabled(403)}), Recorder('W')
+        f = garlic.FailoverGarlic(g, w, allowed=lambda: False)
+        with self.assertRaises(garlic.KeyDisabled):
+            f.encrypt('ws', 'acct', 'out')
+        self.assertEqual(w.calls, [])
+        w = Recorder('W', {'encrypt': garlic.Unavailable(503)})
+        f = garlic.FailoverGarlic(g, w)
+        with self.assertRaises(garlic.KeyDisabled):    # GarlicSaves' refusal names the trouble (garlic_key_disabled)
+            f.encrypt('ws', 'acct', 'out')
+        self.assertEqual(len(w.calls), 1)
 
     def test_no_fallback_reraises(self):
         g = Recorder('G', {'resign': garlic.Unavailable(503)})
@@ -524,16 +550,67 @@ class SaveQueueFailover(unittest.TestCase):
         self.assertEqual(self.decrypt(), str(self.out / 'slot'))
         self.assertEqual(len(self.backup.calls), 1)
 
-    def test_a_refusal_from_garlicsaves_ends_the_race_and_never_uses_the_backup(self):
+    def test_a_bad_request_from_garlicsaves_ends_the_race_and_never_uses_the_backup(self):
         self.backup.state = 'idle'
         self.backup.delay = 1000 / K
         self.primary._json = Mock(side_effect=lambda *a, **k: {'status': 'queued'} if self.v() < 30 else
-                                  (_ for _ in ()).throw(garlic.KeyDisabled(401)))
-        with self.assertRaises(garlic.KeyDisabled):
+                                  (_ for _ in ()).throw(garlic.BadRequest(400)))
+        with self.assertRaises(garlic.BadRequest):
             self.encrypt()
         self.assertTrue(self.backup.stops[0].is_set())
         time.sleep(0.05)
         self.assertEqual(os.listdir(self.out), [])
+
+    def test_a_bad_request_at_once_never_reaches_the_backup(self):
+        self.primary._submit = Mock(side_effect=garlic.BadRequest(400))
+        with self.assertRaises(garlic.BadRequest):
+            self.encrypt()
+        self.assertEqual(self.backup.calls, [])
+        self.assertEqual(self.router.failovers['encrypt'], 0)
+
+    # ---- keydis-161: GarlicSaves turned the worker key down (401/403): the backup does the job
+    def test_a_key_refusal_goes_to_the_backup_for_encrypt_decrypt_and_resign(self):
+        for op in ('encrypt', 'decrypt', 'resign'):
+            with self.subTest(op=op):
+                self.notes.clear()
+                self.backup.calls.clear()
+                self.primary._submit = Mock(side_effect=garlic.KeyDisabled(403))
+                router = self.make(self.backup)
+                if op == 'encrypt':
+                    self.assertEqual(self.encrypt('out-' + op, router=router), B_IMAGE)
+                elif op == 'decrypt':
+                    self.assertEqual(router.decrypt('image', str(self.out)), str(self.out / 'slot'))
+                else:
+                    out = self.out / 'resigned'
+                    self.assertEqual(router.resign('image', 'account', str(out)), str(out))
+                    self.assertEqual(out.read_bytes(), B_IMAGE)
+                self.assertEqual(self.backup.calls, [(op, None)])
+                self.assertEqual(router.failovers[op], 1)
+                self.assertEqual(self.notes, [(op, 'start'), (op, 'done')])
+                self.primary._submit.assert_called_once()     # GarlicSaves asked once, never again for this job
+
+    def test_a_key_refusal_after_queueing_hands_the_job_to_the_backup(self):
+        self.primary._json = Mock(side_effect=lambda *a, **k: {'status': 'queued'} if self.v() < 5 else
+                                  (_ for _ in ()).throw(garlic.KeyDisabled(401)))
+        self.assertEqual(self.encrypt(), B_IMAGE)
+        self.assertEqual(self.router.failovers['encrypt'], 1)
+
+    def test_a_key_refusal_with_the_backup_off_ends_with_key_disabled(self):
+        self.router.allowed = lambda: False
+        self.primary._submit = Mock(side_effect=garlic.KeyDisabled(403))
+        with self.assertRaises(garlic.KeyDisabled):
+            self.encrypt()
+        self.assertEqual(self.backup.calls, [])
+        self.assertEqual(self.notes, [])
+
+    def test_a_key_refusal_with_the_backup_failing_too_ends_with_key_disabled(self):
+        for err in (garlic.Unavailable(503), garlic.JobFailed('backup: no')):
+            with self.subTest(err=type(err).__name__):
+                self.backup.raise_on['encrypt'] = err
+                self.primary._submit = Mock(side_effect=garlic.KeyDisabled(403))
+                with self.assertRaises(garlic.KeyDisabled):
+                    self.encrypt()
+                self.assertEqual(self.leftovers(), [])
 
     def test_a_cow_failure_goes_to_the_backup_and_garlicsaves_error_stands_if_it_fails_too(self):
         self.status = lambda: 'done'
