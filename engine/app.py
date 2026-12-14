@@ -526,7 +526,10 @@ def crypto_failover(op, phase, error):
     elif phase == 'held':                       # 1.59.4: GarlicSaves' try in a free wait ended without the job
         log("GarlicSaves couldn't take this %s yet (%s), so Save Garage keeps waiting" % (op, garlic_why(error)))
     elif phase == 'busy':                       # 1.59.4: the backup busy again in a free wait
-        log('%s is busy too (%s), trying it again in %d s' % (service, str(error)[:120], garlic.FailoverGarlic.BACKUP_EVERY))
+        # 1.62.0: the gap grows while it stays busy (garlic.FailoverGarlic.BACKUP_CAP); the race notes it on the error
+        again = getattr(error, 'again_in', None)
+        log('%s is busy too (%s), trying it again in %d s' % (service, str(error)[:120], again if isinstance(again, int)
+                                                                and again > 0 else garlic.FailoverGarlic.BACKUP_EVERY))
     elif phase == 'waitover':
         log('Stopped waiting: %s (%s)' % (error, op))
     elif phase == 'done':
@@ -6932,6 +6935,9 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
         if isinstance(w, dict) and w.get('why') in ('closed', 'limited'):
             # 1.59.4: waiting for GarlicSaves (its free queue closed, or its limit) with the backup service busy too
             entry['wait'] = {'why': w['why'], 'waiting': w['waiting'] if isinstance(w.get('waiting'), int) else None}
+        again = info.get('backupIn')
+        if isinstance(w, dict) and isinstance(again, int) and not isinstance(again, bool) and again >= 0:
+            entry['backupIn'] = again           # 1.62.0: the busy backup is asked again in this many seconds
         if not progress:
             try:
                 report(entry)

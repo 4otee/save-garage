@@ -12,6 +12,7 @@ and a short time window. Uses curl, as garlic.py does, because Cloudflare blocks
 """
 import hashlib
 import hmac
+import math
 import os
 import subprocess
 import time
@@ -177,8 +178,10 @@ class RelayWorker:
 # its own.
 CRYPT_URL = os.environ.get('SAVEGARAGE_RELAY_CRYPT_URL') or 'https://savegarage.dev/relay/crypt'
 # Whether the backup service is free (1.51.0): GET /relay/status, answered without a token and without anything of a
-# save: {"crypt": "idle" | "queued" | "busy" | "down" | "off"}. garlic.FailoverGarlic asks it, at most every 10 s and
-# only once a hedge is due, so a backup try goes out only while the service's one console is free.
+# save: {"crypt": "idle" | "queued" | "busy" | "down" | "off", "running", "waiting", "slots", "queue"}.
+# garlic.FailoverGarlic asks it, at most every 10 s and only once a hedge is due, so a backup try goes out only while the
+# service's one console is free; and from 1.62.0 RelayCrypto asks it before every save it sends (RelayCrypto.place), so
+# a save goes only to a free place, never just to be told busy.
 STATUS_URL = os.environ.get('SAVEGARAGE_RELAY_STATUS_URL')
 STATES = ('idle', 'queued', 'busy', 'down', 'off')
 NAME_RE = __import__('re').compile(r'[A-Za-z0-9_][A-Za-z0-9_-]{0,63}\Z')    # an image's name, as the relay takes it
@@ -262,9 +265,25 @@ def describe_skew(skew):
 class BackupUnavailable(BackupError, garlic.Unavailable):
     """The backup service is busy (its queue is full, or this computer has asked too often) or its worker is down."""
 
-    def __init__(self, status, why='unavailable'):
+    # retry_after (1.62.0): the Retry-After it gave, in seconds, or None; FailoverGarlic's free wait waits at least that
+    # long before it asks again. after_free: the try was sent because the status showed a free place (the backoff starts
+    # again from its shortest gap).
+    retry_after = None
+    after_free = False
+
+    def __init__(self, status, why='unavailable', retry_after=None):
         garlic.GarlicError.__init__(self, "Save Garage's backup service is %s (HTTP %d)" % (why, status))
-        self.status = status
+        self.status, self.retry_after = status, retry_after
+
+
+class BackupBusy(BackupUnavailable):
+    """1.62.0: the service's status said it has no free place (busy, a full queue, its worker down, or the status itself
+    asking to slow down), so the save wasn't sent. Read as the busy answer it stands for (HTTP 503 busy): the page's
+    words for it are the same, and a free wait asks again later."""
+
+    def __init__(self, retry_after=None):
+        garlic.GarlicError.__init__(self, "Save Garage's backup service is busy (its status said so, nothing was sent)")
+        self.status, self.retry_after = 503, retry_after
 
 
 # 1.61.0 (players on 1.60.0 and 1.60.1, 13 Dec 2026: "BackupError('backup service: refused the request (HTTP 500)')",
@@ -316,7 +335,19 @@ class RelayCrypto:
     TIMEOUT = 420                   # seconds for one whole request: sending the save, the job and the answer
     STALL_TIME = 150                # seconds with no byte sent or received before a request is given up
     BUSY_TRIES = 4                  # tries in all while the service says it is busy (with a Retry-After it can wait for)
-    BUSY_WAIT = 60                  # the longest Retry-After it waits for
+    # 1.62.0 (backoff-162, see garlic.Backoff): before each save is sent, the service's status is asked (place); while it
+    # shows no free place nothing is sent, and it is asked again after BUSY_EVERY seconds, then twice that each time, up
+    # to BUSY_EVERY_MAX, each gap stretched by up to JITTER of itself. A busy answer to a save that was sent (a status
+    # that can't be read, or another copy of Save Garage was quicker) waits its Retry-After, or the backoff's gap when
+    # that is longer. A Retry-After of up to BUSY_WAIT seconds is waited out within the request (it was 60, and a longer
+    # one ended the try at once); a longer one ends this try, and FailoverGarlic's free wait waits it out in full.
+    BUSY_WAIT = 600                 # the longest Retry-After waited out within one request
+    BUSY_EVERY = 30
+    BUSY_EVERY_MAX = 240
+    JITTER = 0.25
+    # seconds a status() answer is used for by a request's first look (place): FailoverGarlic asks status() just before
+    # it starts a hedge, so that answer is used instead of asking again at once
+    PLACE_FRESH = 1.0
     # 1.61.0: seconds before each new try after the web server in front of the service answered with its own error
     # (front_answer); after the last one the request ends with BackupFrontError, and FailoverGarlic's free wait goes on
     # trying within the queue-wait setting. No new try with busy_tries=1 (a hedge: it ends at once).
@@ -327,6 +358,8 @@ class RelayCrypto:
         self.token = token if token is not None else load_token()
         self.version = version
         self.sleep = sleep
+        self.rand = None                                # the backoff's jitter source (garlic.Backoff), None: random
+        self._heard = None                              # (time.monotonic(), status_info's answer) as status() last heard it
         self.signer = _signer(self.token, signer)      # installtoken.Signer: shared token, or per-install for the pool
         self.curl = (os.path.join(os.environ.get('SystemRoot') or r'C:\Windows', 'System32', 'curl.exe')
                      if os.name == 'nt' else __import__('shutil').which('curl') or 'curl')
@@ -350,22 +383,89 @@ class RelayCrypto:
         token, no answer, an older relay without the endpoint, too many asks). Sends no token and nothing of a save."""
         if not self.token:
             return 'unknown'
+        info = self.status_info()
+        self._heard = (time.monotonic(), info)          # for the first look of a hedge that starts now (place)
+        return 'unknown' if info is None or info.get('limited') else info['crypt']
+
+    def status_info(self):
+        """GET /relay/status as {'crypt': one of STATES or 'unknown', 'running', 'waiting', 'slots', 'queue'} (each count an
+        int, or None when it gave none), {'crypt': 'unknown', 'limited': True, 'retry_after': seconds or None} when it
+        asked to be asked less often (HTTP 429), or None when it can't be read (no answer, another status, not JSON, an
+        older relay without it). Sends no token and nothing of a save: a few hundred bytes either way."""
         cmd = [self.curl, '-q', '-sS'] + garlic.revoke_args(self.curl) + [
                '-m', str(self.STATUS_TIMEOUT), '--connect-timeout', str(self.STATUS_TIMEOUT),
                '-H', 'Accept: application/json'] + list(garlic.ANSWER_ARGS) + ['-o', '-', self.status_url()]
+        return self._status_info(cmd)
+
+    def _status_info(self, cmd):
         try:
             r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, timeout=self.STATUS_TIMEOUT + 5,
                                creationflags=NOWIN)
         except (subprocess.SubprocessError, OSError):
-            return 'unknown'
-        code, _h, out = garlic.parse_response(r.stdout)
-        if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0 or code != 200:
-            return 'unknown'
+            return None
+        code, headers, out = garlic.parse_response(r.stdout)
+        if garlic.curl_exit(r.returncode, r.stdout, cmd) != 0:
+            return None
+        if code == 429:
+            return {'crypt': 'unknown', 'limited': True, 'retry_after': retry_after(headers.get('retry-after'))}
+        if code != 200:
+            return None
         try:
-            v = __import__('json').loads(out[:4096]).get('crypt')
-        except (ValueError, AttributeError):
+            d = __import__('json').loads(out[:4096])
+        except ValueError:
+            return None
+        if not isinstance(d, dict):
+            return None
+
+        def count(k):
+            v = d.get(k)
+            return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
+        v = d.get('crypt')
+        out = {'crypt': v if v in STATES else 'unknown', 'running': count('running'), 'waiting': count('waiting'),
+               'slots': count('slots'), 'queue': count('queue')}
+        if count('free') is not None:           # a newer relay: the job slots free now, said outright
+            out['free'] = count('free')
+        return out
+
+    @staticmethod
+    def free_place(info):
+        """What a status_info answer says of sending a save now: 'free' (a job would start at once: 'idle', or, from a
+        status without a state it knows, fewer jobs running and waiting than it has slots), 'wait' (busy, a full queue,
+        queued behind a job, its worker down, or the status asking to slow down), 'off', or 'unknown' (it can't be told:
+        the save is sent, as before 1.62.0). 'queued' is a wait: the relay then gives the next free slot to the request
+        already waiting, so a save sent now would mostly be told busy once it is all sent. A newer relay's 'free' (the
+        job slots free now), when it gives one, decides, unless the state is off or down; without it, the state does."""
+        if info is None:
             return 'unknown'
-        return v if v in STATES else 'unknown'
+        if info.get('limited'):
+            return 'wait'
+        state = info.get('crypt')
+        free = info.get('free')
+        if isinstance(free, int) and not isinstance(free, bool) and state not in ('off', 'down'):
+            return 'free' if free > 0 else 'wait'
+        if state == 'idle':
+            return 'free'
+        if state == 'off':
+            return 'off'
+        if state in STATES:
+            return 'wait'
+        running, waiting, slots = info.get('running'), info.get('waiting'), info.get('slots')
+        if running is None or slots is None:
+            return 'unknown'
+        return 'free' if running + (waiting or 0) < slots else 'wait'
+
+    def place(self, fresh=False):
+        """(free_place's answer, status_info's) now: asked before each save is sent (1.62.0). fresh: an answer heard
+        less than PLACE_FRESH seconds ago is used (a request's first look, just after FailoverGarlic asked)."""
+        heard = self._heard
+        if fresh and heard is not None and time.monotonic() - heard[0] < self.PLACE_FRESH:
+            info = heard[1]
+        else:
+            try:
+                info = self.status_info()
+            except Exception:
+                info = None
+        return self.free_place(info), info or {}
 
     # ---- the three jobs
     # busy_tries: tries in all while the service says it is busy, BUSY_TRIES unless given. garlic.FailoverGarlic gives 1
@@ -426,10 +526,14 @@ class RelayCrypto:
 
     # ---- the request
     def _call(self, op, src, ctype, name, account, dest, on_status, busy_tries=None, stop=None):
-        """POST the file src to the relay, signed, and leave a 200's body at dest. Waits and tries again while the relay
-        says it is busy (up to busy_tries or BUSY_TRIES tries, BUSY_WAIT seconds a wait), and after each FRONT_WAITS gap
-        while the web server in front of it answers with its own error (front_answer: BackupFrontError after the last);
-        raises the Backup* errors otherwise. stop, when set, cuts the request or the wait at once (garlic.Cancelled)."""
+        """POST the file src to the relay, signed, and leave a 200's body at dest. Before each try the service's status
+        is asked (place, 1.62.0): while it shows no free place nothing is sent; it is asked again after a growing gap
+        (garlic.Backoff), and that counts as a busy answer. Waits and tries again while the relay says it is busy (up to
+        busy_tries or BUSY_TRIES busy answers or statuses in all; its Retry-After, up to BUSY_WAIT seconds, or the
+        backoff's gap when longer), and after each FRONT_WAITS gap while the web server in front of it answers with its
+        own error (front_answer: BackupFrontError after the last); raises the Backup* errors otherwise (a busy one with
+        the Retry-After it gave). A status that can't be read sends the save, as before 1.62.0, with the same backoff.
+        stop, when set, cuts the request or the wait at once (garlic.Cancelled)."""
         tries = max(1, busy_tries or self.BUSY_TRIES)
         front_waits = () if busy_tries == 1 else self.FRONT_WAITS
         if not self.available():
@@ -439,13 +543,30 @@ class RelayCrypto:
             for part in iter(lambda: f.read(1024 * 1024), b''):
                 h.update(part)
         digest = h.hexdigest()
-        attempt, fronts, front_since = 0, 0, None
+        busy, fronts, front_since = 0, 0, None
+        backoff = garlic.Backoff(self.BUSY_EVERY, self.BUSY_EVERY_MAX, self.JITTER, self.rand)
         while True:
-            attempt += 1
-            if on_status:
-                on_status("sent to Save Garage's backup service")
             if stop is not None and stop.is_set():
                 raise garlic.Cancelled()
+            place, info = self.place(fresh=busy == 0 and fronts == 0)
+            if stop is not None and stop.is_set():
+                raise garlic.Cancelled()
+            if place == 'off':                  # what the relay answers a save sent now (503 "off"), without sending it
+                raise BackupUnavailable(503, 'switched off')
+            if place == 'wait':
+                busy += 1
+                least = info.get('retry_after') or 0
+                if busy >= tries:
+                    raise BackupBusy(least or None)
+                wait = max(backoff.next(), least)
+                if on_status:
+                    on_status("Save Garage's backup service is busy, checking again in %d s" % math.ceil(wait))
+                self._pause(wait, stop)
+                continue
+            if place == 'free':
+                backoff.reset()
+            if on_status:
+                on_status("sent to Save Garage's backup service")
             status, headers, body = self._post(op, src, ctype, name, account, digest, dest, stop)
             if status == 200:
                 if on_status:
@@ -457,12 +578,17 @@ class RelayCrypto:
                 pass
             code = body.strip() if CODE_RE.match(body.strip()) else b''
             wait = retry_after(headers.get('retry-after'))
-            if status in (429, 503) and code in (b'busy', b'rate_limited') and wait is not None \
-                    and wait <= self.BUSY_WAIT and attempt - fronts < tries:
-                if on_status:
-                    on_status("Save Garage's backup service is busy, trying again in %d s" % wait)
-                self._pause(wait, stop)
-                continue
+            if status in (429, 503) and code in (b'busy', b'rate_limited') and wait is not None:
+                busy += 1
+                if busy < tries and wait <= self.BUSY_WAIT:
+                    wait = max(wait, backoff.next())
+                    if on_status:
+                        on_status("Save Garage's backup service is busy, checking again in %d s" % math.ceil(wait))
+                    self._pause(wait, stop)
+                    continue
+                e = self._error(status, code.decode('ascii'), headers.get('date'))
+                e.retry_after, e.after_free = wait, place == 'free'
+                raise e
             if front_answer(status, code):      # 1.61.0: the web server's own error in front of the service
                 front_since = time.monotonic() if front_since is None else front_since
                 if fronts < len(front_waits):

@@ -102,7 +102,7 @@ class FrontAnswers(bs.Base):
         busy = (503, b'busy', {'Retry-After': '30'})
         bs.FakeCrypt.script = [(500, b'', {}), busy, (522, b'', {}), busy]
         self.assertEqual(self.resign()[0], bs.RESULT_IMAGE)
-        self.assertEqual(self.slept, [15, 30, 30, 30])
+        self.assertEqual(self.slept, [15, 30, 30, 60])     # 1.62.0: the second busy wait is the backoff's 60 s
         self.assertEqual(len(bs.FakeCrypt.seen), 5)
 
     def test_the_relays_own_answers_are_as_they_were(self):

@@ -101,7 +101,9 @@ class Base(unittest.TestCase):
         self.tmp.cleanup()
 
     def crypto(self, token=TOKEN):
-        return relayworker.RelayCrypto(url=self.url, token=token, version='1.49.0', sleep=self.slept.append)
+        c = relayworker.RelayCrypto(url=self.url, token=token, version='1.49.0', sleep=self.slept.append)
+        c.rand = lambda: 0                      # 1.62.0: the backoff's gaps without their random stretch
+        return c
 
 
 class RelayCryptoClient(Base):
@@ -178,9 +180,11 @@ class RelayCryptoClient(Base):
         self.assertTrue(str(e).endswith('refused the request (HTTP 401)'))
 
     def test_busy_waits_for_retry_after_then_goes_on(self):
+        # 1.62.0: this fake has no /relay/status, so the save is sent each time as before, the waits growing (backoff-162):
+        # its Retry-After, or the backoff's gap (30 s, then 60 s) when that is longer
         FakeCrypt.script = [(503, b'busy', {'Retry-After': '30'}), (429, b'rate_limited', {'Retry-After': '12'})]
         self.crypto().resign(str(self.image), ACCOUNT, str(self.dir / 'res'))
-        self.assertEqual(self.slept, [30, 12])
+        self.assertEqual(self.slept, [30, 60])
         self.assertEqual(len(FakeCrypt.seen), 3)
 
     def test_busy_for_too_long_gives_up_as_unavailable(self):

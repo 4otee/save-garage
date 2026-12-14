@@ -822,6 +822,38 @@ def retry_after(value, dates=False, now=None):
     return max(0, math.ceil(t.timestamp() - (time.time() if now is None else now)))
 
 
+# 1.62.0 (backoff-162; savegarage.dev's analytics for 30 minutes on 14 Dec 2026: 97,064 POST /relay/crypt answered 503
+# "busy", 51 GB of saves sent only to be told busy, 44 jobs done). While GarlicSaves' free queue was closed and the backup
+# service busy, every waiting copy of 1.61.0 sent its whole save (about 0.5 MB) to the backup every 30 s, about 240
+# Mbit/s into the one home connection behind savegarage.dev. A save now goes to the backup service only when its status
+# (GET /relay/status, a few bytes) shows a free place (relayworker.RelayCrypto.place); while it stays busy, it is asked
+# again after a gap that grows (Backoff), and a Retry-After it gives is waited out in full.
+class Backoff:
+    """The gap before a busy service is asked again: `base` seconds, then twice that each time in a row, `cap` at most,
+    each gap stretched by a random 0 to `jitter` of itself, so thousands of waiting copies of Save Garage don't ask at
+    the same moment. Never shorter than the gap before 1.62.0 (base), so a waiting job never ends sooner. reset() after
+    a success or a free place: the next gap is `base` again. rand: a function giving a number from 0 to 1 (tests)."""
+
+    def __init__(self, base, cap, jitter=0.25, rand=None):
+        import random
+        self.base, self.cap, self.jitter = float(base), float(max(base, cap)), max(0.0, float(jitter))
+        self.rand = rand or random.random
+        self.n = 0
+
+    def nominal(self):
+        """The next gap before its jitter."""
+        return min(self.cap, self.base * 2 ** min(self.n, 32))
+
+    def next(self):
+        """The next gap, in seconds (its jitter added); the one after it is longer, up to cap."""
+        gap = self.nominal()
+        self.n += 1
+        return gap * (1 + self.jitter * min(1.0, max(0.0, float(self.rand()))))
+
+    def reset(self):
+        self.n = 0
+
+
 def _json_object(body):
     try:
         return isinstance(json.loads(body), dict)
@@ -3531,8 +3563,16 @@ class FailoverGarlic:
     # answer (FrontDown) is now tried again like a busy one, the gap growing each time it comes again (BACKUP_EVERY, then
     # twice that, up to FRONT_EVERY_MAX); once the queue-wait setting is used up the job ends with a FrontDown that says
     # for how long (backup_unreachable), not FreeWaitOver, as it was the backup service that couldn't be reached.
+    # 1.62.0 (backoff-162, see Backoff): in a free wait each try of the backup asks its status first and sends the save
+    # only when the status shows a free place (relayworker.RelayCrypto.place; one look per try: busy_tries=1). While it
+    # stays busy the gap before the next look grows: BACKUP_EVERY, then twice that each time, up to BACKUP_CAP times
+    # BACKUP_EVERY (4 min), each gap stretched by a random 0 to BACKUP_JITTER of itself; a Retry-After the backup gave is
+    # waited out in full, however long. A try sent because a place was free starts the gaps again from BACKUP_EVERY.
+    # The page says "busy, checking again in N s" (progress: backupIn). GarlicSaves' side of the wait is as it was.
     FRONT_EVERY_MAX = 300
     BACKUP_EVERY = 30
+    BACKUP_CAP = 8
+    BACKUP_JITTER = 0.25
     LIMIT_GAP = RATE_WINDOW
     CLOSED_EVERY = 300
     UNKNOWN_EVERY = 120
@@ -3945,16 +3985,18 @@ class FailoverGarlic:
         return final
 
     @staticmethod
-    def _report(progress, service, info, backup=False, back=False, wait=None):
+    def _report(progress, service, info, backup=False, back=False, wait=None, again=None):
         """progress hears which service has the job; wait (1.59.4), during a free wait: {'why': 'closed' or 'limited',
         'waiting': the free queue's count or None} (1.60.0: 'worker' while only the backup is waited for, which the page
-        shows as the backup having the job)."""
+        shows as the backup having the job); again (1.62.0, 'backupIn'): in a free wait, the seconds before the busy
+        backup is asked again."""
         try:
             progress(dict({'service': service, 'status': (info or {}).get('status'), 'position': (info or {}).get('position'),
                            'eta': (info or {}).get('eta'), 'waited': (info or {}).get('waited'), 'backup': backup},
                           **({'back': True} if back else {}),
                           **({'backWhy': back} if back in ('priority', 'workers') else {}),
-                          **({'wait': dict(wait)} if wait else {})))
+                          **({'wait': dict(wait)} if wait else {}),
+                          **({'backupIn': again} if wait and again is not None else {})))
         except Exception:
             pass
 
@@ -3975,7 +4017,8 @@ class FailoverGarlic:
 
         lock, changed = threading.Lock(), threading.Event()
         race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': [],
-                'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None, 'front': None}
+                'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None, 'front': None,
+                'backoff': Backoff(self.BACKUP_EVERY, self.BACKUP_EVERY * self.BACKUP_CAP, self.BACKUP_JITTER)}
         runners = {}
         user_stop = getattr(self.primary, 'stop', None)
         backup_kw = {k: v for k, v in kw.items() if k == 'on_status'}
@@ -4053,8 +4096,9 @@ class FailoverGarlic:
                 pkw['hold_left'] = max(1.0, hold_left)      # a try within a free wait: only what is left of it
             threading.Thread(target=run, args=(r, lambda: getattr(self.primary, op)(*a, **pkw)), daemon=True).start()
 
-        def start_backup(reason, early):
-            """Start the backup (the gate is held already). early: a hedge, which asks the backup once only."""
+        def start_backup(reason, early, once=False):
+            """Start the backup (the gate is held already). early: a hedge, which asks the backup once only. once (1.62.0):
+            a try within a free wait, which asks once too; the wait itself spaces the tries (BACKUP_EVERY, growing)."""
             race['tries'] += 1
             r = runners['backup'] = _Runner('backup', private('backup') + '-%d' % race['tries'], reason, early)
             race['all'].append(r)
@@ -4063,7 +4107,7 @@ class FailoverGarlic:
             self._tell(op, 'start', reason)
             a = list(args); a[at] = r.private
             bkw = dict(backup_kw)
-            if early and getattr(self.fallback, 'BUSY_TRIES', None):
+            if (early or once) and getattr(self.fallback, 'BUSY_TRIES', None):
                 bkw['busy_tries'] = 1
             if stoppable:
                 bkw['stop'] = r.stop
@@ -4230,24 +4274,37 @@ class FailoverGarlic:
 
         def start_wait(why, fq, now):
             """Keep the job waiting, trying both (see BACKUP_EVERY), instead of failing."""
+            gap = backup_gap(runners.get('backup'))
             if race['wait'] is None:
-                race['wait'] = {'why': why, 'since': now, 'backup_next': now + self.BACKUP_EVERY,
+                race['wait'] = {'why': why, 'since': now, 'backup_next': now + gap,
                                 'waiting': (fq or {}).get('waiting')}
                 until = ('until you cancel (the queue-wait setting has no limit)' if math.isinf(limit) else
                          'for up to %d min in all (the queue-wait setting)' % max(1, round(limit / 60)))
+                every = ('checking its status every %d s at first, then less often while it stays busy, and sending '
+                         'the save only once it has a free place' % self.BACKUP_EVERY)
                 if why == 'worker':
                     first = ("GarlicSaves turned down the sign-in for this %s (HTTP %d)" % (op, failure(
                         runners['primary']).status) if key_off() else
                         "GarlicSaves' worker couldn't finish this %s (its last step)" % op)
                     return self._tell(op, 'wait', FreeWait(
                         "%s and Save Garage's backup service is busy, so this %s keeps waiting for the backup service "
-                        "%s, trying it every %d s" % (first, op, until, self.BACKUP_EVERY)))
+                        "%s, %s" % (first, op, until, every)))
                 self._tell(op, 'wait', FreeWait(
                     "%s and Save Garage's backup service is busy too, so this %s keeps waiting and Save Garage tries both "
-                    "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service every "
-                    "%d s; the first good result is used" % (wait_words(why, fq), op, until, self.BACKUP_EVERY)))
+                    "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service %s; "
+                    "the first good result is used" % (wait_words(why, fq), op, until, every)))
             else:
-                race['wait'].update(why=why, backup_next=now + self.BACKUP_EVERY)
+                race['wait'].update(why=why, backup_next=now + gap)
+
+        def backup_gap(r):
+            """1.62.0: seconds before the backup is tried again in a free wait (see BACKUP_CAP): the backoff's next gap,
+            from its shortest again when the last try was sent to a free place, and at least the Retry-After it gave."""
+            e = r.outcome[1] if r is not None and r.outcome is not None else None
+            if getattr(e, 'after_free', False):
+                race['backoff'].reset()
+            gap = race['backoff'].next()
+            least = getattr(e, 'retry_after', None)
+            return max(gap, least) if isinstance(least, (int, float)) and not isinstance(least, bool) else gap
 
         def go_back(why):
             race['backs'] += 1
@@ -4327,7 +4384,12 @@ class FailoverGarlic:
                             race['wait']['backup_next'] = time.monotonic() + gap
                             self._tell(op, 'unreachable', FreeWait('%s, trying it again in %d s' % (e, round(gap))))
                         else:
-                            race['wait']['backup_next'] = time.monotonic() + self.BACKUP_EVERY
+                            gap = backup_gap(r)     # 1.62.0: a growing gap, at least its Retry-After
+                            race['wait']['backup_next'] = time.monotonic() + gap
+                            try:
+                                e.again_in = math.ceil(gap)     # for the job log's line
+                            except Exception:
+                                pass
                             self._tell(op, 'busy', e)   # waiting: tried again at its rhythm
                         if primary is not None and primary.outcome is not None and primary.outcome[0] == 'ok':
                             return win(primary)
@@ -4422,7 +4484,8 @@ class FailoverGarlic:
                             "open or due to reopen (or %d min have passed)" % max(1, round(self.CLOSED_EVERY / 60))))
                     if now < deadline:
                         if not b_on and now >= wait['backup_next'] and self._can_failover() and gate(False):
-                            start_backup(FreeWait('still waiting for %s' % waited_for(wait['why'], fq or wait)), early=False)
+                            start_backup(FreeWait('still waiting for %s' % waited_for(wait['why'], fq or wait)), early=False,
+                                         once=True)
                             backup = runners.get('backup')
                         if not p_on and wait['why'] != 'worker':     # 1.60.0: its worker failed it: the backup alone
                             again = self._garlic_again(now, race['primary_end'], fq)
@@ -4462,13 +4525,19 @@ class FailoverGarlic:
                     with lock:
                         info = dict(race['progress'])
                     # a free wait shows as one, unless GarlicSaves has taken the job into its queue meanwhile
+                    # 1.62.0: in a free wait, between two tries of the backup: in how many seconds it is asked again
+                    again = (max(0, math.ceil(race['wait']['backup_next'] - now)) if w is not None and not b_on
+                             and now < deadline else None)
                     w = {'why': w['why'], 'waiting': w.get('waiting')} if w is not None and not (
                         p_on and info.get('status') in ('queued', 'pending', 'running')) else None
-                    key = (service, info.get('status'), info.get('position'), info.get('eta'), w and tuple(sorted(w.items())))
+                    again = again if w is not None else None
+                    key = (service, info.get('status'), info.get('position'), info.get('eta'), w and tuple(sorted(w.items())),
+                           again)
                     if key != last_emit[0] or now - last_emit[1] >= 1:
                         last_emit = (key, now)
                         self._report(progress, service, info, b_on,
-                                     back=(race['back_why'] or True) if p_on and race['backs'] > 0 else False, wait=w)
+                                     back=(race['back_why'] or True) if p_on and race['backs'] > 0 else False, wait=w,
+                                     again=again)
                 changed.wait(self.TICK)
                 changed.clear()
         except GarlicError as e:
