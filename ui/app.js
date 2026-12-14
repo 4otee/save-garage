@@ -1715,7 +1715,7 @@
     preview: {}, compExp: {}, keep: (() => { try { return JSON.parse(localStorage.getItem(KEEP_KEY)) || {}; } catch { return {}; } })(), items: {}, catalog: null, garments: null, outfitArt: null,
     gunsExp: null, consExp: null,
     wd: {who: 'lucia', sub: 'clothing', cat: 'tops', gearCat: 'weapons', q: '', gun: null, partKind: '', game: false, story: false, watch: false, view: 'grid', ofQ: '', ofFilter: 'all', ofOpen: {}, limit: 120},
-    garage: {}, ga: {q: '', cls: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {}, trunkAddc: {}, trunkItem: {},
+    garage: {}, ga: {q: '', cls: '', seen: false, view: 'grid', limit: 60, exp: null, target: null, replaceFor: null, moveFor: '', open: {}, trunkAddc: {}, trunkItem: {}, trunkQty: {},
                      sub: 'mine', mineQ: '', garageKey: '', looseFilter: '', propFilter: 'all',
                      pol: {group: '', sel: null, want: false, tier: null, lights: false, cfg: {}, paint: {}, garage: '', spot: '', owner: ''},
                      ge: {sel: '', want: false, tier: null, cfg: {}, paint: {}, look: {}, tint: {}, wt: {}}},
@@ -15366,6 +15366,11 @@
     // GitHub #453). No pick yet means the first option, as before.
     const itemOptsFor = key => { const want = S.ga.trunkItem?.[key] || ''; return itemGroups.map(grp => { const grpItems = (cat.items || []).filter(x => x.group === grp); return grpItems.length ? `<optgroup label="${esc(grp)}">${grpItems.map(x => `<option value="${esc(x.id)}"${x.id === want ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</optgroup>` : ''; }).join(''); };
     const itemOpts = itemOptsFor('');
+    // Add-commodity and Pick-any-item quantity boxes: remember each slot's typed quantity (S.ga.trunkQty, keyed
+    // kind:guid:slot) so a redraw of the tab keeps it instead of snapping back to the default (99 for Add commodity,
+    // 1 for Put item). Without this the 1.62.0 dropdown fix (GitHub #453) leaves the remembered commodity but resets
+    // the quantity, so a redraw between typing and + Add would add the right item at the wrong amount unnoticed.
+    const trunkQtyFor = (key, def) => { const v = S.ga.trunkQty?.[key]; return v === undefined ? def : v; };
 
     const slotCards = [];
     for (let i = 0; i < st.size; i++) {
@@ -15392,7 +15397,7 @@
         }).join('');
         const addCommHtml = `<div class="gtr-addc">
             <select id="tr-addc-${esc(sel.guid)}-${i}" aria-label="Add commodity" data-ga-tr-addc="${esc(sel.guid)}" data-slot="${i}">${commOptsFor(`${sel.guid}:${i}`)}</select>
-            <input class="gtr-qty" type="number" id="tr-addcq-${esc(sel.guid)}-${i}" min="1" max="${qtyMax}" value="99" aria-label="Add quantity">
+            <input class="gtr-qty" type="number" id="tr-addcq-${esc(sel.guid)}-${i}" min="1" max="${qtyMax}" value="${esc(String(trunkQtyFor(`a:${sel.guid}:${i}`, 99)))}" data-ga-tr-aqty="${esc(sel.guid)}" data-slot="${i}" aria-label="Add quantity">
             <button type="button" class="btn small" data-act="ga-tr-addc" data-guid="${esc(sel.guid)}" data-slot="${i}">+ Add</button>
           </div>`;
         slotCards.push(`<div class="gtr-slot">
@@ -15418,7 +15423,7 @@
           <div class="gtr-presets">${preBtns}</div>
           ${itemOpts ? `<div class="gtr-item-row">
             <select id="tr-item-${esc(sel.guid)}-${i}" aria-label="Pick any item" data-ga-tr-item="${esc(sel.guid)}" data-slot="${i}">${itemOptsFor(`${sel.guid}:${i}`)}</select>
-            <input class="gtr-qty" type="number" id="tr-itemq-${esc(sel.guid)}-${i}" min="1" max="${qtyMax}" value="1" aria-label="Item quantity">
+            <input class="gtr-qty" type="number" id="tr-itemq-${esc(sel.guid)}-${i}" min="1" max="${qtyMax}" value="${esc(String(trunkQtyFor(`i:${sel.guid}:${i}`, 1)))}" data-ga-tr-iqty="${esc(sel.guid)}" data-slot="${i}" aria-label="Item quantity">
             <button type="button" class="btn small" data-act="ga-tr-putitem" data-guid="${esc(sel.guid)}" data-slot="${i}">Put item</button>
           </div>` : ''}
           <details class="gtr-raw">
@@ -15576,6 +15581,12 @@
     }
     if (d.gaTrItem !== undefined) {   // remember the Pick-any-item pick the same way (no re-render: do not steal focus)
       (S.ga.trunkItem ||= {})[`${d.gaTrItem}:${Number(d.slot)}`] = el.value;
+      return;
+    }
+    if (d.gaTrAqty !== undefined || d.gaTrIqty !== undefined) {   // remember the Add/Put quantity the same way (no re-render)
+      const guid = d.gaTrAqty ?? d.gaTrIqty, kind = d.gaTrAqty !== undefined ? 'a' : 'i';
+      const n = parseInt(el.value, 10), base = Number.isNaN(n) ? (kind === 'a' ? 99 : 1) : n;   // bad input -> the default; a real number is clamped
+      (S.ga.trunkQty ||= {})[`${kind}:${guid}:${Number(d.slot)}`] = String(Math.max(1, Math.min(qtyMax, base)));
       return;
     }
     if (d.gaTrSize !== undefined) {
@@ -32721,7 +32732,7 @@
     if (el.dataset.geSel !== undefined || el.dataset.geSlot !== undefined || el.dataset.geSirenBar !== undefined || el.dataset.geSirenLivery !== undefined
         || el.dataset.geSirenLights !== undefined || el.dataset.geSirenSound !== undefined) geSelect(el);
     if (el.dataset.pmDonor !== undefined || el.dataset.pmSlot !== undefined || el.dataset.pmKit !== undefined) pmSelect(el);   // EXPCODES' FORK: PART MERGE
-    if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
+    if (el.dataset.gaTrSize !== undefined || el.dataset.gaTrCqty !== undefined || el.dataset.gaTrCval !== undefined || el.dataset.gaTrSqty !== undefined || el.dataset.gaTrAqty !== undefined || el.dataset.gaTrIqty !== undefined || el.dataset.gaTrItem !== undefined || el.dataset.gaTrAddc !== undefined) gaTrunkChange(el);
     if (el.dataset.gaSpot !== undefined || el.dataset.gaRecord !== undefined || el.dataset.gaPolice !== undefined || el.dataset.gaGive !== undefined || el.dataset.gaExp !== undefined
         || el.dataset.gaSeen !== undefined || el.dataset.gaUp !== undefined || el.dataset.gaBulletproof !== undefined || el.dataset.gaCond !== undefined || el.dataset.gaTracker !== undefined || el.dataset.gaSirenBar !== undefined || el.dataset.gaSirenLivery !== undefined
         || el.dataset.gaSirenLights !== undefined || el.dataset.gaSirenSound !== undefined || el.dataset.gaOwner !== undefined || el.dataset.gaPickOwner !== undefined
