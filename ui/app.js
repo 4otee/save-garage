@@ -277,7 +277,8 @@
     // GarlicSaves turned down the key of this computer's sign-in (HTTP 401, or 403 from its API): the job box offers Sign in again
     key_disabled: 'GarlicSaves refused your sign-in for key requests. It may have been turned off, or it may have expired. Sign in again, then try once more.',
     garlic_rate_limited: RATE_LIMITED,
-    garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more.',
+    // keydis-161: GarlicSaves may refuse the account for a while (signing in again didn't help); the backup service steps in
+    garlic_key_disabled: 'GarlicSaves refused your sign-in for decrypting and encrypting saves. It may have been turned off, or it may have expired. Sign in again, then try once more. If signing in again doesn’t help, keep Save Garage’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.',
     // 1.61.0: the web server in front of Save Garage's backup service kept answering with its own error (nginx's 500,
     // Cloudflare's 520 to 527) until Save Garage stopped trying (garlic.FrontDown)
     backup_unreachable: 'Save Garage’s backup service couldn’t be reached: the web server in front of it kept answering with a server error. That is on its side: your PS5, your network and Save Garage are fine, and your saves are safe on this computer. Wait a few minutes, then try again.',
@@ -905,7 +906,8 @@
       why: 'GarlicSaves did the job, but downloading its result failed: the connection dropped or stalled, or GarlicSaves answered with a server error. Your saves are safe on this computer.',
       steps: ['Press Try again to fetch it (no new job needed).'], fix: {retry: true}},
     key_disabled: {title: 'Your GarlicSaves sign-in stopped working', why: 'GarlicSaves turned down your sign-in. It may have expired, or it may have been turned off.',
-      steps: ['Sign in to GarlicSaves again.', 'Try once more.'], fix: {act: 'signin', label: 'Sign in again', back: true}},
+      steps: ['Sign in to GarlicSaves again.', 'Try once more.', 'If signing in again doesn’t help, keep Save Garage’s backup service on (Sign in step, Advanced options) and try again. GarlicSaves may be refusing your account right now.'],
+      fix: {act: 'signin', label: 'Sign in again', back: true}},
     // Save Garage's backup service (relayworker.RelayCrypto): 401 is the request's time, outside the relay's window, so this
     // computer's clock; 403 is the build's token (a build from source, or a release older than the previous one)
     backup_clock: {tone: 'warn', title: 'Check your computer’s date and time', why: 'Your computer’s date and time look wrong, so the backup service refused the request.',

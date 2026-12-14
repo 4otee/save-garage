@@ -3436,7 +3436,11 @@ class FailoverGarlic:
         backup that is busy, has a queue, is down or off gets no hedge.
       * When GarlicSaves fails in a way that isn't about the save or the sign-in (RETRYABLE, or its worker's CoW step,
         WORKER_FAILED), the backup does the job, waiting out its busy answers; once a hedge has failed for being busy,
-        it gets this one more try. A refusal (400, 401/403) or a job that failed on the save itself never goes to it.
+        it gets this one more try. A 400 (BadRequest) or a job that failed on the save itself never goes to it.
+        1.61.0 (keydis-161): nor did a 401/403 key refusal (KeyDisabled) before; signing in again didn't help a player
+        whose account GarlicSaves kept refusing, and the backup doesn't use the GarlicSaves key, so it now does the job
+        the same way (waiting out its busy answers like a job GarlicSaves' worker failed, GarlicSaves not asked again).
+        When the backup isn't allowed or fails too, GarlicSaves' KeyDisabled ends the job (garlic_key_disabled).
       * Right after a job the backup did because GarlicSaves' queue was long (Garlic.queue_busy), the backup goes first,
         and GarlicSaves gets the job too after PRIMARY_DELAY seconds, or at once if the backup fails.
     Exactly one result is used: the first try to end with a result that passes the caller's check (check=, a callable
@@ -3764,9 +3768,16 @@ class FailoverGarlic:
         """Whether e is a job GarlicSaves' worker failed in a way about its own console (WORKER_FAILED)."""
         return isinstance(e, JobFailed) and any(t in str(e) for t in self.WORKER_FAILED)
 
+    @staticmethod
+    def _key_refused(e):
+        """1.61.0 (keydis-161): whether GarlicSaves turned the worker key down (KeyDisabled: a 401, or a 403 from its API;
+        a Cloudflare challenge page is Challenged and a 400 BadRequest, neither of them this). The backup doesn't use that
+        key, so it may do the job."""
+        return isinstance(e, KeyDisabled)
+
     def _failover_error(self, e):
         """Whether GarlicSaves' error e may send the job to the backup."""
-        return isinstance(e, self.RETRYABLE) or self._worker_failed(e)
+        return isinstance(e, self.RETRYABLE) or self._worker_failed(e) or self._key_refused(e)
 
     # ---- without GarlicSaves' job details (a primary that isn't a Garlic): one try, then the fallback once
     def _run_simple(self, op, args, kw):
@@ -3776,8 +3787,8 @@ class FailoverGarlic:
             if not self._can_failover():
                 raise
             return self._run_fallback(op, args, kw, e)
-        except JobFailed as e:
-            if not self._can_failover() or not any(t in str(e) for t in self.WORKER_FAILED):
+        except (JobFailed, KeyDisabled) as e:
+            if not self._can_failover() or not (self._key_refused(e) or any(t in str(e) for t in self.WORKER_FAILED)):
                 raise
             try:
                 return self._run_fallback(op, args, kw, e)
@@ -4148,6 +4159,11 @@ class FailoverGarlic:
             there, kept for the next try."""
             return isinstance(e, (NetworkError, Unavailable, ResultPending)) and not isinstance(e, RateLimited)
 
+        def key_off():
+            """keydis-161: whether GarlicSaves' latest try ended with the worker key turned down (KeyDisabled)."""
+            primary = runners.get('primary')
+            return primary is not None and primary.outcome is not None and self._key_refused(primary.outcome[1])
+
         def back_reason(now):
             """Why GarlicSaves should get the job again now while the backup has it (see SWITCH_AFTER), or None."""
             backup, primary = runners.get('backup'), runners.get('primary')
@@ -4155,6 +4171,8 @@ class FailoverGarlic:
                 return None
             if primary is not None and primary.outcome is None:
                 return None                     # GarlicSaves has it already
+            if key_off():
+                return None                     # keydis-161: it turned the key down; asking again won't help
             if now - backup.started < self.SWITCH_AFTER:
                 return None
             if primary is not None and race['primary_end'] is not None and now - race['primary_end'] < self.MIN_SIDE:
@@ -4177,8 +4195,8 @@ class FailoverGarlic:
             its worker failed the job's last step, so only the backup is waited for), or None."""
             if not hold or isinstance(e, (ResultPending, JobTimedOut)):
                 return None
-            if self._worker_failed(e):
-                return 'worker'
+            if self._worker_failed(e) or self._key_refused(e):
+                return 'worker'                 # keydis-161: a refused key too; asking GarlicSaves again won't help
             if e is not None and not isinstance(e, (RateLimited, Unavailable, NetworkError)):
                 return None
             if fq is not None and fq['closed'] and not self._has_priority():
@@ -4198,6 +4216,8 @@ class FailoverGarlic:
                 n = fq.get('waiting') if fq else None
                 return "GarlicSaves' free queue to reopen" + (', %d waiting in it' % n if n is not None else '')
             if why == 'worker':
+                if key_off():
+                    return "the backup service to be free, as GarlicSaves turned down the sign-in for this %s" % op
                 return "the backup service to be free, as GarlicSaves' worker couldn't finish this %s" % op
             return "GarlicSaves' limit to pass"
 
@@ -4216,10 +4236,12 @@ class FailoverGarlic:
                 until = ('until you cancel (the queue-wait setting has no limit)' if math.isinf(limit) else
                          'for up to %d min in all (the queue-wait setting)' % max(1, round(limit / 60)))
                 if why == 'worker':
+                    first = ("GarlicSaves turned down the sign-in for this %s (HTTP %d)" % (op, failure(
+                        runners['primary']).status) if key_off() else
+                        "GarlicSaves' worker couldn't finish this %s (its last step)" % op)
                     return self._tell(op, 'wait', FreeWait(
-                        "GarlicSaves' worker couldn't finish this %s (its last step) and Save Garage's backup service is "
-                        "busy, so this %s keeps waiting for the backup service %s, trying it every %d s"
-                        % (op, op, until, self.BACKUP_EVERY)))
+                        "%s and Save Garage's backup service is busy, so this %s keeps waiting for the backup service "
+                        "%s, trying it every %d s" % (first, op, until, self.BACKUP_EVERY)))
                 self._tell(op, 'wait', FreeWait(
                     "%s and Save Garage's backup service is busy too, so this %s keeps waiting and Save Garage tries both "
                     "%s: GarlicSaves again once its limit is over and its free queue is open, the backup service every "
@@ -4357,7 +4379,8 @@ class FailoverGarlic:
                         # 1.60.0 (GitHub #359): the backup got no answer at all while GarlicSaves gave one (a 5xx, a 429,
                         # a job that timed out): GarlicSaves' answer names the trouble, not "can't reach GarlicSaves"
                         answered = isinstance(e, NetworkError) and not isinstance(primary.outcome[1], NetworkError)
-                        if isinstance(primary.outcome[1], JobFailed) or r.early or answered or \
+                        # keydis-161: GarlicSaves turned the key down: its KeyDisabled ends the job (garlic_key_disabled)
+                        if isinstance(primary.outcome[1], (JobFailed, KeyDisabled)) or r.early or answered or \
                                 (primary.checked is not None and r.checked is None):
                             raise pe                # GarlicSaves' own error (or its refused result) names the trouble
                         raise failure(r)
