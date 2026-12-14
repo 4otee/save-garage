@@ -2085,7 +2085,7 @@ game delivered when asked; nothing else here is confirmed on a PS5 yet.
     {"model": "36f2d2cf", "police": true, "variant": "28a11052"},  // the '19 Buffalo slicktop, the game's configuration 7
     {"model": "c1e908d2", "record": "donor", "mods": {"spoiler": "0ec11c84", "rims": "f94bc986"}}  // a Banshee with mods (experimental)
   ],
-  "properties": {"give": ["3ce76600", "1d285cdb"], "ledger": true},  // or "remove": [...] (experimental, below)
+  "properties": {"give": ["3ce76600", "846ae545"], "ledger": true},  // or "remove": [...] (experimental, below)
   "plates": [{"key": "958e300a", "from": "EN4  76T", "to": "JAS ON2"}],  // a parked car's plate, by its record id: JAS  ON2
   "upgrades": [{"key": "958e300a", "add": ["turbo", "transmission", "nitrous"]}],  // experimental parked-car upgrades
   "mods": [{"key": "958e300a", "set": {"bumper_f": "1d7ea12e", "livery": null}}],  // experimental: visible mods and liveries
@@ -2159,7 +2159,7 @@ false`. The same import into the spot it took changes nothing.
 
 **Standout vehicles** (pull request #92 by DKSus17, 1.51.0). An `add` with `"standout": "<preset hash>"` picks the
 generated recipe for that model and preset (`engine/standoutdata.py`, 54 of them). It requires `"experimental": true`
-and a specific indoor spot in a standard garage the save already owns, such as `"1d285cdb:0"` (`bad_spot` otherwise).
+and a specific indoor spot in a standard garage the save already owns, such as `"846ae545:0"` (`bad_spot` otherwise).
 It always builds a record from the recipe's parts, so it cannot be combined with `"record": "none"`, `edition`,
 `police`, `variant` or a custom trunk (`bad_request`). Like every car Save Garage adds, it goes in without a tracker
 word or tracker row. The same model, saved preset, spec and ordered parts already in the spot make the add a no-op.
@@ -2181,7 +2181,9 @@ without it is refused `model_not_garageable`, as before), always takes the aircr
 none; `"record": "none"` is `bad_request`), and `bad_slot_model` refuses a `slotModel` that isn't a road car, or one on an add that isn't callable
 or is an edition car, police look or standout. Unlike a plain add without a spot, it isn't skipped when the save has the
 model already; the same add into the same spot changes nothing. `read()` shows the car as `modded`, with `slotModel` the
-road car's label; its log line has `slotModel` (8 hex) and `experimental: true`.
+road car's label; its log line has `slotModel` (8 hex) and `experimental: true`. Since 1.62.0 such a vehicle also reads
+`callOnly: true`: its parts, plate and upgrades can't be changed (`modWhy`, `plateWhy` and `upgradeWhy` read `layout`, as
+those editors check the record against the road car's model).
 
 Since 1.53.1 the same works for every plain vehicle the garage refuses as not garageable, not only aircraft: the tester
 reported it working with all the helicopters, military vehicles and tanks. `callable` in `catalogue` is true for an
@@ -2359,7 +2361,11 @@ keeps it. `"ledger": false` leaves the entry out, as the game does for the garag
 the stockyard are the ones the story gives in playthrough A), `edition` 3 (GTA+ `a5e222d4`, Ultimate Edition
 `3a65e599`, Vintage Vice City `6b73f22b`), and, only with `"experimental": true` (`experimental_only` otherwise):
 `safehouse` 5 (the story safehouses, which the story never lets coexist), `story` 1 (`398a64a7`, no garage), `impound` 11
-(every save has them) and `unavailable` 2 (garages no save shows on sale). Properties the save owns are skipped.
+(every save has them) and `unavailable` 2 (garages no save shows on sale). Also only with `"experimental": true`
+since 1.62.0: `1d285cdb` ("Ocean Beach garage", `property_ocean_beach_garage`), which `read()` marks `inGame: false`
+(its spots `notInGame: true`): no game-written save holds it, the game shows no garage for it (Ocean Beach's garages
+are Thompson Court `72254fb4`, Shore Court `82398b06` and Atlantic Court `25797657`) and players report cars added
+there don't appear; a car without a spot of its own never goes there. Properties the save owns are skipped.
 
 **Mods and liveries (1.51.0, experimental, not tested on a PS5 yet).** `mods` changes the visible parts of a car parked
 in a garage spot, by its record id: `[{"key": "<record id>", "set": {"<slot>": "<part hex>" | null}}]`, the slot named

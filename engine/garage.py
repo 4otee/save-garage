@@ -1459,6 +1459,20 @@ def _item_check(n, add):
         raise fl.FeatureError('item_limit', detail)
 GUID_GAP = 1000                                          # new GUIDs start this far above the save's highest
 EXPERIMENTAL_KINDS = ('safehouse', 'story', 'impound', 'unavailable')
+# GARAGES THE GAME DOESN'T SHOW (1.62.0; Discord, biggestcomet41, a 100% Ultimate Edition save): properties the game's
+# item list has and Save Garage could give, but which no game-written save holds and for which the game shows no garage.
+# 1d285cdb is property_ocean_beach_garage (its name by its hash; the Ocean Beach garage's label came from that name, not
+# from the game). Ocean Beach's garages in the game are Thompson Court (72254fb4, property_ocean_beach_garage_int_lok_4),
+# Shore Court (82398b06, _sb_05) and Atlantic Court (25797657, property_oceanbeach_garage_sb_03): the game's text names
+# no fourth. The decrypted saves on the development machine that hold 1d285cdb (14 distinct ones) got it from a Save
+# Garage give (_garage_origins 'given', 'guids') or are the hand-built mega save; none bought it or had it from the story.
+# Players report it isn't in the game: cars added to its spots (an Emerus) showed neither on the map nor in
+# ScooterBrothers. One player's ScooterBrothers calls parked there were delivered (z3mv), so a call may still work from
+# it, as ScooterBrothers lists a call by its row's ItemId. So it is given only with "experimental": true
+# (experimental_only), a car without a spot of its own never goes there, and read() marks it inGame false (the
+# property) and notInGame (its spots), so the page can say so. A save that has it keeps it; Remove a garage takes it
+# back out (it is a Real Estate garage to _unown_refusal) once its cars are moved or removed.
+NOT_IN_GAME = frozenset({0x1d285cdb})
 # Experimental: special vehicles the game gives no story-mode way to own (military, emergency, service), offered as an
 # opt-in set of their own and added like any other car (its own ItemId and a donor record). Only models that a save
 # holds a record for are listed, so the game can be asked to deliver one as it delivered the Rhino Tank (the one
@@ -4461,7 +4475,7 @@ def _choice(choice):
         pid = _hexid(x, 'bad_request')
         if pid not in PROPERTIES:
             raise fl.FeatureError('unknown_property')
-        if PROPERTIES[pid]['kind'] in EXPERIMENTAL_KINDS and not exp:
+        if (PROPERTIES[pid]['kind'] in EXPERIMENTAL_KINDS or pid in NOT_IN_GAME) and not exp:
             raise fl.FeatureError('experimental_only')
         if pid not in gives:
             gives.append(pid)
@@ -5284,7 +5298,8 @@ def _plan(req, v, ctx):
         if auto:
             pid, ambient, k = spot
             g = next((x for x in garages if x['pid'] == pid and x['ambient'] == ambient), None)
-            fits = g is not None and k is not None and k < g['capacity'] and (not ambient or req['experimental'])
+            fits = g is not None and k is not None and k < g['capacity'] and (not ambient or req['experimental']) \
+                and pid not in NOT_IN_GAME
             if fits and (pid, ambient, k) in taken and g['row'] is not None and not sh and not a.get('slot_model') and \
                     any(r['parent_guid'] == g['row']['guid'] and r['slot'] == SPOT[k] and same_car(r, a) for r in v['vehicles']):
                 continue                                # the spot holds this car already: applying again changes nothing
@@ -5300,6 +5315,8 @@ def _plan(req, v, ctx):
             for g in sorted(garages, key=lambda g: (g['ambient'], prio.get(g['kind'], 3))):
                 if g['ambient'] and (auto or not req['experimental']):
                     continue                            # a car the page placed never goes to parking by itself (#343)
+                if g['pid'] in NOT_IN_GAME:
+                    continue                            # nor into a garage the game doesn't show (NOT_IN_GAME)
                 for k in SPOT_ORDER[(g['capacity'], g['ambient'])]:
                     if (g['pid'], g['ambient'], k) not in taken and (g['pid'], g['ambient'], k) not in reserved:
                         pick = (g, k)
@@ -7871,6 +7888,11 @@ def read(b):
                              'label': label, 'where': where,
                              'storage': storage, 'guid': '%016x' % (r['guid'] & M64), 'tracked': tracked,
                              'modded': modded, 'slotModel': slot_model, 'owner': owner,
+                             # 1.62.0 (biggestcomet41): a ScooterBrothers call (AIRCRAFT CALLED WITH SCOOTERBROTHERS):
+                             # the spot holds the road car's item and only the record is this vehicle's, so the parts,
+                             # plate and upgrade editors, which read the record against the row's model, leave it alone
+                             # (their why reads 'layout'); the page says why in words of its own
+                             'callOnly': bool(modded and slot_model is not None and mh in CALL_ANY),
                              'policeOf': fl.hexid(police_of) if police_of is not None else None,
                              # a police look (Police Tempesta, Police '19 Buffalo, or a police variant; POLICE LOOK)
                              'policeLook': pvar is not None or _is_police_look(r, recs_list, rec_by_id),
@@ -7978,7 +8000,9 @@ def read(b):
                 spots.append({'id': _spot_id(g['pid'], g['ambient'], k), 'property': fl.hexid(g['pid']), 'label': property_label(g['pid']),
                               'garage': 'garage_0%d' % g['capacity'], 'ambient': g['ambient'], 'index': k,
                               'free': (g['pid'], g['ambient'], k) not in taken,
-                              'experimental': g['ambient']})
+                              'experimental': g['ambient'] or g['pid'] in NOT_IN_GAME,
+                              # a spot of a garage the game doesn't show (NOT_IN_GAME)
+                              'notInGame': g['pid'] in NOT_IN_GAME})
         out['spots'] = spots
         out['freeSpots'] = sum(1 for x in spots if x['free'] and not x['experimental'])
         st = fl.Stats(s.text(fl.STATS))
@@ -8005,7 +8029,9 @@ def read(b):
         st_ = (ctx['unlock'].get(pid) or [None])[0] if ctx else None
         props.append({'id': fl.hexid(pid), 'kind': p['kind'], 'label': property_label(pid), 'name': p['name'],
                       'owned': o is not None, 'layoutOk': o['shape_ok'] if o else None,
-                      'experimental': p['kind'] in EXPERIMENTAL_KINDS, 'layout': p['layout'],
+                      'experimental': p['kind'] in EXPERIMENTAL_KINDS or pid in NOT_IN_GAME, 'layout': p['layout'],
+                      # GARAGES THE GAME DOESN'T SHOW (NOT_IN_GAME): False for a property the game shows no garage for
+                      'inGame': pid not in NOT_IN_GAME,
                       'garages': [{'garage': 'garage_0%d' % GARAGES[c[3]], 'ambient': c[1] == S_AMBIENT}
                                   for c in p['containers'] if c[3] in GARAGES],
                       'catalog': st_[3] if st_ else None, 'counted': p['counted'], 'sold': p['sold'],

@@ -124,7 +124,9 @@ def unown(b, *pids, **kw):
 
 
 def give(b, *pids, **kw):
-    return garage.apply(b, {'properties': dict({'give': ['%08x' % p for p in pids]}, **kw)})
+    # 1.62.0: a garage the game doesn't show (garage.py NOT_IN_GAME, the Ocean Beach garage) is given only with experimental
+    exp = {'experimental': True} if any(p in garage.NOT_IN_GAME for p in pids) else {}
+    return garage.apply(b, dict({'properties': dict({'give': ['%08x' % p for p in pids]}, **kw)}, **exp))
 
 
 def checking(b):
@@ -164,17 +166,19 @@ class GiveThenRemove(unittest.TestCase):
                     self.assertEqual((main['origin'], main['evidence'], main['experimental'], main['tested']), ('given', 'guids', True, False))
 
     def test_several_in_one_edit(self):
+        # 1.62.0: not the Ocean Beach garage any more, which is given only with experimental (garage.py NOT_IN_GAME)
+        SECOND = 0x4b6dc92f
         b = fresh()
-        g, _ = give(b, PERSISTENCE, MITCHEL, OCEAN)
+        g, _ = give(b, PERSISTENCE, MITCHEL, SECOND)
         self.assertEqual(sum(garage._sg_entry(e) for e in checking(g)), 3)
-        r, _ = unown(g, PERSISTENCE, MITCHEL, OCEAN)
+        r, _ = unown(g, PERSISTENCE, MITCHEL, SECOND)
         self.assertEqual(money.repad(r), b)
         r2, _ = unown(g, MITCHEL)                                   # one of three: the newest $0 entry goes
         ids = [e[money.K_ENTRY] for e in checking(r2) if garage._sg_entry(e)]
         self.assertEqual(ids, [31, 32])
         p = {x['id']: x for x in garage.read(r2)['properties']}
         self.assertFalse(p['%08x' % MITCHEL]['owned'])
-        self.assertTrue(p['%08x' % PERSISTENCE]['owned'] and p['%08x' % OCEAN]['owned'])
+        self.assertTrue(p['%08x' % PERSISTENCE]['owned'] and p['%08x' % SECOND]['owned'])
 
     def test_every_record_changed_is_in_the_log(self):
         g, _ = give(fresh(), PERSISTENCE)
