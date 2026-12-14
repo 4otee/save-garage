@@ -8075,6 +8075,14 @@ def ipv6_path(c):
     return {'adapter': net['adapter']}
 
 
+def global_advertise_ok(net):
+    """Whether Send over global IPv6 (issue #56) can point the PS5 at a global data address. True when this computer is
+    known to have a global IPv6 address on the adapter facing the PS5, or when its adapters couldn't be read (net is
+    None: let the transfer tool try, as before). False only when the computer is known to have no global IPv6 there:
+    advertising 'global' then gives the PS5 an address it can't reach and the send never connects (youri041202)."""
+    return not (net is not None and not net.get('global'))
+
+
 def stall_detail(minutes, files, total, echo_done, catalogue):
     """upload_stalled's detail (GitHub #189): how long nothing came from the PS5, after what, and the files so far."""
     after = ('file %d of %d' % (files, total) if files else 'the speed check (echo done)' if echo_done
@@ -8349,9 +8357,21 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             'A PS5 that asks over IPv6 gets the IPv6 answer when this computer has an IPv6 address on that network.')
     if ipv4:
         env['DT_FORCE_LEGACY'] = '1'
-    if global_ipv6:             # global IPv6 send-back (issue #56): advertise a global IPv6 data address, not link-local
+    # global IPv6 send-back (issue #56): advertise a global IPv6 data address, not link-local. Only when this computer
+    # actually has one on the adapter facing the PS5 (youri041202): forcing 'global' with no global address points the
+    # PS5 at an address it can't reach and the send never connects.
+    net = computer_ipv6(c['host']) if global_ipv6 and c.get('host') else None
+    if global_ipv6 and global_advertise_ok(net):
         env['DT_ADVERTISE'] = 'global'
         log('Send over global IPv6 is on (Experimental): the PS5 is pointed at this computer’s global IPv6 address for the save data.')
+    elif global_ipv6:           # asked for, but this computer has no global IPv6 there: use the normal (link-local) answer
+        log('Send over global IPv6 is on, but this computer has no main (global) IPv6 address on the network adapter it '
+            'uses for the PS5 (%s), so it would point the PS5 at an address it can’t reach. Save Garage is using its '
+            'normal answer instead. For global IPv6 to work, the router or a phone hotspot has to give this computer a '
+            'global IPv6 address on that network.' % (net.get('adapter') if net else 'unknown adapter'))
+        if DT_ADVERTISE:        # a pinned data address still applies for a helper or relay in front of this device
+            env['DT_ADVERTISE'] = DT_ADVERTISE
+            log('Send-back data address pinned to %s (SAVEGARAGE_DT_ADVERTISE).' % DT_ADVERTISE)
     elif DT_ADVERTISE:          # a pinned data address (SAVEGARAGE_DT_ADVERTISE): a helper or relay in front of this device
         env['DT_ADVERTISE'] = DT_ADVERTISE
         log('Send-back data address pinned to %s (SAVEGARAGE_DT_ADVERTISE).' % DT_ADVERTISE)

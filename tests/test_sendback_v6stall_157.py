@@ -312,9 +312,21 @@ class EngineFallback(Upload):
 
     def test_global_ipv6_asked_for_wins_over_the_remembered_ipv4(self):
         cfg = {'sendIpv4': {CONSOLE['hostId']: {'at': 1, 'worked': True}}}
-        stages, logs, env = self.upload([], error='upload_failed', cfg=cfg, global_ipv6=True)
+        # this computer has a global IPv6 address on the adapter facing the PS5, so the asked-for global answer is used
+        with patch.object(app, 'computer_ipv6', return_value={'adapter': 'Wi-Fi', 'global': True, 'linkLocal': True}):
+            stages, logs, env = self.upload([], error='upload_failed', cfg=cfg, global_ipv6=True)
         self.assertNotIn('DT_FORCE_LEGACY', env)
         self.assertEqual(env['DT_ADVERTISE'], 'global')
+
+    def test_global_ipv6_asked_for_without_a_global_address_uses_the_normal_answer(self):
+        # youri041202: Send over global IPv6 on, but no global IPv6 on the network, so no dead 'global' address is
+        # advertised; it still does not fall back to the remembered IPv4 (the player asked for IPv6)
+        cfg = {'sendIpv4': {CONSOLE['hostId']: {'at': 1, 'worked': True}}}
+        with patch.object(app, 'computer_ipv6', return_value={'adapter': 'Wi-Fi', 'global': False, 'linkLocal': True}):
+            stages, logs, env = self.upload([], error='upload_failed', cfg=cfg, global_ipv6=True)
+        self.assertNotIn('DT_FORCE_LEGACY', env)
+        self.assertNotIn('DT_ADVERTISE', env)
+        self.assertTrue(any('has no main (global) IPv6 address' in l for l in logs), logs)
 
     def test_nothing_from_the_ps5_ends_the_send(self):
         with patch.object(app, 'UPLOAD_IDLE', 0.3):
