@@ -5489,6 +5489,8 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
 .key-from > .icon { flex: none; width: 1rem; height: 1rem; margin-top: .15rem; }
 .own-err { margin: 0; color: var(--sg-bad); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
 .own-saved { margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+/* a field changed after a Save: not in use until Save again (1.62.0, GitHub #435) */
+.own-unsaved { margin: 0; font-size: var(--sg-text-small); font-weight: 600; color: var(--sg-text-1); max-width: var(--sg-measure); }
 .own-ports { margin: .35rem 0 0; padding-inline-start: 1.1rem; display: grid; gap: .2rem; }
 
 /* ==== tb3 (1.53.1): a light studio backdrop behind every garment picture. The pictures are transparent renders; on the
