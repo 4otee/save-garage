@@ -77,6 +77,104 @@ def local_ipv4_for(ps5_ip):
     return address
 
 
+# Container, VM and VPN adapter names, the Windows friendly names (substrings) and the Linux interface names (prefixes;
+# the same set dt_source.VIRTUAL_ADAPTERS lists). The PS5 is never reached through one of these (GitHub #333: a Windows
+# PC with WSL's vEthernet and VMware adapters had the routing table hand back a virtual adapter on another subnet, which
+# the console could not reach), so its address is not advertised to the console when a physical LAN or Wi-Fi adapter can.
+_VIRTUAL_ADAPTER_WORDS = ("vethernet", "wsl", "hyper-v", "hyperv", "vmware", "virtualbox", "virtual machine", "vbox",
+                          "loopback pseudo", "bluetooth network", "tailscale", "zerotier", "wireguard")
+_VIRTUAL_ADAPTER_PREFIXES = ("docker", "br-", "virbr", "veth", "vmnet", "vboxnet", "lxcbr", "lxdbr", "podman", "cni",
+                             "tun", "tap", "wg", "zt")
+
+
+def is_virtual_adapter(name):
+    """Whether an adapter name looks like a container, VM or VPN adapter the PS5 cannot be reached through."""
+    low = (name or "").lower()
+    return low.startswith(_VIRTUAL_ADAPTER_PREFIXES) or any(word in low for word in _VIRTUAL_ADAPTER_WORDS)
+
+
+def local_candidates():
+    """[(adapter name, IPv4 address, netmask)] this computer has, loopback left out; [] when the interfaces can't be
+    read. The same getifaddrs()/psutil source the send-back uses (vendor/poc/dt_source.py)."""
+    try:
+        if os.environ.get("SAVEGARAGE_NETIFS") == "1" or sys.platform in ("android", "ios"):
+            import netifs
+            groups = netifs.addresses()
+        else:
+            import psutil
+            groups = psutil.net_if_addrs()
+    except (ImportError, OSError, ValueError):
+        return []
+    found = []
+    for name, rows in groups.items():
+        for a in rows:
+            if a.family == socket.AF_INET and a.address and not a.address.startswith("127."):
+                found.append((name, a.address, a.netmask))
+    return found
+
+
+def choose_bind_ip(candidates, ps5_ip, routed_ip):
+    """Pick the local IPv4 address to advertise to the PS5 for its connect-back, and say why. Pure and offline-testable.
+
+    candidates: [(adapter name, IPv4, netmask)] this computer has (loopback left out). routed_ip: the address the
+    routing table would send toward ps5_ip (local_ipv4_for), or None when it is not known.
+
+    The PS5 reaches this computer only on an adapter whose own IPv4 network contains the console, so an adapter on the
+    console's subnet wins (GitHub #333). Otherwise the routing table's answer stands, as before, unless that answer is a
+    clearly virtual adapter and a physical LAN or Wi-Fi adapter is there to use instead. Returns (address, reason)."""
+    try:
+        console = ipaddress.IPv4Address(ps5_ip)
+    except (ipaddress.AddressValueError, ValueError):
+        console = None
+    on_subnet = []
+    if console is not None:
+        for name, ip, mask in candidates:
+            if not mask:
+                continue
+            try:
+                network = ipaddress.ip_network("%s/%s" % (ip, mask), strict=False)
+            except ValueError:
+                continue
+            if console in network:
+                on_subnet.append((name, ip))
+    if on_subnet:
+        physical = [row for row in on_subnet if not is_virtual_adapter(row[0])]
+        pool = physical or on_subnet
+        for name, ip in pool:                   # keep the routing table's own answer when it too is on the subnet
+            if ip == routed_ip:
+                return ip, "on the PS5's subnet, via %s" % name
+        name, ip = pool[0]
+        return ip, "on the PS5's subnet, via %s" % name
+    # no adapter is on the console's subnet: the routing table's answer stands, unless it is a virtual adapter and a
+    # physical adapter can be used instead
+    if routed_ip:
+        routed_name = next((name for name, ip, _ in candidates if ip == routed_ip), None)
+        if routed_name is None or not is_virtual_adapter(routed_name):
+            return routed_ip, "the route toward the PS5"
+        physical = [(name, ip) for name, ip, _ in candidates if not is_virtual_adapter(name)]
+        if physical:
+            name, ip = physical[0]
+            return ip, "the route toward the PS5 was the virtual adapter %s, used %s instead" % (routed_name, name)
+        return routed_ip, "the route toward the PS5"
+    physical = [(name, ip) for name, ip, _ in candidates if not is_virtual_adapter(name)]
+    if physical:
+        name, ip = physical[0]
+        return ip, "the only physical adapter, %s" % name
+    if candidates:
+        return candidates[0][1], "the only adapter, %s" % candidates[0][0]
+    raise OSError("no local IPv4 address to advertise to the PS5")
+
+
+def choose_local_ipv4(ps5_ip):
+    """The local IPv4 address advertised to the PS5 for its connect-back, with the reason, from this computer's adapters
+    and the routing table (choose_bind_ip)."""
+    try:
+        routed = local_ipv4_for(ps5_ip)
+    except OSError:
+        routed = None
+    return choose_bind_ip(local_candidates(), ps5_ip, routed)
+
+
 def discovery_reply(command, bind_ip, system_version, command_port):
     common = (
         b"HTTP/1.1 200 Ok\n"
@@ -280,7 +378,9 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
     ps5_ip, host_id, system_version, oracle_host, oracle_port, destination, duration = validate_options(options)
     discovery_port, command_port = listen_ports(options, discovery_port, command_port)
     fallback_after = None if options.get("announce") else announce_after(options)
-    bind_ip = bind_ip or local_ipv4_for(ps5_ip)
+    bind_reason = None
+    if not bind_ip:                             # a pinned bind_ip (a helper or a test) still wins; otherwise choose it
+        bind_ip, bind_reason = choose_local_ipv4(ps5_ip)
     started = time.monotonic()
     deadline = started + duration
     try:
@@ -308,6 +408,8 @@ def pair(options, discovery_port=1006, command_port=1004, bind_ip=None):
                 start_announcing()
                 emit("status", message=f"Announcing Save Garage Pairing to the PS5 (TCP {command_port}, UDP {discovery_port}).")
             emit("status", message="Pairing listener ready. Select Save Garage Pairing on the PS5.")
+            if bind_reason:
+                emit("status", message=f"Save Garage will tell the PS5 to connect back to {bind_ip} ({bind_reason}).")
             searched = False
             fallback_said = False
             # GitHub #333: the PS5's "where do I connect" request (LAUNCH4) and its TCP connection, for the Pair step's
