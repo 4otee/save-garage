@@ -5,7 +5,7 @@ instead of failing after a few seconds.
   * A decrypt, encrypt or re-sign job, and a set of transfer keys, is the same job, checked until it is done: never sent
     again, so it never goes to the back of the queue. A 429 is waited out (its Retry-After), a 503 to a status check is
     GarlicSaves busy, not down. A rate limit longer than the user lets Save Garage wait ends it at once.
-  * The wait has a limit (config.json "queueWait", 30 minutes by default, or none), with a clear error once it runs out,
+  * The wait has a limit (config.json "queueWait", no limit by default from 1.61.0, 30 minutes before), with a clear error once it runs out,
     and Cancel stops it.
   * Refusals and a network that is really down still end it at once.
   * The fallbacks (the backup service, the pool, the user's own PS5) still step in as before.
@@ -566,25 +566,54 @@ class Setting(unittest.TestCase):
         app.CFG.pop(app.QUEUE_SETTING, None)
         self.config = Path(folder.name) / 'config.json'
 
-    def test_on_by_default_with_thirty_minutes(self):
-        self.assertEqual(app.queue_state(), {'on': True, 'minutes': 30, 'default': 30})
+    def test_on_by_default_with_no_limit(self):                              # nolimit-161: it was 30 minutes
+        self.assertEqual(app.queue_state(), {'on': True, 'minutes': None, 'default': None})
         app.apply_queue_wait()
-        self.assertEqual(app.G.queue_wait, 30 * 60)
+        self.assertIsNone(app.G.queue_wait)
         self.assertTrue(app.G.holds())
+        self.assertEqual(app.G.hold_limit(), float('inf'))
+
+    def test_an_untouched_old_default_now_waits_with_no_limit(self):
+        # before 1.61.0 the 30-minute default (and a 30 picked) left queueWait out of config.json
+        self.config.write_text(json.dumps({'autoUpdate': True}))
+        app.CFG.update(json.loads(self.config.read_text()))
+        self.assertIsNone(app.queue_wait_minutes())
+        app.apply_queue_wait()
+        self.assertIsNone(app.G.queue_wait)
+
+    def test_an_explicit_choice_is_kept(self):
+        for m in (10, 30, 60, 120, 0):
+            app.CFG[app.QUEUE_SETTING] = m                                     # a config.json written by a choice
+            self.assertEqual(app.queue_wait_minutes(), m)
+            self.assertEqual(app.set_queue_wait({'minutes': m})['minutes'], m)
+            self.assertEqual(json.loads(self.config.read_text())['queueWait'], m)   # written, 30 too: the mark of a choice
+        app.set_queue_wait({'minutes': None})                                  # no limit picked: written as null
+        self.assertIn('queueWait', json.loads(self.config.read_text()))
+        self.assertIsNone(json.loads(self.config.read_text())['queueWait'])
+        app.set_queue_wait({'minutes': 30})
+        app.CFG.clear(); app.CFG.update(json.loads(self.config.read_text()))   # as at the next start
+        self.assertEqual(app.queue_wait_minutes(), 30)
+        self.assertEqual(app.queue_state(), {'on': True, 'minutes': 30, 'default': None})
+
+    def test_the_page_turns_it_on_with_the_engine_default(self):
+        js = (Path(app.__file__).resolve().parent.parent / 'ui' / 'app.js').read_text('utf-8')
+        self.assertIn("(b.checked ? ('default' in q ? q.default : null) : 0)", js)   # not 30 when it is turned back on
+        self.assertIn("[null, 'No limit']]", js)                                      # the choices are unchanged
+        self.assertIn("[[10, '10 minutes'], [30, '30 minutes'], [60, '1 hour'], [120, '2 hours'],", js)
 
     def test_changes_are_saved_and_used_at_once(self):
         self.assertEqual(app.set_queue_wait({'minutes': 120})['minutes'], 120)
         self.assertEqual(json.loads(self.config.read_text())['queueWait'], 120)
         self.assertEqual(app.G.queue_wait, 7200)
-        self.assertEqual(app.set_queue_wait({'minutes': None}), {'on': True, 'minutes': None, 'default': 30})
+        self.assertEqual(app.set_queue_wait({'minutes': None}), {'on': True, 'minutes': None, 'default': None})
         self.assertIsNone(app.G.queue_wait)
         self.assertEqual(app.G.hold_limit(), float('inf'))
         self.assertEqual(app.set_queue_wait({'minutes': 0})['on'], False)
         self.assertFalse(app.G.holds())
         self.assertEqual(app.key_wait(), app.KEY_WAIT)
         self.assertEqual(app.oracle_env(), {})                               # the transfer code waits as before
-        app.set_queue_wait({'minutes': 30})                                   # the default: nothing kept
-        self.assertNotIn('queueWait', json.loads(self.config.read_text()))
+        app.set_queue_wait({'minutes': 30})                                   # kept, though it was the default before 1.61.0
+        self.assertEqual(json.loads(self.config.read_text())['queueWait'], 30)
         self.assertEqual(app.oracle_env(), {'DT_ORACLE_WAIT': str(app.KEY_HOLD)})
 
     def test_bad_values_are_refused(self):
@@ -594,7 +623,7 @@ class Setting(unittest.TestCase):
 
     def test_a_bad_value_in_config_reads_as_the_default(self):
         app.CFG[app.QUEUE_SETTING] = 'forever'
-        self.assertEqual(app.queue_wait_minutes(), 30)
+        self.assertIsNone(app.queue_wait_minutes())
 
 
 class PageState(unittest.TestCase):
@@ -604,7 +633,7 @@ class PageState(unittest.TestCase):
                'queueWait': {'since': now - 190, 'tries': 3}}
         with patch.object(app.G, 'queue_wait', 1800), patch.dict(app.RELAY, {'r': None}):
             q = app.job_queue(job)
-        self.assertEqual((q['status'], q['retryIn'], q['tries'], q['limit']), ('retry', 12, 3, 30))
+        self.assertEqual((q['status'], q['retryIn'], q['tries'], q['limit']), ('retry', 12, 3, None))   # the default, no limit (nolimit-161)
         self.assertGreaterEqual(q['waited'], 190)
 
     def test_nothing_while_off_or_not_waiting(self):
