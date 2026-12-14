@@ -4448,6 +4448,10 @@ class FailoverGarlic:
                         raise failure(r)
                 now = time.monotonic()
                 backup, primary = runners.get('backup'), runners.get('primary')
+                # a hedge that finished busy (the backup-first case: it ended before GarlicSaves' try even started), left
+                # in runners: GarlicSaves must not be waited on alone, so a free wait may re-enter the backup (below)
+                backup_stuck = (backup is not None and backup.outcome is not None
+                                and backup_busy(backup, backup.outcome[1]))
                 wait = race['wait']
                 if wait is not None:
                     p_on = primary is not None and primary.outcome is None
@@ -4495,12 +4499,15 @@ class FailoverGarlic:
                                                                  if '%d' in text else text))
                                 start_primary(deadline - now)
                                 primary = runners.get('primary')
-                elif hold and backup is None and primary is not None and primary.outcome is None and now < deadline:
+                elif hold and (backup is None or backup_stuck) and primary is not None and primary.outcome is None \
+                        and now < deadline:
                     with lock:
                         trouble, st = race['trouble'], race['progress'].get('status')
-                    if (isinstance(trouble, RateLimited) or st == 'limited') and self._early_ok() \
-                            and self.backup_state() in ('busy', 'queued'):
-                        # GarlicSaves waits out its limit and the backup reads busy (so no hedge): both are tried
+                    # GarlicSaves waits out its limit and the backup is busy (no hedge of its own, or a hedge that
+                    # finished busy): both are tried. backup_stuck already knows the backup is busy and may have set an
+                    # early hold, so it does not wait on _early_ok()/backup_state() the way the no-hedge-yet case does.
+                    if (isinstance(trouble, RateLimited) or st == 'limited') and (
+                            backup_stuck or (self._early_ok() and self.backup_state() in ('busy', 'queued'))):
                         fq = self.free_queue(now=True)
                         why = held_why(RateLimited(429), fq)
                         if why is not None:
