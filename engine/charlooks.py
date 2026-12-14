@@ -72,6 +72,13 @@ THE GAME'S OTHER PEOPLE (1.58.0, npcall; tools/gen_charlooksnpc.py, engine/charl
   (nothing in the data says which of its skin sets goes with which face, so the player's own body stays). A brow or
   lash kit a character's data lacks is the player's own, so a face write never leaves them without. They are written
   like every other look (below).
+  1.62.0 (gangpeds; Discord: "can you add more ptt youngins and sanfo variants (i need them for they hair)"): a 'people'
+  look wears the hairstyle most of its model's outfits wear, so San4San's other hairstyles were out of reach. The San4San
+  models and the PTT Youngin$ gang's four models (which the menu's list lacks; gen_charlooksnpc EXTRA) now offer every
+  other hair model their outfits wear as a look of its own on the same face (charlooksnpc.HAIR: "San4San (F), Curly afro
+  puffs"). Those, and the PTT looks (every face of theirs is another look's), share a head with another look
+  (charlooksnpc.SHARED); now() tells them apart by the share of each look's kits the records hold, and the generator
+  offers one only when neither look's kits hold all of the other's.
 
 EVERY LOOK THE WORKING SAVES' WAY (1.58.0, playaswrite; dev_scratch/research/playaswrite-158/README.md)
   Players reported that 1.57.0's looks other than the confirmed ones (Andy, Dre'Quan, every Jason look) don't show in

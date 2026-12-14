@@ -41,6 +41,10 @@ WHO IS OFFERED (classify())
   Big Mike, Dardan, Jermaine Dukes), whose look keeps the player's own hair and takes the brows and body decals
   (Bones' tattoos) of its outfit.
   Left out: models charlooksdata.py already offers (the hand-made looks stay as they are), the players themselves.
+  1.62.0 (gangpeds): EXTRA models the menu lacks (the PTT Youngin$ gang) come after the menu's and take a face no look
+  has, else another 'people' look's (SHARED: no look players may have on changes); HAIR_VARIANTS models also offer
+  each other hair model their outfits wear, on the same face. A look sharing a head is offered only when apart().
+  --vars must then hold their ped data too (gamefiles/work/gangpeds162/vars: ped-variations of their resources).
   A look kit that the shops sell (items.ITEMS: a tattoo or a hair item a player may own) is kept out of a generated
   look's groups unless the hand-made looks already treat it as a look kit, so a generated look never takes a bought
   piece off.
@@ -89,6 +93,30 @@ FILL = {'lucia': {'brows': ['2e50b2e8'], 'lashes': ['5305781b']}, 'jason': {'bro
 # Andrews, Mangrove Hunter, the Hitman and the Papa assistants wear a hat or helmet in their outfits (their hair is
 # hidden, not missing); Jasir and Papa Assistant 01 have a hairstyle.
 BALD = frozenset({'cs_bones', 'cs_big_mike', 'cs_freddie', 'cs_dardan', 'cs_jermaine_dukes'})
+# 1.62.0 (gangpeds; Discord: "can you add more ptt youngins and sanfo variants (i need them for they hair)").
+# EXTRA: ped models of the game the menu's list lacks, offered like its models. The PTT Youngin$ gang (gangs.py 'ptty')
+# has four in the game's ped index (SixNG work/index/ped_models.json), found by their names' joaat:
+# g_f_y_pttyoungins_00 140e3a05 (40 outfits), _01 2293570f (10), g_m_y_pttyoungins_00 9afc7788 (60), _01 a40289a0
+# (15). Their ped data is SixNG ped-variations of their four resources (44ee010, 450e010, 4a62010, 4a92010). Every
+# head set they have is already another look's face (the game's ambient models share one pool of faces), so each takes
+# one of those (SHARED below) instead of moving a face from a look players may already have on.
+EXTRA = (('g_f_y_pttyoungins_00', 'PTT Youngin$ (F)'), ('g_f_y_pttyoungins_01', 'PTT Youngin$ (F) #2'),
+         ('g_m_y_pttyoungins_00', 'PTT Youngin$ (M)'), ('g_m_y_pttyoungins_01', 'PTT Youngin$ (M) #2'))
+# HAIR_VARIANTS (joaat of the model): a 'people' look offers one face and the hairstyle most of the model's outfits
+# wear, so the other hairstyles those people wear in the game were out of reach (San4San (F) wears 13 hair models over
+# its 40 outfits, San4San (M) 16 over 61). For these models every other hair model their outfits wear is a look too:
+# the same face, that hairstyle with the colour, brows and lashes of the first outfit wearing it, and that outfit.
+# Two hair kits of one hair model (they differ only in a length tag) are one hairstyle: the one more outfits wear.
+# San4San (F), (M), boss, guard, Cooks (M) and the four PTT Youngin$ models.
+HAIR_VARIANTS = frozenset({'0cc5bc74', '107e164b', 'aca5cb57', '01e08696', 'eb7fb689',
+                           '140e3a05', '2293570f', '9afc7788', 'a40289a0'})
+# Hairstyle names for a variant look, from the hair model's name (hairafropuff_fr1_000_curly_l07_...): its texture
+# word and its type.
+HAIR_TYPES = {'afro': 'afro', 'afropuff': 'afro puffs', 'bob': 'bob', 'boxbraid': 'box braids', 'bun': 'bun',
+              'buzzcut': 'buzz cut', 'cornrows': 'cornrows', 'dreadlocks': 'locs', 'fingerwave': 'finger waves',
+              'fohawk': 'faux hawk', 'halfbun': 'half bun', 'knot': 'knot', 'lob': 'lob', 'mullet': 'mullet',
+              'ponytail': 'ponytail', 'quiff': 'quiff'}
+HAIR_MODEL = re.compile(r'hair([a-z]+)_[a-z]{2}\d_\d{3}_([a-z]+)_')
 OWN_HAIR = {'lucia': ['c3705dc9', 'b9691420', '776b20b8', '72c83830'],
             'jason': ['cce8414e', '1aa4451f', '38c92bd2', 'bb795106', 'bdbfef4d', 'ca00e972']}
 
@@ -242,9 +270,10 @@ def many_faces(model, hs):
     return len({h[1] for h in hs}) > 1
 
 
-def face_look(vs, kinds, head_var):
+def face_look(vs, kinds, head_var, hair=None):
     """The look of one face of a model of many people: that head set, and the hair, hair colour, brows and lashes of the
-    first listed outfit (with the hairstyle most of its outfits wear). Face and hair only (module docstring)."""
+    first listed outfit (with the hairstyle most of its outfits wear, or `hair`: HAIR_VARIANTS). Face and hair only
+    (module docstring)."""
     look = {'face': [], 'hair': [], 'body': []}
     seen = set()
 
@@ -258,7 +287,7 @@ def face_look(vs, kinds, head_var):
     listed = [v for v in vs if v.get('listed')]
     hairs = collections.Counter(it['item'] for v in listed for it in v['items'] if kinds.get(it['item'], ('',))[0] == 'hair')
     if hairs:
-        h = hairs.most_common(1)[0][0]
+        h = hair or hairs.most_common(1)[0][0]
         first = next(v for v in listed if any(it['item'] == h for it in v['items']))
         for it in first['items']:
             r = kinds.get(it['item'], ('',))[0]
@@ -410,6 +439,60 @@ def share_faces(wants):
     return out
 
 
+def hair_styles(vs, kinds):
+    """[(hair kit, hair model)] of the hairstyles a model's outfits wear, one per hair model, the most worn first (the
+    first is the one a 'people' look wears; a tie keeps the data's order)."""
+    listed = [v for v in vs if v.get('listed')]
+    worn = collections.Counter(it['item'] for v in listed for it in v['items'] if kinds.get(it['item'], ('',))[0] == 'hair')
+    model = {}
+    for v in listed:
+        for it in v['items']:
+            if it['item'] in worn:
+                model.setdefault(it['item'], it.get('drawable') or it['item'])
+    out, seen = [], set()
+    for h, _ in worn.most_common():
+        if model[h] not in seen:
+            seen.add(model[h])
+            out.append((h, model[h]))
+    return out
+
+
+def hair_name(drawable):
+    """'Curly afro puffs' for hairafropuff_fr1_000_curly_l07_non_sb_m_full (HAIR_TYPES), 'Braided cornrows', 'Box
+    braids' (no texture word the type already says)."""
+    m = HAIR_MODEL.search(drawable)
+    if not m:
+        return 'Hairstyle'
+    kind, tex = HAIR_TYPES.get(m.group(1), m.group(1)), m.group(2)
+    s = kind if tex[:5] in kind.replace(' ', '') else '%s %s' % (tex, kind)
+    return s[:1].upper() + s[1:]
+
+
+def outfit_with(vs, kinds, hair):
+    """The garments of the first listed outfit wearing `hair` (as gen_charlooks.outfit gives the first's)."""
+    v = next(v for v in vs if v.get('listed') and any(it['item'] == hair for it in v['items']))
+    return [[it['item'], it.get('state') or BASE] for it in v['items'] if it['item'] not in kinds and it.get('drawable')]
+
+
+def look_kits(p, own):
+    """The look kits charlooks.now() tells looks apart by: every kit of face, hair and body but the player's own."""
+    return {k for g in ('face', 'hair', 'body') for k, _ in p[g] if k not in own}
+
+
+def apart(p, presets, own):
+    """True when charlooks.now() can tell look p from every look of its body that has one of its heads: neither look's
+    kits hold all of the other's (now() takes the look of which the records hold the largest share)."""
+    mine = look_kits(p, own)
+    hs = {k for k, _ in p['face'] if k in p['_heads']}
+    for q in presets:
+        if q is p or q['who'] != p['who'] or not hs & {k for k, _ in q['face'] if k in q['_heads']}:
+            continue
+        theirs = look_kits(q, own)
+        if mine <= theirs or theirs <= mine:
+            return False
+    return True
+
+
 # ---------------------------------------------------------------- build and write
 def build(a):
     import charlooksdata as C
@@ -417,6 +500,12 @@ def build(a):
     menu = json.loads(Path(a.menu).read_text())
     by_model = json.loads((Path(a.index) / 'ped_models.json').read_text())['by_model']
     names = model_names(menu, a.index, a.names)
+    top = max(e['index'] for e in menu) + 1
+    for i, (m, n) in enumerate(EXTRA):                   # after the menu's models, in the menu's form; the name is the
+        e = {'index': top + i, 'key64': '%016x' % murmur64(m), 'model': '%08x' % joaat(m), 'name': n}
+        if str(joaat(m)) in by_model:                    # model's own (its joaat is a ped model of the game's index)
+            menu.append(e)
+            names[e['index']] = m
     label_names = {}
     if a.labels:                                         # the game's own name for a character (every row, even commented)
         import tempfile
@@ -443,29 +532,41 @@ def build(a):
     # one-face models first (the cast keep their own faces), then the people: their head sets shared out so that as
     # many as can get a face of their own (share_faces), each in the menu's order
     order = sorted(menu, key=lambda e: (not ONE_FACE.match(names[e['index']] or ''), e['index']))
-    rows, wants = {}, []
+    rows, wants, extras, bases = {}, [], [], []
+    hand_heads = set(used)
+    extra_models = {m for m, _ in EXTRA}
 
-    def offer(e, row, vs, got):
-        who, look, out, kinds, kind = got
+    def offer(e, row, vs, got, pick=None, pid=None, name=None, out=None, extra=None):
+        who, look, out0, kinds, kind = got
+        out = out0 if out is None else out
         model = row['model']
-        pid = re.sub(r'^cs_', '', model) if model else 'ped_%s' % e['model']
-        if pid in ids or any(p['id'] == pid for p in C.PRESETS):
-            pid = 'ped_%s' % e['model']
+        if pid is None:
+            pid = re.sub(r'^cs_', '', model) if model else 'ped_%s' % e['model']
+            if pid in ids or any(p['id'] == pid for p in C.PRESETS):
+                pid = 'ped_%s' % e['model']
         ids.add(pid)
-        name = label_names.get(model) or tidy(e['name'])
-        for i, _ in look['face']:
-            if kinds[i][0] == 'head':
+        name = name or label_names.get(model) or tidy(e['name'])
+        heads = {i for i, _ in look['face'] if kinds[i][0] == 'head'}
+        for i in heads:
+            if i not in used:                            # a SHARED look's head stays its first look's
                 used[i] = name
         filled = {k for ks in FILL[who].values() for k in ks} | (set(OWN_HAIR[who]) if model in BALD else set())
         for g in look.values():
             for i, _ in g:
                 if i not in filled:
                     roles[i] = kinds[i][0]
-        row.update(status='offered', who=who, kind=kind, id=pid, name=name, kits={g: len(look[g]) for g in look},
-                   outfit=len(out), filled=[r for r, ks in FILL[who].items() if any(k == ks[0] for k, _ in look['face'])]
-                   + (['hair'] if model in BALD else []))
-        presets.append({'id': pid, 'model': model or '0x' + e['model'], 'who': who, 'name': name, 'kind': kind,
-                        'outfits': sum(1 for v in vs if v.get('listed')), **look, 'outfit': out})
+        if extra is None:
+            row.update(status='offered', who=who, kind=kind, id=pid, name=name, kits={g: len(look[g]) for g in look},
+                       outfit=len(out), filled=[r for r, ks in FILL[who].items() if any(k == ks[0] for k, _ in look['face'])]
+                       + (['hair'] if model in BALD else []))
+        else:
+            row.setdefault('variants', []).append(pid)
+        p = {'id': pid, 'model': model or '0x' + e['model'], 'who': who, 'name': name, 'kind': kind,
+             'outfits': sum(1 for v in vs if v.get('listed')), **look, 'outfit': out, '_heads': heads, **(extra or {})}
+        presets.append(p)
+        if e['model'] in HAIR_VARIANTS and pick is not None and extra is None:
+            bases.append((e, row, vs, pick, p))
+        return p
     for e in order:
         h = str(int(e['model'], 16))
         model = names[e['index']]
@@ -490,6 +591,9 @@ def build(a):
             row.update(status='skip', reason='no_data', detail='no ped-variations output')
             continue
         seen_res[row['resource']] = e['name']
+        if model in extra_models:                        # after the menu's people have their faces (EXTRA)
+            extras.append((e, row, vs))
+            continue
         got = classify(e, model, vs, own_heads, used, shop)
         if got[0] is None:
             row.update(status='skip', reason=got[1], detail=got[2])
@@ -505,14 +609,68 @@ def build(a):
         if m not in picks:
             row.update(status='skip', reason='same_face', detail='every face is another look\'s')
             continue
-        offer(e, row, vs, classify(e, row['model'], vs, own_heads, used, shop, pick=picks[m]))
+        offer(e, row, vs, classify(e, row['model'], vs, own_heads, used, shop, pick=picks[m]), pick=picks[m])
+    own = {w: set(C.OWN[w]) for w in C.OWN}
+    taken = set()                                        # the heads EXTRA and HAIR_VARIANTS looks took
+    # EXTRA (1.62.0): a face no look has if there is one, else another 'people' look's (never a hand-made look's or a
+    # story character's, never one an earlier EXTRA look took), the first head set in the data's order that makes a
+    # whole look charlooks.now() can tell from the looks with that head (apart())
+    for e, row, vs in extras:
+        got = classify(e, row['model'], vs, own_heads, {}, shop)
+        if got[0] != 'choose':
+            row.update(status='skip', reason=got[1] if got[0] is None else 'one_face', detail=got[2] if got[0] is None else '')
+            continue
+        cast = {i for p in presets if p['kind'] == 'cast' for i in p['_heads']}
+        free = sorted((x for x in got[2] if not set(x[1]) & (hand_heads | cast | taken)),
+                      key=lambda x: any(i in used for i in x[1]))
+        for vid, hi in free:
+            look = classify(e, row['model'], vs, own_heads, {}, shop, pick=vid)
+            if look[0] is None:
+                continue
+            trial = {'who': look[0], **look[1], '_heads': set(hi)}
+            if not apart(trial, presets, own[look[0]]):
+                continue
+            shared = any(i in used for i in hi)
+            taken |= set(hi)
+            p = offer(e, row, vs, look, pick=vid)
+            if shared:
+                p['shared'] = True
+            break
+        else:
+            row.update(status='skip', reason='same_face', detail='no face of it that the page can tell apart')
+    # HAIR_VARIANTS (1.62.0): every other hairstyle of the model's outfits on the same face
+    for e, row, vs, pick, base in bases:
+        kinds = G.classify(vs, {})
+        head_var = next(v for v in vs if v['id'] == pick)
+        said, n = set(), 1
+        for h, drawable in hair_styles(vs, kinds)[1:]:
+            got = _finish(vs, kinds, base['who'], face_look(vs, kinds, head_var, hair=h), True, shop)
+            if got[0] is None or h not in {k for k, _ in got[0]['hair']}:
+                continue
+            look, _, kinds2 = got
+            trial = {'who': base['who'], **look, '_heads': base['_heads']}
+            if not apart(trial, presets, own[base['who']]):
+                continue
+            label = hair_name(drawable)
+            k = 2
+            while label.lower() in said:
+                label = '%s %d' % (hair_name(drawable), k)
+                k += 1
+            said.add(label.lower())
+            n += 1
+            offer(e, row, vs, (base['who'], look, None, kinds2, 'people'), pid='%s_hair%d' % (base['id'], n),
+                  name='%s, %s' % (base['name'], label), out=outfit_with(vs, kinds, h),
+                  extra={'hairOf': base['id'], 'shared': True})
     report.sort(key=lambda r: r['index'])
     # names offered twice for one body (two menu entries with one display name): the model tells them apart
     count = collections.Counter((p['who'], p['name'].lower()) for p in presets)
     for p in presets:
         if count[(p['who'], p['name'].lower())] > 1:
             p['name'] += ' (%s)' % (p['model'] if not p['model'].startswith('0x') else p['model'][2:])
-    presets.sort(key=lambda p: (p['who'] != 'lucia', p['kind'] != 'cast', p['name'].lower()))
+    # a hairstyle look (HAIR_VARIANTS) right after the look it is a hairstyle of
+    first = {p['id']: p['name'].lower() for p in presets}
+    presets.sort(key=lambda p: (p['who'] != 'lucia', p['kind'] != 'cast', first[p.get('hairOf') or p['id']],
+                                p.get('hairOf') is not None, p['name'].lower()))
     return presets, roles, report
 
 
@@ -532,6 +690,10 @@ def render(presets, roles):
              '  cameos) or \'people\' (a model of many people: one face of it, face and hair only). Kit lists are space-separated',
              '  item ids, ".state" after one whose StateName isn\'t 44e21c90 (base).',
              'ROLES: role -> the look kits of that role (as charlooksdata.ROLES).',
+             'HAIR (1.62.0): look id -> the look it is a hairstyle of (the same face, another hairstyle of that model\'s outfits;',
+             '  tools/gen_charlooksnpc.py HAIR_VARIANTS).',
+             'SHARED (1.62.0): the looks whose head another look has too (HAIR, and models the menu lacks whose every face is',
+             '  another look\'s: EXTRA); charlooks.now() tells them apart by the share of their kits the records hold.',
              'Generated, never tested on a console: the page says so.',
              '"""',
              'LOOKS = (']
@@ -544,6 +706,16 @@ def render(presets, roles):
     for r in sorted(by_role):
         lines.append('    %s: %s,' % (json.dumps(r), json.dumps(' '.join(by_role[r]))))
     lines.append('}')
+    lines.append('HAIR = {')
+    for p in presets:
+        if p.get('hairOf'):
+            lines.append('    %s: %s,' % (json.dumps(p['id']), json.dumps(p['hairOf'])))
+    lines.append('}')
+    lines.append('SHARED = frozenset({')
+    for p in presets:
+        if p.get('shared'):
+            lines.append('    %s,' % json.dumps(p['id']))
+    lines.append('})')
     return '\n'.join(lines) + '\n'
 
 
