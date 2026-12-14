@@ -148,6 +148,11 @@ HAIR FROM A CHARACTER LOOK (1.61.0, GitHub #400: with Vicki's look on Lucia the 
    * a character whose looks hold another character's face and no hair the Barber knows is barber_look_face, not
      barber_no_hair (whose words are about a save from before the prologue).
   Not tested on a PS5, like the rest here.
+  1.62.0 (vickihair-162; charlooks.py VICKI'S HAIR COLOUR: "her hair ... just stays black"): the render-cache entry of
+  Vicki's bun held the hair data's fixed tint (0), so the colour this swapped in never showed. Character looks now
+  writes that entry with 255; a hair colour picked here for a character whose cache still holds the old entry (a look
+  written before 1.62.0, the working Vicki save itself) gives it 255 too (charlooks.hair_tints: those three numbers of
+  that entry, nothing else in the cache), and the log lists it ('hairTint'). Not tested on a console yet.
 """
 import copy
 import json
@@ -993,6 +998,15 @@ def _apply_picks(b, picks):
         plans[who] = _plan_looks(lt0, who, ps)
     lt = _write_looks(lt0, plans)
     _verify_looks(lt0, lt, plans)
+    # 1.62.0 (vickihair-162, HAIR FROM A CHARACTER LOOK): a hair colour also gives a look's hair entry still at the
+    # fixed tint 255, so the colour shows (charlooks.hair_tints checks its own change)
+    import charlooks as CL                            # here: charlooks imports this module
+    tint = {}
+    for who, ps in by_who.items():
+        if any(kind == 'colour' for kind, _ in ps):
+            lt, fixed = CL.hair_tints(lt, who)
+            if fixed:
+                tint[who] = fixed
     # 2. the inventory rows of the barber items
     rows = {}
     for who, ps in by_who.items():
@@ -1056,6 +1070,8 @@ def _apply_picks(b, picks):
                                                                   ', '.join(name(h) or '%08x' % h for h in hs))
                                    for sl, k, hs in p.get('merged', []) if k == kind],
                         'experimental': True})
+            if kind == 'colour' and who in tint:            # 1.62.0 (vickihair-162): the look's hair entry given 255
+                log[-1]['hairTint'] = tint[who]
             if kind == 'style' and who in cut:              # her barber hairstyle row (1.60.0)
                 if HEX8.match(cut[who]):
                     log[-1]['styleRow'], log[-1]['styleItem'] = 'out', cut[who]

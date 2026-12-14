@@ -204,6 +204,25 @@ THE PLAYER'S SHOP PIERCINGS (1.61.0, GitHub #400, XAgarthaX, 1.60.1 on a PS5 14.
   wears keeps its earrings as before (it is her outfit; with the Outfit part they go with her other pieces), the
   saved outfits are never touched, and the kept copy puts them back byte for byte (kept() leaves them out too).
 
+VICKI'S HAIR COLOUR (1.62.0, vickihair-162; Discord thread 1581871338828603516, dari.anis and "a lot of us": with the
+  Vicki look on Lucia "her hair doesn't come out right either, just stays black")
+  A render-cache entry carries three tints, Tint0, Tint1, Tint2 ($0xc4d75d79, $0xf4fb3dec, $0xab5d2a85; hash database).
+  Vicki's bun 49ac91c5 has 0 in all three, in the game's data and in the working Vicki saves (SARC0007, "Vicky full
+  body"), and the look wrote that entry byte for byte. Every other hair of a working look save has 255 there: Mandy's
+  4f8b73eb and Valentina's 999e33c4 (255 in the data too) and Sexyy Red's ac692b37, which is 0 in the data and 255 in
+  her three working saves, beside her colour kit 6fce18c7 (so the game does write 255 over a hair whose data says 0).
+  Over the saves on the development machine (14 Dec 2026, read only) the Mandy, Valentina and Sexyy Red hair entries
+  are 255 in every save; 0 is on the two Vicki saves, the earlier Vicki save's lob 1e21faa6 and a few community looks
+  (Nicole's 05867ad9 among them). So the bun's 0 is most likely a fixed tint (a palette row of the hair's own, which
+  players see as black), and the hair colour the look records hold (Mandy's Light Blonde 18661102, kept in the Vicki
+  save, or the Barber's colour since 1.61.0) never showed. The Vicki look
+  now writes the bun's entry with 255 there and nothing else changed (HAIR_TINT, tinted()). The way back is unchanged:
+  entries are known by their kit, so a save written either way takes the look off the same. Writing the look again on
+  a save written before puts the new entry in, and the Barber's hair colour does too (barber.py HAIR FROM A CHARACTER
+  LOOK; hair_tints()). Her look keeps Light Blonde as the working save holds it: Vicki's own colour kit (2ad6cf0d
+  "cs_vicki_000", in her ped data and the community file) is no colour the Barber sells, so the Barber couldn't change
+  it. Not tested on a console yet; the look's row says so (LOOK_NOTES).
+
 A LOOK WRITTEN WITHOUT ITS RENDER-CACHE ENTRIES (1.59.0; GitHub #328)
   1.58.0's looksfix writes the look without its cache entries where the cache can't be changed safely (CACHE_SKIP),
   and said so only under Show details. read() now gives 'cacheMissing' for a character whose look is on while the
@@ -467,7 +486,20 @@ KEEP_KITS = frozenset({'c4a50ff5', '776b20b8', '72c83830'})  # her upper-body sk
 OWN_KEEP = {'lucia': KEEP_KITS, 'jason': frozenset(k for k, r in C.OWN['jason'].items() if r == 'haircolour')}
 OWN_BARBER = {'lucia': (), 'jason': ('colour', 'beardColour', 'shade')}
 OWN_ONE = ('eyecaps', 'teeth')                             # one per look: the look's own one, when it brings one, replaces it
-CW_CACHE = {k: v.encode() for d in CW.LOOKS.values() for k, v in d['cache'].items()}
+# 1.62.0 (vickihair-162; module docstring, VICKI'S HAIR COLOUR): a hair whose working-save entry carries the hair
+# data's fixed tint (Tint0, Tint1, Tint2 = 0) is written with 255, as every other working look's hair is, so the hair
+# colour kit of the look records (or the Barber's) shows. Vicki's bun only.
+HAIR_TINT = frozenset({'49ac91c5'})
+_TINT0 = b'"$0xc4d75d79":0,"$0xf4fb3dec":0,"$0xab5d2a85":0,'
+_TINT255 = b'"$0xc4d75d79":255,"$0xf4fb3dec":255,"$0xab5d2a85":255,'
+
+
+def tinted(kit, e):
+    """A render-cache entry (bytes) with 255 in its three tints when it is a HAIR_TINT kit's entry holding 0 there."""
+    return e.replace(_TINT0, _TINT255) if kit in HAIR_TINT and e.count(_TINT0) == 1 else e
+
+
+CW_CACHE = {k: tinted(k, v.encode()) for d in CW.LOOKS.values() for k, v in d['cache'].items()}
 CW_LOOK = {k for d in CW.LOOKS.values() for g in GROUPS for k, _ in d[g]}
 CW_OUTFIT = {k for d in CW.LOOKS.values() for k, _ in d['outfit']}
 CW_NOTE = 'Matches a save confirmed working on PS5 and Xbox.'
@@ -645,6 +677,12 @@ LOOK_NOTES[('jason', 'drequan')] = {
     'tattoos': frozenset(),
     'note': 'Players report mixed results: some see Dre’Quan, others see only the hair change and Jason’s beard gone, '
             'with Jason’s own face. If Jason’s face is still there, load the same save once more.'}
+# 1.62.0 (vickihair-162; VICKI'S HAIR COLOUR): her hair came out black; the row says what it takes now, that this isn't
+# tested on a console yet, and where to change the colour
+LOOK_NOTES[('lucia', 'vicki')] = {
+    'tattoos': frozenset(),
+    'note': 'Vicki’s hair now takes the look’s hair colour, Light Blonde, instead of coming out black (not tested on a '
+            'console yet). To change it, pick a hair colour at the Barber after writing the look.'}
 LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos'])
 GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
@@ -1418,6 +1456,42 @@ def worn_state(t, who):
             if v:
                 out['ptr'][k] = (m[k], v.group(1).decode())
     return out
+
+
+def hair_tints(t, who):
+    """(1.62.0, vickihair-162; VICKI'S HAIR COLOUR) The section with every HAIR_TINT entry of the character's render
+    cache still at tint 0 (a look written before 1.62.0, or the working Vicki save itself) given 255, and the kits
+    changed: (t, []) when there is none, or the cache isn't laid out the game's way. Only those three numbers of those
+    entries change; checked here (the section parses to the old one with them, and a second pass changes nothing)."""
+    try:
+        st = worn_state(t, who)
+    except fl.FeatureError:
+        return t, []
+    if st['cache'] is None:
+        return t, []
+    span, entries = st['cache']
+    if bytes(t[span[0]:span[1]]) != b'[' + b','.join(entries) + b']':
+        return t, []
+    try:
+        ids = [_kitid(e) for e in entries]
+    except fl.FeatureError:
+        return t, []
+    new = [tinted(k, e) for k, e in zip(ids, entries)]
+    fixed = [k for k, e, n in zip(ids, entries, new) if e != n]
+    if not fixed:
+        return t, []
+    t2 = t[:span[0]] + b'[' + b','.join(new) + b']' + t[span[1]:]
+    try:
+        exp, got = json.loads(t), json.loads(t2)
+    except ValueError as e:
+        raise fl.FeatureError('verify_failed') from e
+    ent = next(x for x in exp[fl.CODE][fl.key(LOOKS)][K_OUTFITS] if x.get('$key') == '0x%08x' % P.OUTFIT_KEY[who])
+    for x in ent[K_CACHE]:
+        if x.get(K_KIT, {}).get('$data', '')[2:] in fixed:
+            x.update({'$0xc4d75d79': 255, '$0xf4fb3dec': 255, '$0xab5d2a85': 255})
+    if exp != got or hair_tints(t2, who)[1]:
+        raise fl.FeatureError('verify_failed')
+    return t2, fixed
 
 
 # ---------------------------------------------------------------- 1.60.0 (nikolook): a confirmed recipe, written whole
