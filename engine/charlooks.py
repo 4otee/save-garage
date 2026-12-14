@@ -231,6 +231,33 @@ A LOOK WRITTEN WITHOUT ITS RENDER-CACHE ENTRIES (1.59.0; GitHub #328)
   entries anyway would need the whole cache in the kept copy and would leave 'own' (no copy) unable to take them out
   again, so those saves still skip them.
 
+HOLES IN THE RENDER CACHE (1.62.0, lucianpc; GitHub #442 Unlucky1300 and #427 TBradshaww, both Xbox 1.61.0)
+  Every Lucia NPC look, Valentina and Mandy too, was written without its cache entries ('layout', "written without the
+  game's drawing data"), on a fresh manual save as well: her skin, hair colour, body and tattoos changed (look
+  records), her face and hairstyle didn't (drawn from the worn record's cache entries). Jason's looks on the same
+  saves were written whole. Putting her own look back didn't help either: with no look entry left in the cache, that
+  write leaves the cache alone.
+  The cause: a first write (no look entry in the cache) was written only when taking the look off again gives the
+  cache back byte for byte, and the way back (cache_for) closes holes: it puts the entries of the second zone (12-21)
+  and past entry 22 one after the other. The game leaves holes: it empties an entry where it is when a piece goes
+  (holes in entries 0-11 of 75 of Lucia's and 21 of Jason's 330 game-written caches without look entries, from 174
+  saves on this machine), so one emptied entry with one of hers behind it in the second zone gave 'layout' on every
+  write after. Lucia nearly always has entries of her own there (1 to 6 in her second zone in 140 of 162 caches: her
+  caps 4b2cdd70 and e02e58b7, 33355c07); Jason's is empty in 135 of 168, and holes at the end close to the same
+  bytes. A look's entries go to the front of that zone (cache_for), before hers, so a look entry the game then
+  empties there (an NPC hair it doesn't draw on her, Debora's or Cecilia's, which #427 had written before) leaves
+  exactly that, and so would a cap she takes off in the game. Reproduced on SARC0000, SARC0000 (2) and SARC0001 by
+  writing a look and emptying its entries in place (tests/test_lucianpc_162.py); no save on hand has such a hole in
+  its second zone (neither player's save is on hand), so that the game empties them there too is inferred from the
+  first zone.
+  Now a first write is also written when the way back gives the game's entries back with those holes closed
+  (closed()): every entry of the cache kept in its order, entries 0-11 and 22 as they are, only the game's empty
+  entries (EMPTY_ENTRY, byte for byte) moved to the end of the zone or dropped past entry 22. Taking the look off
+  (Put back, 'own') then gives that cache, so the save comes back with the same entries but its holes closed, the
+  way all 330 of those caches are laid out; everything else as before. Any other way back that isn't exact (an
+  empty entry written otherwise, a kept-copy restore over Niko's entries) still skips the entries, as before. Not
+  tested on a console yet.
+
 LOOKS FROM COMMUNITY SAVES (1.59.1, nikonicole; COMMUNITY below)
   A community "play as" save nobody has confirmed in the game yet, written the way that save holds it, exactly as the
   confirmed looks are (CW): its look kits in the look records, its drawn pieces and clothes in the worn record ('outfit'
@@ -376,7 +403,8 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   restore keeps every byte of content and only drops or adds trailing zeros, money.repad). It is refused (restore_mismatch) unless each record is still there with every kit
   outside the three groups exactly as in the copy (so it is this save, and the game hasn't changed what she wears
   since), and every kit in the copy is either such a kept kit or one of the groups'. The result is the copy, byte for
-  byte (the whole file, when nothing else in the edit changed it). Without a copy, the preset 'own' puts back the look the game gives the character (OWN_LOOK).
+  byte (the whole file, when nothing else in the edit changed it; a render cache the game left holes in comes back
+  with them closed, 1.62.0: HOLES IN THE RENDER CACHE). Without a copy, the preset 'own' puts back the look the game gives the character (OWN_LOOK).
   PUT IT BACK ANYWAY (1.61.0, lookback; Discord thread 1581567596443213937, chcow1: Lucia swapped to Mandy, the game
   rewrote her look records since, "Put Lucia's own look back" refused with restore_mismatch and she was stuck as Mandy;
   dari.anis with a Vicki body and luniipaws with body sliders alike). restore_mismatch means the records changed
@@ -409,7 +437,7 @@ REFUSED (FeatureError, nothing written)
   restore_mismatch, restore_invalid (PUT IT BACK ANYWAY), verify_failed.
   Never because of the render cache (1.58.0, looksfix): a cache that is missing, shorter than the game's 23 entries,
   holds an entry not written the game's way, or is laid out so that taking the look off couldn't give it back byte for
-  byte is left as it is; the look, the worn record and the pointers are still written, and the log says why
+  byte (or, since 1.62.0, with only its holes closed: HOLES IN THE RENDER CACHE) is left as it is; the look, the worn record and the pointers are still written, and the log says why
   ('cacheSkipped', 'note': CACHE_SKIP; the job's log, Show details). 1.57.0 refused the whole edit (looks_layout
   'cache').
 """
@@ -1731,6 +1759,19 @@ def cache_for(entries, worn, who='lucia', look=None, gone=()):
     return _cache_seq(entries, zone, after, src, gone)
 
 
+def closed(entries):
+    """(1.62.0, lucianpc; HOLES IN THE RENDER CACHE) The game's cache as the way back from a look gives it: the empty
+    entries of the second zone and past entry 22 dropped, the rest in their order from entry 12 (zone padded with empty
+    entries, entries 0-11 and 22 as they are). None when one of those empty entries isn't the one the game writes
+    (EMPTY_ENTRY), so nothing but the game's empty entries can be lost; the entries as they are when there is no hole."""
+    rest = entries[CACHE_A:CACHE_A + CACHE_B] + entries[CACHE_A + CACHE_B + 1:]
+    if len(entries) < CACHE_N or any(_kitid(e) == '00000000' and e != EMPTY_ENTRY for e in rest):
+        return None
+    if any(_kitid(e) in ALL_CACHE for e in rest):              # a look's entries: not the game's own cache
+        return None
+    return _cache_seq(entries, [], [], ALL_CACHE)
+
+
 def _cache_seq(entries, zone, after, src, gone=()):
     """The cache with these look entries (src: kit -> entry) in the second zone first, then the entries that were there
     that no look holds (but those of gone), then the rest past entry 22."""
@@ -1981,10 +2022,13 @@ def _cache_extras(t, who, st, new, drawn, looked, look, whole, out, info, gone=(
                 got = cache_for(blank, drawn + looked, who, look, gone)
                 if not any(k in ALL_CACHE for k in ours):                # first write: the way back must be exact
                     back = [x for x in new if x[0] not in ALL_CACHE]
+                    # 1.62.0 (lucianpc, GitHub #442 and #427): or give the game's entries back with its holes closed
+                    # (HOLES IN THE RENDER CACHE in the module docstring)
+                    ok = [entries] + [c for c in [closed(entries)] if c is not None]
                     # a gone entry can't come back with the way back: on a first write it stays, as before 1.61.0
-                    if gone and cache_for(got, back, who) != entries:
+                    if gone and cache_for(got, back, who) not in ok:
                         got = cache_for(blank, drawn + looked, who, look)
-                    if cache_for(got, back, who) != entries:
+                    if cache_for(got, back, who) not in ok:
                         why = 'layout'
             if why:
                 if any(k in ALL_CACHE for k, _ in drawn):

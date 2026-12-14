@@ -1229,6 +1229,20 @@ def log(msg):
         JOB['activeMono'] = time.monotonic()    # the stale-job check (reap_stale_job): the job last did something
 
 
+def log_lines(msg, limit=300):
+    """(1.62.0, lucianpc) A message longer than one log line (log() keeps 300 characters) as several, split after a
+    sentence or a comma, so none of it is cut off: a look written without its drawing data says why ("because ...") and
+    a long look name ("Shopkeeper Convenience Store Franchise (F) look (Lucia)") took the end of that line."""
+    msg = msg.strip()
+    while len(msg) > limit:
+        cut = max(msg.rfind('. ', 0, limit), msg.rfind(', ', 0, limit))
+        cut = cut + 1 if cut > 0 else limit
+        log(msg[:cut].strip())
+        msg = msg[cut:].strip()
+    if msg:
+        log(msg)
+
+
 def key_line(msg):
     """The transfer-key relay's line for the job log. A key that came too late or not at all during a send-back also
     marks the job (keyBusy), for the Send back step's note (issue #48): the PS5 gives up after about 30 seconds and can
@@ -6205,7 +6219,7 @@ def patch_prepare(slot_file, edits):
         if x.get('skippedPicks'):
             log('Skipped: %s' % x['label'])
         if x.get('what') == 'charlooks' and x.get('note'):   # a look written without its render cache (1.58.0, looksfix)
-            log(str(x['note']))
+            log_lines(str(x['note']))
     if not plog:
         raise Fail('no_change')
     if slot['file'] == savedit.AUTOSAVE_FILE and len(data) > savedit.AUTOSAVE_MAX:

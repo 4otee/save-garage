@@ -350,6 +350,9 @@ class Write(unittest.TestCase):
         self.assertNotIn('cacheSkipped', go(short, preset=story)[1][0])
         gap = cache()                                                   # a cache the way back couldn't rebuild exactly
         gap[L.CACHE_A + 3] = entry_json(0x33333333)
+        # 1.62.0 (lucianpc, GitHub #442): a hole alone is written now (closed(), test_lucianpc_162); an empty entry
+        # the game writes otherwise still can't come back
+        gap[L.CACHE_A + 4] = {**json.loads(L.EMPTY_ENTRY), '$0xc4d75d79': 0}
         out, log = go(save(cache_entries=gap), preset='vicki')
         self.assertEqual(log[0]['cacheSkipped'], 'layout')
         self.assertEqual(ent(out)[L.K_CACHE], gap)

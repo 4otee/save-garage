@@ -29639,8 +29639,11 @@
             + jobProblem({...job.error, slot: job.error?.slot || job.slotFile, log: job.log || []}, job.kind, 'job|' + (job.id ?? '') + '|' + (job.error?.code || ''))
             + closeOk(job, true);
         } else if (job.status === 'done') {
+          // 1.62.0 (lucianpc, GitHub #427): a look written without its drawing data says why under Show details (the job's
+          // log has the "because" line), which a finished job didn't show at all
+          const skipNote = job.kind === 'patch' ? clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes) : '';
           html = `<div class="job ok"><div class="stage">${esc(stage)}</div>${backupNote(job)}${workerNote(job)}</div>`
-            + (job.kind === 'patch' ? clSkipNote((st.slots || []).find(x => x.file === job.slotFile)?.changes) : '');
+            + skipNote + (skipNote.includes('cl-skip') ? logBlock(job) : '');
         }
       }
       if (box.dataset.html !== html) {           // only real changes: the page translates what it shows, and keeps focus
