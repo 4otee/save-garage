@@ -10,7 +10,7 @@ The look records got the new style alone, so in the game the colour changed and 
   the own look back still gives the file back byte for byte);
 - a confirmed look (Mandy, Valentina, Vicki) already took the old hairstyle out of the worn record; its entry now
   comes out too; their writes on the synthetic save are byte for byte as before (test_jasonlook_159.CONFIRMED);
-- 'own' (Put Lucia's own look back) leaves the worn record as before;
+- 'own' (Put Lucia's own look back) left the worn record as before (1.62.0, ownhair: it takes the style out too);
 - Jason: the same for a look with hair, and a look's barber beard worn as his brows (860f28c2) keeps its kit and, for
   Character glitches, its cache entry (review161b);
 - on the game-written Hulk & Vicki Xbox save and on SARC0009 after a Character glitches hairstyle, where they are on
@@ -129,7 +129,9 @@ class Synthetic(unittest.TestCase):
     def test_own_is_as_before(self):
         b = npc_save()
         out, _ = look(b, 'lucia', 'own')
-        self.assertEqual(worn_kits(out), worn_kits(b))                        # the NPC style stays where it was
+        # 1.62.0 (ownhair, test_ownhair_162): 'own' with Hair takes the NPC style out of the worn record too; on this
+        # first write its entry stays, so the kept copy still gives the file back byte for byte
+        self.assertEqual(worn_kits(out), [k for k in worn_kits(b) if k != NPC])
         self.assertEqual(cache_ids(out), cache_ids(b))
         d, _ = look(b, 'lucia', 'debora', ['hair'])
         back, _ = look(d, 'lucia', 'own')
