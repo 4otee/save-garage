@@ -10306,5 +10306,10 @@
 "Lucia’s piercings come out of every look record": "Luciaのピアスをすべての外見レコードから外す",
 "Jason’s piercings come out of every look record": "Jasonのピアスをすべての外見レコードから外す",
 "Piercings taken out of every look record (Lucia)": "すべての外見レコードからピアスを外しました（Lucia）",
-"Piercings taken out of every look record (Jason)": "すべての外見レコードからピアスを外しました（Jason）"
+"Piercings taken out of every look record (Jason)": "すべての外見レコードからピアスを外しました（Jason）",
+"You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. But you’ll lose your place in the wait and have to start it again.": "Save Garageは安全に閉じられます。何も失われません。PS5のセーブデータはそのままで、ダウンロードはこのPCに残ります。ただし待ちの順番はなくなり、最初から待ち直すことになります。",
+"You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. Your place in the line is kept for {0} minutes after you close it, then you have to start the wait again.": "Save Garageは安全に閉じられます。何も失われません。PS5のセーブデータはそのままで、ダウンロードはこのPCに残ります。順番は閉じてから{0}分間保たれ、それを過ぎると最初から待ち直すことになります。",
+"Don’t play GTA VI on the PS5 until your edited save is back: anything you save in the game meanwhile gets replaced.": "編集したセーブデータが戻るまで、PS5でGTA VIを遊ばないでください。その間にゲームでセーブした内容は置き換えられます。",
+"Your save is from the download of": "このセーブデータのダウンロード日時：",
+"If you played GTA VI on the PS5 since then, that progress will be replaced.": "その後PS5でGTA VIを遊んだ場合、その進行状況は置き換えられます。"
 }

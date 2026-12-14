@@ -10306,5 +10306,10 @@
 "Lucia’s piercings come out of every look record": "Kolczyki postaci Lucia znikają ze wszystkich zapisów wyglądu",
 "Jason’s piercings come out of every look record": "Kolczyki postaci Jason znikają ze wszystkich zapisów wyglądu",
 "Piercings taken out of every look record (Lucia)": "Kolczyki usunięte ze wszystkich zapisów wyglądu (Lucia)",
-"Piercings taken out of every look record (Jason)": "Kolczyki usunięte ze wszystkich zapisów wyglądu (Jason)"
+"Piercings taken out of every look record (Jason)": "Kolczyki usunięte ze wszystkich zapisów wyglądu (Jason)",
+"You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. But you’ll lose your place in the wait and have to start it again.": "Możesz bezpiecznie zamknąć Save Garage, nic nie przepadnie: twój zapis na PS5 jest nienaruszony, a pobranie zostaje na tym komputerze. Stracisz jednak miejsce w kolejce i trzeba będzie czekać od nowa.",
+"You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. Your place in the line is kept for {0} minutes after you close it, then you have to start the wait again.": "Możesz bezpiecznie zamknąć Save Garage, nic nie przepadnie: twój zapis na PS5 jest nienaruszony, a pobranie zostaje na tym komputerze. Twoje miejsce w kolejce jest trzymane przez {0} min od zamknięcia, potem trzeba będzie czekać od nowa.",
+"Don’t play GTA VI on the PS5 until your edited save is back: anything you save in the game meanwhile gets replaced.": "Nie graj w GTA VI na PS5, dopóki twój edytowany zapis nie wróci: wszystko, co w tym czasie zapiszesz w grze, zostanie zastąpione.",
+"Your save is from the download of": "Twój zapis pochodzi z pobrania z dnia",
+"If you played GTA VI on the PS5 since then, that progress will be replaced.": "Jeśli od tego czasu grałeś w GTA VI na PS5, ten postęp zostanie zastąpiony."
 }

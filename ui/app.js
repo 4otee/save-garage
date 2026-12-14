@@ -3493,6 +3493,18 @@
 
   // an earlier download, or one sent back already, opened again: what sending it does, with its date (pull request #34)
   const snapshotWhy = sn => [sn?.older && 'A newer download exists.', sn?.sent && 'This download was sent to the PS5 before.'].filter(Boolean).join(' ');
+  // ps5changed-162 (GitHub #445, wilksyae): a player who played GTA VI on the PS5 during a long decrypt wait, and saved,
+  // lost that progress on send-back without a word. Xbox can compare (xbox_cloud_changed, from the cloud's own list); a
+  // PS5 can't: on a send-back it only asks for the catalogue and the files Save Garage offers, and says nothing about the
+  // save it holds now. So the Send back step says not to play meanwhile (NO_PLAY), and when the download was made
+  // (state.snapshot.date, its folder's name: this computer's time), before the delete step. Nothing to tick: a note only.
+  function sendSinceNote(st) {
+    if (!st?.hasSession || st.localEdit || st.xboxCloudSession || xboxUI()) return '';
+    const date = st.snapshot?.date;
+    return `<div class="callout warn ps5-since" role="note" data-ps5-since><strong>${esc(NO_PLAY)}</strong>${date ? `
+      <p><span>Your save is from the download of</span> ${when(date)}</p>
+      <p>If you played GTA VI on the PS5 since then, that progress will be replaced.</p>` : ''}</div>`;
+  }
   function snapshotNote(st) {
     const why = snapshotWhy(st.snapshot);
     return why ? `<div class="callout snapshot"><strong>${why}</strong> Sending it replaces every GTA VI save on the PS5 with the versions from that download. Download date: ${when(st.snapshot.date)}</div>` : '';
@@ -4755,11 +4767,11 @@
     }
     const retry = `<button class="btn small" type="button" data-act="decrypt-slot" data-file="${esc(s.file)}">${ic('refresh')}Try again</button>`;
     // 1.59.0: what the engine says about it (decDetails); the time it shows changes every minute, so it isn't read out
-    if (decInfo(s)) return `<div class="loading" role="status">${esc('Decrypting this save…')}</div><div class="dec-info" data-dec-info="${esc(s.file)}" aria-live="off">${decDetails(s)}</div>${s.decryptStale ? `<div class="row">${retry}</div>` : ''}${closeOkSlot(s)}`;
+    if (decInfo(s)) return `<div class="loading" role="status">${esc('Decrypting this save…')}</div><div class="dec-info" data-dec-info="${esc(s.file)}" aria-live="off">${decDetails(s)}</div>${s.decryptStale ? `<div class="row">${retry}</div>` : ''}${closeOkSlot(s)}${noPlaySlot(s)}`;
     // 1.57.0 (GitHub #279): no progress for a long time (decryptStale): it can be asked for again
     if (s.decryptStale) return `${loading('Decrypting this save…')}<p class="dec-stale">This is taking much longer than usual.
-      ${retry}</p>${closeOkSlot(s)}`;
-    return loading('Decrypting this save…') + closeOkSlot(s);
+      ${retry}</p>${closeOkSlot(s)}${noPlaySlot(s)}`;
+    return loading('Decrypting this save…') + closeOkSlot(s) + noPlaySlot(s);
   }
   // ask for a save to be decrypted (it was opened, or picked to copy edits to); the state that comes back shows it.
   // A save stuck for a long time (decryptStale) is asked for again (retry)
@@ -28101,6 +28113,7 @@
         ${edited.some(x => x.file === AUTOSAVE) ? autosaveWarn('send') : ''}
         ${accountChoice(st)}
         ${uploading && job.stage !== 'key_gate' && keyBlock(st) && !sendKeys(job)?.by && !sendRefusal(job) ? keyBusyCard(keyBlock(st), true) : ''}
+        ${uploading ? '' : sendSinceNote(st)}
         ${uploading ? '' : prepCard(st, job, target)}
         ${uploading ? '' : keyBlock(st) ? keyBusyCard(keyBlock(st)) : !S.keyCheck?.done ? '<p class="note" role="status">Checking GarlicSaves…</p>' : ''}
         ${uploading || keyBlock(st) || !S.keyCheck?.done || st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()}
@@ -29734,6 +29747,7 @@
             ${queueBox(job)}
             ${cryptoLines(job)}
             ${closeOk(job)}
+            ${noPlay(job)}
             <div class="bar ${pct != null ? 'fixed' : ''}"><span ${pct != null ? `style="width:${pct}%"` : ''}></span></div>
             ${stageList(job)}
             ${job.needPower ? `<div class="power"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 12a16 16 0 1 0 18 0"/><line x1="24" y1="5" x2="24" y2="22"/></svg>
@@ -29951,20 +29965,40 @@
   // service. Never a send-back (its PS5 save may be deleted by then), a pairing, or a download still copying (nothing is
   // here yet). How long the Save Garage line keeps a place (saveline.RESUME_FOR, 5 minutes) its own card says already;
   // GarlicSaves' queue keeps none for a closed app, so nothing is said about one.
+  // ps5changed-162 (GitHub #445, wilksyae): "You can close Save Garage" on a waiting card read as "nothing to lose by
+  // closing", yet closing gives up the place in the wait (GarlicSaves' queue keeps none for a closed app). A waiting card
+  // now says so (CLOSE_OK_WAIT); a wait in the Save Garage line says its place is kept for 5 minutes (CLOSE_OK_LINE, as
+  // the line's own card says). A failure card waits on nothing, so it keeps CLOSE_OK. The same waiting cards, and the
+  // Send back step (sendSinceNote), also say not to play GTA VI on the PS5 meanwhile (NO_PLAY): on a send-back the PS5
+  // only asks for the files Save Garage offers and tells nothing about the save it has now, so a save made in the game
+  // after the download can't be found before it is replaced. Shown on the phone too (noPlay isn't about this computer).
   const CLOSE_OK = 'You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.';
+  const CLOSE_OK_WAIT = 'You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. But you’ll lose your place in the wait and have to start it again.';
+  const LINE_KEEPS = 5;           // minutes the Save Garage line keeps a place for a closed app (saveline.RESUME_FOR)
+  const CLOSE_OK_LINE = `You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on this PC. Your place in the line is kept for ${LINE_KEEPS} minutes after you close it, then you have to start the wait again.`;
+  const NO_PLAY = 'Don’t play GTA VI on the PS5 until your edited save is back: anything you save in the game meanwhile gets replaced.';
   const CRYPTO_FAIL = /^(garlic_|key_|backup_unreachable$|decrypt|resign_failed$|enc_cow_failed$)/;     // GarlicSaves', the backup service's
-  const closeOkLine = () => `<p class="note close-ok">${esc(CLOSE_OK)}</p>`;
-  function closeOk(job, failed = false) {
+  const closeOkLine = (text = CLOSE_OK) => `<p class="note close-ok">${esc(text)}</p>`;
+  const noPlayLine = () => `<p class="note no-play">${esc(NO_PLAY)}</p>`;
+  // a PS5 download open here (not a file opened on its own, not an Xbox's)
+  const ps5Open = () => { const st = S.state; return !!st && !st.localEdit && !st.xboxCloudSession && !xboxUI(); };
+  // the job waits on (or failed at) GarlicSaves or the backup service, before anything reached the PS5
+  function serviceWait(job, failed) {
     const st = S.state;
-    if (!st || !job || st.localEdit || st.xboxCloudSession || xboxUI() || !onThisComputer()) return '';
     const code = failed ? String(job.error?.code || '') : '', crypto = Object.keys(job.crypto || {}).length > 0;
     const ok = job.kind === 'download' || job.kind === 'redecrypt'
       ? (failed ? /^decrypt/.test(code) : job.stage === 'decrypting' || crypto || (!!job.line && job.line.lane !== 'transfer'))
       : ['patch', 'send-prep'].includes(job.kind) && !!st.hasSession && (failed ? CRYPTO_FAIL.test(code) : crypto || !!job.line || !!job.queue);
-    return ok ? closeOkLine() : '';
+    return ok;
   }
-  // a save of the download decrypted on its own (decrypt on demand, 1.56.0), waiting or failed: the same line
-  const closeOkSlot = s => S.state && !S.state.localEdit && !S.state.xboxCloudSession && !s?.xboxContainer && !xboxUI() && onThisComputer() ? closeOkLine() : '';
+  function closeOk(job, failed = false) {
+    if (!job || !ps5Open() || !onThisComputer() || !serviceWait(job, failed)) return '';
+    return closeOkLine(failed ? CLOSE_OK : job.line && job.line.state !== 'admitted' ? CLOSE_OK_LINE : CLOSE_OK_WAIT);
+  }
+  const noPlay = job => job && ps5Open() && serviceWait(job, false) ? noPlayLine() : '';
+  // a save of the download decrypted on its own (decrypt on demand, 1.56.0), waiting or failed: the same lines
+  const closeOkSlot = s => ps5Open() && !s?.xboxContainer && onThisComputer() ? closeOkLine(s?.decrypt === 'failed' ? CLOSE_OK : CLOSE_OK_WAIT) : '';
+  const noPlaySlot = s => ps5Open() && !s?.xboxContainer && s?.decrypt !== 'failed' ? noPlayLine() : '';
 
   // Save edits under way, in the bar (1.53.0: it showed the step's name only, for minutes while GarlicSaves had the save):
   // about how long is left (state.job.estimate) or that it is taking longer than usual, which service has the save and
@@ -29973,7 +30007,7 @@
     const est = job.estimate;
     const eta = !est ? '' : est.late ? '<span>Taking longer than usual</span>'
       : `<span>About ${ago(est.seconds)} to go</span> <small>Estimated from your recent saves</small>`;
-    return `${eta ? `<div class="detail eta">${eta}</div>` : ''}${cryptoLines(job)}${closeOk(job)}<div class="detail">${stageList(job)}</div>`;
+    return `${eta ? `<div class="detail eta">${eta}</div>` : ''}${cryptoLines(job)}${closeOk(job)}<div class="detail">${stageList(job)}</div>${noPlay(job)}`;
   };
   // a step Save Garage's backup service did because GarlicSaves couldn't (state.job.backup); Show details names it
   const backupNote = job => (job.backup || []).length ? `<div class="callout backup-used"><div>GarlicSaves couldn’t do a step of this job in time, so Save Garage’s backup service at savegarage.dev did it. The save was processed in memory there and not stored.</div></div>` : '';
