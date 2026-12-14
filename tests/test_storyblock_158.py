@@ -50,7 +50,8 @@ def _n_items(inv):
 class Data(unittest.TestCase):
     def test_each_mission_names_its_items(self):
         n = {m: {w: len(v) for w, v in SB.ITEMS[m].items()} for m in SB.BY_ID}
-        self.assertEqual(n['bird'], {'lucia': 16, 'jason': 13})          # the 5 bird garments and the 24 just before
+        self.assertEqual(n['bird'], {'lucia': 16, 'jason': 13})          # left out: the 5 bird garments and the 24 just before
+        self.assertEqual({w: len(v) for w, v in SB.FIX['bird'].items()}, {'lucia': 3, 'jason': 2})   # fixed: its own 5 (#381)
         self.assertEqual(n['gearup'], {'lucia': 0, 'jason': 32})         # Jason's mission
         self.assertEqual(n['thrillbillies'], {'lucia': 23, 'jason': 21})
         self.assertEqual(n['creditcheck'], {'lucia': 2, 'jason': 2})
@@ -141,19 +142,20 @@ class StuckOnClothes(unittest.TestCase):
         b = _load(SARC2)
         bird = next(m for m in SB.read(b)['missions'] if m['id'] == 'bird')
         self.assertTrue(bird['canFix'])
-        self.assertEqual({w: len(v) for w, v in bird['owned'].items()}, {'lucia': 16, 'jason': 13})
+        self.assertEqual({w: len(v) for w, v in bird['owned'].items()}, {'lucia': 3, 'jason': 2})   # its own 5 (#381)
         before = _inv(b)
         out, log = SB.apply(b, {'missions': ['bird']})
-        self.assertEqual([(x['character'], x['to']) for x in log], [('lucia', 16), ('jason', 13)])
+        self.assertEqual([(x['character'], x['to']) for x in log], [('lucia', 3), ('jason', 2)])
         self.assertTrue(all(x['items'] and x['mission'] == 'bird' for x in log))
         after = _inv(out)
-        self.assertEqual(_n_items(after[0]), _n_items(before[0]) - 16)
-        self.assertEqual(_n_items(after[1]), _n_items(before[1]) - 13)
+        self.assertEqual(_n_items(after[0]), _n_items(before[0]) - 3)
+        self.assertEqual(_n_items(after[1]), _n_items(before[1]) - 2)
         for w, _, n in items.CHARACTERS:
             guns._view(after[n], w)                                          # still as the game lays it out
-            gone = {int(h, 16) for h in SB.read(b)['missions'][-1]['items'][w]}
+            gone = set(SB.FIX['bird'][w])
             self.assertFalse(gone & items._State(after[n], w).have)
             self.assertEqual(items._State(before[n], w).have - items._State(after[n], w).have, gone)
+            self.assertTrue(set(SB.ITEMS['bird'][w]) - gone <= items._State(after[n], w).have)   # Starting From Zero's stay
         s1, s2 = fl.Save(b), fl.Save(out)
         for h, *_ in s1.ents:                                                # every other section byte for byte
             if h != money.SEC_INV:
@@ -173,7 +175,7 @@ class StuckOnClothes(unittest.TestCase):
     def test_through_savedit_as_a_completion_key(self):
         b = _load(SARC2)
         out, log = savedit.apply(b, {'completion': {'storyBlock': {'missions': ['bird']}}})
-        self.assertEqual(sum(x['to'] for x in log if x.get('mission') == 'bird'), 29)
+        self.assertEqual(sum(x['to'] for x in log if x.get('mission') == 'bird'), 5)
         self.assertFalse(next(m for m in SB.read(out)['missions'] if m['id'] == 'bird')['canFix'])
 
     def test_a_worn_garment_stays(self):
