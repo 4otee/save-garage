@@ -3993,9 +3993,9 @@
         <p class="note" id="backup-service-help">When GarlicSaves can’t decrypt, encrypt or re-sign a save, or is slow to start it, Save Garage’s own service at savegarage.dev does it too, and the first good result is used. The save and its PSN account ID go there over HTTPS, are processed in memory and aren’t stored. When GarlicSaves’ key service can’t be reached or is slow, it also gives the transfer keys for pairing, downloading and sending back, which sends no save.</p></div>`;
   }
 
-  // GitHub #253, waiting in GarlicSaves' queue (state.queueWait): on by default, 30 minutes. When GarlicSaves is overloaded
-  // Save Garage keeps its place in the queue and carries on by itself, up to the limit picked here (or with no limit);
-  // off, it stops after a few seconds as before 1.57.0. Saved in config.json (POST /api/queue/settings).
+  // GitHub #253, waiting in GarlicSaves' queue (state.queueWait): on by default, no limit (nolimit-161; 30 minutes before
+  // 1.61.0). When GarlicSaves is overloaded Save Garage keeps its place in the queue and carries on by itself, up to the
+  // limit picked here (or with no limit); off, it stops after a few seconds as before 1.57.0. Saved in config.json (POST /api/queue/settings).
   const QUEUE_CAPS = [[10, '10 minutes'], [30, '30 minutes'], [60, '1 hour'], [120, '2 hours'], [null, 'No limit']];
   function queueWaitSetting(st) {
     const q = st.queueWait;
@@ -30291,7 +30291,7 @@
     // GitHub #253: waiting in GarlicSaves' queue, on or off, and how long (saved in data/config.json as queueWait)
     if (a === 'queue-wait' || a === 'queue-cap') {
       const q = S.state?.queueWait || {};
-      const minutes = a === 'queue-wait' ? (b.checked ? (q.default ?? 30) : 0) : (b.value === 'none' ? null : Number(b.value));
+      const minutes = a === 'queue-wait' ? (b.checked ? ('default' in q ? q.default : null) : 0) : (b.value === 'none' ? null : Number(b.value));
       api('/api/queue/settings', {minutes}).then(v => { if (S.state) S.state.queueWait = v; })
         .catch(e => { if (a === 'queue-wait') b.checked = !b.checked; problemToast(e, {title: PB_SETTING}); }).finally(() => { S.mainKey = ''; renderMain(); });
       return;

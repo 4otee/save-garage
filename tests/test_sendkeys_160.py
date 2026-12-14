@@ -282,7 +282,7 @@ class TheGate(Base):
             app.key_gate_wait()
         self.assertEqual(ctx.exception.code, 'cancelled')
         self.assertEqual(seen['stage'], 'key_gate')
-        self.assertEqual((seen['gate']['why'], seen['gate']['seconds'], seen['gate']['limit']), ('closed', 297, 30))
+        self.assertEqual((seen['gate']['why'], seen['gate']['seconds'], seen['gate']['limit']), ('closed', 297, None))   # no limit, the default (nolimit-161)
         self.assertIsInstance(seen['gate']['waited'], int)
         self.assertNotIn('since', seen['gate'])
 

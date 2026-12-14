@@ -269,8 +269,14 @@ def garlic_usable():
 # its place in GarlicSaves' queue (the same job, checked until it is done) instead of failing after a few seconds, and a
 # download whose PS5 gave up on slow keys tries again by itself. config.json "queueWait": the most minutes to wait,
 # 0 for off (the waits before 1.57.0), null for no limit; QUEUE_WAIT_DEFAULT when it isn't set. garlic.Garlic.queue_wait.
+# nolimit-161: the default is no limit (it was 30 minutes, QUEUE_WAIT_OLD_DEFAULT). While GarlicSaves' free queue is
+# closed a save can wait longer than that, and 1.61.0 keeps the computer awake while it waits (engine/keepawake.py).
+# Before 1.61.0 picking 30 minutes left "queueWait" out of config.json, the same as never picking, so a config.json
+# without it now reads as no limit (the old default, never told apart from an explicit 30). From 1.61.0 every choice
+# made in the app is written, 30 and no limit included, so "queueWait" being there is the mark of a choice and is kept.
 QUEUE_SETTING = 'queueWait'
-QUEUE_WAIT_DEFAULT = 30
+QUEUE_WAIT_DEFAULT = None
+QUEUE_WAIT_OLD_DEFAULT = 30
 QUEUE_WAIT_MAX = 24 * 60
 
 
@@ -293,22 +299,20 @@ def apply_queue_wait():
 
 
 def queue_state():
-    """state.queueWait for the page (docs/API.md): {'on', 'minutes' (None: no limit), 'default'}."""
+    """state.queueWait for the page (docs/API.md): {'on', 'minutes' (None: no limit), 'default' (None: no limit)}."""
     m = queue_wait_minutes()
     return {'on': m != 0, 'minutes': m, 'default': QUEUE_WAIT_DEFAULT}
 
 
 def set_queue_wait(body):
-    """POST /api/queue/settings: {"minutes": 0 (off) | 1 to QUEUE_WAIT_MAX | null (no limit)}."""
+    """POST /api/queue/settings: {"minutes": 0 (off) | 1 to QUEUE_WAIT_MAX | null (no limit)}. Always written to
+    config.json (nolimit-161), the default too, so a choice stays the player's if the default changes again."""
     if 'minutes' not in body:
         raise ValueError('minutes must be given')
     m = body.get('minutes')
     if m is not None and (not isinstance(m, int) or isinstance(m, bool) or not 0 <= m <= QUEUE_WAIT_MAX):
         raise ValueError('minutes must be a whole number from 0 to %d, or null' % QUEUE_WAIT_MAX)
-    if m == QUEUE_WAIT_DEFAULT:
-        save_config(remove=(QUEUE_SETTING,))    # the default: nothing to keep
-    else:
-        save_config(**{QUEUE_SETTING: m})
+    save_config(**{QUEUE_SETTING: m})
     apply_queue_wait()
     return queue_state()
 
