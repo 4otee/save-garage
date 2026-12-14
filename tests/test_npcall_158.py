@@ -51,8 +51,8 @@ GEN_ARGS = (['--menu', MENU[0]] if MENU else []) + [
     '--names', str(GAME / 'names/clean_names.tsv'),
     '--lucia', str(GAME / 'out/peds/lucia_variations.json'), '--jason', str(GAME / 'out/peds/jason_variations.json'),
     '--labels', str(ROOT / 'tools' / 'charlooks_labels.tsv'), '--text', str(GAME / 'out/text/data.rpf/data/lang/american_final.rpf')]
-HAVE_GAME = bool(MENU) and (GAME / 'work/npcall158/batches').is_dir() and (GAME / 'work/gangpeds162/vars').is_dir()
-             and (GAME / 'out/peds/lucia_variations.json').exists()
+HAVE_GAME = (bool(MENU) and (GAME / 'work/npcall158/batches').is_dir() and (GAME / 'work/gangpeds162/vars').is_dir()
+             and (GAME / 'out/peds/lucia_variations.json').exists())
 
 
 def role(who, k):
