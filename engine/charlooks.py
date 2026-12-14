@@ -781,7 +781,15 @@ LOOK_NOTES[('lucia', 'vicki')] = {
     'tattoos': frozenset(),
     'note': 'Vicki’s hair now takes the look’s hair colour, Light Blonde, instead of coming out black (not tested on a '
             'console yet). To change it, pick a hair colour at the Barber after writing the look.'}
-LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos'])
+# 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
+# on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
+# Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
+# role is 'decal'), so the Tattoos list never held them and no button took them off. They are a look's body decals of
+# exactly the kind the bald NPCs' are (LOOK_NOTES), so look_tattoos counts them the same way: the Tattoos list now
+# surfaces them and putting Lucia's own look back takes them off with the rest of the look. The looks still write them
+# unchanged, as the working saves confirmed them; nothing else about the written look changes.
+MAKEUP_DECALS = frozenset({'bdee046e', 'a28df068'})
+LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos']) | MAKEUP_DECALS
 GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
 # JASON, tools/gen_charlooksworn.py --jason): no rule of the built ones gives the Hulk save's head, brows or body decal
@@ -2578,7 +2586,7 @@ def look_tattoos(who, recs):
     lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
     them out with the rest of the look (the group 'body'), so the page points there. 1.61.0 (bones): and a look's
     tattoos that are body decals of its outfit (LOOK_TATTOOS: Bones', and Freddie's, Big Mike's, Dardan's and
-    Jermaine Dukes's skin decals). Read only."""
+    Jermaine Dukes's skin decals; 1.63.0 mandydecal, GitHub #424: Mandy's make-up decals MAKEUP_DECALS). Read only."""
     return sorted({k for _, _, kits in recs for k, _ in kits or ()
                    if (ROLES.get(k) == 'tattoo' or k in LOOK_TATTOOS) and k not in C.OWN[who]})
 
