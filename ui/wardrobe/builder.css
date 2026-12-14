@@ -25,6 +25,11 @@
   border: 1px solid var(--sg-line-2); background: var(--sg-surface-2); color: var(--sg-text-1); font: inherit;
 }
 .wdx .wdx-slot select:hover { border-color: var(--sg-input-border-hover); }
+/* 1.62.0 (wardroberedo): a calmer head. The outfit slot is picked in the Write sheet (it lists every slot and says which
+   are free), so the strip shows its own picker only in the phone's Wearing sheet; Clear all is a quiet word */
+.wdx-shell:not([data-wdx-full="true"]) .wdx-wear-end .wdx-slot { display: none; }
+.wdx .wdx-wear-end .btn.quiet { border-color: transparent; background: transparent; color: var(--sg-text-2); box-shadow: none; }
+.wdx .wdx-wear-end .btn.quiet:hover:not(:disabled) { color: var(--sg-text-1); background: var(--sg-surface-2); }
 
 /* the strip (1.60.0, wdxnext): one row of low chips that scrolls sideways (a swipe on a phone); about 56 px high */
 .wdx .wdx-chips {
