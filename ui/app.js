@@ -4094,6 +4094,22 @@
     if (!S.own) S.own = {on: !!o.on, host: o.host || '', keyPort: o.keyPort || 9022, jobPort: o.jobPort || 9023, use: o.use || 'first'};
     return S.own;
   }
+  // 1.62.0 (GitHub #435): a field changed after a Save isn't in use until Save is pressed again, so the form says so
+  // and "Saved." goes, instead of the form showing one choice while Save Garage uses the saved one
+  function ownDirty(st) {
+    const o = st.ownPs5 || {}, v = S.own;
+    if (!o.on || !v?.on) return false;
+    return String(v.host ?? '').trim() !== String(o.host ?? '') || String(v.keyPort).trim() !== String(o.keyPort)
+      || String(v.jobPort).trim() !== String(o.jobPort) || (v.use === 'busy' ? 'busy' : 'first') !== o.use;
+  }
+  const ownNote = st => ownDirty(st) ? '<p class="own-unsaved" role="status">Not saved yet. Save Garage keeps using the setting shown above until you press Save.</p>'
+    : S.own?.saved && st.ownPs5?.on ? '<p class="own-saved" role="status">Saved. It is used from now on, no restart needed.</p>' : '';
+  // a field of the form changed: "Saved." goes and the note is set in place, so the field being typed in keeps focus
+  function ownEdited() {
+    S.own.err = null; S.own.saved = false;
+    const box = $('[data-own-note]'), html = ownNote(S.state || {});
+    if (box && box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }   // once, not each key typed
+  }
   function ownTestLines(r) {
     if (r.ok) return `<p class="own-ok">${ic('check-circle')}<span>Your PS5 answered on both ports. GarlicTransfer’s helper is ready.</span></p>`;
     const hello = r.hello ? ` <span class="m" data-no-i18n>(${esc([r.hello.type, r.hello.protocol, r.hello.platform].filter(Boolean).join(', '))})</span>` : '';
@@ -4105,8 +4121,11 @@
     const o = st.ownPs5 || {}, v = ownVals(st), t = S.ownTest || {}, busy = running() || v.saving;
     const on = v.on;
     const err = v.err ? `<p class="own-err" role="alert">${esc(OWN_FORM_ERR[v.err] || ERR[v.err] || ERR.internal || v.err)}</p>` : '';
+    // what is in use: always the saved setting (state.ownPs5), never the form's picks; without the key file the PS5
+    // only gives the transfer keys, said right under When to use it (1.62.0, GitHub #435), above when there is no form
+    const keysOnly = o.on && !o.crypto ? '<p class="note own-keys-only">This copy of Save Garage uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Save Garage download and the key file (Other platforms), your PS5 does those too.</p>' : '';
     const state = o.on ? `<p class="own-state">${ic('check-circle')}<span>${o.use === 'first' ? 'In use: Save Garage asks your PS5 first, and GarlicSaves steps in when it fails.' : 'In use: your PS5 steps in when GarlicSaves is busy, slow or down.'}</span></p>
-      ${o.crypto ? '' : '<p class="note">This copy of Save Garage uses your PS5 for the transfer keys only, so decrypting and encrypting saves stay with GarlicSaves. With an official Save Garage download and the key file (Other platforms), your PS5 does those too.</p>'}` : '';
+      ${on ? '' : keysOnly}` : '';
     const form = !on ? '' : `<div class="own-form">
         <div class="own-fields">
           <label class="own-f own-host"><span>PS5 address</span><input id="own-host" class="ip" data-own="host" autocomplete="off" spellcheck="false" placeholder="192.168.1.50" value="${esc(v.host)}" ${busy ? 'disabled' : ''}></label>
@@ -4117,12 +4136,13 @@
           <label class="opt-row"><input type="radio" name="own-use" id="own-use-first" value="first" data-own-use ${v.use === 'first' ? 'checked' : ''} ${busy ? 'disabled' : ''}><span class="opt-text"><span>Use it first</span><small>GarlicSaves steps in only when your PS5 doesn’t answer or fails.</small></span></label>
           <label class="opt-row"><input type="radio" name="own-use" id="own-use-busy" value="busy" data-own-use ${v.use === 'busy' ? 'checked' : ''} ${busy ? 'disabled' : ''}><span class="opt-text"><span>Only when GarlicSaves is busy</span><small>GarlicSaves goes first, and your PS5 steps in when it is busy, slow or down.</small></span></label>
         </fieldset>
+        ${keysOnly}
         <div class="row"><button class="btn small" type="button" data-act="own-test" ${t.busy || busy ? 'disabled aria-busy="true"' : ''}>${ic(t.busy ? 'spinner' : 'refresh')}${t.busy ? 'Testing…' : 'Test connection'}</button>
           <button class="btn small primary" type="button" data-act="own-save" ${busy ? 'disabled' : ''}>Save</button></div>
         ${t.err ? `<p class="own-err" role="alert">${esc(OWN_FORM_ERR[t.err] || ERR[t.err] || ERR.internal || t.err)}</p>` : ''}
         ${t.res ? ownTestLines(t.res) : ''}
         ${err}
-        ${v.saved && o.on ? '<p class="own-saved" role="status">Saved. It is used from now on, no restart needed.</p>' : ''}
+        <div data-own-note>${ownNote(st)}</div>
       </div>`;
     return `<div class="opt own-ps5"><label class="toggle small"><input type="checkbox" role="switch" data-act="own-ps5" aria-describedby="own-ps5-help" ${on ? 'checked' : ''} ${busy ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Use my own jailbroken PS5 (GarlicTransfer helper)</label>
         <p class="note" id="own-ps5-help">Your own PS5 works out the transfer keys, and can decrypt and encrypt saves, so GarlicSaves’ consoles have less to do. It needs GarlicTransfer’s helper running on that PS5, on the same home network as this computer.</p>
@@ -31965,7 +31985,7 @@
   document.addEventListener('input', e => {
     const el = e.target;
     if (el.dataset?.consQ !== undefined) { onConsCount(el, false); return; }   // a consumable's count as it is typed (1.58.x)
-    if (el.dataset?.own && S.own) { S.own[el.dataset.own] = el.value; S.own.err = null; return; }   // the own PS5 form (ownPanel)
+    if (el.dataset?.own && S.own) { S.own[el.dataset.own] = el.value; ownEdited(); return; }   // the own PS5 form (ownPanel)
     if (el.hasAttribute('data-flamingo-q')) { filterFlamingos(el); return; }
     if (el.hasAttribute('data-sp-q')) {         // a stunt picker's search (#308): its boxes filtered in place
       const host = el.closest('[data-sp-group]'), body = el.closest('.sp-body');
@@ -32061,7 +32081,7 @@
 
   document.addEventListener('change', e => {
     const el = e.target;
-    if (el.hasAttribute('data-own-use') && S.own) { S.own.use = el.value; return; }        // the own PS5 form's choice
+    if (el.hasAttribute('data-own-use') && S.own) { S.own.use = el.value; ownEdited(); return; }   // the own PS5 form's choice
     if (el.hasAttribute('data-flamingo-state')) { filterFlamingos(el); return; }
     if (el.hasAttribute('data-fw-public')) {        // Pair step: the rules cover Public networks too (off by default)
       FW.publicToo = el.checked; const box = $('[data-fw-check]');
