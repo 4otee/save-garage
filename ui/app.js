@@ -18508,7 +18508,7 @@
           <p class="m3d-msg ge-msg${GE.err ? ' is-err' : ''}" role="status" aria-live="polite">${esc(GE.msg)}</p>
           <div class="m3d-opts gp-opts">
             ${m3dQualitySel()}${m3dBackdropSel()}
-            ${cfgs.length > 1 ? `<label class="m3d-opt">Look <select data-ge-sel="cfg" ${GE.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(T(`Game configuration ${c}`))}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}
+            ${geCfgSel(src, cfgs)}
             ${gpSirenOpts(vw, 'ge', GE.busy)}
           </div>
           ${m3dWhyNote()}
@@ -18555,6 +18555,17 @@
   const ST = {on: false, from: '', cat: 'body', slot: '', q: '', y: 0, back: 0, all: false, hist: [], fut: [], toast: null,
     ch: 0, light: '', g: false, gq: '', gOpen: '', gAll: false, gOwn: false, gNo3d: false, find: null};   // EXPCODES' FORK: the high-quality studio's own (stEditorHq)
   const ST_MINE = 'A pick here is the Mod shop’s own edit and is written the same way. Keep a backup of your save.';
+  // A PARKED CAR'S CONFIGURATION (1.62.0; Discord, mavisxe: "Config 2" on Donnie's Blista loaded in the game as before):
+  // the Look list picks the game configuration the 3D view draws (E.cfg, geSource) and nothing else; no edit reads it.
+  // The save keeps no configuration number for a car, only its part words (garage.py A PARKED CAR'S CONFIGURATION), so
+  // the list says beside it that it is shown only, not written. Here, in the studio's block, as the studio's and the
+  // Mod shop's 3D options both draw it
+  const GE_CFG_NOTE = 'Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.';
+  function geCfgSel(src, cfgs) {
+    if (!src.gv || cfgs.length < 2) return '';
+    return `<label class="m3d-opt">Look <select data-ge-sel="cfg" aria-describedby="ge-cfg-note" ${GE.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(T(`Game configuration ${c}`))}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>
+      <p class="note m3d-cfg-note" id="ge-cfg-note"><span class="ge-only">${esc(T('Shown only, not written'))}</span> ${esc(T(GE_CFG_NOTE))}</p>`;
+  }
   const ST_CATS = [['car', 'Car', 'car'], ['presets', 'Presets', 'sparkles'], ['paint', 'Paint', 'palette'], ['wheels', 'Wheels', 'gauge'], ['body', 'Body', 'car'],
     ['lights', 'Lights', 'sparkles'], ['interior', 'Interior', 'user'], ['plate', 'Plate', 'tag'], ['trunk', 'Trunk', 'trunk'], ['merge', 'Merge', 'plus'], ['more', 'More', 'sliders']];
   // 1.57.1: the Trunk section (Discord: "the trunk editor doesn't appear in the new car editor"): the car's trunk at a
@@ -18723,7 +18734,7 @@
             ${stFreshN(s, car) ? `<button type="button" class="st-chip" data-act="st-fresh" ${live ? '' : 'disabled'} title="${esc(T('Every part back to the car’s factory one, on this car only, through the Mod shop. Written when you save edits.'))}">${ic('restore')}${esc(T('Back to factory'))}</button>` : ''}</div>
           ${geForceCtl(s.file, car, canWrite && expOn)}
           <div class="st-card st-card-3d">
-            ${cfgs.length > 1 ? `<label class="m3d-opt">Look <select data-ge-sel="cfg" ${GE.busy ? 'disabled' : ''}>${cfgs.map(c => `<option value="${esc(c)}"${c === src.cfg ? ' selected' : ''}>${esc(T(`Game configuration ${c}`))}${src.gv.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}
+            ${geCfgSel(src, cfgs)}
             ${gpSirenOpts(vw, 'ge', GE.busy)}
             ${m3dWhyNote()}
             <p class="st-card-s m3d-src">${src.gv || src.one ? `<span>${esc(T('Model from Save Garage 3D assets'))}</span> <span data-no-i18n>(${esc(host)})</span>.` : src.wait ? '<span>Looking for a 3D model…</span>' : '<span>No 3D model yet.</span>'}</p></div>

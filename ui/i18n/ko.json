@@ -10454,5 +10454,6 @@
 "Put this hash on Lucia or Jason": "이 해시를 Lucia 또는 Jason에게 넣기",
 "A face, hair, skin, tattoo or clothing hash on a part of the look, in Custom hash. Experimental.": "얼굴, 머리, 피부, 타투, 옷 해시를 외형의 파츠에 넣어요(사용자 지정 해시). 실험적.",
 "hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath": "hash custom 사용자 지정 해시 아무 해시 코드 캐릭터 모델 lucia jason 루시아 제이슨 원시 키트 kit id 0x 머리 얼굴 헤어 헤어스타일 머리 색 눈썹 수염 메이크업 오버레이 피부 피부 톤 타투 파츠 npc 값",
-"Save Garage couldn’t check this hash. Try again.": "Save Garage가 이 해시를 확인하지 못했습니다. 다시 시도하세요."
+"Save Garage couldn’t check this hash. Try again.": "Save Garage가 이 해시를 확인하지 못했습니다. 다시 시도하세요.",
+"Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "3D 보기만 바뀌어요. 세이브에는 차의 구성 번호가 없고 부품만 저장돼요. 그래서 Save Garage는 구성을 쓰지 않고, 게임에서 차는 원래 구성 그대로예요. 차를 바꾸려면 부품을 바꾸세요."
 }

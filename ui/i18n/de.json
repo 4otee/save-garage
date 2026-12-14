@@ -10454,5 +10454,6 @@
 "Put this hash on Lucia or Jason": "Diesen Hash auf Lucia oder Jason setzen",
 "A face, hair, skin, tattoo or clothing hash on a part of the look, in Custom hash. Experimental.": "Ein Gesichts-, Haar-, Haut-, Tattoo- oder Kleidungs-Hash auf einem Teil des Looks, unter Eigener Hash. Experimentell.",
 "hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath": "hash custom eigener hash beliebiger hash code figur modell hash auf lucia jason setzen roher hash kit id 0x kopf gesicht haare frisur haarfarbe augenbrauen bart make-up makeup overlay haut hautton tattoo teil stück npc wert",
-"Save Garage couldn’t check this hash. Try again.": "Save Garage konnte diesen Hash nicht prüfen. Versuche es erneut."
+"Save Garage couldn’t check this hash. Try again.": "Save Garage konnte diesen Hash nicht prüfen. Versuche es erneut.",
+"Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "Nur die 3D-Ansicht ändert sich. Der Spielstand speichert keine Konfigurationsnummer für ein Auto, nur seine Teile. Deshalb schreibt Save Garage keine Konfiguration, und im Spiel behält das Auto seine eigene. Um das Auto zu ändern, ändere seine Teile."
 }
