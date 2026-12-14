@@ -185,6 +185,15 @@ THE BARBER'S HAIRSTYLE ROW (1.59.0, jasonlook)
   the bad shape (the base save of the confirmed looks, a Story hairstyles write of Chapter 2 waves beside its row
   1b4dbfc8) gives the records back without the row, and the log says so ('styleRow' 'left'). A copy whose hair is the
   row's style (every game-written save's) still comes back byte for byte.
+  1.62.0 (baldjason; GitHub #312, Hasta187, 1.61.0: Bones on Jason with every part kept Jason's hair, and Bones's
+  head tattoos didn't show): Jason's rule above needed a hair kit not his own, but the eight looks whose hair is one
+  of his own styles never took the row out: the bald characters (Bones, Freddie, Big Mike, Dardan, Jermaine Dukes:
+  Induction Cut cce8414e, the "own shaved buzz cut" of their LOOK_NOTES) and bar_aviator1, Cullen and Jimmy De Santa
+  (8e45b3e6, ee6f675b). The row stayed and the game drew its style, as it did for Lucia before hairfix. So a Jason
+  look that writes a hairstyle of his own takes the row out too (cuts_style; not 'own', a story disguise or a
+  confirmed look), with the same keep (a row that already names that style stays) and the same way back.
+  His barber beard row (1eeeb258) still stays for every look: Dre'Quan's players saw Jason's beard come off though no
+  look touches that row (PLAYER_CONFIRMED, 1.62.0 dreswap), so nothing shows it draws a beard over a look.
 
 THE PLAYER'S SHOP PIERCINGS (1.61.0, GitHub #400, XAgarthaX, 1.60.1 on a PS5 14.40: "If Lucia has piercings and you
   switch to Vicki in the editor, Vicki ends up with Lucia's piercings"; removed in the game, they were back after a
@@ -1982,16 +1991,24 @@ def look_styles(who, p):
 
 def cuts_style(who, p, parts):
     """Whether this look takes the character's hairstyle row out (module docstring, THE BARBER'S HAIRSTYLE ROW): Jason, a
-    look of another character that writes hair of its own (1.59.0); Lucia, every look with the 'hair' part but 'own'
-    (1.60.0, hairfix: no look's hairstyle is one the barber sells, and the game keeps no row beside such hair)."""
+    look of another character that writes hair of its own (1.59.0), or a hairstyle of his own (1.62.0, baldjason);
+    Lucia, every look with the 'hair' part but 'own' (1.60.0, hairfix: no look's hairstyle is one the barber sells,
+    and the game keeps no row beside such hair)."""
     if 'hair' not in parts or p.get('id') == 'own':
         return False
     if recipe_of(p):                  # 1.60.0 (nikolook): the confirmed recipe takes the hairstyle row out
         return True
     if who == 'lucia':
         return bool(look_styles(who, p))
-    return (who == 'jason' and not p.get('cw') and p.get('src') not in ('own', 'story')
-            and any(ROLES.get(k) == 'hair' and k not in C.OWN[who] for k, _ in p.get('hair') or []))
+    if who != 'jason' or p.get('cw') or p.get('src') in ('own', 'story'):
+        return False
+    if any(ROLES.get(k) == 'hair' and k not in C.OWN[who] for k, _ in p.get('hair') or []):
+        return True
+    # 1.62.0 (baldjason, GitHub #312: Bones on Jason, every part, kept Jason's hair and hid Bones's head tattoos): a
+    # bald character's look (Bones, Freddie, Big Mike and five more) writes one of Jason's own hairstyles (Induction
+    # Cut cce8414e for the bald ones), so the row stayed and the game drew its style over the look's. Such a look
+    # takes the row out too; a row that already names the look's style stays (cut_style's keep).
+    return bool(look_styles(who, p))
 
 
 def wears_row(who, recs, item):
