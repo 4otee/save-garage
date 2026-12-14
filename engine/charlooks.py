@@ -196,6 +196,13 @@ THE PLAYER'S SHOP PIERCINGS (1.61.0, GitHub #400, XAgarthaX, 1.60.1 on a PS5 14.
   through an outfit) stay, and the kept copy puts the kits back byte for byte: kept() leaves them out of what a copy
   must match, so "Put back" works on a save written either way. Without the copy ('own'), they stay out. Not tested on
   a console yet.
+  1.61.1 (hairpierce, GitHub #400 again on 1.61.0: "even ears"): an ear piercing of the wardrobe list (4) held in a look
+  record goes too (look_piercing: every catalogue piercing, and the garment_s01_piercing garments, as lookrepair.py
+  counts one). The game puts such an earring in a look record of hers beside the outfit she wears (saves/SARC0000 (2)
+  and the megasave: hoop 02d135cb in 13cbed55, not in 3db5f65a), and 1.61.0 wrote Vicki's face into that record with
+  Lucia's earring still in it. The working look saves hold no piercing of any kind in a look record. The outfit she
+  wears keeps its earrings as before (it is her outfit; with the Outfit part they go with her other pieces), the
+  saved outfits are never touched, and the kept copy puts them back byte for byte (kept() leaves them out too).
 
 A LOOK WRITTEN WITHOUT ITS RENDER-CACHE ENTRIES (1.59.0; GitHub #328)
   1.58.0's looksfix writes the look without its cache entries where the cache can't be changed safely (CACHE_SKIP),
@@ -398,6 +405,7 @@ import charlooksdata as C
 import charlooksnpc as NPC
 import charlooksworn as CW
 import featurelib as fl
+import garmentdata
 import guns
 import hairdata
 import items
@@ -990,6 +998,19 @@ def shop_piercing(kit):
     return bool(e and e['k'] == 'piercing' and e.get('l') == 1)
 
 
+def look_piercing(kit):
+    """(1.61.1, GitHub #400) A piercing held in a look record that goes with another character's face: a shop face
+    piercing (shop_piercing), or any other catalogue piercing or garment_s01_piercing garment (the game's ear piercings
+    of list 4), as lookrepair.is_piercing counts one."""
+    if not HEX.match(kit or ''):
+        return False
+    e = items.ITEMS.get(int(kit, 16))
+    if e and e['k'] == 'piercing':
+        return True
+    n = (e or {}).get('n') or (garmentdata.FOUND.get(kit) or [''])[0]
+    return bool(re.match(r'garment_s01_piercing', n or ''))
+
+
 def takes_piercings(preset, parts):
     """(1.61.0, GitHub #400) Whether a look takes the player's shop face piercings out of the look records and the worn
     record (module docstring, THE PLAYER'S SHOP PIERCINGS): one that puts another character's face on ('face' among the
@@ -1000,7 +1021,7 @@ def takes_piercings(preset, parts):
 def kept(who, kits):
     """The kits a look never changes, in their order: a kept copy must still match the save in these (restore). The shop
     face piercings aren't among them since 1.61.0: a look with a face takes them out and the copy puts them back."""
-    return [(k, s) for k, s in kits if group_of(who, k) is None and not shop_piercing(k)]
+    return [(k, s) for k, s in kits if group_of(who, k) is None and not look_piercing(k)]
 
 
 def reskin(who, kits, preset, parts):
@@ -1016,7 +1037,7 @@ def reskin(who, kits, preset, parts):
     has = {C.OWN[who].get(k) for k, _ in kits if k not in OWN_KEEP[who]} if mine else set()
     pierce = takes_piercings(preset, parts)
     for k, s in kits:
-        if pierce and shop_piercing(k):
+        if pierce and look_piercing(k):        # 1.61.1: an ear piercing (list 4) in a look record too
             continue
         g = look_group(who, k, preset)
         # with 'ownSkin', a skin kit of the player's that another look replaces (hands, feet, complexion) stays, and
