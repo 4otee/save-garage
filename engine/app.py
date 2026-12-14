@@ -1007,7 +1007,7 @@ SRV = {'s': None}
 
 STATE = {'console': None, 'paired': False, 'pairingStatus': 'unpaired', 'session': None, 'user': None, 'entryId': None, 'title': None, 'fileCount': 0,
          'slots': [], 'skipped': [], 'users': [], 'readyToUpload': False, 'network': None, 'reuseSummary': None,
-         'platform': None, 'encrypted': None, 'titleCopy': None, 'removedSaves': []}
+         'platform': None, 'encrypted': None, 'titleCopy': None, 'removedSaves': [], 'localFrom': None}
 JOB = {'id': 0, 'kind': None, 'status': 'idle', 'stage': None, 'needPower': False, 'progress': None, 'error': None, 'hint': None, 'accounts': None,
        'wait': None, 'log': [], 'backup': [], 'crypto': {}}
 CHOICE = {'event': threading.Event(), 'owner': None, 'title': None}   # the PS5 account and GTA VI copy picked on the download page
@@ -6363,11 +6363,35 @@ def patch_finish(ready):
 
 LOCAL_PREVIOUS = {}
 SAVED_AT = 'saved-at.txt'                       # in a decrypted-edits folder: when the PS5 wrote the save (open_decrypted)
+# sendloop-162 (GitHub #444): in a decrypted-edits folder, the download on this computer the save came from, as
+# "<console>/<date>" or "<console>/<date>/<recovery id>" (the keys of offline_backups and _resolve_offline_recovery)
+FROM_DOWNLOAD = 'from-download.txt'
+FROM_DOWNLOAD_RE = re.compile(r'([0-9a-fA-F]{12})/([0-9]{8}-[0-9]{6}(?:/[0-9a-f]{24})?)')
 SESSION_FIELDS = ('session', 'slots', 'user', 'users', 'title', 'fileCount', 'selectionId',
-                  'entryId', 'readyToUpload', 'skipped', 'reuseSummary', 'platform', 'encrypted', 'titleCopy', 'removedSaves')
+                  'entryId', 'readyToUpload', 'skipped', 'reuseSummary', 'platform', 'encrypted', 'titleCopy', 'removedSaves',
+                  'localFrom')
 
 
-def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, encrypted=None, in_job=False, note_key=None):
+def local_from(key):
+    """sendloop-162 (GitHub #444): state.localFrom for a file open on its own that is a save of a download kept on this
+    computer: {'host': the PS5 it came from, 'session': what POST /api/open-history takes}, else None. With it the page
+    sends the edited file back in that download (the Data Transfer copy, account and save folders a send-back needs are
+    all kept in it), so a player whose PS5 save is deleted needn't download again, which would find nothing."""
+    m = FROM_DOWNLOAD_RE.fullmatch(key) if isinstance(key, str) else None
+    return {'host': m.group(1).upper(), 'session': m.group(2)} if m else None
+
+
+def read_from_download(folder):
+    """The download a file edited here came from (FROM_DOWNLOAD in its decrypted-edits folder), or None."""
+    try:
+        key = (Path(folder) / FROM_DOWNLOAD).read_text('ascii').strip()
+    except (OSError, UnicodeError):
+        return None
+    return key if local_from(key) else None
+
+
+def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, encrypted=None, in_job=False, note_key=None,
+                   from_download=None):
     """Open a decrypted save on its own (localEdit). platform, for a save that came from another platform or with its
     container (docs/API.md, "Saves from other platforms"): {'info': what state.platform shows, 'container': the ASAV it
     came in or None, 'base': the profile zip it came from or None}; kept in the session's platform/ folder, so the
@@ -6377,7 +6401,9 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
     what its export needs (enc_keep lays it out: the image, its whole decrypted folder and info.json); copied into the
     session's encrypted/ folder, and state.encrypted says what it is. in_job: called from the job that decrypted it, which
     is the job running then. note_key: the key of the save's own name and note (slotnotes.py) when the file is a save of
-    a download, or a file edited here opened again, so its note follows it; else the file has a key of its own."""
+    a download, or a file edited here opened again, so its note follows it; else the file has a key of its own.
+    from_download (sendloop-162): the download on this computer the save is from (FROM_DOWNLOAD's key), kept in the
+    folder so opening the edited file again knows it too, and given to the page as state.localFrom."""
     if not re.fullmatch(r'SARC[0-9]{4}|memory\.dat', filename):
         raise Fail('invalid_recovery_file')
     validate_recovery(data)
@@ -6395,6 +6421,12 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         folder.mkdir(parents=True)
         (folder / filename).write_bytes(data)
         slotnotes.write_key_file(dest, note_key)
+        came_from = local_from(from_download)
+        if came_from:
+            try:
+                (dest / FROM_DOWNLOAD).write_text(from_download, 'ascii')
+            except OSError:                     # the file is still sent the usual way, with one download first
+                came_from = None
         slot = read_slot(name, folder, standalone=True)
         if subtitle:
             slot['subtitle'] = subtitle
@@ -6412,7 +6444,7 @@ def open_decrypted(filename, data, subtitle='', platform=None, saved_at=None, en
         LOCAL_PREVIOUS.update({key: STATE.get(key) for key in SESSION_FIELDS})
         STATE.update(localEdit=True, session=str(dest), slots=[slot], user=None, users=[], title=None, fileCount=1,
                      selectionId=secrets.token_hex(12), entryId=None, readyToUpload=False, skipped=[], reuseSummary=None,
-                     platform=public, encrypted=enc, titleCopy=None, removedSaves=[])
+                     platform=public, encrypted=enc, titleCopy=None, removedSaves=[], localFrom=came_from)
         CACHE.clear()
 
 
@@ -8904,6 +8936,7 @@ def public_state(polling=False):
         s.pop('session', None)
         s['removedSaves'] = removed_public(STATE.get('removedSaves'))     # 1.60.1: taken out of the send-back
         s['hasSession'] = bool(STATE['session'])
+        s['localFrom'] = STATE.get('localFrom') if STATE.get('localEdit') else None     # sendloop-162: local_from
         # 1.60.0 (nostory-160): nothing to send open (no download, or one without edits saved): the download to send
         # instead, for a player who already deleted the PS5's save
         want_kept = not (STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')))   # kept_send: below
@@ -10849,7 +10882,8 @@ class H(BaseHTTPRequestHandler):
                     data = source.read(MAX_RECOVERY + 1)
                 title = saves[name]['title']
                 open_decrypted(name, data, title, platform_from_backup(session / 'dec' / folder, name, data, title),
-                               saved_at=saves[name]['savedAt'], note_key=download_note_key(session, name))
+                               saved_at=saves[name]['savedAt'], note_key=download_note_key(session, name),
+                               from_download=backup)
                 return self._send(200, public_state())
             if path == '/api/local-reopen':
                 entry = next((e for e in local_edit_files() if e['id'] == body.get('id')), None)
@@ -10862,7 +10896,8 @@ class H(BaseHTTPRequestHandler):
                 enc = DATA / 'decrypted-edits' / entry['id'] / ENC_DIR       # opened from an encrypted image: still exportable
                 open_decrypted(entry['name'], saved.read_bytes(), (kept or {}).get('info', {}).get('title') or enc_title(enc) or '',
                                kept, saved_at=entry['savedAt'], encrypted=enc if entry['encrypted'] else None,
-                               note_key=file_note_key(DATA / 'decrypted-edits' / entry['id'], entry['name']))
+                               note_key=file_note_key(DATA / 'decrypted-edits' / entry['id'], entry['name']),
+                               from_download=read_from_download(DATA / 'decrypted-edits' / entry['id']))
                 return self._send(200, public_state())
             if path == '/api/open-history':
                 name = body.get('session')

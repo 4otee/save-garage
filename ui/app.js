@@ -2795,7 +2795,8 @@
           <p class="detail">${st.console ? 'Your downloads from this PS5 stay on this computer, so you can open one again.'
             : 'Your downloads stay on this computer. Open a save from one, or a decrypted save file, to edit it without the PS5.'}</p>
           ${savesWhere(st)}</div>
-        ${returnFile ? '' : `<div class="file-pick send-have">
+        ${returnFile ? (st.console ? `<p class="callout info file-waits" role="note" data-file-waits>Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.</p>` : '')   // sendloop-162 (#444): opening it again went round in a loop
+          : `<div class="file-pick send-have">
           <span class="porthole" aria-hidden="true">${ic('send')}</span>
           <div class="fp-text"><strong>Already have a save for your PS5?</strong>
             <p class="note">Put a save you already have (one you edited, or got from somewhere) straight onto your PS5, in place of one of your saves. You don’t have to edit it first.</p>
@@ -3378,7 +3379,9 @@
       // decrypted file of Export the file is not what the game reads there, so the page says so.
       const image = slot === 'SARC0015' ? 'sdimg_sce_sdmemory' : 'sdimg_SAVEDATA' + slot, inner = slot === 'SARC0015' ? 'memory.dat' : slot;
       return `${otherPlatform(src) ? `<p class="plat-risk">${riskTag('caution')}<span>An Xbox Autosave has been loaded on a jailbroken PS5 through Garlic Manager. Sending one with Data Transfer hasn’t been tested yet.</span></p>${journey('pick', src)}`
-          : '<p class="detail">Send your edited save straight to your PS5 (any unsaved edits are saved first), or export the file.</p><p class="note">Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.</p>'}
+          : `<p class="detail">Send your edited save straight to your PS5 (any unsaved edits are saved first), or export the file.</p>${st.localFrom && (!st.console?.hostId || fromHere({console: st.console}, st.localFrom))   // sendloop-162: another PS5's download can't take it
+            ? '<p class="note">This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.</p>'
+            : '<p class="note">Sending needs one download from your PS5: the PS5 takes a save back only inside its own copy of your saves. Without one, the next step makes it, and your edits stay as they are.</p>'}`}
         <div class="row"><button class="btn primary" type="button" data-act="local-return">${ic('send', 1)}Send to PS5</button>
           <button class="btn" type="button" data-act="local-export">${ic('download')}Export the file</button></div>
         <details class="other-save" data-keep="ps5Garlic" ${S.keep.ps5Garlic ? 'open' : ''}><summary>${ic('chevron-down')}Jailbroken PS5 with Garlic Manager</summary>
@@ -3520,9 +3523,15 @@
     returnAwait = null;
     setTimeout(() => { const x = slotOf(t.file); if (returnFile && x && !pendingDec(x) && !running()) recoverIntoSlot(returnFile, x, S.state.selectionId); }, 0);
   }
+  // sendloop-162 (GitHub #444): a file edited here that is a save of a download kept on this computer (state.localFrom)
+  // goes back in that download when it is this PS5's and no download is open: the session to open, else null. That
+  // download holds all a send-back needs (its Data Transfer copy, the account, the save's own folder), so the player
+  // isn't sent to Download, where a PS5 whose save was deleted has nothing to give and the page went round in a loop.
+  const fromHere = (st, from) => from?.session && !st?.hasSession && st?.console?.hostId
+    && String(from.host || '').toUpperCase() === String(st.console.hostId).toUpperCase() ? from.session : null;
   // a decrypted file open on its own (localEdit): export it, send it to a PS5 in a save of one of its downloads, or close it
   async function localFileAction(action) {
-    const st = S.state, current = slotOf(S.slot);
+    const st = S.state, current = slotOf(S.slot), from = st?.localFrom || null;
     if (running() || !current) return;
     if (action === 'local-return' && dirty(current)) {
       if (saveGuard(() => saveCurrentSlot())) { pendingReturnAfterSave = true; return; }
@@ -3553,6 +3562,11 @@
           const re = await api('/api/console/last', {});
           if (re?.found && re.state) next = re.state;
         } catch { /* fall back to Find your PS5 */ }
+      }
+      const home = action === 'local-return' ? fromHere(next, from) : null;
+      if (home) {
+        try { next = await api('/api/open-history', {session: home}); }
+        catch { /* gone or incomplete: the Download step's cards say what to do instead */ }
       }
       S.manualView = next.hasSession && next.paired && !mustSignIn(next) ? 'edit' : null; S.mainKey = '';
       onState(next);
@@ -4555,7 +4569,7 @@
           <p>Already deleted the GTA VI save on your PS5? Don’t download: the PS5 has no save left to give. Send your edits from Send back.</p>
           <div class="row"><button class="btn small primary" type="button" data-act="go" data-view="send">${ic('send', 1)}Go to Send back</button></div></div>`
           : again ? '<div class="callout">You already have a save downloaded. Downloading again replaces it here, and edits you haven’t sent are lost.</div>' : ''}
-        ${kept}
+        ${kept}${anySaveCard(st)}
         ${st3Ready(['In GTA VI, you saved to a manual slot (pause menu, then Game, then Save).', 'GTA VI is closed and the PS5 shows its home screen.'])}
         <p class="note st3-why">A manual save keeps your edits best. ${helpLink('edit', 'which-save', 'Which save should I edit?')}</p>
         <div class="st3-steps"><ol class="how">
@@ -27935,6 +27949,7 @@
   function keptCard(st) {
     const k = st?.keptSend;
     if (!k || st.localEdit) return '';
+    if (returnFile) return keptFileCard(k);
     return `<div class="callout warn kept-send" role="note" data-kept-send>
       <strong>Already deleted the GTA VI save on your PS5?</strong>
       <p>${k.edited ? 'Your edits are still on this computer, in an earlier download. Open it, then send it back to the PS5.'
@@ -27943,6 +27958,28 @@
       ${k.sent ? '<p class="detail">This download was sent to the PS5 before.</p>' : ''}
       <p class="detail">Don’t download again until the PS5 has a GTA VI save: a download now finds nothing to edit.</p>
       <div class="row"><button class="btn small primary" type="button" data-act="open-kept" data-id="${esc(k.id)}" ${running() ? 'disabled' : ''}>${ic('send', 1)}Open it to send</button>${onThisComputer() ? folderButton(k.id) : ''}</div></div>`;
+  }
+  // sendloop-162 (GitHub #444): the same with an edited file waiting to go to the PS5 (Send to PS5 with no download open,
+  // or Choose your save file). The page said only "Save Garage needs one download from your PS5 first", and a player
+  // who had deleted the PS5's save got nothing from a download, opened the file again, pressed Send and was back on
+  // Download. The file goes into this download instead (open-kept, then autoPackReturn): no new download is needed.
+  const keptFileCard = k => `<div class="callout warn kept-send kept-file" role="note" data-kept-send data-kept-file>
+      <strong>Already deleted the GTA VI save on your PS5?</strong>
+      <p>Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.</p>
+      <p>Your file replaces the same save in it. The other saves go back as they are in that download.</p>
+      <p class="detail">Download date: ${when(k.date)}</p>
+      ${k.sent ? '<p class="detail">This download was sent to the PS5 before.</p>' : ''}
+      <div class="row"><button class="btn small primary" type="button" data-act="open-kept" data-id="${esc(k.id)}" ${running() ? 'disabled' : ''}>${ic('send', 1)}Put your file in this download</button>${onThisComputer() ? folderButton(k.id) : ''}</div></div>`;
+  // sendloop-162: a file waiting and no download of this PS5 kept on this computer: the PS5 has to give one, and any
+  // GTA VI save of the account will do, since the file takes its place. So a player who deleted theirs makes one first.
+  function anySaveCard(st) {
+    if (!returnFile || !st?.console || st.keptSend || st.hasSession || st.localEdit) return '';
+    return `<div class="callout info any-save" role="note" data-any-save><strong>No GTA VI save left on your PS5?</strong>
+      <p>To send your file, the PS5 needs one GTA VI save that your file can take the place of. Any save works, even a fresh new-game save.</p>
+      <ol class="how"><li><strong>Start GTA VI. Start a new game, or load any save.</strong></li>
+        <li><strong>Save to a manual slot: pause menu, then Game, then Save.</strong></li>
+        <li><strong>Close GTA VI, then click Download save below.</strong></li>
+        <li><strong>Your file then goes into that save. Send it from Send back.</strong></li></ol></div>`;
   }
   // the open download has saves but no edits saved: after the PS5's save was deleted it can still go back as it was
   // downloaded (job_restore with nothing to undo puts the originals in place and makes it ready to send, through the same
@@ -30649,7 +30686,8 @@
         const why = snapshotWhy({older: b.dataset.latest !== 'true', sent: b.dataset.sent === 'true'});
         if (why && !confirm(T(`${why} Sending it replaces every GTA VI save on the PS5 with the versions from that download. Open it?`) + '\n' + dateOf(id.split('/')[0]))) return;
         if (dirtySlots(st).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
-        api('/api/open-history', {session: id}).then(next => { returnTarget = null; S.returnSession = null; S.manualView = 'edit'; S.mainKey = ''; onState(next); }).catch(pickError);
+        api('/api/open-history', {session: id}).then(next => { returnTarget = null; S.returnSession = null; S.manualView = 'edit'; S.mainKey = ''; onState(next);
+          if (returnFile) autoPackReturn(next); }).catch(pickError);      // sendloop-162: a file waiting goes into the same save
         return;
       }
       const box = b.closest('li')?.querySelector('[data-backup-slots]');      // before a PS5 is chosen: its saves, to open one on its own
@@ -30685,7 +30723,8 @@
       if (running()) return;
       if (dirtySlots(S.state).length && !confirm(T('Open another save? Edits you haven’t saved here are lost.'))) return;
       api('/api/open-history', {session: b.dataset.id}).then(next => { returnTarget = null; S.returnSession = null;
-        S.manualView = returnFile ? 'edit' : 'send'; S.mainKey = ''; onState(next); window.scrollTo({top: 0}); })
+        S.manualView = returnFile ? 'edit' : 'send'; S.mainKey = ''; onState(next); window.scrollTo({top: 0});
+        if (returnFile) autoPackReturn(next); })        // sendloop-162: the file into the same save, as after a download
         .catch(e => problemNear(b, {code: e.code || 'internal', detail: e.detail || ''}));
       return;
     }

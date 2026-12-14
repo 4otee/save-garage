@@ -10285,5 +10285,16 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "이 차량에는 저장할 수 없어요. ScooterBrothers 호출로 세워져 있고, Save Garage는 아직 호출 차량의 부품을 바꿀 수 없어요. 고른 것은 3D로만 보여요.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "이 차량은 ScooterBrothers 호출로 세워져 있어요. 차고 자리에는 호출 이름이 되는 일반 차가 들어 있고, 이 차량의 것은 기록뿐이에요. Save Garage는 아직 호출 차량의 번호판을 바꿀 수 없어서 그대로 둡니다.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Niko의 Operation Savage Glory 의상에서 체인, 시계, 민소매 셔츠 추가",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason이 입고 있는 의상에 들어가며, 민소매 셔츠는 그의 티셔츠를 대신해요. 그 의상의 Niko의 앞이 열린 셔츠는 넣을 수 없어요. 게임이 실행 중에 그리기 데이터의 일부를 채우기 때문에 Save Garage가 만들 수 없어요. 실험적이며 아직 PS5에서 테스트되지 않았어요."
+"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason이 입고 있는 의상에 들어가며, 민소매 셔츠는 그의 티셔츠를 대신해요. 그 의상의 Niko의 앞이 열린 셔츠는 넣을 수 없어요. 게임이 실행 중에 그리기 데이터의 일부를 채우기 때문에 Save Garage가 만들 수 없어요. 실험적이며 아직 PS5에서 테스트되지 않았어요.",
+"Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "다운로드하지 마세요. PS5에 줄 세이브가 남아 있지 않아서 다운로드해도 아무것도 찾지 못해요. 대신 Save Garage가 이 컴퓨터에 보관한 다운로드에 파일을 넣을 수 있어요.",
+"Your file replaces the same save in it. The other saves go back as they are in that download.": "파일이 그 안의 같은 세이브를 대체해요. 다른 세이브는 그 다운로드에 있는 그대로 돌아가요.",
+"Put your file in this download": "파일을 이 다운로드에 넣기",
+"No GTA VI save left on your PS5?": "PS5에 GTA VI 세이브가 남아 있지 않나요?",
+"To send your file, the PS5 needs one GTA VI save that your file can take the place of. Any save works, even a fresh new-game save.": "파일을 보내려면 PS5에 파일이 대신할 GTA VI 세이브가 하나 필요해요. 어떤 세이브든 괜찮아요. 막 시작한 새 게임 세이브도 돼요.",
+"Start GTA VI. Start a new game, or load any save.": "GTA VI를 시작하세요. 새 게임을 시작하거나 아무 세이브나 불러오세요.",
+"Save to a manual slot: pause menu, then Game, then Save.": "수동 슬롯에 저장하세요: 일시정지 메뉴 → 게임 → 저장.",
+"Close GTA VI, then click Download save below.": "GTA VI를 닫은 다음 아래의 세이브 다운로드를 클릭하세요.",
+"Your file then goes into that save. Send it from Send back.": "그러면 파일이 그 세이브에 들어가요. 보내기에서 보내세요.",
+"This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.": "이 세이브는 이 컴퓨터에 보관된 다운로드에서 왔어요. PS5로 보내기가 그 다운로드에 다시 넣으니 새로 다운로드할 필요가 없어요.",
+"Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.": "파일이 이미 PS5로 갈 준비를 하고 있으니 다시 열 필요가 없어요. 아래 목록에서 다운로드를 열어 파일을 넣으세요."
 }

@@ -10288,5 +10288,16 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "无法保存到这辆载具：它是作为 ScooterBrothers 呼叫停放的，而 Save Garage 暂时无法更改被呼叫载具的部件。你的选择只在 3D 中显示。",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "这辆载具是作为 ScooterBrothers 呼叫停放的：它在车库里的车位放的是它借用名字的公路车，只有记录属于这辆载具。Save Garage 暂时无法更改被呼叫载具的车牌，因此保持不变。",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "添加 Niko 在 Operation Savage Glory 中那套服装的链子、手表和背心",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "它们会放进 Jason 身穿的服装，背心替换他的 T 恤。那套服装中 Niko 敞开的衬衫无法加上：游戏会在运行时填入它的一部分绘制数据，所以 Save Garage 无法生成它。实验性，尚未在 PS5 上测试。"
+"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "它们会放进 Jason 身穿的服装，背心替换他的 T 恤。那套服装中 Niko 敞开的衬衫无法加上：游戏会在运行时填入它的一部分绘制数据，所以 Save Garage 无法生成它。实验性，尚未在 PS5 上测试。",
+"Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "不要下载：PS5 上已经没有可以给出的存档，所以下载什么也找不到。你的文件可以改为放进 Save Garage 保存在这台电脑上的一次下载里。",
+"Your file replaces the same save in it. The other saves go back as they are in that download.": "你的文件会替换其中的同一个存档。其他存档按那次下载中的样子传回。",
+"Put your file in this download": "把你的文件放进这次下载",
+"No GTA VI save left on your PS5?": "PS5 上已经没有 GTA VI 存档了？",
+"To send your file, the PS5 needs one GTA VI save that your file can take the place of. Any save works, even a fresh new-game save.": "要发送你的文件，PS5 需要有一个 GTA VI 存档让你的文件取而代之。任何存档都可以，即使是新游戏刚开始的存档。",
+"Start GTA VI. Start a new game, or load any save.": "启动 GTA VI。开始新游戏，或载入任意存档。",
+"Save to a manual slot: pause menu, then Game, then Save.": "保存到手动存档位：暂停菜单 → 游戏 → 保存。",
+"Close GTA VI, then click Download save below.": "关闭 GTA VI，然后点击下方的“下载存档”。",
+"Your file then goes into that save. Send it from Send back.": "之后你的文件会放进那个存档。在“传回”中发送它。",
+"This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.": "这个存档来自保存在这台电脑上的一次下载。“发送到 PS5”会把它放回那次下载中，所以不需要新的下载。",
+"Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.": "你的文件已经在等待发送到 PS5，所以不需要再次打开它。从下方列表中打开一次下载，把你的文件放进去。"
 }
