@@ -134,6 +134,7 @@ class Base(unittest.TestCase):
         c = relayworker.RelayCrypto(url='http://127.0.0.1:1/relay/crypt', token=TOKEN, version='1.60.0',
                                     sleep=self.slept.append)
         c.curl = curl.path
+        c.rand = lambda: 0                      # 1.62.0: the backoff's gaps without their random stretch
         return c
 
 
@@ -166,8 +167,10 @@ class CutAnswer(Base):
 
 
 class BackupClient(Base):
+    # 1.62.0 (backoff-162): a save goes only once /relay/status shows a free place, so these answers to a save that was
+    # sent come with a status that says idle (another copy of Save Garage was quicker to the free place)
     def test_the_reported_case_a_cut_busy_is_tried_again_in_30_s(self):
-        curl = FakeCurl(self, BUSY_CUT, answer(200, b'E' * 0x10000))
+        curl = FakeCurl(self, BUSY_CUT, answer(200, b'E' * 0x10000), status='idle')
         out = self.dir / 'res'
         self.crypto(curl).resign(str(self.image), ACCOUNT, str(out))
         self.assertEqual(out.read_bytes(), b'E' * 0x10000)
@@ -176,12 +179,12 @@ class BackupClient(Base):
         self.assertTrue(any('curl exit 55' in n and 'backup service' in n for n in garlic.http_notes()))
 
     def test_a_cut_busy_with_its_body_is_busy_too(self):
-        curl = FakeCurl(self, answer(503, b'busy', [('retry-after', '30')], exit=56), answer(200, b'E' * 0x10000))
+        curl = FakeCurl(self, answer(503, b'busy', [('retry-after', '30')], exit=56), answer(200, b'E' * 0x10000), status='idle')
         self.crypto(curl).resign(str(self.image), ACCOUNT, str(self.dir / 'res'))
         self.assertEqual(self.slept, [30])
 
     def test_busy_every_time_ends_as_busy_not_as_no_answer(self):
-        curl = FakeCurl(self, BUSY_CUT)
+        curl = FakeCurl(self, BUSY_CUT, status='idle')
         notes = []
         with self.assertRaises(relayworker.BackupUnavailable) as got:
             self.crypto(curl).decrypt(str(self.image), str(self.dir / 'dec'), on_status=notes.append)
@@ -190,17 +193,17 @@ class BackupClient(Base):
         self.assertEqual(str(got.exception), "Save Garage's backup service is busy (HTTP 503)")
         self.assertEqual(len(curl.calls()), relayworker.RelayCrypto.BUSY_TRIES)
         self.assertEqual(self.slept, [30] * (relayworker.RelayCrypto.BUSY_TRIES - 1))
-        self.assertIn("Save Garage's backup service is busy, trying again in 30 s", notes)
+        self.assertIn("Save Garage's backup service is busy, checking again in 30 s", notes)
         self.assertEqual(os.listdir(self.dir / 'dec'), [])                           # nothing left behind
 
     def test_a_cut_rate_limit_waits_for_its_retry_after(self):
         curl = FakeCurl(self, answer(429, b'rate_limited', [('retry-after', '12')], exit=92, cut_body=True),
-                        answer(200, b'E' * 0x10000))
+                        answer(200, b'E' * 0x10000), status='idle')
         self.crypto(curl).resign(str(self.image), ACCOUNT, str(self.dir / 'res'))
-        self.assertEqual(self.slept, [12])
+        self.assertEqual(self.slept, [30])          # 1.62.0: at least its Retry-After, and the backoff's 30 s at least
 
     def test_other_cut_answers_are_what_they_say(self):
-        curl = FakeCurl(self, answer(503, b'off', [('connection', 'close')], exit=55))
+        curl = FakeCurl(self, answer(503, b'off', [('connection', 'close')], exit=55), status='idle')
         with self.assertRaises(relayworker.BackupUnavailable) as got:
             self.crypto(curl).resign(str(self.image), ACCOUNT, str(self.dir / 'res'))
         self.assertIn('switched off', str(got.exception))
@@ -215,7 +218,7 @@ class BackupClient(Base):
         self.assertEqual(self.slept, [])
 
     def test_no_answer_is_still_a_network_error(self):
-        curl = FakeCurl(self, {'head': '', 'body': '', 'exit': 55})
+        curl = FakeCurl(self, {'head': '', 'body': '', 'exit': 55}, status='idle')
         with self.assertRaises(relayworker.BackupNetworkError) as got:
             self.crypto(curl).resign(str(self.image), ACCOUNT, str(self.dir / 'res'))
         self.assertEqual(str(got.exception), 'network: backup service: curl 55')
@@ -272,14 +275,17 @@ class EndState(fw.gd.Folder):
 
     def test_both_failing_ends_as_the_backup_busy_not_garlicsaves_unreachable(self):
         gs = fw.FreeQueue(opens=math.inf, answer=502)
-        r = self.router(self.garlic(gs, wait=0), self.backup(BUSY_CUT), None)
+        backup = self.backup(BUSY_CUT)
+        backup.rand = lambda: 0
+        r = self.router(self.garlic(gs, wait=0), backup, None)
         with self.assertRaises(garlic.Unavailable) as got:
             self.run_encrypt(r)
         e = got.exception
         self.assertIsInstance(e, relayworker.BackupUnavailable)
         self.assertNotIsInstance(e, garlic.NetworkError)
-        self.assertEqual(self.slept, [30] * (relayworker.RelayCrypto.BUSY_TRIES - 1))    # the busy path, 30 s apart
-        self.assertEqual(len(self.curl.calls()), relayworker.RelayCrypto.BUSY_TRIES)
+        # 1.62.0 (backoff-162): its status says busy each time, so the save is never sent; the busy path's gaps grow
+        self.assertEqual(self.slept, [30, 60, 120])
+        self.assertEqual(len(self.curl.calls()), 0)
         self.assertIn('start', self.phases())                                           # it went to the backup
         failed = [x for p, x in self.events if p == 'failed']
         self.assertTrue(failed)
@@ -291,7 +297,9 @@ class EndState(fw.gd.Folder):
 
     def test_the_backup_unreachable_while_garlicsaves_answered_names_garlicsaves(self):
         gs = fw.FreeQueue(opens=math.inf, answer=502)
-        r = self.router(self.garlic(gs, wait=0), self.backup({'head': '', 'body': '', 'exit': 7}), None)
+        backup = self.backup({'head': '', 'body': '', 'exit': 7})
+        backup.place = lambda fresh=False: ('unknown', {})     # 1.62.0: the save is sent (its status can't be read), as before
+        r = self.router(self.garlic(gs, wait=0), backup, None)
         with self.assertRaises(garlic.Unavailable) as got:
             self.run_encrypt(r)
         self.assertNotIsInstance(got.exception, relayworker.BackupError)
@@ -317,8 +325,7 @@ class EndState(fw.gd.Folder):
         gs = OnceDown(opens=math.inf, answer=502)
         g = self.garlic(gs)
         g.DOWN_WAITS = (2.0,) * 3                   # GarlicSaves asked again after 2 s: time for the early try
-        backup = self.backup(BUSY_CUT)
-        backup.status = lambda: 'idle'              # its status (asked of curl in the app) says it is free
+        backup = self.backup(BUSY_CUT, status='idle')   # its status says it is free
         r = self.router(g, backup, None)
         self.assertEqual(self.run_encrypt(r), fw.IMAGE)
         self.assertEqual(self.slept, [])                                    # one try: a busy answer ends it at once

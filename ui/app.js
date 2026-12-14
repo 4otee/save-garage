@@ -30256,7 +30256,13 @@
       const tryingWho = pool ? 'Trying a community console in the Save Garage pool' : 'Trying the backup service';
       // 1.59.4, the free wait: GarlicSaves' free queue closed (or its limit on) and the backup service busy too
       const waiting = c.wait && (c.wait.why === 'closed' || c.wait.why === 'limited');
+      // 1.62.0 (backoff-162): in a free wait, between two looks at the busy backup service (its status, a few bytes; the
+      // save goes only once it has a free place), when it is asked again (state.job.crypto[key].backupIn, app.py)
+      const againIn = Number.isInteger(c.backupIn) && c.backupIn >= 0 && (waiting || c.service === 'backup') ? c.backupIn : null;
+      const busyAgain = againIn == null ? '' : pool ? `The Save Garage pool is busy, checking again in ${againIn} s`
+        : `Save Garage’s backup service is busy, checking again in ${againIn} s`;
       const who = waiting ? freeWait(c.wait.why, c.wait.waiting)
+        : busyAgain && c.service === 'backup' ? busyAgain
         : c.service === 'backup' ? backupWho
         : c.service === 'worker' ? 'Your PS5 is working on it'
         : c.status === 'sending' && job.line ? 'Waiting in the Save Garage line'
@@ -30266,7 +30272,7 @@
         : 'Waiting in GarlicSaves’ queue';
       const where = waiting || c.service === 'backup' || c.service === 'worker' ? '' : c.position != null ? `Number ${c.position} in the queue`
         : c.eta != null ? `About ${ago(c.eta)} to go` : '';
-      return `<div class="detail crypto">${slot ? `${slotTag(slot)} ` : ''}<span>${esc(who)}</span>${where ? ` · <span>${esc(where)}</span>` : ''} · <span class="m">${esc(ago(c.elapsed || 0))}</span>${c.service === 'both' && !waiting ? `<div><strong>${esc(tryingWho)}</strong> <span>The first good result is used.</span></div>` : ''}${waiting ? `<div><span>The first good result is used.</span> <span>${esc(waitLimitNote())}</span></div>` : ''}${c.service === 'bothWorker' ? `<div><strong>Trying your PS5 too</strong> <span>The first good result is used.</span></div>` : ''}</div>`;
+      return `<div class="detail crypto">${slot ? `${slotTag(slot)} ` : ''}<span>${esc(who)}</span>${where ? ` · <span>${esc(where)}</span>` : ''} · <span class="m">${esc(ago(c.elapsed || 0))}</span>${c.service === 'both' && !waiting ? `<div><strong>${esc(tryingWho)}</strong> <span>The first good result is used.</span></div>` : ''}${waiting && busyAgain ? `<div>${esc(busyAgain)}</div>` : ''}${waiting ? `<div><span>The first good result is used.</span> <span>${esc(waitLimitNote())}</span></div>` : ''}${c.service === 'bothWorker' ? `<div><strong>Trying your PS5 too</strong> <span>The first good result is used.</span></div>` : ''}</div>`;
     }).join('');
     // GitHub #253: a save that has waited a while in GarlicSaves' queue: whose wait it is, and that it keeps its place
     const long = list.some(([, c]) => (c.wait || ['queued', 'pending', 'limited'].includes(c.status) && c.service !== 'backup' && c.service !== 'worker')

@@ -10455,5 +10455,7 @@
 "A face, hair, skin, tattoo or clothing hash on a part of the look, in Custom hash. Experimental.": "顔、髪、肌、タトゥー、服のハッシュを外観のパーツに入れます（カスタムハッシュ）。実験的。",
 "hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath": "hash custom カスタムハッシュ ハッシュ 任意 コード キャラクター モデル lucia jason ルシア ジェイソン 生 キット kit id 0x 頭 顔 髪 髪型 髪の色 眉 ひげ メイク オーバーレイ 肌 肌の色 タトゥー パーツ npc 値",
 "Save Garage couldn’t check this hash. Try again.": "Save Garage はこのハッシュを確認できませんでした。もう一度お試しください。",
-"Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "変わるのは3D表示だけです。セーブデータには車のコンフィグ番号はなく、パーツだけが保存されます。そのためSave Garageはコンフィグを書き込まず、ゲーム内の車は元のままです。車を変えるには、パーツを変更してください。"
+"Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "変わるのは3D表示だけです。セーブデータには車のコンフィグ番号はなく、パーツだけが保存されます。そのためSave Garageはコンフィグを書き込まず、ゲーム内の車は元のままです。車を変えるには、パーツを変更してください。",
+"Save Garage’s backup service is busy, checking again in {0} s": "Save Garageのバックアップサービスは混雑しています。{0}秒後にもう一度確認します",
+"The Save Garage pool is busy, checking again in {0} s": "Save Garage プールは混雑しています。{0}秒後にもう一度確認します"
 }

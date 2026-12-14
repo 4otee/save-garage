@@ -10455,5 +10455,7 @@
 "A face, hair, skin, tattoo or clothing hash on a part of the look, in Custom hash. Experimental.": "在自訂雜湊中，把臉部、頭髮、皮膚、紋身或服裝雜湊放到造型的某個部位上。實驗性。",
 "hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath": "hash custom 自訂雜湊 雜湊 哈希 任意雜湊 代碼 角色 模型 lucia jason 原始雜湊 套件 kit id 0x 頭部 臉部 面部 頭髮 髮型 髮色 眉毛 鬍鬚 妝容 化妝 疊加層 皮膚 膚色 紋身 部位 npc 數值",
 "Save Garage couldn’t check this hash. Try again.": "Save Garage 無法檢查此雜湊。請重試。",
-"Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "只有 3D 檢視會改變。存檔不會儲存車輛的配置編號，只儲存它的零件，所以 Save Garage 不會寫入配置，遊戲中的車輛維持原本的配置。要改變車輛，請更改它的零件。"
+"Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "只有 3D 檢視會改變。存檔不會儲存車輛的配置編號，只儲存它的零件，所以 Save Garage 不會寫入配置，遊戲中的車輛維持原本的配置。要改變車輛，請更改它的零件。",
+"Save Garage’s backup service is busy, checking again in {0} s": "Save Garage 的備用服務正忙，{0} 秒後再次檢查",
+"The Save Garage pool is busy, checking again in {0} s": "Save Garage 主機池正忙，{0} 秒後再次檢查"
 }
