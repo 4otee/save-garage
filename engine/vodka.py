@@ -25,7 +25,19 @@ v<highest+1>.new beside the old one, every file flushed, then one rename to v<hi
 removes it itself at its next start, once the new one reads. Nothing of the player's is ever deleted or changed in
 place, and a copy of the version replaced goes into Save Garage's data folder first. A save is written only while
 VODKA's game (vodka.exe) is closed: its save worker could pick the same version number at the same moment.
+
+A write that this computer refuses (vodkawrite-162, sentinel_lyons, Windows: the save "didn't apply" and only running
+Save Garage as administrator wrote it) ends as a VodkaError that says why, with the folder: vodka_write_denied (Windows
+refused it: a folder only an administrator may write, such as one under Program Files, or Controlled Folder Access),
+vodka_write_denied_linux, vodka_write_readonly (a read-only file or drive), vodka_write_locked (another program has a
+file open), vodka_disk_full or vodka_write_failed. Whatever stops it, VODKA's own files stay as they were and the folder
+made for the try is taken out again. A version is reported written only once it reads back, file for file, as the save
+it should be and as the list shows it (supported, its own slot), so it can never be the next open's problem; one that
+doesn't is taken out again, or made incomplete (VODKA and Save Garage both skip a version without its manifest), and
+vodka_not_removed names it when even that fails. A save of VODKA's that doesn't read is vodka_unreadable (unreadable()),
+with what is wrong with it, its version folder and the newest copy Save Garage kept of that slot.
 """
+import errno
 import hashlib
 import json
 import os
@@ -55,7 +67,12 @@ NOWIN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
 class VodkaError(X.XboxSaveError):
-    """code: for the page to translate (docs/API.md, "VODKA saves"); detail: more, in English."""
+    """code: for the page to translate (docs/API.md, "VODKA saves"); detail: more, in English; info: what the page shows
+    with it (the folder written to, the version that doesn't read, the copy Save Garage kept), sent as error.vodka."""
+
+    def __init__(self, code, detail='', info=None):
+        super().__init__(code, detail)
+        self.info = dict(info or {})
 
 
 def system_name():
@@ -412,6 +429,100 @@ def _fsync_dir(d):
         os.close(fd)
 
 
+# why this computer refused a write in VODKA's folder (vodkawrite-162)
+WIN_DENIED = 5                          # ERROR_ACCESS_DENIED: a folder only an administrator may write, Controlled Folder Access
+WIN_IN_USE = {32, 33}                   # ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION: another program has the file open
+WIN_FULL = {39, 112}                    # ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL
+FULL_ERRNO = {errno.ENOSPC} | ({errno.EDQUOT} if hasattr(errno, 'EDQUOT') else set())
+READ_ONLY_ATTR = 0x1                    # FILE_ATTRIBUTE_READONLY
+
+
+def _read_only(p):
+    """Whether p is a file Windows marks read-only, or (elsewhere) a file or folder of this user it may not write."""
+    if not p:
+        return False
+    try:
+        st = os.stat(p)
+    except (OSError, ValueError, TypeError):
+        return False
+    attrs = getattr(st, 'st_file_attributes', None)
+    if attrs is not None:               # a folder's own read-only mark is one Windows ignores for writing in it
+        return bool(attrs & READ_ONLY_ATTR) and not stat.S_ISDIR(st.st_mode)
+    if hasattr(os, 'getuid') and st.st_uid == os.getuid():
+        return not st.st_mode & stat.S_IWUSR
+    return False
+
+
+def _program_files(path, env=None):
+    """Whether path is under Program Files, where only an administrator may write."""
+    env = os.environ if env is None else env
+    p = os.path.normcase(os.path.abspath(str(path)))
+    for k in ('ProgramFiles', 'ProgramFiles(x86)', 'ProgramW6432'):
+        base = (env.get(k) or '').strip()
+        if base and (p + os.sep).startswith(os.path.normcase(os.path.abspath(base)).rstrip(os.sep) + os.sep):
+            return True
+    return False
+
+
+def write_error(e, folder, left=None, system=None):
+    """The VodkaError an OSError of a write in VODKA's folder is, saying why in words the page can say: the folder (and,
+    for a refused write, whether it is under Program Files) in info."""
+    system = system or system_name()
+    win = getattr(e, 'winerror', None)
+    info = {'path': str(folder)}
+    if left:
+        info['left'] = str(left)        # a v<N>.new folder that couldn't be taken out; VODKA skips it and removes it
+    if e.errno in FULL_ERRNO or win in WIN_FULL:
+        code = 'vodka_disk_full'
+    elif win in WIN_IN_USE:
+        code = 'vodka_write_locked'
+    elif e.errno == errno.EROFS:
+        code = 'vodka_write_readonly'
+    elif isinstance(e, PermissionError) or e.errno in (errno.EACCES, errno.EPERM) or win == WIN_DENIED:
+        near = [e.filename, getattr(e, 'filename2', None), folder]
+        if not os.path.lexists(folder):
+            near.append(Path(folder).parent)          # the slot's folder was being made: the folder it goes in
+        if any(_read_only(p) for p in near):
+            code = 'vodka_write_readonly'
+        else:
+            code = 'vodka_write_denied' if system == 'windows' else 'vodka_write_denied_linux'
+            if system == 'windows' and _program_files(folder):
+                info['programFiles'] = True
+    else:
+        code = 'vodka_write_failed'
+    return VodkaError(code, '%r in %s' % (e, folder), info)
+
+
+def _undo(tmp, cdir, made):
+    """Take out what a write that stopped made: its v<N>.new folder, and the slot's folder when it was made for it.
+    Returns the v<N>.new folder when it is still there (a folder this computer lets Save Garage make but not remove)."""
+    shutil.rmtree(tmp, ignore_errors=True)            # only the folders made here, never one of VODKA's
+    if made:
+        try:
+            cdir.rmdir()                              # empty again: the slot's folder made for this save
+        except OSError:
+            pass
+    return tmp if os.path.lexists(tmp) else None
+
+
+def _take_out(final, tmp, cdir, made):
+    """A version written here that doesn't read back: renamed back to v<N>.new (one VODKA skips and removes) and removed,
+    else made incomplete (its manifest taken out: VODKA and Save Garage both skip a version without one). False when
+    neither could be done, and it stays as the newest version."""
+    try:
+        os.replace(final, tmp)
+    except OSError:
+        try:
+            os.unlink(final / MANIFEST)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            return False
+        return True
+    _undo(tmp, cdir, made)
+    return True
+
+
 def backup(version, root, rel, dest_root, now=None):
     """A copy of a version folder in Save Garage's data folder (dest_root/<time>-<slot>/<container>/v<N>/), checked
     byte for byte, with info.json saying where it was. Returns its folder."""
@@ -437,6 +548,63 @@ def backup(version, root, rel, dest_root, now=None):
     for old in kept[BACKUPS_KEPT:]:                   # Save Garage's own copies only, never VODKA's folder
         shutil.rmtree(old, ignore_errors=True)
     return d
+
+
+def latest_backup(backup_root, root, rel, slot):
+    """The version folder of the newest copy Save Garage kept of this slot of this VODKA folder, or None."""
+    try:
+        kept = sorted((p for p in Path(backup_root).iterdir() if p.is_dir()), key=lambda p: p.name, reverse=True)
+    except OSError:
+        return None
+    for d in kept:
+        try:
+            info = json.loads((d / 'info.json').read_text('utf-8'))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(info, dict) or info.get('slot') != slot or info.get('provider') != rel or \
+                os.path.normcase(str(info.get('root'))) != os.path.normcase(str(root)):
+            continue
+        vd = d / P.container_folder(slot) / ('v%s' % info.get('version'))
+        if _plain_dir(vd):
+            return vd
+    return None
+
+
+def unreadable(err, root, rel, slot, backup_root):
+    """vodka_unreadable for a VODKA save that doesn't read (err: what read_slot or the decode said): info has why (that
+    code, which the page says in words), the version folder, and the newest copy Save Garage kept of the slot."""
+    info = {'why': getattr(err, 'code', None) or 'vodka_read_failed', 'path': str(root)}   # an OSError: its files don't read
+    try:
+        cdir = provider_at(root, rel) / P.container_folder(slot)
+        info['folder'] = str(cdir)
+        nums, _ = _versions(cdir)
+        if nums:
+            info['folder'] = str(cdir / nums[max(nums)])
+    except (VodkaError, OSError):
+        pass
+    kept = latest_backup(backup_root, root, rel, slot)
+    if kept is not None:
+        info['backup'] = str(kept)
+    return VodkaError('vodka_unreadable', '%s: %s' % (slot, err), info)
+
+
+def _written_ok(root, rel, slot, cdir, number, final, asav, files):
+    """Whether the version just written is the slot as the next open and the list will read it: the newest complete
+    version, every file as written, the save itself, and a story save of this slot the list offers to open."""
+    try:
+        back = current(cdir)
+        if back is None or back['number'] != number:
+            return None
+        for name, b in files:
+            if not _plain_file(final / name) or (final / name).read_bytes() != b:
+                return None
+        got, gh, _ = read_slot(root, rel, slot)
+        d = X.describe(gh, len(got))
+        if got != bytes(asav) or not d['supported'] or d['slot'] != slot or d['platform'] != 'xbox':
+            return None
+        return got, gh
+    except (X.XboxSaveError, OSError):
+        return None
 
 
 def write_slot(root, rel, slot, asav, backup_root, is_running=None, now=None):
@@ -469,53 +637,54 @@ def write_slot(root, rel, slot, asav, backup_root, is_running=None, now=None):
         if X.BLOB_HEADER not in names:
             names = sorted(names + [X.BLOB_HEADER])
         data = [new[n] if n in new else (old['dir'] / str(old['blobs'].index(n))).read_bytes() for n in names]
-        saved = backup(old, root, rel, backup_root, now)
     else:
-        names, display, data, saved = [X.BLOB_DATA, X.BLOB_HEADER], slot, [files['0'], files['1']], None
-        if not existed:
-            cdir.mkdir()
+        names, display, data = [X.BLOB_DATA, X.BLOB_HEADER], slot, [files['0'], files['1']]
     made = not existed
-    nums, staged = _versions(cdir)
+    nums, staged = _versions(cdir) if existed else ({}, set())
     number = max(nums, default=0) + 1
     while number in nums or number in staged:
         number += 1
     tmp = cdir / ('v%d.new' % number)
     final = cdir / ('v%d' % number)
-    tmp.mkdir()
+    written = [(str(i), b) for i, b in enumerate(data)] + [(COUNT, len(names).to_bytes(4, 'little')),
+                                                          (MANIFEST, P.manifest(slot, display, names))]
+    # 1. the folder for the new version, first: a folder this computer won't let Save Garage write in says so before
+    # anything else is done (vodkawrite-162)
     try:
-        for i, b in enumerate(data):
-            _write_flushed(tmp / str(i), b)
-        _write_flushed(tmp / COUNT, len(names).to_bytes(4, 'little'))
-        _write_flushed(tmp / MANIFEST, P.manifest(slot, display, names))
-        _fsync_dir(tmp)
-        os.rename(tmp, final)
-        _fsync_dir(cdir)
-    except BaseException:
-        shutil.rmtree(tmp, ignore_errors=True)        # only the folders made here, never one of VODKA's
         if made:
-            try:
-                cdir.rmdir()                          # empty again: the slot's folder made for this save
-            except OSError:
-                pass
-        raise
+            cdir.mkdir()
+        tmp.mkdir()
+    except OSError as e:
+        raise write_error(e, cdir, _undo(tmp, cdir, made)) from e
+    # 2. a copy of the version it replaces, in Save Garage's data folder
     try:
-        back = current(cdir)
-        got, gh, _ = read_slot(root, rel, slot)
-        ok = back is not None and back['number'] == number and got == bytes(asav)
-    except (X.XboxSaveError, OSError):
-        ok = False
-    if not ok:                                        # never leave a version that isn't the save as the newest one
-        try:
-            os.rename(final, tmp)                     # ours alone; a .new folder is one VODKA skips and removes
-            shutil.rmtree(tmp, ignore_errors=True)
-            if made:
-                cdir.rmdir()
-        except OSError:
-            pass
+        saved = backup(old, root, rel, backup_root, now) if old is not None else None
+    except BaseException:
+        _undo(tmp, cdir, made)
+        raise
+    # 3. every file written and flushed, then one rename makes it the newest version
+    try:
+        for name, b in written:
+            _write_flushed(tmp / name, b)
+        _fsync_dir(tmp)
+        os.replace(tmp, final)                        # a name no version has: never one of VODKA's folders replaced
+        _fsync_dir(cdir)
+    except OSError as e:
+        raise write_error(e, cdir, _undo(tmp, cdir, made)) from e
+    except BaseException:
+        _undo(tmp, cdir, made)
+        raise
+    # 4. read back as the next open will read it: never reported written when it isn't
+    ok = _written_ok(root, rel, slot, cdir, number, final, asav, written)
+    if ok is None:                                    # never leave a version that isn't the save as the newest one
+        if not _take_out(final, tmp, cdir, made):
+            raise VodkaError('vodka_not_removed', 'v%d does not read back as written and could not be taken out' % number,
+                             {'path': str(cdir), 'folder': str(final)})
         raise VodkaError('xbox_verify_failed', 'the new version does not read back as written')
+    got, gh = ok
     return {'slot': slot, 'version': number, 'previous': old['number'] if old else None, 'provider': rel,
             'folder': cdir.name, 'backup': str(saved) if saved else None, 'title': gh.title, 'time': gh.time,
-            'new': old is None, 'running': state, 'sha256': hashlib.sha256(got).hexdigest()}
+            'new': old is None, 'running': state, 'sha256': hashlib.sha256(got).hexdigest(), 'verified': True}
 
 
 def default_provider(root, slot):

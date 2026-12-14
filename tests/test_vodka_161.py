@@ -281,8 +281,9 @@ class Write(unittest.TestCase):
     def test_a_failed_first_write_leaves_no_slot_folder(self):
         new = X.encode(money_jsav(cash=5), template(version=X.XBOX, slot='SARC0006', index=6), KEYS)
         before = snapshot(self.data)
-        with patch.object(V, '_write_flushed', side_effect=OSError(28, 'No space left on device')), self.assertRaises(OSError):
+        with patch.object(V, '_write_flushed', side_effect=OSError(28, 'No space left on device')), self.assertRaises(V.VodkaError) as e:
             V.write_slot(self.data, self.rel, 'SARC0006', new, self.backups, is_running=False)
+        self.assertEqual(e.exception.code, 'vodka_disk_full')                    # 1.62.0: said as what it is (vodkawrite-162)
         self.assertEqual(snapshot(self.data), before)
 
     def test_wrong_slot_damaged_and_legacy_are_refused(self):
@@ -318,8 +319,9 @@ class Write(unittest.TestCase):
             if len(calls) == 3:
                 raise OSError(28, 'No space left on device')
             return real(path, data)
-        with patch.object(V, '_write_flushed', fail), self.assertRaises(OSError):
+        with patch.object(V, '_write_flushed', fail), self.assertRaises(V.VodkaError) as e:
             V.write_slot(self.data, self.rel, 'SARC0003', self.edited(), self.backups, is_running=False)
+        self.assertEqual(e.exception.code, 'vodka_disk_full')
         self.assertEqual(snapshot(self.data), before)
 
 

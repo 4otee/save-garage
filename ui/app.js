@@ -643,6 +643,17 @@
     vodka_no_save: 'That save isn’t in VODKA’s folder any more. Look again.',
     vodka_backup_failed: 'Save Garage couldn’t keep a copy of the save it would replace, so it changed nothing.',
     vodka_too_big: PLAT_BIG,
+    // vodkawrite-162 (Discord, sentinel_lyons, Windows: the edits "didn't apply", and only running Save Garage as
+    // administrator wrote the save): a write VODKA's folder refused says what refused it (engine vodka.write_error)
+    vodka_write_denied: 'Windows didn’t let Save Garage write to VODKA’s save folder. Your original save is untouched. Windows does this for a folder only an administrator may change, or when Controlled folder access blocks Save Garage.',
+    vodka_write_denied_linux: 'Linux didn’t let Save Garage write to VODKA’s save folder. Your original save is untouched. The folder may belong to another user, for example after VODKA was run with sudo.',
+    vodka_write_readonly: 'VODKA’s save folder, or a file in it, is marked read-only, so Save Garage couldn’t write the save. Your original save is untouched.',
+    vodka_write_locked: 'Another program has a file in VODKA’s save folder open, so Save Garage couldn’t write the save. Your original save is untouched.',
+    vodka_disk_full: 'The drive that holds VODKA’s save folder is full, so Save Garage couldn’t write the save. Your original save is untouched.',
+    vodka_write_failed: 'Save Garage couldn’t write the save into VODKA’s save folder. Your original save is untouched. Show details has the exact error.',
+    vodka_not_removed: 'The save Save Garage wrote into VODKA’s folder didn’t read back correctly, and Save Garage couldn’t take it out again. Your original save is still there, in the version folder before it.',
+    vodka_unreadable: 'The newest version of this save in VODKA’s folder doesn’t read, so Save Garage won’t open it. Nothing was changed.',
+    vodka_read_failed: 'Save Garage couldn’t read this save’s files in VODKA’s folder. Show details has the exact error.',
     xbox_keys_unknown: 'That file doesn’t hold the values Save Garage checks for, so it wasn’t kept. Choose gta6_save_tool.py from alfizari’s GTA-6-Save-decrypt.',
     // Windows' curl couldn't reach the certificate's revocation server (curl exit 35, CRYPT_E_NO_REVOCATION_CHECK or
     // CRYPT_E_REVOCATION_OFFLINE; engine/garlic.py revocation_failure): the sign-in, GarlicSaves, the key file or an update
@@ -1091,6 +1102,25 @@
       steps: ['Don’t move, rename or delete files in Save Garage’s data folder while it is working.',
         ['If an antivirus or a cleanup tool removed files from it, allow Save Garage there.', 'Add Save Garage’s data folder as an exception in that program.'],
         'Try again.'], fix: {act: 'open-folder', label: 'Open the folder', data: {id: 'data'}, here: true}},
+    // vodkawrite-162: a write VODKA's save folder refused, or a VODKA save that doesn't read. The folder (error.vodka) is
+    // shown under Why (pbWhere); the original save is never touched by a write that stops
+    vodka_write_denied: {title: 'Windows didn’t let Save Garage write to VODKA’s save folder', why: null,
+      steps: ['Close VODKA.', ['Run Save Garage as administrator once.', 'Right-click Save Garage, choose Run as administrator, then put the save in again.'],
+        ['Or allow Save Garage in Controlled folder access.', 'Windows Security, then Virus & threat protection, then Manage ransomware protection, then Allow an app through Controlled folder access.'],
+        'Try again.']},
+    vodka_write_denied_linux: {title: 'Linux didn’t let Save Garage write to VODKA’s save folder', why: null,
+      steps: ['Close VODKA.', ['Make your user the owner of VODKA’s data folder again.', 'In a terminal, run sudo chown -R with your user name and that folder.'], 'Try again.']},
+    vodka_write_readonly: {title: 'VODKA’s save folder is read-only', why: null,
+      steps: ['Close VODKA.', ['Take off the read-only mark.', 'Right-click VODKA’s data folder, choose Properties, clear Read-only, and apply it to all its folders and files.'], 'Try again.']},
+    vodka_write_locked: {title: 'Another program is using VODKA’s save folder', why: null,
+      steps: [['Close VODKA completely.', 'Check in Task Manager that vodka.exe is gone.'], ['Pause any program that syncs or scans that folder.', 'Such as OneDrive, a backup tool or an antivirus scan.'], 'Try again.']},
+    vodka_disk_full: {title: 'The drive with VODKA’s saves is full', why: null, steps: ['Free up some space on that drive.', 'Try again.']},
+    vodka_write_failed: {title: 'The save didn’t go into VODKA’s saves', why: null, steps: ['Close VODKA.', 'Try again.', PB_SUPPORT]},
+    vodka_not_removed: {title: 'Delete the version Save Garage just wrote', why: null,
+      steps: ['Don’t start VODKA yet.', ['Delete the folder shown above.', 'VODKA then loads the version before it, your original save.'], 'Then put the save in again.']},
+    vodka_unreadable: {tone: 'warn', title: 'This VODKA save doesn’t read', why: null,
+      steps: ['Close VODKA.', ['Move the version that doesn’t read out of its folder.', 'It is shown above. Move it to your Desktop, for example, rather than deleting it.'],
+        ['If no other version folder is left there, copy in the one Save Garage kept.', 'It is shown above, when Save Garage kept one.'], 'Click Look again.']},
     open_folder_failed: {tone: 'warn', title: 'The folder didn’t open', why: 'Save Garage couldn’t open a window for it on this computer. Your saves are still there.',
       steps: ['Open Show details and copy the folder’s path.', 'Paste it into your file manager’s address bar.']},
     // encrypted PS5 saves
@@ -1511,6 +1541,7 @@
     if (p.fix?.here && !pbDataFolder) p.fix = null;
     // a zip (or folder) with no story save: how many files it has and their names (1.57.0, minijar)
     if (e.found && typeof e.found === 'object' && Number.isFinite(e.found.files)) p.found = e.found;
+    if (/^vodka_/.test(raw) && e.vodka && typeof e.vodka === 'object') p.vodka = {...e.vodka, code: raw};   // vodkawrite-162
     // the Xbox account a card is about (its gamertag, never translated), from the Xbox flow (1.57.0)
     if (typeof e.account === 'string' && e.account) p.account = e.account.slice(0, 40);
     p.help ||= HELP_ERR[raw] || null;
@@ -1533,8 +1564,21 @@
     + (p.refusedPath ? `<p class="pb-where"><span>The file it was refused:</span> <code dir="ltr" data-no-i18n>${esc(p.refusedPath)}</code></p>` : '')
     + (p.pathLength ? `<p class="pb-where"><span>Length of that path: ${nf.format(p.pathLength)} characters</span></p>` : '')
     + (p.free ? `<p class="pb-where"><span>Free space on that drive: ${esc(p.free)}</span></p>` : '') + pbFound(p.found)
+    + pbVodka(p.vodka)
     + (p.account ? `<p class="pb-where"><span>Xbox account checked:</span> <code dir="ltr" data-no-i18n>${esc(p.account)}</code></p>` : '')
     + (p.live?.length ? `<p class="pb-where gs-live">${gsSpans(p.live)}</p>` : '');
+  // vodkawrite-162: where a VODKA write was refused, or the version that doesn't read and the copy Save Garage kept
+  // (error.vodka; paths never translated)
+  const pbPath = (label, path) => path ? `<p class="pb-where"><span>${label}</span> <code dir="ltr" data-no-i18n>${esc(path)}</code></p>` : '';
+  function pbVodka(v) {
+    if (!v) return '';
+    if (v.code === 'vodka_unreadable') return (v.why ? `<p class="pb-where"><span>What’s wrong with it:</span> <span>${esc(ERR[v.why] || PLAT_DAMAGED)}</span></p>` : '')
+      + pbPath('The version that doesn’t read:', v.folder) + pbPath('A copy Save Garage kept of this save:', v.backup);
+    if (v.code === 'vodka_not_removed') return pbPath('The folder to delete:', v.folder);
+    return pbPath('VODKA’s save folder:', v.path)
+      + (v.programFiles ? '<p class="pb-where"><span>This folder is inside Program Files, where only an administrator can change files.</span></p>' : '')
+      + pbPath('A folder Save Garage couldn’t remove (VODKA removes it itself):', v.left);
+  }
   // what a zip or folder with no story save holds, and what a story save is called (1.57.0: "no story save" alone left a
   // player guessing whether the zip was read at all)
   function pbFound(f) {
@@ -1718,6 +1762,7 @@
       e.detail = data && data.detail;
       if (data && Number.isFinite(data.free)) e.free = data.free;      // disk_full: the bytes free (1.57.0)
       if (data && data.found && typeof data.found === 'object') e.found = data.found;   // a zip with no story save: what it holds
+      if (data && data.vodka && typeof data.vodka === 'object') e.vodka = data.vodka;   // vodkawrite-162: the VODKA folder, the copy kept
       throw e;
     }
     return data;
@@ -3371,7 +3416,8 @@
     const keys = keysReady() ? '' : `<div class="keys-in"><p class="keys-why">Writing a save for this platform needs the key file.</p><div data-keys>${keysBody()}</div></div>`;
     const ready = keysReady() && !(withBase && !base);
     const go = label => `<button class="btn${ready && !dirty(s) && dest !== 'ps5' ? ' primary' : ''}" type="button" data-act="plat-export" data-where="${where}" ${off || !ready ? 'disabled' : ''}${busy ? ' aria-busy="true"' : ''}>${ic(P.busy === 'export' ? 'spinner' : 'download')}${P.busy === 'export' ? 'Writing the save…' : label}</button>`;
-    const err = P.error ? problemCard(P.error, {level: 3, ctx: {errText: platErr}}) : '';
+    // vodkawrite-162: a VODKA write's error keeps the engine's detail, whose PermissionError is never the PS5-port card
+    const err = P.error ? problemCard(P.error, {level: 3, ctx: {errText: platErr, ...(dest === 'vodka' ? {perm: false} : {})}}) : '';
     const done = P.result && P.result.target === platTarget(dest) && P.result.mode === how ? platDone(P.result) : '';
     if (dest === 'vodka') return vodkaOut(where, {P, slot, slotPick, unsaved, keys, off, busy, err});
     if (dest === 'ps5') {
@@ -3801,7 +3847,7 @@
   const VODKA_WHERE = {windows: '%APPDATA%\\app.skuza.vodka\\data · %LOCALAPPDATA%\\larp\\data · data beside vodka.exe',
                        linux: '~/.local/share/vodka/data'};
   // a save's row: its slot, its title, and Open
-  const vodkaRow = (f, sv, off) => `<div class="field"><div class="name">${esc(slotText(sv.slot) || sv.slot)}<span class="help" data-no-i18n>${esc(missionName({subtitle: sv.title || sv.slot}))}</span></div>
+  const vodkaRow = (f, sv, off) => `<div class="field"><div class="name">${esc(slotText(sv.slot) || sv.slot)}<span class="help" data-no-i18n>${esc(missionName({subtitle: sv.title || sv.slot}))}</span>${!sv.supported && sv.why ? `<span class="help">${esc(platErr(sv.why))}</span>` : ''}</div>
       <div class="inputs"><button class="btn small" type="button" data-act="vodka-open" data-root="${esc(f.path)}" data-provider="${esc(sv.provider)}" data-slot="${esc(sv.slot)}" ${off || !sv.supported || !keysReady() ? 'disabled' : ''}>${ic(vodkaBusy === sv.slot ? 'spinner' : 'pc')}${vodkaBusy === sv.slot ? 'Opening the save…' : 'Open'}</button></div></div>`;
   function vodkaBody() {
     if (!vodka) return '<p class="loading" role="status">Looking for VODKA’s saves…</p>';
@@ -3825,7 +3871,7 @@
         <li><strong>Start VODKA and load the save. Save Garage keeps a copy of the save it replaces.</strong></li></ol>
       <p class="note">A save from your PS5 or an Xbox goes into VODKA the same way: open it here, then choose VODKA under Where you’ll play it.</p>
       ${keys}${list}<div class="row"><button class="btn small quiet" type="button" data-act="vodka-refresh" ${off}>${ic('search')}Look again</button></div>
-      ${vodkaErr ? problemCard(vodkaErr, {level: 3, ctx: {errText: platErr}}) : ''}${pick}`;
+      ${vodkaErr ? problemCard(vodkaErr, {level: 3, ctx: {errText: platErr, perm: false}}) : ''}${pick}`;
   }
   const vodkaPanel = () => `<section class="panel local-file vodka-panel" aria-labelledby="vk-h"><div class="lf-head"><h2 class="h3" id="vk-h">VODKA on this PC</h2>${riskTag('vodka')}</div>
       <p class="detail">VODKA runs the Xbox Series version of GTA VI on a PC. Save Garage opens its saves and edits them like Xbox saves.</p>
@@ -3862,6 +3908,9 @@
         <li><strong>Start VODKA and load the save. An edited save is dated now, so it is the newest save the game lists.</strong></li></ol>
       ${o.unsaved}${o.keys}<div class="row"><button class="btn primary" type="button" data-act="vodka-write" data-where="${where}" ${o.off || !ready ? 'disabled' : ''}${o.busy ? ' aria-busy="true"' : ''}>${ic(P.busy === 'vodka' ? 'spinner' : 'pc')}${P.busy === 'vodka' ? 'Writing the save…' : 'Put it in VODKA’s saves'}</button></div>${o.err}${done}`;
   }
+  // vodkawrite-162: a write or an open that failed keeps what the engine said (the folder refused, the copy kept, the
+  // exact error for Show details), not only its code; a code of its own is never the Linux PS5-port card (PermissionError)
+  const vodkaFail = e => e?.code ? {code: e.code, detail: e.detail || '', vodka: e.vodka} : {code: 'request_failed', detail: String(e?.detail || e?.message || '')};
   async function vodkaWrite(where) {
     const st = S.state, s = slotOf(S.slot), f = vodkaFolderFor();
     if (!s || !f || running()) return;
@@ -3872,7 +3921,7 @@
     if (local) body.selectionId = st.selectionId; else body.file = s.file;
     P.busy = 'vodka'; P.error = null; P.result = null; platRedraw();
     try { P.result = Object.assign(await api('/api/vodka/write', body), {target: 'vodka'}); }
-    catch (e) { P.error = e.code || 'request_failed'; if (e.code === 'xbox_keys_missing') platLoad(true); }
+    catch (e) { P.error = vodkaFail(e); if (e.code === 'xbox_keys_missing') platLoad(true); }
     P.busy = null; platRedraw(); vodkaLoad(true);
     platFocus(`[data-plat-out="${where}"] ${P.error ? '.pb-card' : '.plat-done'}`);
   }
@@ -3887,7 +3936,7 @@
       onState(st);
       main.focus({preventScroll: true});
     } catch (e) {
-      vodkaBusy = null; vodkaErr = e.code || 'request_failed';
+      vodkaBusy = null; vodkaErr = vodkaFail(e);
       if (e.code === 'xbox_keys_missing') platLoad(true);
       vodkaRedraw();
     }

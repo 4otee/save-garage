@@ -2828,23 +2828,40 @@ goes back to its own slot is the game's bytes as they were; an edited or moved o
 game lists), then:
 
 1. VODKA's game must not be running (`vodka_running`, also when that can't be told).
-2. The version it replaces is copied into the data folder's `vodka/backups/<time>-<slot>-v<N>/` (the newest 60 are kept)
+2. The folder `v<N>.new/` is made first, so a folder this computer won't let Save Garage write in is refused before
+   anything else is done (see the `vodka_write_*` codes below). Then the version it replaces is copied into the data folder's `vodka/backups/<time>-<slot>-v<N>/` (the newest 60 are kept)
    and checked byte for byte, with `info.json` saying where it came from.
 3. A new version `v<highest + 1>` is written as VODKA writes one: `v<N>.new/` with every blob (the slot's other blobs and
    display name as they were), `blobs` and `manifest`, each flushed, then one rename to `v<N>`. A number whose `v<N>` or
    `v<N>.new` exists is never used. The old version stays (VODKA removes it at its next start); nothing of the player's
-   is deleted or changed in place. A write that fails removes only its own `.new` folder.
-4. The slot is read back the way VODKA reads it and must give the same container; if it doesn't, the new version is
-   taken out again (`xbox_verify_failed`).
+   is deleted or changed in place. A write that fails removes only its own `.new` folder (and the slot's folder when it
+   was made for this save).
+4. The slot is read back the way VODKA reads it and the list shows it: the newest complete version, every file as
+   written, the same container, a story save of this slot. If it isn't, the new version is taken out again
+   (`xbox_verify_failed`), or made incomplete by removing its `manifest` (VODKA and Save Garage skip such a version);
+   `vodka_not_removed` when neither could be done.
 
 Answers `{"slot", "version", "previous", "provider", "folder", "backup", "title", "time", "new", "root", "source",
-"unchanged", "dated", "experimental": true, "tested": false}`.
+"unchanged", "dated", "verified": true, "experimental": true, "tested": false}`. A write is never answered 200 unless step
+4 passed.
+
+1.62.0 (vodkawrite-162): a write this computer refuses in VODKA's folder is one of `vodka_write_denied` (Windows refused
+it, `[WinError 5]`: a folder only an administrator may write, such as one under Program Files, or Controlled Folder
+Access), `vodka_write_denied_linux`, `vodka_write_readonly` (a file marked read-only, a folder of this user it may not
+write, or a read-only drive), `vodka_write_locked` (`[WinError 32]` or `33`: another program has a file open),
+`vodka_disk_full` or `vodka_write_failed`, with `"vodka": {"path": the slot's folder, "programFiles"?: true, "left"?: a
+v<N>.new folder that couldn't be removed}`. VODKA's own files are always as they were.
+
+`POST /api/vodka/open` on a save that doesn't read (its manifest, blobs, header or container) answers 409
+`vodka_unreadable` with `"vodka": {"why": the code of what is wrong, "folder": its newest version folder, "backup"?: the
+version folder of the newest copy Save Garage kept of that slot, "path"}`.
 
 HTTP 409 `{"error", "detail"}`: `vodka_not_a_folder`, `vodka_no_folder` (a root that isn't one of the status's folders),
 `vodka_running`, `vodka_no_saves_yet`, `vodka_no_save` (no such slot or folder), `vodka_damaged` (the slot has versions
 and none reads, or isn't a plain folder; VODKA refuses to write there too), `vodka_legacy` (the slot is still in the
 older layout: start VODKA once), `vodka_backup_failed`, `vodka_too_big`, `platform_bad_slot`, `platform_slot_mismatch`,
-`platform_bad_manifest`, `xbox_keys_missing`, `xbox_verify_failed`, `selection_changed`, `no_slot`, `busy`.
+`platform_bad_manifest`, `xbox_keys_missing`, `xbox_verify_failed`, `selection_changed`, `no_slot`, `busy`, and the
+1.62.0 codes above (`vodka_write_*`, `vodka_disk_full`, `vodka_not_removed`, `vodka_unreadable`).
 
 ## Encrypted PS5 saves (experimental: jailbroken PS5, or no Data Transfer)
 
