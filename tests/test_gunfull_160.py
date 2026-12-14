@@ -199,7 +199,7 @@ class ThePage(unittest.TestCase):
         self.assertIn('data-no-i18n', html)                                # the names stay as the game writes them
 
     def test_the_card_and_whats_being_sent_use_it(self):
-        self.assertIn('.join(\'\') + gunFullNote(changes)', JS)            # clSkipNote: the patch card and What's being sent
+        self.assertIn('+ gunFullNote(changes)', JS)            # clSkipNote: the patch card and What's being sent (1.62.0: ahAfterNote sits before it)
 
     def test_a_full_gun_waits_for_a_version_to_replace(self):
         body = JS[JS.index('  const variantItem = (file, who, v) => {'):JS.index('  function variantsSection(s, G) {')]
