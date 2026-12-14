@@ -370,6 +370,12 @@
     save_npc_only: 'A piece only NPCs wear can’t be worn this way. The NPC’s own clothes go on through the look’s clothes option in NPC swap.',
     save_restore_mismatch: 'The kept copy of the own look doesn’t match this save any more (the game changed the look since). Use “Put back the look the game gives” instead.',
     save_restore_invalid: 'The kept copy of the own look can’t be put back: it doesn’t hold the character’s own face. Use “Put back the look the game gives” instead.',   // 1.61.0 (lookback)
+    // 1.62.0 (anyhash-162): custom hashes (charlookshash.py)
+    save_hash_bad: 'A custom hash isn’t a 32-bit hash. Check it in NPC swap, Custom hash.',
+    save_hash_wrong_part: 'Save Garage knows a custom hash as another part of the look, so nothing was written. Pick the right part for it in NPC swap, Custom hash.',
+    save_hash_other_body: 'A custom hash is made for the other character’s body, so nothing was written.',
+    save_hash_unknown: 'Save Garage doesn’t know a custom hash, and “Write it anyway” wasn’t ticked, so nothing was written.',
+    save_hash_no_face: 'A custom hash would leave a look record without a face Save Garage knows, so nothing was written: putting the own look back needs one.',
     save_experimental_off: 'Character looks are experimental: turn on Experimental options in Wardrobe and gear first.',
     save_several_rows: 'This character has more than one row for a hair item, which only an edited save has. Use the Remove button under Tools & hair first, then pick again.',
     // the Outfit editor (outfiteditor.py): the editor's own check shows these per slot before saving
@@ -10268,7 +10274,12 @@
   const CL_SKIP = {lucia: 'Lucia’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.',
     jason: 'Jason’s look was written, but without the game’s drawing data for it, because this save’s data is laid out in a way Save Garage hasn’t seen. The game may not show it. Keep a backup.'};
   const clSkipNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.cacheSkipped && CL_SKIP[c.character]).map(c => c.character))]
-    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + gunFullNote(changes) + trunkSkipNote(changes);
+    .map(w => `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[w])}</span></div>`).join('') + ahAfterNote(changes) + gunFullNote(changes) + trunkSkipNote(changes);
+  // 1.62.0 (anyhash-162): the custom hashes' warning again once they are written (engine charlooks 'look' 'custom'),
+  // with the ones that went in without the game's drawing data ('noDrawing')
+  const ahAfterNote = changes => [...new Set((changes || []).filter(c => c?.feature === 'charlooks' && c.look === 'custom' && ['lucia', 'jason'].includes(c.character)).map(c => c.character))]
+    .map(w => `<div class="callout warn ah-after" role="note">${sign('caution')}<div><p>${esc(AH_AFTER[w])}</p>${(changes || []).some(c => c?.look === 'custom' && c.character === w && (c.noDrawing || []).length)
+      ? `<p>${esc('Some of them went in without the game’s drawing data, so the game may not show them.')}</p>` : ''}</div></div>`).join('');
   // 1.60.0 (garagerefuse; Discord, bester017, 1.59.5: save_bad_request "garage: refused (garage.py line 3910)"): a car
   // whose trunk edit asked for a number a trunk slot or bag doesn't take (more than 99, and not what the save already
   // holds there) has its trunk left as it is, and every other edit is saved (engine garage.py GARAGEREFUSE); said here
@@ -10304,9 +10315,34 @@
   const clKept = (file, who) => { const v = clAll()[`${file}|${who}`]; return v && v.records && typeof v.records === 'object' ? v : null; };
   function clKeep(file, who, own) {
     if (!own?.records || !Object.keys(own.records).length) return;
+    if (ahOn(file, who, own)) return;            // 1.62.0 (anyhash-162): custom hashes on: not the own look, the copy stays
     const all = clAll();
-    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), ...(own.barber ? {barber: own.barber} : {}), ...(clWholeOk(own.whole) ? {whole: own.whole} : {}), at: Date.now()};
+    const was = ahHashOk(all[`${file}|${who}`]?.custom);   // 1.62.0 (anyhash-162): the custom hashes picked stay listed
+    all[`${file}|${who}`] = {records: own.records, size: own.size, ...(own.worn ? {worn: own.worn} : {}), ...(own.barber ? {barber: own.barber} : {}), ...(clWholeOk(own.whole) ? {whole: own.whole} : {}), ...(was.length ? {custom: was} : {}), at: Date.now()};
     try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private: the game's own look stays offered */ }
+  }
+  // 1.62.0 (anyhash-162; engine charlookshash.py THE WAY BACK): the custom hashes written to a character, kept with the
+  // own look's copy ('custom': [[hex, part] or [hex, 'piece', slot]]) and sent with every way back and every later
+  // look or custom hash ('hashes'): the engine then takes them out, and an exact "Put back" checks the copy without
+  // them. Kept from when one is picked; one picked and taken off again before it was saved leaves its entry
+  const ahHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v) && v !== '00000000';
+  const AH_PARTS = ['head', 'hair', 'haircolour', 'brows', 'beard', 'overlay', 'skin', 'tattoo', 'piece'];
+  const ahHashOk = x => (Array.isArray(x) ? x : []).filter(h => Array.isArray(h) && (h.length === 2 || (h.length === 3 && h[1] === 'piece' && ahHex(h[2])))
+    && ahHex(h[0]) && AH_PARTS.includes(h[1])).slice(0, 64).map(h => [...h]);
+  const ahHashes = (file, who) => ahHashOk(clAll()[`${file}|${who}`]?.custom);
+  function ahRemember(file, who, e) {           // (with no copy kept, an entry of the hashes alone: 'own' takes them out)
+    const all = clAll(), k = `${file}|${who}`;
+    if (!all[k] || typeof all[k] !== 'object') all[k] = {};
+    const h = [e.hash, e.part, ...(e.part === 'piece' && e.slot ? [e.slot] : [])];
+    all[k].custom = [...ahHashOk(all[k].custom).filter(x => x[0] !== e.hash), h].slice(-64);
+    try { localStorage.setItem(CL_KEY, JSON.stringify(all)); } catch { /* full or private */ }
+  }
+  // whether the save as downloaded holds a custom hash written before (the own look's records, read()'s 'own')
+  function ahOn(file, who, own) {
+    const hs = ahHashes(file, who), recs = own?.records;
+    if (!hs.length || !recs || typeof recs !== 'object') return false;
+    const in_ = new Set(Object.values(recs).flatMap(l => (Array.isArray(l) ? l : []).map(x => x?.[0])));
+    return hs.some(h => in_.has(h[0]));
   }
   const clHex = v => typeof v === 'string' && /^[0-9a-f]{8}$/.test(v);
   // 1.60.0 (nikolook): what a recipe look changes that the rest of the kept copy doesn't hold (read()'s 'own' 'whole':
@@ -10333,7 +10369,8 @@
         const barber = clRowOk(v.restore.barber) ? {barber: v.restore.barber} : {};
         const whole = clWholeOk(v.restore.whole) ? {whole: v.restore.whole} : {};   // 1.60.0 (nikolook)
         const anyway = v.restore.anyway === true ? {anyway: true} : {};   // 1.61.0 (lookback): Put it back anyway
-        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber, ...whole, ...anyway}};
+        const hs = ahHashOk(v.restore.hashes), hashes = hs.length ? {hashes: hs} : {};   // 1.62.0 (anyhash-162)
+        if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber, ...whole, ...anyway, ...hashes}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
         if (parts.length) out[who] = {preset: v.preset, parts, ...(v.ownSkin === true ? {ownSkin: true} : {}), ...(v.addPieces === true ? {addPieces: true} : {})};   // 1.60.0 (npcskin)
@@ -10342,9 +10379,18 @@
       // alone; alone, with the kept copy's file length (size) when it only takes kits out: the file comes back byte for byte
       const shape = v.shape && typeof v.shape === 'object' && !v.restore ? Object.fromEntries(Object.entries(v.shape).filter(([k, x]) => clHex(k) && (x === '' || clHex(x)))) : null;
       if (shape && Object.keys(shape).length) out[who] = {...(out[who] || {}), shape, ...(!out[who] && Number.isInteger(v.size) && v.size > 0 ? {size: v.size} : {})};
+      // 1.62.0 (anyhash-162): custom hashes (engine charlookshash.py), with a look or sliders or alone, never with a
+      // put-back; 'hashes': the ones written before, with a look or custom hashes
+      const cu = ahList(v.custom);
+      if (cu.length && !out[who]?.restore) out[who] = {...(out[who] || {}), custom: cu};
+      const hs = ahHashOk(v.hashes);
+      if (hs.length && (out[who]?.preset || out[who]?.custom)) out[who].hashes = hs;
     }
     return out;
   }
+  // a pick's custom hashes, checked as the engine takes them: {part, hash: 8 hex digits, slot (a piece), anyway}
+  const ahList = x => (Array.isArray(x) ? x : []).filter(e => e && typeof e === 'object' && AH_PARTS.includes(e.part) && ahHex(e.hash))
+    .slice(0, 32).map(e => ({part: e.part, hash: e.hash, ...(e.part === 'piece' && ahHex(e.slot) ? {slot: e.slot} : {}), ...(e.anyway === true ? {anyway: true} : {})}));
   const clCount = x => Object.keys(clEdit(x)).length;
   const clStaged = (file, who) => clEdit(draftOf(file).charLooks)[who] ? 1 : 0;
   const CL_NOW = {
@@ -10562,9 +10608,10 @@
   // them to onCharLooks and keeps the keyboard in its own section)
   function clBackHtml(s, who, c, pick, on, pre) {
     const kept = clKept(s.file, who), restoring = !!pick?.restore, ownPick = pick?.preset === 'own';
-    const kb = kept && !restoring && !ownPick && c.now !== 'own' ? clKb(s, who) : null;
+    const own = c.now === 'own' && !ahOn(s.file, who, c.own);   // 1.62.0 (anyhash-162): custom hashes on: not the own look
+    const kb = kept && !restoring && !ownPick && !own ? clKb(s, who) : null;
     if (kb && kb.match === false) return clLookbackHtml(who, kb, on, pre);
-    return c.now === 'own' && !pick ? '' : `<div class="row cl-back">${restoring || ownPick
+    return own && !pick ? '' : `<div class="row cl-back">${restoring || ownPick
       ? `<span class="of-srow-state is-on">${esc(who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span><button type="button" class="btn small quiet" data-act="${pre}-unpick" data-who="${who}">${esc('Remove pick')}</button>`
       : kept ? `<button type="button" class="btn small" data-act="${pre}-restore" data-who="${who}" ${on ? '' : 'disabled'}>${ic('restore')}<span>${esc(who === 'jason' ? 'Put Jason’s own look back' : 'Put Lucia’s own look back')}</span></button>
         <button type="button" class="btn small quiet" data-act="${pre}-own" data-who="${who}" ${on ? '' : 'disabled'}><span>${esc(who === 'jason' ? 'Put back the look the game gives Jason' : 'Put back the look the game gives Lucia')}</span></button>`
@@ -10579,7 +10626,7 @@
   // records as they are now: the edit's restore with anyway, after a confirm), the look the game gives, an earlier
   // download, or the Barber, the body sliders and Character looks.
   const clRestoreOf = kept => ({records: kept.records, ...(Number.isInteger(kept.size) ? {size: kept.size} : {}), ...(kept.worn ? {worn: kept.worn} : {}),
-    ...(kept.barber ? {barber: kept.barber} : {}), ...(clWholeOk(kept.whole) ? {whole: kept.whole} : {})});
+    ...(kept.barber ? {barber: kept.barber} : {}), ...(clWholeOk(kept.whole) ? {whole: kept.whole} : {}), ...(ahHashOk(kept.custom).length ? {hashes: ahHashOk(kept.custom)} : {})});
   function clKb(s, who) {
     const R = S.items[s.file]?.charLooks, kept = clKept(s.file, who);
     if (!R || !kept) return null;
@@ -10803,7 +10850,8 @@
     const send = pick?.preset ? clPartsFor(preset, parts) : (parts.length ? parts : null);
     if (!send) { toast('Pick at least one part to change.'); el.checked = !el.checked; return; }
     (S.wd.clParts ||= {})[who] = parts;
-    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...(pick.ownSkin ? {ownSkin: true} : {}), ...(pick.addPieces ? {addPieces: true} : {})};
+    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...(pick.ownSkin ? {ownSkin: true} : {}), ...(pick.addPieces ? {addPieces: true} : {}),
+      ...(pick.custom ? {custom: pick.custom} : {}), ...(pick.hashes ? {hashes: pick.hashes} : {})};   // 1.62.0 (anyhash-162): custom hashes stay
     wdRender(true);
     $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
   }
@@ -10856,7 +10904,14 @@
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
     if (!c || c.problem) return;
     const shapeNow = clEdit(d.charLooks)[who]?.shape;        // BODY SLIDERS stay staged when a look is picked or its pick removed
-    const set = v => { d.charLooks = clEdit(d.charLooks); if (v && !v.restore && shapeNow && !v.shape) v = {...v, shape: shapeNow}; if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
+    // 1.62.0 (anyhash-162): custom hashes stay staged with a look picked or its pick removed (not with a way back), and
+    // every look and custom pick carries the ones written before ('hashes', ahHashes)
+    const customNow = clEdit(d.charLooks)[who]?.custom;
+    const set = v => { d.charLooks = clEdit(d.charLooks); if (v && !v.restore && shapeNow && !v.shape) v = {...v, shape: shapeNow};
+      if (customNow && !v?.restore && v?.preset !== 'own' && !v?.custom) v = {...(v || {}), custom: customNow};
+      const hs = ahHashes(s.file, who);
+      if (v && hs.length && (v.preset || v.custom)) v = {...v, hashes: hs};
+      if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
     if (a === 'cl-pierce') {                                 // 1.62.0 (piercebuy): every piercing out of the look records
       const lp = Object.fromEntries(['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).map(w => [w, true]));
       if (lp[who]) delete lp[who]; else if (wdExp()) lp[who] = true; else return;
@@ -10869,7 +10924,8 @@
       if (out && !wdExp()) return;                           // taking a kit out of the save is a write: Experimental options on
       if (a === 'cl-sl-x') { if (l in sh) delete sh[l]; else if (c.shape?.[l]) sh[l] = ''; }
       else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys(c.shape || {})) sh[k] = ''; }
-      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : pk.restore ? {restore: pk.restore} : null;
+      const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : pk.restore ? {restore: pk.restore} : null;
+      const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;   // all out: the file as it was
       if (Object.keys(sh).length && !pk.restore) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
@@ -10891,7 +10947,8 @@
       const sh = {};
       for (const x of R.sliders || []) { const k = got[x.id] || '', has = c.shape?.[x.id] || ''; if (k !== has) sh[x.id] = k; }
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
-      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : null;
+      const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : null;
+      const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;
       if (Object.keys(sh).length) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
@@ -10916,6 +10973,26 @@
       const {size: _size, worn: _worn, whole: _whole, ...r} = clRestoreOf(kept);   // not byte for byte: the copy's look only
       set({restore: {...r, anyway: true}});
     } else if (a === 'cl-own') set({preset: 'own', parts: [...CL_LOOK]});
+    else if (a === 'cl-ah-add' || a === 'cl-ah-x') {   // 1.62.0 (anyhash-162): a custom hash in, or out of, the pick
+      const pk = clEdit(d.charLooks)[who] || {}, list = [...(pk.custom || [])];
+      if (pk.restore) { toast(T('A custom hash can’t go with putting the own look back. Remove that pick first.')); return; }
+      if (a === 'cl-ah-x') list.splice(Number(b.dataset.i), 1);
+      else {
+        const e = b.ahEntry;
+        if (!e) return;
+        if (!list.length && !pk.preset && c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);   // the own look, kept before the first custom hash is written
+        const one = !['overlay', 'tattoo'].includes(e.part) && !(e.part === 'piece' && !e.slot);   // one per part (a piece: per slot)
+        for (let i = list.length - 1; i >= 0; i--) if (list[i].hash === e.hash || (one && list[i].part === e.part && (e.part !== 'piece' || list[i].slot === e.slot))) list.splice(i, 1);
+        list.push(e);
+        ahRemember(s.file, who, e);
+      }
+      const {custom: _c, hashes: _h, ...rest} = pk, hs = ahHashes(s.file, who);
+      const v = list.length ? {...rest, custom: list, ...(hs.length ? {hashes: hs} : {})} : Object.keys(rest).length ? {...rest, ...(rest.preset && hs.length ? {hashes: hs} : {})} : null;
+      d.charLooks = clEdit(d.charLooks);
+      if (v) d.charLooks[who] = v; else delete d.charLooks[who];
+      if (!clCount(d.charLooks)) delete d.charLooks;
+      if (a === 'cl-ah-add') toast(T('Custom hash added. It is written when you save.'), 'ok');
+    }
     else if (a === 'cl-outfit') {                 // the character's outfit, into a free slot through the Outfit editor
       if (!wdExp()) return;
       const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
@@ -10934,6 +11011,115 @@
     ($(`.cl-sec [data-act][data-who="${CSS.escape(who)}"]`) || $(`.bs-view [data-act="${CSS.escape(a)}"][data-who="${CSS.escape(who)}"]`))?.focus({preventScroll: true});
   }
 
+  // ---- Custom hash (1.62.0, anyhash-162; the owner: "please also add the option to put any hash on a model aswell to
+  // use in-game and make sure they know it may not work etc"). Engine charlookshash.py: one kit the player types, on one
+  // part of Lucia's or Jason's look (face, hair, hair colour, brows, beard, make-up, skin tone, tattoo, or a piece of the
+  // outfit worn), written the way a look's own piece of that part is, with the game's drawing data when the repo has
+  // it. In NPC swap under the looks, behind Experimental options; a warning before (here) and after (the saved list,
+  // the save's result: clSkipNote). The page asks GET /api/charlooks/hash what a typed hash is (its name, or "unknown
+  // hash", and whether it fits the part); the pick is d.charLooks[who].custom (Character looks' handler, 'cl-ah-add',
+  // 'cl-ah-x'), sent with experimental: true. The own look's copy is kept before the first one (as for a look), and the
+  // hashes written are kept with it (ahRemember), so Put back takes them out again.
+  const AH_PART_NAME = {head: 'Face (the head)', hair: 'Hairstyle', haircolour: 'Hair colour', brows: 'Brows', beard: 'Beard',
+    overlay: 'Make-up or a skin overlay', skin: 'Skin tone', tattoo: 'Tattoo', piece: 'A piece of the outfit worn'};
+  const ahParts = who => AH_PARTS.filter(p => p !== 'beard' || who === 'jason');
+  // the outfit slots a piece can take (engine charlookshash.SLOTS)
+  const AH_SLOTS = [['025dd593', 'Top'], ['f3c4b861', 'Shirt'], ['022bd537', 'Jacket'], ['106d71ba', 'Sweater or hoodie'],
+    ['7b3af719', 'Trousers, shorts or skirt'], ['85fc2386', 'Shoes'], ['74b680fb', 'Socks'], ['a037e99f', 'Hat'], ['31ef8d0c', 'Mask'],
+    ['671df70d', 'Glasses'], ['01add2ee', 'Watch'], ['0c065c44', 'Bracelet'], ['a94cdcc3', 'Necklace'], ['5f8d7725', 'Earrings'],
+    ['3edc3c10', 'Bra or bikini top'], ['75eb6957', 'Underwear'], ['2d09b655', 'Swimsuit'], ['f5da1b9e', 'Bag']];
+  // what the repo knows a hash as (the engine's 'what'), for "Save Garage knows this hash as ..."
+  const AH_WHAT = {head: 'A head', eyes: 'Eyes', hair: 'A hairstyle', haircolour: 'A hair colour', brows: 'Brows', beard: 'A beard',
+    beardColour: 'A beard colour', lashes: 'Lashes', overlay: 'Make-up or a skin overlay', skin: 'A skin tone', tattoo: 'A tattoo',
+    piece: 'A piece of clothing', hands: 'Hands', feet: 'Feet', body: 'A body shape or build', teeth: 'Teeth or eye caps', item: 'An item that isn’t part of a look'};
+  const AH_WARN_H = 'Experimental: a custom hash may not work.';
+  const AH_WARN = 'Save Garage writes the hash into the part you pick, the way a look’s own piece of that part is written. A hash the game doesn’t expect for that part may not show, may show wrongly, or may make the game load the character oddly.';
+  const AH_BACKUP = {lucia: 'Always keep the backup of your save. To undo it, put Lucia’s own look back above.',
+    jason: 'Always keep the backup of your save. To undo it, put Jason’s own look back above.'};
+  const AH_AFTER = {lucia: 'Custom hashes are in Lucia’s look. If the game doesn’t show them, shows them wrongly or loads her oddly, put her own look back in NPC swap and send the save again, or use your backup.',
+    jason: 'Custom hashes are in Jason’s look. If the game doesn’t show them, shows them wrongly or loads him oddly, put his own look back in NPC swap and send the save again, or use your backup.'};
+  const AH_BAD = 'That isn’t a hash. Type 0x and up to 8 hex digits, 8 hex digits, a whole number, or a name.';
+  const AHN = {};                                // hash -> what GET /api/charlooks/hash said ({name, cache, ...}), for the list
+  const ahName = h => (AHN[h] && typeof AHN[h].name === 'string' && AHN[h].name) || '';
+  function ahLookup(who, list) {                 // the names of picked hashes not looked up yet (a draft kept from before)
+    const miss = list.filter(e => !(e.hash in AHN));
+    for (const e of miss) {
+      AHN[e.hash] = null;
+      api(`/api/charlooks/hash?who=${who}&part=${e.part}&hash=${e.hash}${e.slot ? '&slot=' + e.slot : ''}`)
+        .then(r => { AHN[e.hash] = r && r.hash ? r : {}; if (S.tab === 'npcswap') wdRender(true); }, () => { AHN[e.hash] = {}; });
+    }
+  }
+  // one picked or saved hash: its part, the hash, its name or "Unknown hash", and its drawing data
+  function ahRow(who, e, i, x) {
+    const n = ahName(e.hash), slot = e.part === 'piece' && e.slot ? AH_SLOTS.find(([k]) => k === e.slot)?.[1] : '';
+    const draw = AHN[e.hash]?.worn ? (AHN[e.hash].cache ? 'With the game’s drawing data' : 'Without the game’s drawing data') : '';
+    return `<li class="ah-row"><span class="ah-row-part"><span>${esc(AH_PART_NAME[e.part])}</span>${slot ? ` <span aria-hidden="true">·</span> <span>${esc(slot)}</span>` : ''}</span>
+        <code class="ah-row-hash" data-no-i18n>0x${esc(e.hash.toUpperCase())}</code>
+        ${n ? `<span class="ah-row-name" data-no-i18n>${esc(n)}</span>` : `<span class="ah-row-name is-unknown">${esc('Unknown hash')}</span>`}
+        ${e.anyway ? `<span class="tag ah-anyway">${esc('Written anyway')}</span>` : ''}${draw ? `<span class="note ah-draw">${esc(draw)}</span>` : ''}
+        ${x ? `<button type="button" class="btn small quiet" data-act="ns-ah-x" data-who="${who}" data-i="${i}" aria-label="${esc(T('Remove'))}: 0x${esc(e.hash.toUpperCase())}">${esc('Remove')}</button>` : ''}</li>`;
+  }
+  // what the typed hash is, from GET /api/charlooks/hash, and the Add button
+  function ahResult(who, A, on) {
+    const r = A.r;
+    if (!r || A.rWho !== who) return '';
+    if (r.verdict === 'bad') return `<p class="note warn ah-res" role="status">${esc(AH_BAD)}</p>`;
+    if (!r.hash) return `<p class="note warn ah-res" role="status">${esc('Save Garage couldn’t check this hash. Try again.')}</p>`;   // no answer (the web demo has none)
+    const head = `<p class="ah-res-h"><code data-no-i18n>0x${esc(r.hash.toUpperCase())}</code> ${r.name ? `<b data-no-i18n>${esc(r.name)}</b>` : `<b class="is-unknown">${esc('Unknown hash')}</b>`}
+        ${r.how === 'decimal' ? `<span class="note">${esc('Read as a whole number.')}</span>` : r.how === 'name' ? `<span class="note">${esc('Read as a name the game hashes.')}</span>` : ''}</p>`;
+    let say = '', can = false;
+    if (r.verdict === 'ok') {
+      can = true;
+      say = `<p class="note">${esc('Save Garage knows this hash as this part.')}</p>`
+        + (r.worn ? `<p class="note">${esc(r.cache ? 'The game’s drawing data for it is known, so it goes in with it, as a look’s own piece does.' : 'Save Garage has no drawing data for it, so it goes in without it, and the game may not show it.')}</p>` : '');
+    } else if (r.verdict === 'unknown') {
+      can = true;
+      say = `<p class="note warn">${esc('Save Garage doesn’t know this hash, so it can’t check that it is a kit for this part.')}</p>
+        <label class="check ah-anyway-box"><input type="checkbox" data-ah-anyway data-who="${who}" ${A.anyway ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${esc('Write it anyway. I know it may not work.')}</span></label>`;
+    } else if (r.verdict === 'wrong_part') {
+      say = `<p class="note warn"><span>${esc('Save Garage knows this hash as another part, so it isn’t written on this one:')}</span> <b>${esc(AH_WHAT[r.what] || AH_WHAT.item)}</b></p>`;
+    } else if (r.verdict === 'other_body') {
+      say = `<p class="note warn">${esc(who === 'jason' ? 'This hash is made for Lucia’s body, so it isn’t written on Jason.' : 'This hash is made for Jason’s body, so it isn’t written on Lucia.')}</p>`;
+    }
+    const add = can ? `<div class="row"><button type="button" class="btn small primary" data-act="ns-ah-add" data-who="${who}" ${on ? '' : 'disabled'}>${ic('plus')}<span>${esc('Add this hash')}</span></button></div>` : '';
+    return `<div class="ah-res" role="status">${head}${say}${add}</div>`;
+  }
+  function nsHashHtml(s, who, c, pick, on) {
+    const A = S.wd.ah ||= {}, part = ahParts(who).includes(A.part) ? A.part : 'head';
+    const list = pick?.custom || [], saved = clEdit(s.applied?.charLooks)[who]?.custom || [];
+    ahLookup(who, [...list, ...saved]);
+    const opts = ahParts(who).map(p => `<option value="${p}" ${p === part ? 'selected' : ''}>${esc(T(AH_PART_NAME[p]))}</option>`).join('');
+    const slot = part === 'piece' ? `<label class="ah-f"><span>${esc('Slot')}</span><select data-ah-slot data-who="${who}" ${on ? '' : 'disabled'}><option value="">${esc(T('No slot: beside the clothes'))}</option>${AH_SLOTS.map(([k, l]) => `<option value="${k}" ${A.slot === k ? 'selected' : ''}>${esc(T(l))}</option>`).join('')}</select></label>` : '';
+    const form = `<form class="ah-form" data-ah-form data-who="${who}">
+        <label class="ah-f"><span>${esc('Part')}</span><select data-ah-part data-who="${who}" ${on ? '' : 'disabled'}>${opts}</select></label>${slot}
+        <label class="ah-f ah-f-hash"><span>${esc('Hash')}</span><input type="text" class="ip" id="ah-hash-${who}" data-ah-hash data-who="${who}" value="${esc(A.text || '')}" maxlength="96" spellcheck="false" autocomplete="off" placeholder="${esc(T('0xABCDEF12, a number or a name'))}" aria-describedby="ah-hash-d-${who}" ${on ? '' : 'disabled'}></label>
+        <button type="submit" class="btn small" ${on && !A.busy ? '' : 'disabled'}>${esc('Check this hash')}</button></form>
+      <p class="note" id="ah-hash-d-${who}">${esc('Any of these: 0xABCDEF12, abcdef12, a whole number, or a name the game hashes. Save Garage shows the hash’s name when it knows it.')}</p>`;
+    const picked = list.length ? `<h4 class="ah-sub">${esc('Picked, written when you save')}</h4><ul class="ah-list">${list.map((e, i) => ahRow(who, e, i, on)).join('')}</ul>` : '';
+    const inSave = !list.length && saved.length ? `<h4 class="ah-sub">${esc('In the save')}</h4><ul class="ah-list">${saved.map((e, i) => ahRow(who, e, i, false)).join('')}</ul>` : '';
+    const after = saved.length || ahOn(s.file, who, c?.own) ? `<div class="callout warn ah-after" role="note">${sign('caution')}<span>${esc(AH_AFTER[who])}</span></div>` : '';
+    return `<section class="group ns-hash" id="ns-hash" aria-labelledby="ns-hash-h"><div class="ns-adv-head"><h3 id="ns-hash-h">${esc('Custom hash')}</h3>${riskTag('experimental')}</div>
+        <p class="note">${esc(who === 'jason' ? 'Put any hash on a part of Jason’s look: his face, hair, brows, beard, make-up, skin tone, a tattoo, or a piece of the outfit he wears.' : 'Put any hash on a part of Lucia’s look: her face, hair, brows, make-up, skin tone, a tattoo, or a piece of the outfit she wears.')}</p>
+        <div class="callout danger ah-warn" role="note"><p><strong>${esc(AH_WARN_H)}</strong></p><p>${esc(AH_WARN)}</p><p>${esc(AH_BACKUP[who])}</p></div>
+        ${on ? '' : `<p class="note">${esc('Turn on Experimental options at the top of this page to add a custom hash.')}</p>`}
+        ${form}${ahResult(who, A, on)}${picked}${inSave}${after}</section>`;
+  }
+  // Check this hash: GET /api/charlooks/hash (nothing read or written); Add this hash: into the pick (onCharLooks)
+  async function ahCheck(who) {
+    const A = S.wd.ah ||= {}, box = $(`#ah-hash-${CSS.escape(who)}`);
+    if (box) A.text = box.value;
+    const part = ahParts(who).includes(A.part) ? A.part : 'head', t = String(A.text || '').trim();
+    if (!t) { toast(T('Type or paste a hash first.')); box?.focus(); return; }
+    A.busy = true;
+    let r;
+    try { r = await api(`/api/charlooks/hash?who=${who}&part=${part}&hash=${encodeURIComponent(t)}${part === 'piece' && A.slot ? '&slot=' + A.slot : ''}`); } catch { r = null; }
+    if (!r || typeof r !== 'object') r = {refused: 'request_failed'};
+    A.busy = false;
+    A.r = r; A.rWho = who; A.rPart = part; A.anyway = false;
+    if (r?.hash) AHN[r.hash] = r;
+    wdRender(true);
+    $('.ns-hash .ah-res button, .ns-hash .ah-res input')?.focus({preventScroll: true});
+  }
   // ---- Play as another character, on the Edit step's main view (1.57.0, playas; owner: "i want the changing models
   // into npc to be more clear and easy for people to see"). Character looks sat in Barber & salon, and the new Wardrobe's
   // sheet behind its preview switch, so few found them. A card under "What do you want to change?" names the looks
@@ -10984,6 +11170,7 @@
   function paPicked(file) {
     const all = clEdit(draftOf(file).charLooks), line = who => { const pick = all[who];
       if (!pick) return '';
+      if (!pick.preset && !pick.restore && pick.custom) return who === 'jason' ? 'Custom hashes go on Jason’s look when you save.' : 'Custom hashes go on Lucia’s look when you save.';   // 1.62.0 (anyhash-162)
       if (!pick.preset || pick.preset === 'own') return who === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.';
       const name = who === 'lucia' ? paName(file, pick.preset) : (S.items[file]?.charLooks?.presets?.jason || []).find(p => p.id === pick.preset)?.name || pick.preset;
       return `${whoName(who)} will look like ${name} when you save your edits.`; };
@@ -11013,8 +11200,9 @@
   // A look not proven on a console says so there too (clProven).
   function clReview(x, file) {
     // BODY SLIDERS: a slider pick is a line of its own, with or without a look; tested on PS5 by players (1.60.0)
-    return Object.entries(clEdit(x)).flatMap(([who, v]) => [...(v.preset || v.restore ? [v] : []), ...(v.shape ? [{sliders: Object.keys(v.shape).length}] : [])].map(v => {
+    return Object.entries(clEdit(x)).flatMap(([who, v]) => [...(v.preset || v.restore ? [v] : []), ...(v.shape ? [{sliders: Object.keys(v.shape).length}] : []), ...(v.custom ? [{hashes: v.custom.length}] : [])].map(v => {
       if (v.sliders) return {label: T(`${whoName(who)}: ${nf.format(v.sliders)} body ${v.sliders === 1 ? 'slider' : 'sliders'}`), plain: T(CL_SL_STATUS)};
+      if (v.hashes) return {label: T(`${whoName(who)}: ${nf.format(v.hashes)} custom ${v.hashes === 1 ? 'hash' : 'hashes'}`), plain: T('Experimental, not tested yet')};   // 1.62.0 (anyhash-162)
       const own = v.restore || v.preset === 'own';
       const p = own ? null : (S.items[file]?.charLooks?.presets?.[who] || []).find(q => q.id === v.preset);
       return {label: own ? T(who === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back')
@@ -11024,6 +11212,7 @@
   function clSent(c) {
     if (c?.feature !== 'charlooks' || !['lucia', 'jason'].includes(c.character)) return null;
     if (c.look === 'sliders') return clSentSl(c.character, c.sliders || 0);
+    if (c.look === 'custom') { const n = (c.custom || []).length; return {label: T(`${whoName(c.character)}: ${nf.format(n)} custom ${n === 1 ? 'hash' : 'hashes'}`), value: T('Experimental, not tested yet')}; }   // 1.62.0 (anyhash-162)
     const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));
     return {label: c.look === 'restore' || !m ? T(c.character === 'jason' ? 'Jason’s own look goes back' : 'Lucia’s own look goes back') : T(`${whoName(c.character)} will look like ${m[1]}`),
       value: T(c.look === 'restore' ? 'Experimental' : (c.parts || []).includes('outfit') && c.confirmed !== false ? 'With her clothes' : c.tested === true ? 'Experimental' : c.players === true ? 'Experimental, confirmed by players' : 'Experimental, not tested yet')};
@@ -11249,7 +11438,8 @@
       const staged = (look ? (p ? `<span class="ns-who-pick">${ic('check')}<span>${esc(wait ? 'Picked:' : 'In the save:')}</span> <b data-no-i18n>${esc(p.name)}</b></span>`
         : wait ? `<span class="ns-who-pick">${ic('restore')}<span>${esc(k === 'jason' ? 'Jason’s own look goes back when you save.' : 'Lucia’s own look goes back when you save.')}</span></span>` : '') : '')
         + (n ? `<span class="ns-who-pick">${ic('sliders')}<span>${esc(T(`${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'} set`))}</span></span>` : '')
-        + (wait && (look || n) ? `<span class="ns-who-wait">${esc(CL_WAIT)}</span>` : '');
+        + (pick?.custom?.length ? `<span class="ns-who-pick">${ic('wrench')}<span>${esc(T(`${nf.format(pick.custom.length)} custom ${pick.custom.length === 1 ? 'hash' : 'hashes'} picked`))}</span></span>` : '')   // 1.62.0 (anyhash-162)
+        + (wait && (look || n || pick?.custom?.length) ? `<span class="ns-who-wait">${esc(CL_WAIT)}</span>` : '');
       return `<button type="button" class="ns-who-card is-${k}${who === k ? ' is-on' : ''}" data-act="ns-who" data-who="${k}" aria-pressed="${who === k}">
           <img class="ns-who-av" src="art/${k}-avatar-256.webp" alt="" width="56" height="56" decoding="async">
           <span class="ns-who-txt"><span class="ns-who-nm" data-no-i18n>${whoName(k)}</span><span class="ns-who-now">${nsNow(s, R, k)}</span>${staged}</span>
@@ -11310,6 +11500,24 @@
     const more = `<p class="note"><span>${esc('More character glitches, any look piece, NPC hair and tattoos, are in Wardrobe and gear, Tools & hair.')}</span> <button type="button" class="link" data-act="ns-tools" data-who="${who}">${esc('Open Tools & hair')}</button></p>`;
     return `<section class="group ns-adv${d.mmChar?.model ? ' is-on' : ''}" id="ns-adv" aria-labelledby="ns-adv-h">${head}${warn}${lead}${body}${more}</section>`;
   }
+  // Custom hash's part and slot pickers, its box and its form (the rest is with Character looks, nsHashHtml)
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (!el.matches?.('[data-ah-part], [data-ah-slot], [data-ah-anyway]')) return;
+    const A = S.wd.ah ||= {}, box = $(`#ah-hash-${CSS.escape(el.dataset.who || '')}`);
+    if (box) A.text = box.value;
+    if (el.dataset.ahAnyway !== undefined) { A.anyway = el.checked; return; }
+    if (el.dataset.ahPart !== undefined) A.part = el.value; else A.slot = el.value;
+    A.r = null;                                  // a check is for one part (and slot)
+    wdRender(true);
+    $(el.dataset.ahPart !== undefined ? '[data-ah-part]' : '[data-ah-slot]')?.focus({preventScroll: true});
+  });
+  document.addEventListener('input', e => { if (e.target.matches?.('[data-ah-hash]')) (S.wd.ah ||= {}).text = e.target.value; });
+  document.addEventListener('submit', e => {
+    if (!e.target.matches?.('[data-ah-form]')) return;
+    e.preventDefault();
+    if (wdExp()) ahCheck(e.target.dataset.who === 'jason' ? 'jason' : 'lucia');
+  });
   function panelNpcSwap(s) {
     const R = S.items[s.file]?.charLooks, W = S.wd, who = W.who === 'jason' ? 'jason' : 'lucia';
     npcfLoad();                                // the looks' face pictures (npcfaces), when the assets have them
@@ -11333,7 +11541,7 @@
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
         ${back}${pierce}${clPartsHtml(who, list, pick, on || !!pick, c)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
-        <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>`;
+        <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>${nsHashHtml(s, who, c, pick, on)}`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
     // their own section, with a link here where they were (bsLink)
     return top + whoHtml + pickHtml + bsLink(who, c, on || !!pick) + nsAdvanced(s, who);
@@ -11397,6 +11605,19 @@
       else W.nsLimit = (W.nsLimit || NS_PAGE) + NS_PAGE;
       wdRender(true);
       $(a === 'ns-f' ? `[data-act="ns-f"][data-f="${CSS.escape(W.nsF)}"]` : '[data-act="ns-more"]')?.focus({preventScroll: true});
+      return;
+    }
+    if (a === 'ns-ah-add' || a === 'ns-ah-x') {      // 1.62.0 (anyhash-162): a custom hash into the pick, or out of it
+      const A = S.wd.ah || {}, r = A.r;
+      if (a === 'ns-ah-x') { await onCharLooks('cl-ah-x', {dataset: {who, i: b.dataset.i}}); $('.ns-hash .ah-list button, #ns-hash-h')?.focus({preventScroll: true}); return; }
+      if (!wdExp() || !r?.hash || A.rWho !== who || !['ok', 'unknown'].includes(r.verdict)) return;
+      if (r.verdict === 'unknown' && !A.anyway) { toast(T('Tick “Write it anyway” first: Save Garage doesn’t know this hash.')); $('[data-ah-anyway]')?.focus(); return; }
+      const e = {part: A.rPart, hash: r.hash, ...(A.rPart === 'piece' && r.slot ? {slot: r.slot} : {}), ...(r.verdict === 'unknown' ? {anyway: true} : {})};
+      await onCharLooks('cl-ah-add', {dataset: {who}, ahEntry: e});
+      A.r = null; A.text = ''; A.anyway = false;
+      wdRender(true);
+      $('.ns-hash .ah-list')?.scrollIntoView({block: 'nearest'});
+      $('[data-ah-hash]')?.focus({preventScroll: true});
       return;
     }
     const cl = {'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway', 'ns-pierce': 'cl-pierce'}[a];
@@ -28683,6 +28904,8 @@
     ['Play as another character', [W_EDIT], 'play as mandy vicki viki sexyy sexy red valentina npc character swap change character model swap change model become look like another character skin reskin lucia jason', {tab: 'npcswap'}],
     ['NPC swap', [W_EDIT], 'npc swap play as character swap change character look like another character mandy vicki sexyy red valentina cal jason lucia face hair body skin reskin model swap proven confirmed', {tab: 'npcswap'}],
     ['Player model swap', [W_EDIT, 'NPC swap', 'Advanced'], 'model swap player model change model npc character swap', {tab: 'npcswap', find: 'Advanced: Player model swap'}],
+    // 1.62.0 (anyhash-162): any hash on a part of the character's look (nsHashHtml)
+    ['Custom hash', [W_EDIT, 'NPC swap'], 'hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath', {tab: 'npcswap', find: 'Custom hash'}],
     ['Story hairstyles', [W_EDIT, W_WD, 'Tools & hair'], 'hair hairstyle chapter 2 braid ponytail lucia', {tab: 'wardrobe', wd: 'tools', find: 'Story hairstyles'}],
     ['Fix Lucia’s look after a story hairstyle', [W_EDIT, W_WD, 'Tools & hair'], 'piercings look fix', {tab: 'wardrobe', wd: 'tools', find: 'Fix Lucia’s look after a story hairstyle'}],
     ['Add by item code', [W_EDIT, W_WD, 'Tools & hair'], 'add item code hash id ids 0x internal name paste outfit ids npc hair lookup', {tab: 'wardrobe', wd: 'tools', find: 'Add by item code'}],
@@ -28810,7 +29033,9 @@
         'Clothes, hair, guns and other characters’ pieces, in Add by item code.'),
       r('Find this car by its model hash', [W_EDIT, W_GA, 'Add a car'], {tab: 'garage', ga: 'add', paste: {ga: c.code}}, 'Searches Add a car for this model.'),
       r('Use this hash as the player model', [W_EDIT, 'NPC swap', 'Advanced'], {tab: 'npcswap', find: 'Advanced: Player model swap', paste: {mc: c.code}},
-        'An NPC by its model hash, in Player model swap. Experimental.')];
+        'An NPC by its model hash, in Player model swap. Experimental.'),
+      r('Put this hash on Lucia or Jason', [W_EDIT, 'NPC swap'], {tab: 'npcswap', find: 'Custom hash', paste: {ah: c.code}},
+        'A face, hair, skin, tattoo or clothing hash on a part of the look, in Custom hash. Experimental.')];
   }
   function findResults(q) {
     const all = findIndex();
@@ -28929,6 +29154,7 @@
     if (p.ga) Object.assign(S.ga, {q: p.ga, cls: '', limit: GA_PAGE});
     if (p.mc) MC.typed = p.mc;
     if (p.body) S.wd.bsTyped = p.body;
+    if (p.ah) Object.assign(S.wd.ah ||= {}, {text: p.ah, r: null});   // 1.62.0 (anyhash-162): Custom hash's box
   }
   // the heading, fold or label the entry names, once the section has read its part of the save (up to 10 s)
   function findLocate(text, open, at) {

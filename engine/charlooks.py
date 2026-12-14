@@ -469,6 +469,17 @@ WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face'
   byte the same, and the same edit again changes nothing. A save whose records already hold the chosen look is left
   as it is.
 
+CUSTOM HASHES (1.62.0, anyhash-162; engine/charlookshash.py has the rules)
+  {who: {'custom': [{'part', 'hash', 'slot', 'anyway'}], 'hashes': [...]}}: one kit the player types on one part of
+  the look (head, hair, hair colour, brows, Jason's beard, make-up or skin overlay, skin tone, tattoo, or a piece of
+  the outfit worn), written as a preset's kit of that part is: in place of the part's kit in every look record that
+  holds a head (beside the others for make-up and tattoos), in the worn record with its render-cache entry and the
+  two pointers when the part is a drawn one, nothing else. A hash the repo knows as another part or for the other
+  body is refused, one it doesn't know needs 'anyway'. With a look or sliders in the same pick, apply() writes those
+  first and the hashes in a second pass. 'hashes' (the page's list of hashes written before) goes with a look, 'own',
+  "Put it back anyway" and the restore, so the way back takes them out and the exact restore checks the copy without
+  them (kept()).
+
 REFUSED (FeatureError, nothing written)
   experimental_off (the edit doesn't carry 'experimental': true), bad_request, not_offered (an unknown preset, or one
   for the other body: "that look is Jason's"), looks_layout (the character's entry or looks can't be read, or a record to
@@ -514,6 +525,14 @@ GROUP = {'head': 'face', 'eyes': 'face', 'eyecaps': 'face', 'teeth': 'face', 'br
 HEAD_ROLES = ('head', 'eyes')
 KIT = SH.KIT                                              # {"$0x65121749":{"$data":"0x<kit>"},"$0x3eaddcd7":{"$data":"0x<state>"}}
 HEX = re.compile(r'^[0-9a-f]{8}$')
+
+
+def AH():
+    """charlookshash (1.62.0, anyhash-162: custom hashes), imported when first used (it imports this module)."""
+    import charlookshash
+    return charlookshash
+
+
 # The look the game gives each character, for 'own' (no copy kept): the role kits of the base look 3db5f65a that 21 of
 # the 27 game-written saves of research_scratch/player-model/saves.txt hold (Lucia: the same 17 face and 4 body kits in
 # all 21; Jason: the same 17 face and 2 body kits, hairstyle cce8414e and five colour kits in 21). Lucia's hairstyle in
@@ -1135,10 +1154,12 @@ def takes_piercings(preset, parts):
     return 'face' in parts and preset.get('id') != 'own' and preset.get('src') not in ('own', 'story')
 
 
-def kept(who, kits):
+def kept(who, kits, drop=()):
     """The kits a look never changes, in their order: a kept copy must still match the save in these (restore). The shop
-    face piercings aren't among them since 1.61.0: a look with a face takes them out and the copy puts them back."""
-    return [(k, s) for k, s in kits if group_of(who, k) is None and not look_piercing(k)]
+    face piercings aren't among them since 1.61.0: a look with a face takes them out and the copy puts them back.
+    drop: the custom hashes the page wrote (1.62.0, anyhash-162; charlookshash.py THE WAY BACK), which may be kits the
+    repo doesn't know (no group) and are in no copy."""
+    return [(k, s) for k, s in kits if group_of(who, k) is None and not look_piercing(k) and k not in drop]
 
 
 def reskin(who, kits, preset, parts):
@@ -1297,15 +1318,24 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces', 'custom', 'hashes'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
+    # 1.62.0 (anyhash-162): custom hashes (charlookshash.py), alone here (apply() writes a look or sliders picked with
+    # them first); 'hashes': the custom hashes written before, with a look, 'own' or the custom ones
+    hashes = AH()._hashes(who, c['hashes']) if 'hashes' in c else {}
+    if 'hashes' in c and 'restore' in c:
+        raise fl.FeatureError('bad_request', who)
+    if 'custom' in c:
+        if set(c) - {'custom', 'hashes'}:
+            raise fl.FeatureError('bad_request', who)
+        return ('custom', AH().entries(who, c['custom']), None, None, None, hashes)
     if 'ownSkin' in c and (not isinstance(c['ownSkin'], bool) or 'preset' not in c):     # 1.60.0 (npcskin)
         raise fl.FeatureError('bad_request', who)
     if 'addPieces' in c and (not isinstance(c['addPieces'], bool) or 'preset' not in c):  # 1.62.0 (nikoraid)
         raise fl.FeatureError('bad_request', who)
     shape = _sliders(who, c['shape']) if 'shape' in c else None          # BODY SLIDERS: with a look, or alone
     if 'preset' not in c and 'restore' not in c:
-        if shape is None or 'parts' in c:
+        if shape is None or 'parts' in c or 'hashes' in c:
             raise fl.FeatureError('bad_request', who)
         size = c.get('size')                       # the kept copy's file length (a take-out gives that file back)
         if size is not None and (not isinstance(size, int) or isinstance(size, bool) or not 0 < size < 1 << 31):
@@ -1317,8 +1347,9 @@ def _choice(who, c):
         raise fl.FeatureError('bad_request', who)
     if 'restore' in c:
         r = c['restore']
-        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber', 'whole', 'anyway'} or not isinstance(r.get('records'), dict) or not r['records']:
+        if not isinstance(r, dict) or set(r) - {'records', 'size', 'worn', 'barber', 'whole', 'anyway', 'hashes'} or not isinstance(r.get('records'), dict) or not r['records']:
             raise fl.FeatureError('bad_request', who)
+        rh = AH()._hashes(who, r['hashes']) if 'hashes' in r else {}     # 1.62.0 (anyhash-162): custom hashes written
         if 'anyway' in r and r['anyway'] is not True:                  # 1.61.0 (lookback): PUT IT BACK ANYWAY
             raise fl.FeatureError('bad_request', who)
         whole = _whole_copy(who, r['whole']) if r.get('whole') is not None else None     # 1.60.0 (nikolook)
@@ -1342,8 +1373,9 @@ def _choice(who, c):
                 raise fl.FeatureError('bad_request', who)
             recs[int(slot, 16)] = [tuple(x) for x in kits]
         if r.get('anyway'):
-            return ('preset', (kept_look(who, recs, row), list(GROUPS)), None, None, None)
-        return ('restore', recs, size, ptr, row, whole)
+            p = kept_look(who, recs, row)
+            return ('preset', ({**p, 'hashes': rh} if rh else p, list(GROUPS)), None, None, None)
+        return ('restore', recs, size, ptr, row, whole, rh)
     pid = c['preset']
     p = PRESETS.get((who, pid)) if isinstance(pid, str) else None
     parts = c.get('parts', list(PARTS if p and p.get('cw') else GROUPS))
@@ -1367,6 +1399,10 @@ def _choice(who, c):
         if not recipe_of(p) or (who, pid) not in RECIPE_PIECES:
             raise fl.FeatureError('bad_request', who)
         p = {**p, 'pieces': [list(x) for x in RECIPE_PIECES[(who, pid)]['kits']]}
+    if hashes:                        # 1.62.0 (anyhash-162): the custom hashes written before come out with the look's parts
+        if recipe_of(p):
+            raise fl.FeatureError('bad_request', who)
+        p = {**p, 'hashes': hashes}
     return ('preset', (p, parts), None, None, shape)
 
 
@@ -1936,8 +1972,15 @@ def worn_for(who, kits, choice):
     if kind == 'restore':
         if WORN in arg:
             return list(arg[WORN])
-        return [(k, s) for k, s in kits if k not in WORN_KITS]
+        drop = choice[6] if len(choice) > 6 else ()      # 1.62.0 (anyhash-162): the custom hashes written
+        return [(k, s) for k, s in kits if k not in WORN_KITS and k not in drop]
+    if kind == 'custom':                               # 1.62.0 (anyhash-162)
+        return AH().worn(who, kits, arg, choice[5])
     p, parts = arg
+    if p.get('hashes'):                                # 1.62.0 (anyhash-162): the custom hashes written before
+        hp = {k: v for k, v in p.items() if k != 'hashes'}
+        return hashes_out(who, worn_for(who, kits, (kind, (hp, parts), _size) + tuple(choice[3:])), p,
+                          [g for g in parts if g in GROUPS], worn=True)
     groups = [g for g in parts if g in GROUPS]
     if not p.get('cw'):
         mine = {k: g for g in GROUPS for k, _ in p[g]}
@@ -2047,6 +2090,8 @@ def extras(t, who, choice):
     if kind == 'shape':                            # BODY SLIDERS alone: the look records only (no drawn piece changes)
         return [], {}
     st = worn_state(t, who)
+    if kind == 'custom':                           # 1.62.0 (anyhash-162): custom hashes (charlookshash.py)
+        return custom_extras(t, who, choice, st)
     if kind == 'preset' and recipe_of(arg[0]):     # 1.60.0 (nikolook): a confirmed recipe, written whole
         return recipe_extras(t, who, arg[0], st)
     whole = choice[5] if kind == 'restore' and len(choice) > 5 else None
@@ -2180,6 +2225,37 @@ def worn_hair(t, who, hair):
     return out, info
 
 
+def custom_extras(t, who, choice, st):
+    """extras() of custom hashes (1.62.0, anyhash-162; charlookshash.py): the worn record with the parts drawn from it,
+    the render cache as for a look (each worn hash's entry where the repo has one, an entry of hair no longer worn out),
+    and both outfit pointers on the worn record when a piece there has an entry, as a look's drawn pieces. A save with
+    no worn record gets the look records only; a worn piece needs one (looks_layout)."""
+    ents = choice[1]
+    out, info = [], {}
+    if st['kits'] is None:
+        if any(e['part'] == 'piece' for e in ents):
+            raise fl.FeatureError('looks_layout', '%08x' % WORN)
+        return out, info
+    span, kits = st['kits']
+    if kits is None:
+        if any(e['part'] in AH().worn_parts(who) for e in ents):
+            raise fl.FeatureError('looks_layout', '%08x' % WORN)
+        return out, info
+    new = worn_for(who, kits, choice)
+    if new != kits:
+        out.append((span[0], span[1], _text(new)))
+        info['worn'] = new
+    mine = {e['kit'] for e in ents}
+    drawn = [x for x in new if x[0] in mine or not grooming(who, x[0])]
+    gone = set()
+    if any(e['part'] == 'hair' for e in ents):
+        gone = {k for k, _ in kits if is_style_kit(who, k)} - {k for k, _ in new}
+    _cache_extras(t, who, st, new, drawn, [], None, None, out, info, gone)
+    if any(k in ALL_CACHE for k, _ in drawn):
+        _ptr_extras(st, {K_ACTIVE: '%08x' % WORN, K_LAST: '%08x' % WORN}, out, info)
+    return out, info
+
+
 def recipe_extras(t, who, p, st):
     """extras() of a recipe look (module docstring, NIKO BELLIC CONFIRMED ON PS5): the worn record exactly the recipe's,
     the cache its text (left as it is, 'cacheSkipped' 'missing', when the entry has none), both outfit pointers, and the
@@ -2230,7 +2306,8 @@ def plan(t, who, choice):
                 raise fl.FeatureError('looks_layout', '%08x' % slot)
             # 1.60.0 (nikolook): a record a recipe wrote whole holds none of her own kits outside the groups; it is
             # still this save when it holds exactly the recipe's list
-            if kept(who, kits) != kept(who, back) and not recipe_holds(who, slot, kits):
+            drop = choice[6] if len(choice) > 6 else ()      # 1.62.0 (anyhash-162): the custom hashes written
+            if kept(who, kits, drop) != kept(who, back, drop) and not recipe_holds(who, slot, kits):
                 raise fl.FeatureError('restore_mismatch', '%08x' % slot)
             if not any(is_head(who, k) for k, _ in back):
                 raise fl.FeatureError('restore_mismatch', '%08x' % slot)
@@ -2251,6 +2328,17 @@ def plan(t, who, choice):
         return recipe_plan(t, who, arg[0], pick)
     if not recs:
         raise fl.FeatureError('no_look')
+    if kind == 'custom':                           # 1.62.0 (anyhash-162): custom hashes (charlookshash.py)
+        out = []
+        for slot, span, kits in recs:
+            if kits is None:
+                raise fl.FeatureError('looks_layout', '%08x' % slot)
+            new = AH().record(who, kits, arg, choice[5])
+            if new != kits:
+                if not AH().face_ok(who, new, arg):
+                    raise fl.FeatureError('hash_no_face', '%08x' % slot)
+                out.append((slot, span, kits, new))
+        return out
     if kind == 'preset':
         preset, parts = arg
         parts = [g for g in parts if g in GROUPS]
@@ -2264,9 +2352,30 @@ def plan(t, who, choice):
             new = body_shape(who, reskin(who, kits, pp, parts if slot in by else [g for g in parts if preset[g]]), pick)
         else:
             new = body_shape(who, reskin(who, kits, preset, parts) if kind == 'preset' else kits, pick)
+        if kind == 'preset' and preset.get('hashes'):  # 1.62.0 (anyhash-162): the custom hashes of these parts come out
+            new = hashes_out(who, new, preset, parts)
         if new != kits:
             out.append((slot, span, kits, new))
     return out
+
+
+def hashes_out(who, kits, p, groups, worn=False):
+    """(1.62.0, anyhash-162) A record's kits less the custom hashes written before (the page's 'hashes': {kit: (part,
+    slot)}) of the groups this look writes, the look's own kits aside: a look, 'own' and "Put it back anyway" take them
+    out with the parts they replace, the ones the repo doesn't know (no group) too. A worn piece comes out of the worn
+    record with the own look ('own', "Put it back anyway") only."""
+    mine = {k for g in GROUPS for k, _ in p.get(g) or []}
+    own = p.get('id') == 'own'
+    out = set()
+    for k, (part, _slot) in p['hashes'].items():
+        if k in mine:
+            continue
+        if part == 'piece':
+            if worn and own:
+                out.add(k)
+        elif AH().PART_GROUP.get(part) in groups:
+            out.add(k)
+    return [x for x in kits if x[0] not in out]
 
 
 def slot_wearable(who, kit):
@@ -2494,6 +2603,26 @@ def apply(b, choice):
         raise fl.FeatureError('bad_request')
     if choice.get('experimental') is not True:
         raise fl.FeatureError('experimental_off')
+    # 1.62.0 (anyhash-162): custom hashes picked with a look, a put-back or body sliders are written after them, as a
+    # second pass (each pass read back on its own)
+    if any(isinstance(choice.get(w), dict) and 'custom' in choice[w] and set(choice[w]) - {'custom', 'hashes'} for w in WHO):
+        first, second = {'experimental': True}, {'experimental': True}
+        for w in WHO:
+            c = choice.get(w)
+            if w not in choice:
+                continue
+            if not isinstance(c, dict) or 'custom' not in c:
+                first[w] = c
+                continue
+            if 'restore' in c:
+                raise fl.FeatureError('bad_request', w)
+            second[w] = {k: v for k, v in c.items() if k in ('custom', 'hashes')}
+            rest = {k: v for k, v in c.items() if k != 'custom' and (k != 'hashes' or 'preset' in c)}
+            if rest:
+                first[w] = rest
+        b1, log1 = apply(b, first) if any(w in first for w in WHO) else (b, [])
+        b2, log2 = apply(b1, second)
+        return b2, log1 + log2
     s = fl.Save(b)
     try:
         t = s.text(LOOKS)
@@ -2614,6 +2743,8 @@ def apply(b, choice):
         anyway = kind == 'preset' and bool(arg[0].get('kept'))
         if kind == 'restore':
             label, what = 'Own look put back (%s)' % P.NAME[who], 'restore'
+        elif kind == 'custom':                         # 1.62.0 (anyhash-162)
+            label, what = 'Custom hash (%s)' % P.NAME[who], 'custom'
         elif anyway:                                   # 1.61.0 (lookback): PUT IT BACK ANYWAY
             label, what = 'Own look put back anyway (%s)' % P.NAME[who], 'restore'
         elif kind == 'shape':
@@ -2629,6 +2760,25 @@ def apply(b, choice):
                     'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
         if anyway:
             log[-1]['anyway'] = True
+        if kind == 'custom':                           # 1.62.0 (anyhash-162): each hash, its name, and its drawing data
+            st2 = worn_state(t2, who)
+            worn_now = {k for k, _ in st2['kits'][1] or []} if st2['kits'] else set()
+            try:
+                cached = {_kitid(e) for e in st2['cache'][1]} if st2['cache'] else set()
+            except fl.FeatureError:
+                cached = set()
+            log[-1]['parts'] = sorted({e['part'] for e in arg})
+            log[-1]['custom'] = [{'hash': e['kit'], 'part': e['part'], 'slot': e['slot'], 'name': AH().name_of(who, e['kit']),
+                                  'anyway': e['anyway'], 'worn': e['kit'] in worn_now, 'cache': e['kit'] in cached}
+                                 for e in arg]
+            bare = [e['kit'] for e in arg if e['kit'] in worn_now and e['kit'] not in cached and e['kit'] not in ALL_CACHE]
+            if bare:
+                log[-1]['noDrawing'] = bare
+                log[-1]['note'] = ('%s: %s went into the outfit %s wears without the game\'s drawing data for %s, because '
+                                   'Save Garage has none for %s. The game may not show %s.' % (
+                                       label, ', '.join('0x%s' % k for k in bare), P.NAME[who],
+                                       'it' if len(bare) == 1 else 'them', 'that hash' if len(bare) == 1 else 'those hashes',
+                                       'it' if len(bare) == 1 else 'them'))
         if kind == 'preset' and arg[0].get('ownSkin'):     # 1.60.0 (npcskin): the player's own skin kept
             log[-1]['ownSkin'] = True
         if kind == 'preset' and look_pieces(arg[0], arg[1]):   # 1.60.0 (kodakchain): a look's own pieces worn too
@@ -2655,8 +2805,9 @@ def apply(b, choice):
                 'kids': 'it has rows under it', 'layout': 'it is laid out differently from the game\'s rows, or the inventory can\'t be read'}[row_why]))
         if info.get('cacheSkipped'):                  # the cache left as the game wrote it: the reason, for Show details
             log[-1]['cacheSkipped'] = info['cacheSkipped']
-            log[-1]['note'] = ('%s: the look was written without its render-cache entries, because %s. The game may not '
-                               'draw it until it adds them itself.' % (label, CACHE_SKIP[info['cacheSkipped']]))
+            note = ('%s: the look was written without its render-cache entries, because %s. The game may not '
+                    'draw it until it adds them itself.' % (label, CACHE_SKIP[info['cacheSkipped']]))
+            log[-1]['note'] = (log[-1]['note'] + ' ' + note) if log[-1].get('note') else note   # (a custom hash's own too)
         if 'fields' in info:                          # 1.60.0 (nikolook)
             log[-1]['fields'] = sorted(info['fields'])
         if dir_done:

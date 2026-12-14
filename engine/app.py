@@ -10578,6 +10578,17 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, charlooks.generated())
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
+        if path == '/api/charlooks/hash':             # 1.62.0 (anyhash-162): what a typed custom hash is (charlookshash.check): no save read
+            q = parse_qs(url.query)
+            try:
+                import charlookshash
+                import featurelib as _fl
+                one = lambda k: (q.get(k) or [''])[0][:120]          # noqa: E731
+                return self._send(200, charlookshash.check(one('who'), one('part'), one('hash'), one('slot') or None))
+            except _fl.FeatureError as e:
+                return self._send(200, {'refused': str(e)})
+            except Exception as e:
+                return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/modded-looks':               # Saved outfits' Tryhard and modded looks (moddedlooks.py): no save read
             try:
                 import moddedlooks

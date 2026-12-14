@@ -2757,6 +2757,26 @@ button.w3e-wpic { cursor: pointer; }
 .ns-adv .mc-find { display: flex; flex-wrap: wrap; gap: var(--sg-space-2); }
 .ns-adv .mc-find select, .ns-adv .mc-find input { flex: 1 1 14rem; min-width: 0; }
 .ns-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
+/* 1.62.0 (anyhash-162): Custom hash in NPC swap (app.js nsHashHtml), laid out as the Advanced part below it */
+.ns-hash { margin-block-start: var(--sg-space-6); padding: var(--sg-space-4) var(--sg-space-5); border-radius: var(--sg-radius-md); border: 1px solid var(--sg-line-2);
+  border-inline-start: 3px solid var(--sg-sign-red-text); background: var(--sg-surface-1); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-2); }
+.ns-hash > * { min-width: 0; }
+.ns-hash .note, .ns-hash .ah-warn p { margin: 0; }
+.ns-hash .ah-warn { display: grid; gap: .35rem; }
+.ah-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sg-space-2) var(--sg-space-3); }
+.ah-f { display: grid; gap: .25rem; flex: 1 1 12rem; min-width: 0; }
+.ah-f-hash { flex: 2 1 16rem; }
+.ah-f input, .ah-f select { min-width: 0; inline-size: 100%; min-block-size: var(--sg-control-h-sm); box-sizing: border-box; }
+.ah-f input { font-family: var(--sg-font-mono, ui-monospace, monospace); }
+.ah-res { display: grid; gap: .35rem; padding: .6rem .8rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); }
+.ah-res-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; margin: 0; }
+.ah-res .is-unknown, .ah-row .is-unknown { color: var(--sg-text-3); font-style: italic; }
+.ah-sub { margin: var(--sg-space-2) 0 0; }
+.ah-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.ah-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .45rem .7rem; border: 1px solid var(--sg-line-2); border-radius: var(--sg-radius-md); }
+.ah-row-part { font-weight: 600; }
+.ah-row-hash { font-variant-numeric: tabular-nums; }
+.ah-row .btn { margin-inline-start: auto; }
 /* 1.62.0 (sliders-162): Body sliders, an Edit section of its own (app.js panelBodySliders): Paste a body code at the top,
    then the Character looks card, always open; the old places keep a link to it (bsLink) */
 .bs-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); margin-block: var(--sg-space-3); }
