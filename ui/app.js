@@ -10146,6 +10146,16 @@
   // charlooks.RECIPE, Niko Bellic on Jason): its parts can't be picked apart, so every box is ticked and fixed
   const clWhole = p => p?.whole === true;
   const CL_WHOLE_NOTE = 'Written whole, as confirmed on a PS5: Niko’s face, glasses, trousers and shoes with Jason’s own T-shirt.';
+  // 1.62.0 (nikoraid; Discord, beigola: "trying to give niko's outfit"): pieces a look written whole can add (the
+  // engine's 'addPieces': charlooks.RECIPE_PIECES, Niko's chain, tank top and watch of his Operation Savage Glory
+  // outfit), with the engine's label and note; off unless ticked ('addPieces' with the pick), kept for the next pick
+  const clAddP = p => !!(p?.addPieces && typeof p.addPieces.kits === 'string' && p.addPieces.kits);
+  const clAddOn = (who, pick) => !!(S.wd.clAddPieces?.[who] ?? pick?.addPieces);
+  function clAddPiecesHtml(who, picked, pick, on) {
+    if (!clAddP(picked)) return '';
+    const label = picked.addPieces.label || '', note = picked.addPieces.note || '';
+    return `<label class="check cl-addpieces"><input type="checkbox" data-cl-addpieces data-who="${who}" ${clAddOn(who, pick) ? 'checked' : ''} ${on ? '' : 'disabled'}${note ? ` aria-describedby="cl-addpieces-n-${who}"` : ''}><span>${esc(label)}</span></label>${note ? `<p class="note cl-addpieces-note" id="cl-addpieces-n-${who}">${esc(note)}</p>` : ''}`;
+  }
   const CL_TAG = {proven: () => `<span class="risk tested">${sign('tested')}Proven on PS5/Xbox</span>`,
     players: p => `<span class="risk tested is-players" title="${esc([p?.playerConfirmed?.platform, p?.playerConfirmed?.note && T(p.playerConfirmed.note)].filter(Boolean).join(': '))}">${sign('tested')}${esc(clPlayersLabel(p))}</span>`,
     untested: () => riskTag('caution')};
@@ -10246,7 +10256,7 @@
         if (Object.keys(recs).length) out[who] = {restore: {records: recs, ...size, ...worn, ...barber, ...whole, ...anyway}};
       } else if (typeof v.preset === 'string' && v.preset) {
         const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));
-        if (parts.length) out[who] = {preset: v.preset, parts, ...(v.ownSkin === true ? {ownSkin: true} : {})};   // 1.60.0 (npcskin)
+        if (parts.length) out[who] = {preset: v.preset, parts, ...(v.ownSkin === true ? {ownSkin: true} : {}), ...(v.addPieces === true ? {addPieces: true} : {})};   // 1.60.0 (npcskin)
       }
       // BODY SLIDERS (from expcodes' fork, PR #332): {layer: kit, or '' to take that control's kit out}, with a look or
       // alone; alone, with the kept copy's file length (size) when it only takes kits out: the file comes back byte for byte
@@ -10399,7 +10409,7 @@
     const whyId = `cl-outfit-why-${who}`, whyOff = !!why && !!plain;
     const whyNote = why ? `<p class="note cl-outfit-why" id="${whyId}">${esc(why)}${picked?.outfit || clPieces(picked) ? ` <button type="button" class="link" data-act="ns-dress" data-who="${who}">${esc('Open the Outfit editor')}</button>` : ''}</p>` : '';
     const box = p => `<input type="checkbox" data-cl-part="${p}" data-who="${who}" ${parts.includes(p) || whole ? 'checked' : ''} ${on && !(p === 'outfit' && plain) && !whole ? '' : 'disabled'}${p === 'outfit' && why ? ` aria-describedby="${whyId}"${whyOff ? ` title="${esc(T(why))}"` : ''}` : ''}>`;
-    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span></label>`).join('')}${whyNote}${hairNote}${wholeNote}${clOwnSkinHtml(who, list, pick, on)}</fieldset>`;
+    return `<fieldset class="cl-parts"><legend>${esc('What to change')}</legend>${offered.map(p => `<label class="check">${box(p)}<span>${esc(partName(p))}</span></label>`).join('')}${whyNote}${hairNote}${wholeNote}${clAddPiecesHtml(who, picked, pick, on)}${clOwnSkinHtml(who, list, pick, on)}</fieldset>`;
   }
   // why a picked look's clothes part is off (kodakoutfit): every generated look's outfit holds pieces only NPCs wear
   // (charlooks.npc_only, 'npcOnly' > 0 for all of them), and the part is only offered where a working save shows how
@@ -10694,7 +10704,7 @@
     const send = pick?.preset ? clPartsFor(preset, parts) : (parts.length ? parts : null);
     if (!send) { toast('Pick at least one part to change.'); el.checked = !el.checked; return; }
     (S.wd.clParts ||= {})[who] = parts;
-    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...(pick.ownSkin ? {ownSkin: true} : {})};
+    if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...(pick.ownSkin ? {ownSkin: true} : {}), ...(pick.addPieces ? {addPieces: true} : {})};
     wdRender(true);
     $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
   }
@@ -10714,6 +10724,24 @@
     }
     wdRender(true);
     $(`[data-cl-ownskin][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
+  }
+  // 1.62.0 (nikoraid): a look written whole's added pieces (Niko's chain, tank top and watch), for the pick if it is
+  // such a look, and for the next pick of one
+  function onCharLooksAddPieces(el) {
+    const s = slotOf(S.slot), who = el.dataset.who;
+    if (!s || !['lucia', 'jason'].includes(who)) return;
+    const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
+    (S.wd.clAddPieces ||= {})[who] = el.checked;
+    const p = pick?.preset ? (S.items[s.file]?.charLooks?.presets?.[who] || []).find(x => x.id === pick.preset) : null;
+    if (pick?.preset && clAddP(p)) {              // the pick as it is (its parts and body sliders), with or without them
+      const next = {...pick};
+      delete next.addPieces;
+      if (el.checked) next.addPieces = true;
+      d.charLooks = clEdit(d.charLooks);
+      d.charLooks[who] = next;
+    }
+    wdRender(true);
+    $(`[data-cl-addpieces][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
   }
   async function onCharLooks(a, b) {
     const s = slotOf(S.slot), who = b.dataset.who;
@@ -10737,7 +10765,7 @@
       if (out && !wdExp()) return;                           // taking a kit out of the save is a write: Experimental options on
       if (a === 'cl-sl-x') { if (l in sh) delete sh[l]; else if (c.shape?.[l]) sh[l] = ''; }
       else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys(c.shape || {})) sh[k] = ''; }
-      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {})} : pk.restore ? {restore: pk.restore} : null;
+      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : pk.restore ? {restore: pk.restore} : null;
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;   // all out: the file as it was
       if (Object.keys(sh).length && !pk.restore) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
@@ -10759,7 +10787,7 @@
       const sh = {};
       for (const x of R.sliders || []) { const k = got[x.id] || '', has = c.shape?.[x.id] || ''; if (k !== has) sh[x.id] = k; }
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
-      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {})} : null;
+      const rest = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : null;
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;
       if (Object.keys(sh).length) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
@@ -10772,7 +10800,7 @@
     else if (a === 'cl-use') {
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);          // the own look (with the worn record and its pointers), kept before the first look is written
       const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
-      set({preset: b.dataset.id, parts: clPartsFor(p, S.wd.clParts?.[who] || CL_PARTS) || [...CL_LOOK], ...(clSkinU(p) && S.wd.clOwnSkin?.[who] ? {ownSkin: true} : {})});
+      set({preset: b.dataset.id, parts: clPartsFor(p, S.wd.clParts?.[who] || CL_PARTS) || [...CL_LOOK], ...(clSkinU(p) && S.wd.clOwnSkin?.[who] ? {ownSkin: true} : {}), ...(clAddP(p) && S.wd.clAddPieces?.[who] ? {addPieces: true} : {})});
       toast('Look picked. It is written when you save.', 'ok');
     } else if (a === 'cl-restore') {
       const kept = clKept(s.file, who);
@@ -32151,6 +32179,7 @@
     if (el.dataset.ndModel !== undefined) ndPick(el.dataset.who, el.value);   // 1.60.0 (npcdress): the Outfit editor's model picker
     if (el.dataset.clPart !== undefined && el.type === 'checkbox') onCharLooksPart(el);   // Character looks: which parts
     if (el.dataset.clOwnskin !== undefined && el.type === 'checkbox') onCharLooksOwnSkin(el);   // Character looks: keep the own skin (1.60.0)
+    if (el.dataset.clAddpieces !== undefined && el.type === 'checkbox') onCharLooksAddPieces(el);   // Character looks: a whole look's added pieces (1.62.0)
     if (el.dataset.clSlider !== undefined && el.type === 'range') onCharLooksSlider(el, true);   // Character looks: a body slider let go
     if (el.dataset.consQ !== undefined) { onConsCount(el, true); return; }   // a consumable's count (1.58.x), left: as typed, or back
     if (el.dataset.consExp !== undefined) {        // the Consumables tab's Experimental switch (this browser): never-seen pocket items

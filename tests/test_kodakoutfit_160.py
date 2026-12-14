@@ -71,7 +71,7 @@ class Data(unittest.TestCase):
             self.assertNotIn(int(k, 16), items.ITEMS, k)
             self.assertFalse(L.slot_wearable('jason', k), k)
         self.assertEqual([k for k, _ in L.LOOK_PIECES[('jason', KODAK)]['kits']], [CHAIN])
-        self.assertEqual(L.PIECE_KITS, frozenset({CHAIN}))
+        self.assertEqual(L.PIECE_KITS - {k for d in L.RECIPE_PIECES.values() for k, _ in d['kits']}, frozenset({CHAIN}))   # 1.62.0: and Niko's
 
     def test_rest_in_read(self):
         """The Kodak look's pieces say why the rest of his outfit stays out ('rest'), in generated() and read()."""
