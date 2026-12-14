@@ -41,9 +41,17 @@ def _bird(b):
     return next(m for m in SB.read(b)['missions'] if m['id'] == 'bird')
 
 
-def _states(b):
+def _states(b, of=None):
+    """{garment: unlock state} of Bird in the Hand's own garments (of SB.FIX) that the lists hold; of=SB.ITEMS adds
+    Starting From Zero's set (1.61.0, #381)."""
     found, _ = WU._lists(fl.Save(b))
-    return {h: found[h][2] for w in SB.CHARACTERS for h in SB.ITEMS['bird'][w] if h in found}
+    return {h: found[h][2] for w in SB.CHARACTERS for h in (of or SB.FIX)['bird'][w] if h in found}
+
+
+def _before_states(b):
+    """The unlock states of the set the story gives before Bird in the Hand (Starting From Zero's), which no fix lowers."""
+    st = _states(b, SB.ITEMS)
+    return {h: v for h, v in st.items() if h not in _states(b)}
 
 
 def _fixed_as_159(b):
@@ -78,22 +86,24 @@ class MarkedGiven(unittest.TestCase):
         cls.old = _fixed_as_159(cls.added)
 
     def test_the_add_marks_them_given(self):
-        st = _states(self.added)
+        st = _states(self.added, SB.ITEMS)
         self.assertEqual(len(st), 16)                                    # Lucia 9, Jason 7 of the 29 are listed
         self.assertEqual(set(st.values()), {15})
+        self.assertEqual(len(_states(self.added)), 5)                    # all 5 of Bird in the Hand's own
 
     def test_159_fix_left_them_marked_and_the_card_now_sees_it(self):
         self.assertEqual(set(_states(self.old).values()), {15})
         bird = _bird(self.old)
         self.assertEqual(bird['owned'], {'lucia': [], 'jason': []})       # all the 1.59 card looked at
-        self.assertEqual({w: len(v) for w, v in bird['marked'].items()}, {'lucia': 9, 'jason': 7})
+        self.assertEqual({w: len(v) for w, v in bird['marked'].items()}, {'lucia': 3, 'jason': 2})   # its own 5 (#381)
         self.assertTrue(all(o['state'] == 15 for w in SB.CHARACTERS for o in bird['marked'][w]))
         self.assertTrue(bird['canFix'])
 
     def test_fix_puts_them_back_to_0_and_nothing_else(self):
         out, log = SB.apply(self.old, {'missions': ['bird']})
         self.assertEqual(set(_states(out).values()), {0})
-        self.assertEqual([(x['character'], x['to'], x.get('marked')) for x in log], [('lucia', 9, True), ('jason', 7, True)])
+        self.assertEqual([(x['character'], x['to'], x.get('marked')) for x in log], [('lucia', 3, True), ('jason', 2, True)])
+        self.assertEqual(_before_states(out), _before_states(self.old))   # Starting From Zero's set left as it was
         bird = _bird(out)
         self.assertEqual(bird['marked'], {'lucia': [], 'jason': []})
         self.assertFalse(bird['canFix'])
@@ -103,14 +113,15 @@ class MarkedGiven(unittest.TestCase):
         found1, _ = WU._lists(s1)
         found2, _ = WU._lists(s2)
         lowered = {k for k in found1 if found1[k] != found2[k]}
-        self.assertEqual(lowered, set(_states(self.old)))                 # exactly the 16 Bird in the Hand garments
+        self.assertEqual(lowered, set(_states(self.old)))                 # exactly Bird in the Hand's own 5
         self.assertEqual(SB.apply(out, {'missions': ['bird']}), (out, []))   # a second run changes nothing
 
     def test_one_fix_takes_rows_and_states_together(self):
         out, log = SB.apply(self.added, {'missions': ['bird']})
         self.assertEqual(set(_states(out).values()), {0})
         self.assertEqual(sorted((x['character'], x['to'], bool(x.get('marked'))) for x in log),
-                         [('jason', 7, True), ('jason', 13, False), ('lucia', 9, True), ('lucia', 16, False)])
+                         [('jason', 2, False), ('jason', 2, True), ('lucia', 3, False), ('lucia', 3, True)])
+        self.assertEqual(set(_before_states(out).values()), {15})
         bird = _bird(out)
         self.assertFalse(bird['canFix'])
         self.assertEqual(bird['owned'], {'lucia': [], 'jason': []})
@@ -137,7 +148,7 @@ class MarkedGiven(unittest.TestCase):
 
     def test_through_savedit_as_a_completion_key(self):
         out, log = savedit.apply(self.old, {'completion': {'storyBlock': {'missions': ['bird']}}})
-        self.assertEqual(sum(x['to'] for x in log if x.get('mission') == 'bird' and x.get('marked')), 16)
+        self.assertEqual(sum(x['to'] for x in log if x.get('mission') == 'bird' and x.get('marked')), 5)
         self.assertEqual(set(_states(out).values()), {0})
 
     def test_lower_garments_leaves_held_ones(self):
