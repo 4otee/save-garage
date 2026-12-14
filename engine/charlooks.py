@@ -319,6 +319,28 @@ KODAK'S CHAIN (1.60.0, kodakchain; Discord: players use the Kodak look on Jason,
   record with it; his other clothes stay. Any other look, the look without 'outfit', 'own' and a restore take the
   piece back out (WORN_KITS); the kept copy puts his necklace back. Not tested on a console: the page says so.
 
+NIKO'S RAID PIECES (1.62.0, nikoraid; Discord, beigola, thread 1581858687155306578 "trying to give niko's outfit":
+  render-cache entries for the pieces of Niko's coa_raid_00 outfit, with their GarmentPreset, Palette and tints)
+  coa_raid_00 is the third listed outfit of cs_hitman (the wardrobe research's outfits.json and outfit-kits.json):
+  glasses c726c0cf, the chain 708d30f7 (necklacechain_mr1_015, state f9c6ddd4), the Cuban shirt bc9e8ce4
+  (shirtcuban_mr1_002, state d0e9dcbf), the tank top e9b04016 (tanktopcasual_mr1_009), the watch e6303fc8
+  (watchcasual_mr1_001), the cargo trousers 0e88fd75 and the boots fcba3b82. coa_raid is a script of Operation
+  Savage Glory (missions.py). None is in an item catalogue (NPC-only), no save on hand wears or caches one.
+  tools/gen_charlookscache.py builds the entries of three of them from their f795e8ba records and template chains,
+  as for Kodak's chain: the chain (palette 2071bb12, tints 59 59 59, kit layer 4a2f7f1d: Jason's neck layer, slot
+  a94cdcc3), the tank top (GarmentPreset ef9954b7, kit layer 15793985: that of 31 of Jason's catalogue tops in slot
+  025dd593, the recipe's T-shirt afec22c6 among them) and the watch (palette 2071bb12, tints 41 10 28, kit layer
+  eaac68c0, slot 01add2ee). The shirt is left out: its record is there (GarmentPreset 453dcb4c), but every state of
+  its base template 4ef3fd7d carries 3b7601de, where the game writes its run-time memory (research/npcreskin/04
+  section 3, the same reason Niko's track jacket and polo are out of the recipe), so no entry can be built for it.
+  The Niko look is the recipe confirmed on a PS5 (below), written whole, so these pieces never change it unless the
+  pick asks for them ('addPieces': True, RECIPE_PIECES): then the recipe's worn record goes in without the player's
+  catalogue pieces on the slots they take (Jason's T-shirt) and with the pieces after it, in coa_raid_00's order, and
+  the recipe's cache with their entries in its first empty places (entries 12 to 14, where cache_for puts a look's
+  first entries). Everything else of the recipe is as without them. Another look, the recipe without them, 'own' and
+  a restore take them back out (WORN_KITS); the kept copy puts the T-shirt back. Not tested on a console: the page
+  says so.
+
 THE SKIN OF A LOOK NOBODY HAS CONFIRMED (1.60.0, npcskin; Discord thread 1581189988060762162: Bailey, Cellerica
   Cassie and Kat on Lucia show a darker or wrong skin, the four confirmed looks don't)
   A look's skin is four kinds of kit (SKIN_ROLES): the hands and feet (the arms and legs skin, layers b4d9d470 and
@@ -398,7 +420,8 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   other ways back (an earlier download, the Barber, the body sliders).
 
 WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
-                  'ownSkin': True (skin_unsure looks only, 1.60.0)} |
+                  'ownSkin': True (skin_unsure looks only, 1.60.0), 'addPieces': True (a recipe look with
+                  RECIPE_PIECES only, 1.62.0)} |
                   {'restore': {'records': {...}, 'size': n, 'worn': {'active', 'last'}}}, 'jason': {...}})
   The kit lists of the records above and, for every look but a story disguise (and to take one off), the worn record
   9d26590d, the render cache and the two outfit pointers; nothing else. 1.60.0 (nikolook): Niko Bellic's recipe also
@@ -637,7 +660,19 @@ LOOK_PIECES = {
                                   'keeps his own clothes. To change those with this look, use Wear it now with this '
                                   'look in the Outfit editor.'},
 }
-PIECE_KITS = frozenset(k for d in LOOK_PIECES.values() for k, _ in d['kits'])
+# 1.62.0 (nikoraid; module docstring, NIKO'S RAID PIECES): pieces of a recipe look's other outfit that the recipe can
+# wear too when the pick asks for them ('addPieces': True), each with the cache entry built from the game's data:
+# {(who, id): {'kits': [(kit, state)], 'slots': {kit: the player's catalogue slot it takes}, 'label', 'note'}}.
+# Off unless asked: the recipe confirmed on a PS5 is written as it is without them.
+RECIPE_PIECES = {
+    ('jason', 'hitman'): {'kits': [('708d30f7', 'f9c6ddd4'), ('e9b04016', BASE), ('e6303fc8', BASE)],
+                          'slots': {'708d30f7': 'a94cdcc3', 'e9b04016': '025dd593', 'e6303fc8': '01add2ee'},
+                          'label': 'Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit',
+                          'note': 'They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s '
+                                  'open shirt from that outfit can’t go on: the game fills in part of its drawing data '
+                                  'while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.'},
+}
+PIECE_KITS = frozenset(k for d in list(LOOK_PIECES.values()) + list(RECIPE_PIECES.values()) for k, _ in d['kits'])
 # 1.61.0 (bones; Discord: "I wanna add bones tats", "Get Bones save"): a look whose tattoos are body decals of the
 # character's own outfit, not tattoo kits (tools/gen_charlooksnpc.py BALD has the data: Bones' skin set is one 160
 # models share, so his tattoos aren't drawn into his skin). {(who, id): {'tattoos': the decals, 'note': the look's
@@ -1225,9 +1260,11 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
     if 'ownSkin' in c and (not isinstance(c['ownSkin'], bool) or 'preset' not in c):     # 1.60.0 (npcskin)
+        raise fl.FeatureError('bad_request', who)
+    if 'addPieces' in c and (not isinstance(c['addPieces'], bool) or 'preset' not in c):  # 1.62.0 (nikoraid)
         raise fl.FeatureError('bad_request', who)
     shape = _sliders(who, c['shape']) if 'shape' in c else None          # BODY SLIDERS: with a look, or alone
     if 'preset' not in c and 'restore' not in c:
@@ -1289,6 +1326,10 @@ def _choice(who, c):
         if not skin_unsure(p):
             raise fl.FeatureError('bad_request', who)
         p = own_skin(p)               # (the parts stay the look's: a body of hands and feet only still gives hers back)
+    if c.get('addPieces'):            # 1.62.0 (nikoraid): a recipe look's other pieces too, for a look with them only
+        if not recipe_of(p) or (who, pid) not in RECIPE_PIECES:
+            raise fl.FeatureError('bad_request', who)
+        p = {**p, 'pieces': [list(x) for x in RECIPE_PIECES[(who, pid)]['kits']]}
     return ('preset', (p, parts), None, None, shape)
 
 
@@ -1547,6 +1588,45 @@ def recipe_list(nk, slot):
     """The recipe's kits of a record [(kit, state)], or None for a record it doesn't write."""
     ks = nk.RECORDS.get('%08x' % slot)
     return None if ks is None else [(k, nk.STATE) for k in ks]
+
+
+def recipe_pieces(p):
+    """The pieces a recipe look's pick adds (RECIPE_PIECES, 1.62.0 nikoraid: 'addPieces' put them on the pick), or []."""
+    return [tuple(x) for x in p.get('pieces') or []] if recipe_of(p) else []
+
+
+def recipe_worn(who, p):
+    """The worn record a recipe look writes: the recipe's, or with its added pieces (recipe_pieces) the recipe's less the
+    player's catalogue pieces on the slots they take (Jason's T-shirt), with the pieces after it."""
+    new = recipe_list(recipe_of(p), WORN)
+    pieces = recipe_pieces(p)
+    if not pieces:
+        return new
+    slots = set(RECIPE_PIECES[(who, p['id'])]['slots'].values())
+    code = items.WHO_CODE[who]
+
+    def theirs(k):
+        e = items.ITEMS.get(int(k, 16)) if HEX.match(k or '') else None
+        return bool(e and e.get('s') in slots and code in e.get('c', ''))
+    return [x for x in new if not theirs(x[0])] + pieces
+
+
+def recipe_cache(p):
+    """The render cache a recipe look writes, as text: the recipe's (NK_CACHE), or with its added pieces their built
+    entries in its first empty places from entry 12 (CACHE_A), every other entry and its text as the recipe holds it."""
+    pieces = recipe_pieces(p)
+    if not pieces:
+        return NK_CACHE
+    spans = list(fl.elements(NK_CACHE, 0))
+    free = [i for i in range(CACHE_A, len(spans)) if _kitid(NK_SPLIT[i]) == '00000000']
+    if len(free) < len(pieces) or any(k not in ALL_CACHE for k, _ in pieces):
+        raise ValueError('recipe pieces')
+    put = dict(zip(free, (ALL_CACHE[k] for k, _ in pieces)))
+    out = NK_CACHE
+    for i in sorted(put, reverse=True):
+        a, z = spans[i]
+        out = out[:a] + put[i] + out[z:]
+    return out
 
 
 def recipe_holds(who, slot, kits):
@@ -2042,21 +2122,22 @@ def worn_hair(t, who, hair):
 def recipe_extras(t, who, p, st):
     """extras() of a recipe look (module docstring, NIKO BELLIC CONFIRMED ON PS5): the worn record exactly the recipe's,
     the cache its text (left as it is, 'cacheSkipped' 'missing', when the entry has none), both outfit pointers, and the
-    fields it sets where the entry holds them."""
-    nk = recipe_of(p)
+    fields it sets where the entry holds them. 1.62.0 (nikoraid): with the pieces a pick adds, recipe_worn() and
+    recipe_cache()."""
     out, info = [], {}
     if st['kits'] is None or st['kits'][1] is None:
         raise fl.FeatureError('looks_layout', '%08x' % WORN)
     span, kits = st['kits']
-    new = recipe_list(nk, WORN)
+    new = recipe_worn(who, p)                      # 1.62.0 (nikoraid): with the pieces the pick adds, if any
     if new != kits:
         out.append((span[0], span[1], _text(new)))
         info['worn'] = new
+    want = recipe_cache(p)
     if st['cache'] is None:
         info['cacheSkipped'] = 'missing'
-    elif bytes(t[st['cache'][0][0]:st['cache'][0][1]]) != NK_CACHE:
-        out.append((st['cache'][0][0], st['cache'][0][1], NK_CACHE))
-        info['cache'] = list(NK_SPLIT)
+    elif bytes(t[st['cache'][0][0]:st['cache'][0][1]]) != want:
+        out.append((st['cache'][0][0], st['cache'][0][1], want))
+        info['cache'] = [want[a:z] for a, z in fl.elements(want, 0)]
     if K_ACTIVE not in st['ptr']:
         raise fl.FeatureError('looks_layout', K_ACTIVE)
     for k in (K_ACTIVE, K_LAST):
@@ -2182,6 +2263,16 @@ def pieces_entry(p):
                        'label': d['label'], 'note': d['note'], **({'rest': d['rest']} if d.get('rest') else {})}}
 
 
+def add_pieces_entry(p):
+    """read()'s 'addPieces' of a recipe look with RECIPE_PIECES (1.62.0, nikoraid): {'kits': 'item item.state', 'label',
+    'note'}, the box the page offers beside the recipe's fixed parts; {} for every other look."""
+    d = RECIPE_PIECES.get((p.get('who'), p.get('id'))) if p.get('recipe') else None
+    if not d:
+        return {}
+    return {'addPieces': {'kits': ' '.join(k if st == BASE else '%s.%s' % (k, st) for k, st in d['kits']),
+                          'label': d['label'], 'note': d['note']}}
+
+
 _GEN = None
 
 
@@ -2247,7 +2338,7 @@ def read(b, lazy=False):
                                     'faceOnly': bool(p.get('faceOnly')),
                                     **({'skinUnsure': True} if skin_unsure(p) else {}),
                                     **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p),
-                                    **look_note(p)}, p))
+                                    **add_pieces_entry(p), **look_note(p)}, p))
     try:
         t = fl.Save(b).text(LOOKS)
     except Exception:
@@ -2445,7 +2536,7 @@ def apply(b, choice):
             (e if k == NK.ARMOUR[0] else e[K_RPG])[k] = json.loads(v)
         if exp != got or plan(t2, who, ch) or extras(t2, who, ch)[0]:
             raise fl.FeatureError('verify_failed')
-        if nk and 'cache' in info and bytes(t2[slice(*worn_state(t2, who)['cache'][0])]) != NK_CACHE:
+        if nk and 'cache' in info and bytes(t2[slice(*worn_state(t2, who)['cache'][0])]) != recipe_cache(ch[1][0]):
             raise fl.FeatureError('verify_failed')      # the recipe's cache text, byte for byte (repeated keys and all)
         t = t2
         kind, arg, sz = ch[:3]

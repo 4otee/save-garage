@@ -28,6 +28,9 @@ WHICH KITS (charlooks.worn_candidates)
   working saves' (they have the game's own bytes, charlooksworn.py) and the story disguises (the player's own pieces).
   1.60.0 (kodakchain): and the pieces of a look's own outfit its 'outfit' part wears (charlooks.LOOK_PIECES: Kodak's
   chain 958612ae, whose built entry is the one the three Kodak community saves hold, byte for byte).
+  1.62.0 (nikoraid): and the pieces a recipe look can add (charlooks.RECIPE_PIECES: Niko's chain 708d30f7, tank top
+  e9b04016 and watch e6303fc8 of his coa_raid_00 outfit; no save on hand holds them to compare). His Cuban shirt
+  bc9e8ce4 of that outfit isn't one: its template 4ef3fd7d carries 3b7601de (below, 'runtime_field').
 
 THE RULE (dev_scratch/research/npcreskin/04-render-cache.md, corrected here)
   An entry is the kit's record merged with its TemplateName chain (kit first):

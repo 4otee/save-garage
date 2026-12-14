@@ -103,7 +103,7 @@ class Chain(unittest.TestCase):
             self.assertEqual(p['pieces'], [list(x) for x in d['kits']])
             self.assertNotIn(chr(0x2014), d['label'] + d['note'])
         self.assertEqual(set(L.LOOK_PIECES), {('jason', KODAK)})
-        self.assertEqual(L.PIECE_KITS, {CHAIN})
+        self.assertEqual(L.PIECE_KITS - {k for d in L.RECIPE_PIECES.values() for k, _ in d['kits']}, {CHAIN})   # 1.62.0: and Niko's raid pieces
 
     @unittest.skipUnless(os.path.exists(VARS), 'the extracted game data is not on this machine')
     def test_game_data(self):

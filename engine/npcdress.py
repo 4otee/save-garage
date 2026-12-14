@@ -324,7 +324,9 @@ def plan(t, inv, who, want):
 def kept_pieces(who, kits, put):
     """The pieces of a look's own outfit (charlooks.LOOK_PIECES: Kodak's chain) the worn record holds that stay on
     under the clothes put on (1.60.0, kodakoutfit): all of them, unless a garment put on is the player's catalogue piece
-    at a place they take (Jason's necklaces, a94cdcc3), as the look itself takes those out for them. {kit}."""
+    at a place they take (Jason's necklaces, a94cdcc3), as the look itself takes those out for them. {kit}.
+    1.62.0 (nikoraid): a recipe look's added pieces (charlooks.RECIPE_PIECES: Niko's chain, tank top and watch) one by
+    one: each stays unless a garment put on is the player's catalogue piece at its own place."""
     code = items.WHO_CODE[who]
     taken = set()
     for k, _ in put:
@@ -338,6 +340,9 @@ def kept_pieces(who, kits, put):
     for (w, _), d in L.LOOK_PIECES.items():
         if w == who and not taken & set(d.get('slots', ())):
             out |= {k for k, _ in d['kits']}
+    for (w, _), d in L.RECIPE_PIECES.items():          # 1.62.0 (nikoraid): Niko's raid pieces, each at its own place
+        if w == who:
+            out |= {k for k, _ in d['kits'] if d['slots'].get(k) not in taken}
     return {k for k, _ in kits if k in out} - {k for k, _ in put}
 
 
