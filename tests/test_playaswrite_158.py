@@ -249,7 +249,11 @@ class Community(unittest.TestCase):
             want = [x for x in theirs[L.K_CACHE] if x[P.K_KIT]['$data'][2:] in look]
             self.assertTrue(want, pid)
             for x in want:
-                self.assertEqual(co.get(x[P.K_KIT]['$data'][2:]), x, (pid, x[P.K_KIT]['$data']))
+                kit = x[P.K_KIT]['$data'][2:]
+                if kit in L.HAIR_TINT:
+                    # 1.62.0 (vickihair-162): the bun's entry is the working save's with its three tints at 255
+                    x = {**x, **{t: 255 for t in ('$0xc4d75d79', '$0xf4fb3dec', '$0xab5d2a85') if t in x}}
+                self.assertEqual(co.get(kit), x, (pid, x[P.K_KIT]['$data']))
             back, blog = L.apply(out, {'experimental': True, 'lucia': {'restore': L.read(self.base)['characters']['lucia']['own']}})
             # 1.60.0 (piercings): this base wears Chapter 2 waves beside its barber row 1b4dbfc8, so Put back gives the
             # look records back and leaves the row out (test_piercings_160)
