@@ -40,6 +40,11 @@ The whole app state, polled about once a second by the UI.
   "readyToUpload": false,                             // edits are saved and waiting to be sent
   "selectionId": "5f2c0e9a71b84d3c6a0e1f27",          // what is open: see Saves on this computer (absent before anything is)
   "localEdit": false,                                 // a decrypted file is open on its own (absent until one has been)
+  "localFrom": {"host": "C0151B94DE35", "session": "20261125-074227"} | null,
+                                                      // 1.62.0: with localEdit, the download on this computer the file is a
+                                                      // save of (opened from it, or a file edited here that was), session as
+                                                      // POST /api/open-history takes it. Send to PS5 opens it and puts the
+                                                      // file back in its save, with no new download (GitHub #444)
   "draftSession": "a41e09c2d5b7f3e8016c4d9b",         // the open download, the same across restarts (with hasSession)
   "snapshot": {"date": "20261125-074227", "sent": false, "older": false},   // the open download (not with localEdit)
   "keptSend": {"id": "20261125-074227", "date": "20261125-074227", "edited": true, "sent": false} | null,

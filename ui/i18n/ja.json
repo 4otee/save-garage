@@ -10285,5 +10285,16 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "この車両には保存できません。ScooterBrothersの呼び出しとして停めてあり、Save Garageはまだ呼び出し車両のパーツを変更できません。選んだものは3Dで表示されるだけです。",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "この車両はScooterBrothersの呼び出しとして停めてあります。ガレージの枠には呼び出し名となる一般車が入っていて、この車両のものはレコードだけです。Save Garageはまだ呼び出し車両のナンバープレートを変更できないため、そのままにします。",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Niko の Operation Savage Glory の衣装からチェーン、腕時計、タンクトップを追加",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason が着ている衣装に入り、タンクトップは彼の Tシャツと入れ替わります。その衣装の Niko の前開きシャツは付けられません。描画データの一部をゲームが実行中に埋めるため、Save Garage では作れません。実験的な機能で、PS5ではまだテストされていません。"
+"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason が着ている衣装に入り、タンクトップは彼の Tシャツと入れ替わります。その衣装の Niko の前開きシャツは付けられません。描画データの一部をゲームが実行中に埋めるため、Save Garage では作れません。実験的な機能で、PS5ではまだテストされていません。",
+"Don’t download: the PS5 has no save left to give, so a download finds nothing. Your file can go into a download Save Garage kept on this computer instead.": "ダウンロードしないでください。PS5には渡せるセーブデータが残っていないので、ダウンロードしても何も見つかりません。代わりに、Save Garageがこのコンピューターに保管しているダウンロードにファイルを入れられます。",
+"Your file replaces the same save in it. The other saves go back as they are in that download.": "ファイルはその中の同じセーブデータと置き換わります。ほかのセーブデータは、そのダウンロードにある状態のまま戻ります。",
+"Put your file in this download": "ファイルをこのダウンロードに入れる",
+"No GTA VI save left on your PS5?": "PS5にGTA VIのセーブデータが残っていませんか？",
+"To send your file, the PS5 needs one GTA VI save that your file can take the place of. Any save works, even a fresh new-game save.": "ファイルを送るには、ファイルと置き換えられるGTA VIのセーブデータがPS5に1つ必要です。どのセーブデータでもかまいません。始めたばかりの新しいゲームのセーブデータでも大丈夫です。",
+"Start GTA VI. Start a new game, or load any save.": "GTA VIを起動します。新しいゲームを始めるか、どれかのセーブデータをロードします。",
+"Save to a manual slot: pause menu, then Game, then Save.": "手動スロットにセーブします：ポーズメニュー → ゲーム → セーブ。",
+"Close GTA VI, then click Download save below.": "GTA VIを閉じてから、下のセーブデータをダウンロードをクリックします。",
+"Your file then goes into that save. Send it from Send back.": "ファイルはそのあと、そのセーブデータに入ります。送り返すから送ってください。",
+"This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.": "このセーブデータは、このコンピューターに保管されているダウンロードのものです。PS5に送るでそのダウンロードに戻されるので、新しいダウンロードは必要ありません。",
+"Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.": "ファイルはすでにPS5に送られるのを待っているので、もう一度開く必要はありません。下の一覧からダウンロードを開いて、ファイルをそこに入れてください。"
 }
