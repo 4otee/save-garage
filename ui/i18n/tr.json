@@ -10252,5 +10252,14 @@
 "Mission images and some descriptions:": "Görev görselleri ve bazı açıklamalar:",
 "Mission images and descriptions": "Görev görselleri ve açıklamaları",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "Görevler sekmesindeki görev görselleri GTABase.com’dan alındı ve yeniden boyutlandırıldı.",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Bazı görev açıklamaları, GTABase.com’un görev rehberlerine dayanarak Save Garage için yazılmış kısa İngilizce özetlerdir. Diğerleri oyunun kendi metnidir."
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Bazı görev açıklamaları, GTABase.com’un görev rehberlerine dayanarak Save Garage için yazılmış kısa İngilizce özetlerdir. Diğerleri oyunun kendi metnidir.",
+"Send User data only, never Console Settings.": "Yalnızca Kullanıcı verilerini gönderin, Konsol Ayarları’nı asla göndermeyin.",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "PS5 neyin aktarılacağını sorduğunda Kullanıcı verilerini işaretleyin ve başka hiçbir şeyi değil. Konsol Ayarları işaretliyse Save Garage aktarımı durdurur ve hiçbir ayar göndermez.",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "PS5’te Konsol Ayarları’nın işaretini kaldırın. Yalnızca Kullanıcı verileri’ni işaretleyin, ardından yeniden gönderin. Save Garage konsol ayarlarını asla göndermez.",
+"Console Settings is ticked on the PS5": "PS5’te Konsol Ayarları işaretli",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "Veri Aktarımı’nda Konsol Ayarları işaretli olduğu için PS5 konsol ayarlarını istedi. Save Garage konsol ayarlarını asla göndermez, bu yüzden hiçbir kayıt dosyası geçmeden aktarımı durdurdu.",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "Veri Aktarımı’nda Konsol Ayarları işaretli olduğu için PS5, kayıt dosyaları geçtikten sonra konsol ayarlarını istedi. Save Garage konsol ayarlarını asla göndermez, bu yüzden aktarımı orada durdurdu ve hiçbirini göndermedi.",
+"On the PS5, untick Console Settings.": "PS5’te Konsol Ayarları’nın işaretini kaldırın.",
+"Tick only User data, then send again.": "Yalnızca Kullanıcı verileri’ni işaretleyin, ardından yeniden gönderin.",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Değilse PS5’te Konsol Ayarları’nın işaretini kaldırın, yalnızca Kullanıcı verileri’ni işaretleyin ve yeniden gönderin."
 }

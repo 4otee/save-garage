@@ -10252,5 +10252,14 @@
 "Mission images and some descriptions:": "미션 이미지 및 일부 설명:",
 "Mission images and descriptions": "미션 이미지 및 설명",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "미션 탭의 미션 이미지는 GTABase.com에서 가져와 크기를 줄였어요.",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "일부 미션 설명은 GTABase.com의 미션 가이드를 바탕으로 Save Garage를 위해 쓴 짧은 영어 요약이에요. 나머지는 게임 자체의 텍스트예요."
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "일부 미션 설명은 GTABase.com의 미션 가이드를 바탕으로 Save Garage를 위해 쓴 짧은 영어 요약이에요. 나머지는 게임 자체의 텍스트예요.",
+"Send User data only, never Console Settings.": "사용자 데이터만 보내고, 본체 설정은 절대 보내지 마세요.",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "PS5가 무엇을 전송할지 물으면 사용자 데이터만 선택하고 다른 것은 선택하지 마세요. 본체 설정이 선택되어 있으면 Save Garage는 전송을 멈추고 설정을 보내지 않아요.",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "PS5에서 본체 설정 선택을 해제하세요. 사용자 데이터만 선택한 다음 다시 보내세요. Save Garage는 본체 설정을 절대 보내지 않아요.",
+"Console Settings is ticked on the PS5": "PS5에서 본체 설정이 선택되어 있어요",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "데이터 전송에서 본체 설정이 선택되어 있어서 PS5가 본체 설정을 요청했어요. Save Garage는 본체 설정을 절대 보내지 않으므로, 세이브 파일이 넘어가기 전에 전송을 멈췄어요.",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "데이터 전송에서 본체 설정이 선택되어 있어서, 세이브 파일이 넘어간 뒤에 PS5가 본체 설정을 요청했어요. Save Garage는 본체 설정을 절대 보내지 않으므로, 그 시점에서 전송을 멈추고 아무 설정도 보내지 않았어요.",
+"On the PS5, untick Console Settings.": "PS5에서 본체 설정 선택을 해제하세요.",
+"Tick only User data, then send again.": "사용자 데이터만 선택한 다음 다시 보내세요.",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "그렇지 않다면 PS5에서 본체 설정 선택을 해제하고, 사용자 데이터만 선택한 다음 다시 보내세요."
 }

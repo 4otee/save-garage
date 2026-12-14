@@ -102,6 +102,11 @@
   // and ends the transfer. Only a download, where the PS5 sends, needs its button (job.needPower). Shown on the Send
   // back step, in the job box while it waits for Data Transfer, in the stall checklist and in Help ('send', 'no-power').
   const NO_POWER = 'Don’t press your PS5’s power button.';
+  // consettings-161 (GitHub #436, #244, 1.60.0's no game sound): Console Settings ticked in Data Transfer makes the PS5 ask
+  // for its console settings, which Save Garage never sends: the send tool stops the transfer (console_settings_ticked).
+  // On the Send back step (sendMusts) and in the job box while the PS5 is on Data Transfer.
+  const USER_DATA_ONLY = 'Send User data only, never Console Settings.';
+  const USER_DATA_WHY = 'When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.';
   const NO_POWER_WHY = 'When the PS5 asks you to press the power button on the other PS5, that’s Save Garage, and it does this by itself. Pressing your PS5’s power button puts it in rest mode and stops the transfer.';
   // the three things most failed send-backs came down to (1.51.0, about ten players on Discord): the power button, a GTA VI
   // save still on the PS5 (the transfer stops at "0 of N files") and sending more than User data. Shown in a callout at the
@@ -110,7 +115,7 @@
   // glance (1.52.0, the owner: players don't read long text). The 0 of N files line keeps its answer in view.
   const sendMusts = total => `<div class="callout danger send-musts${S.mustsWhy ? ' is-why' : ''}" role="note"><strong>Before you send</strong>
     <ul><li><strong>${NO_POWER}</strong> <span class="why">${NO_POWER_WHY}</span></li>
-      <li><strong>Send User data only.</strong> <span class="why">When the PS5 asks what to transfer, tick User data and nothing else.</span></li>
+      <li><strong>${USER_DATA_ONLY}</strong> <span class="why">${USER_DATA_WHY}</span></li>
       <li><strong>Close GTA VI first.</strong> <span class="why">Close the game on the PS5 before you delete its save and send. A game left open or in rest mode still has the old save, and can save it again over your edits.</span></li>
       <li><strong>${esc(`Stopped at 0 of ${total} files?`)}</strong> <span>Your GTA VI saves are still on the PS5. Delete them on the PS5 first, then send again.</span></li></ul>
     <button class="link musts-why" type="button" data-act="musts-why" aria-expanded="${!!S.mustsWhy}">${S.mustsWhy ? 'Less help' : 'Why?'}</button></div>`;
@@ -536,6 +541,8 @@
     cloud_not_fixable: 'These saves changed since the check, or a re-pack can’t fix one of them. Check your saves again.',
     port_in_use: 'Ports 1004 to 1006 are already in use. Close any other save-transfer tool or another copy of Save Garage.',
     upload_incomplete: 'Only part of the save reached the PS5. Your backup is safe, so send it again.',
+    // consettings-161 (GitHub #436): the PS5 asked for its console settings; Save Garage sent none and stopped the transfer
+    console_settings_ticked: 'On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.',
     // every file went out whole, but the PS5 sent no finish (GitHub issue #125: the save was fine in the game). "Sent",
     // not "reached" (1.56.0): a file's end is when this computer handed it to the network, the PS5's finish is its receipt
     upload_unconfirmed: 'Save Garage sent every file, but the PS5 didn’t confirm the end of the transfer. Load the save in GTA VI: if your edits are there, you’re done. If not, send it again. Your backup is safe.',
@@ -1014,6 +1021,13 @@
     upload_incomplete: {title: 'Only part of the save arrived', why: ERR.upload_incomplete, steps: ['Keep this page open.', 'Send again.'], fix: {retry: true}, help: ['send', 'nw']},
     upload_unconfirmed: {tone: 'warn', title: 'The PS5 didn’t confirm the end', why: 'Save Garage sent every file, but the PS5 didn’t say the transfer was over.',
       steps: ['Load the save in GTA VI.', 'If your edits are there, you’re done.', 'If not, send it again. Your backup is safe.'], fix: {retry: true}},
+    // consettings-161 (GitHub #436 "PS5 Bricked", #244): Console Settings ticked in Data Transfer. The PS5 asks for its
+    // settings after the last save file; until 1.61.0 the send tool answered each with zeros (a black screen, no game
+    // sound). Now it sends none and ends the transfer. _after: the save files had gone across first (error.afterFiles)
+    console_settings_ticked: {title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.',
+      steps: ['On the PS5, untick Console Settings.', 'Tick only User data, then send again.'], fix: {retry: true}, help: ['send', 'user-data']},
+    console_settings_ticked_after: {tone: 'warn', title: 'Console Settings is ticked on the PS5', why: 'The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.',
+      steps: ['Load the save in GTA VI.', 'If your edits are there, you’re done.', 'If not, untick Console Settings on the PS5, tick only User data, and send again.'], fix: {retry: true}, help: ['send', 'user-data']},
     // GitHub #189: the PS5 read the save list and ran its speed check, then asked for nothing more (297 minutes there)
     upload_stalled: {title: 'The PS5 didn’t take the save', why: 'The PS5 connected and read the save list, then stopped asking for the save. Nothing came from it for several minutes, so Save Garage stopped waiting. Your edits are still on this computer.',
       steps: [['Back out of Data Transfer on the PS5, then turn the PS5 off fully and on again.', 'Power, then Turn Off PS5. Not rest mode.'],
@@ -1399,6 +1413,11 @@
       oldMacCard(p, 'Start pairing again.');
       p.why = OLDMAC_WHY;
       delete p.help;
+    }
+    // consettings-161: the save files had gone across before the PS5 asked for its console settings
+    if (raw === 'console_settings_ticked' && e.afterFiles) {
+      const after = PB.console_settings_ticked_after;
+      Object.assign(p, {tone: after.tone, title: after.title, why: after.why, steps: [...after.steps]});
     }
     // portleft-160: the engine found its own send tool from an earlier send-back holding the port: end it, send again
     if (raw === 'port_in_use' && Number.isInteger(e.ownTool?.pid) && e.ownTool.pid > 0) {
@@ -29523,7 +29542,9 @@
               <div><strong>Press the power button on the PS5 for about one second</strong>Use the button on the console itself, not the PS button on the controller. Then let go: the PS5 beeps after you let go and restarts into transfer mode by itself. Holding it longer turns the PS5 off. You have about 5 minutes.</div></div>
               ${powerStuckHint(job)}` : ''}
             ${job.stage === 'choose_account' && job.accounts ? accountPicker(job.accounts) : ''}
-            ${job.kind === 'upload' && ['waiting_console', 'console_connected'].includes(job.stage) && !noFiles ? `<div class="callout"><strong>${NO_POWER}</strong>
+            ${job.kind === 'upload' && ['waiting_console', 'console_connected'].includes(job.stage) && !noFiles ? `<div class="callout danger user-data-only" role="note"><strong>${USER_DATA_ONLY}</strong>
+              <div>${USER_DATA_WHY}</div><div class="row">${helpLink('send', 'user-data', 'More help')}</div></div>
+              <div class="callout"><strong>${NO_POWER}</strong>
               <div>${NO_POWER_WHY}</div><div class="row">${helpLink('send', 'no-power', 'More help')}</div></div>` : ''}
             ${uploadNetworkHelp(job.hint)}
             ${uploadWaitHelp(job)}
