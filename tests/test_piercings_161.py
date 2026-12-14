@@ -90,7 +90,10 @@ class Write(unittest.TestCase):
             for slot in (LOOK, LOOK2, WORN):
                 self.assertEqual(shop_in(out, slot), [], (parts, '%08x' % slot))
                 self.assertEqual(MS.kits(out, slot), MS.kits(want, slot), (parts, '%08x' % slot))
-            self.assertIn('%08x' % EAR, MS.kits(out, LOOK))
+            # 1.61.1 (test_piercings_1611): the ear piercing goes from her look records too; the outfit she wears
+            # keeps it unless the Outfit part is ticked
+            self.assertNotIn('%08x' % EAR, MS.kits(out, LOOK))
+            self.assertEqual('%08x' % EAR in MS.kits(out, WORN), 'outfit' not in parts, parts)
             self.assertEqual(go(out, 'vicki', parts), (out, []), parts)          # the same edit again changes nothing
             self.assertEqual(log[0]['look'], 'vicki')
 
