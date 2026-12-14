@@ -81,6 +81,11 @@ FILL = {'lucia': {'brows': ['2e50b2e8'], 'lashes': ['5305781b']}, 'jason': {'bro
 # wears, and the body decals their outfit wears. Bones' tattoos are those decals (his outfit's five decals on the skin
 # layer c31870ed, two of them his alone): his hands and feet are a skin set 160 models share, so they aren't drawn into
 # his skin. 207b8e64, his outfit's other decorated kit, is his sneakers (npcpiecedata), not a tattoo, and stays out.
+# 1.62.0 (bonestats-162, GitHub #312: face and neck bare in game): his face and neck tattoos are among those decals,
+# the head records (category 378ad10c, SixNG ped_decorations) of 7981f253, e7a05f8b and cd07ec63. His outfit's nine
+# skin overlays (tag 37192355) are skin-overlay presets of data.rpf's appearance library: a scar on the face
+# (162a12f0), blemishes (9553b6b7), a scar on the body (84a77b5c) and shared tints and shading, no tattoo; they stay
+# out (tests/test_bonestats_162.py).
 # 1.61.0 (baldnpcs; Discord thread 1581335730398036019 asks for Freddie): the same for Freddie (cs_freddie: his outfit's
 # two body decals), Big Mike (cs_big_mike: one decal; no brows in his data, so Jason's, FILL) and the two other skipped
 # story characters whose data has the same shape as Bones': one head set, no hairstyle item at all, no hat or helmet in
