@@ -65,7 +65,7 @@ class FrontAnswers(bs.Base):
         self.assertTrue(any('(HTTP 520 from the web server)' in n for n in notes))
 
     def test_every_status_of_the_front_is_tried_again(self):
-        for status in (500, 502, 504, 520, 521, 522, 523, 524, 525, 526, 527):
+        for status in (500, 502, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530):   # 530: #426 (1.62.0)
             with self.subTest(status=status):
                 bs.FakeCrypt.script, bs.FakeCrypt.seen, self.slept[:] = [(status, b'', {})] * 2, [], []
                 self.assertEqual(self.resign()[0], bs.RESULT_IMAGE)

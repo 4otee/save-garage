@@ -273,7 +273,10 @@ class BackupUnavailable(BackupError, garlic.Unavailable):
 # ran out of connections, its 502 or 504 when it couldn't reach the relay or waited too long for it, and Cloudflare's
 # 520 to 527 (the connection behind it dropped, was refused or timed out, or its certificate failed). Such an answer
 # with no reason in it is BackupFrontError, tried again (FRONT_WAITS, then FailoverGarlic's free wait), never a refusal.
-FRONT_STATUSES = frozenset((500, 502, 504) + tuple(range(520, 528)))
+# 1.62.0 (GitHub #426, 14 Dec 2026, during the owner's router restart: HTTP 522, 502, then 530): Cloudflare's 530 (it
+# can't find or reach the origin, for example right after the home connection's address changed) is the same kind of
+# answer, so it is tried again too.
+FRONT_STATUSES = frozenset((500, 502, 504) + tuple(range(520, 528)) + (530,))
 
 
 def front_answer(status, code):
