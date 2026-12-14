@@ -340,34 +340,31 @@ export function create(ctx = {}) {
     p.textContent = text;
     p.hidden = !text;
   }
-  // the controls: a column of round buttons down the stage's inline-start edge (clear of the character's head), each
-  // opening one panel beside it: the moods, the backdrops and their colour, the extra lights; and Photo mode
+  // the controls (1.62.0, wardroberedo): two quiet buttons at the stage's top inline-start corner. Lighting opens one
+  // panel under it with three tabs (the moods, the backdrops and their colour, the extra lights); Photo mode opens the
+  // Photo panel. The mood's colours show on the Lighting button
   const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   // a mood's little preview: its key and rim colours over its backdrop tint
   const moodDot = k => { const R = RIGS[k], a = R.lights[0].c, b = R.lights[2]?.c || a; return `background: radial-gradient(circle at 30% 28%, ${a} 0 22%, transparent 62%), radial-gradient(circle at 78% 72%, ${b} 0 16%, transparent 58%), ${R.mono ? grey(R.tint) : R.tint}`; };
   const bdDot = (k, s) => cssBackground(backdropPaint({...s, backdrop: k})).replace(/ 0 0 \/ 20px 20px$/, ' 0 0 / 10px 10px');
   const PANELS = {mood: 'Lighting mood', backdrop: 'Backdrop', lights: 'Extra lights'};
   function barHtml() {
-    const b = (kind, ic, text, extra = '') => `<button type="button" class="wdx-lt-btn" data-wdx-lt-open="${kind}" aria-expanded="false" aria-controls="wdx-lt-pop" title="${text}"${extra}>${ic}<span class="vh">${text}</span></button>`;
-    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Lighting and backdrop" aria-orientation="vertical" data-wdx-rove="light">
-      ${b('mood', `<span class="wdx-lt-dot" data-wdx-lt-dot aria-hidden="true" style="${moodDot(cur().mood)}"></span>`, 'Lighting mood')}
-      ${b('backdrop', icon('image'), 'Backdrop')}
-      ${b('lights', icon('sliders'), 'Extra lights')}
-      <button type="button" class="wdx-lt-btn" data-wdx-lt-photo aria-pressed="false" title="Photo mode">${icon('focus')}<span class="vh">Photo mode</span></button>
+    return `<div class="wdx-lt-bar" role="toolbar" aria-label="Lighting and backdrop" data-wdx-rove="light">
+      <button type="button" class="wdx-lt-btn wdx-lt-main" data-wdx-lt-main aria-expanded="false" aria-controls="wdx-lt-pop"><span class="wdx-lt-dot" data-wdx-lt-dot aria-hidden="true" style="${moodDot(cur().mood)}"></span><span class="wdx-lt-t">Lighting</span></button>
+      <button type="button" class="wdx-lt-btn" data-wdx-lt-photo aria-pressed="false">${icon('focus')}<span class="wdx-lt-t">Photo mode</span></button>
     </div>
     <div class="wdx-lt-pop" id="wdx-lt-pop" data-wdx-lt-pop role="group" hidden></div>
     <p class="wdx-lt-note" data-wdx-lt-note role="status" hidden></p>`;
   }
   function moodHtml() {
     const s = cur();
-    return `<div class="wdx-lt-pop-head"><strong>Lighting mood</strong><span class="wdx-lt-muted">Real lights around the character.</span></div>
+    return `<div class="wdx-lt-pop-head"><span class="wdx-lt-muted">Real lights around the character.</span></div>
       <div class="wdx-lt-chips">${MOODS.map(([k, label]) => `<button type="button" class="wdx-lt-chip" data-wdx-lt-mood="${k}" aria-pressed="${k === s.mood}">`
         + `<span class="wdx-lt-dot" aria-hidden="true" style="${moodDot(k)}"></span><span>${label}</span></button>`).join('')}</div>`;
   }
   function backdropHtml() {
     const s = cur(), st = roomState(), roomOff = st === 'none' || st === 'simple';
-    return `<div class="wdx-lt-pop-head"><strong>Backdrop</strong></div>
-      <div class="wdx-lt-chips">${BACKDROPS.map(([k, label]) => `<button type="button" class="wdx-lt-chip" data-wdx-lt-bd="${k}" aria-pressed="${k === s.backdrop}"${k === 'room' && roomOff ? ' disabled' : ''}>`
+    return `<div class="wdx-lt-chips">${BACKDROPS.map(([k, label]) => `<button type="button" class="wdx-lt-chip" data-wdx-lt-bd="${k}" aria-pressed="${k === s.backdrop}"${k === 'room' && roomOff ? ' disabled' : ''}>`
         + `<span class="wdx-lt-dot wdx-lt-dot-sq${k === 'room' ? ' wdx-lt-dot-room' : ''}" aria-hidden="true"${k === 'room' ? '' : ` style="background: ${bdDot(k, s)}"`}></span><span>${label}</span></button>`).join('')}</div>
       ${s.backdrop === 'plain' || s.backdrop === 'gradient' ? `<label class="wdx-lt-row"><span>Colour</span><input type="color" data-wdx-lt-colour value="${s.colour}"></label>` : ''}
       ${roomOff ? `<p class="wdx-lt-muted">${st === 'simple' ? 'The walk-in wardrobe needs Normal or High 3D quality.' : 'The walk-in wardrobe isn’t available here yet.'}</p>` : ''}`;
@@ -382,25 +379,30 @@ export function create(ctx = {}) {
       <label class="wdx-lt-row"><span>Height</span><input type="range" min="-1" max="1" step="0.05" data-wdx-lt-k="height" value="${l.height}"></label>
       <button type="button" class="btn small quiet" data-wdx-lt-remove="${i}">${icon('trash')}<span>Remove light ${i + 1}</span></button>
     </fieldset>`).join('');
-    return `<div class="wdx-lt-pop-head"><strong>Extra lights</strong><span class="wdx-lt-muted">Up to ${MAX_LIGHTS}, on top of the mood.</span></div>
+    return `<div class="wdx-lt-pop-head"><span class="wdx-lt-muted">Up to ${MAX_LIGHTS}, on top of the mood.</span></div>
       ${rows || '<p class="wdx-lt-muted">No extra lights yet. A rim light draws the outline, a fill light softens the shadows.</p>'}
       <div class="wdx-lt-adds">
         <button type="button" class="btn small" data-wdx-lt-add="rim"${full ? ' disabled' : ''}>${icon('plus')}<span>Add rim light</span></button>
         <button type="button" class="btn small" data-wdx-lt-add="fill"${full ? ' disabled' : ''}>${icon('plus')}<span>Add fill light</span></button>
       </div>`;
   }
-  const popHtml = kind => (kind === 'mood' ? moodHtml() : kind === 'backdrop' ? backdropHtml() : lightsHtml());
-  let open = '';                                          // the panel showing: '', 'mood', 'backdrop' or 'lights'
+  // the panel's tabs, then the open tab's controls
+  const tabsHtml = kind => `<div class="wdx-lt-tabs" role="tablist" aria-label="Lighting" data-wdx-rove="lt-tabs">${Object.entries(PANELS).map(([k, label]) =>
+    `<button type="button" class="wdx-lt-tab" role="tab" id="wdx-lt-tab-${k}" data-wdx-lt-open="${k}" aria-selected="${k === kind}" aria-controls="wdx-lt-panel">${label}</button>`).join('')}</div>`;
+  const popHtml = kind => `${tabsHtml(kind)}<div class="wdx-lt-panel" id="wdx-lt-panel" role="tabpanel" aria-labelledby="wdx-lt-tab-${kind}">${kind === 'mood' ? moodHtml() : kind === 'backdrop' ? backdropHtml() : lightsHtml()}</div>`;
+  let open = '', last = 'mood';                           // the panel showing: '', 'mood', 'backdrop' or 'lights'
   function showPop(kind, focus = true) {
     const pop = ui?.querySelector('[data-wdx-lt-pop]');
     if (!pop) return;
     open = PANELS[kind] ? kind : '';
-    for (const b of ui.querySelectorAll('[data-wdx-lt-open]')) b.setAttribute('aria-expanded', String(b.dataset.wdxLtOpen === open));
+    if (open) last = open;
+    ui.querySelector('[data-wdx-lt-main]')?.setAttribute('aria-expanded', String(!!open));
     pop.hidden = !open;
     if (!open) { pop.innerHTML = ''; return; }
     pop.setAttribute('aria-label', PANELS[open]);
     pop.innerHTML = popHtml(open);
-    if (focus) (pop.querySelector('[aria-pressed="true"]') || pop.querySelector('input, button:not([disabled])'))?.focus();
+    if (focus === 'tab') pop.querySelector(`[data-wdx-lt-open="${open}"]`)?.focus();
+    else if (focus) (pop.querySelector('.wdx-lt-panel [aria-pressed="true"]') || pop.querySelector('.wdx-lt-panel input, .wdx-lt-panel button:not([disabled])'))?.focus();
   }
   // redraw the open panel, unless a slider or colour in it is being moved (it would lose the pointer)
   function refreshPop() {
@@ -430,7 +432,8 @@ export function create(ctx = {}) {
   function onClick(e) {
     const t = e.target.closest?.('button');
     if (!t || !ui?.contains(t)) return;
-    if (t.dataset.wdxLtOpen) showPop(open === t.dataset.wdxLtOpen ? '' : t.dataset.wdxLtOpen);
+    if ('wdxLtMain' in t.dataset) showPop(open ? '' : last);
+    else if (t.dataset.wdxLtOpen) showPop(t.dataset.wdxLtOpen, 'tab');
     else if (t.matches('[data-wdx-lt-photo]')) { showPop(''); if (photoOpen) closePhoto(); else openPhoto(); }
     else if (t.dataset.wdxLtMood) { apply(t.dataset.wdxLtMood); emit('announce', {text: MOODS.find(m => m[0] === t.dataset.wdxLtMood)?.[1] || ''}); }
     else if (t.dataset.wdxLtBd) { backdrop(t.dataset.wdxLtBd); refreshPop(); }
@@ -446,17 +449,11 @@ export function create(ctx = {}) {
   }
   function onKey(e) {
     if (e.key === 'Escape' && open) {
-      const b = ui.querySelector(`[data-wdx-lt-open="${open}"]`);
+      const b = ui.querySelector('[data-wdx-lt-main]');
       showPop('');
       b?.focus();
       e.stopPropagation();
       return;
-    }
-    // the rail: up and down move between its buttons
-    const bar = e.target.closest?.('.wdx-lt-bar');
-    if (bar && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      const bs = [...bar.querySelectorAll('button')], i = bs.indexOf(e.target);
-      if (i >= 0) { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
     }
   }
   // a click elsewhere closes the open panel
@@ -627,7 +624,12 @@ export function create(ctx = {}) {
     } catch { status('Your browser didn’t allow copying the picture. Use Save again instead.'); }
   }
   // a photo: {aspect, long, transparent, hq} -> Promise<Blob | null>. Off-screen: the view on screen never changes size
-  async function capture({aspect = P.aspect, long = P.long, transparent = false, hq = P.hq, onProgress} = {}) {
+  // (1.62.0) the character holds the still pose while the photo is drawn: the viewer's idle animation waits (holdPose)
+  async function capture(opts = {}) {
+    try { ctx.viewer?.holdPose?.(true); } catch { /* an older viewer */ }
+    try { return await captureNow(opts); } finally { try { ctx.viewer?.holdPose?.(false); } catch { /* gone */ } }
+  }
+  async function captureNow({aspect = P.aspect, long = P.long, transparent = false, hq = P.hq, onProgress} = {}) {
     const a = ASPECTS.find(x => x[0] === aspect) || ASPECTS[1];
     const t = three();
     if (t?.scene && t.renderer && t.camera) {
