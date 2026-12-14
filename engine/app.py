@@ -6033,6 +6033,10 @@ def patch_edits(body):
         if not isinstance(body['charLooks'], dict):
             raise ValueError('charLooks must be an object')
         edits['charLooks'] = body['charLooks']
+    if body.get('lookPiercings'):               # 1.62.0 (piercebuy, GitHub #400): every piercing out of the look records
+        if not isinstance(body['lookPiercings'], dict):   # (lookrepair.apply_piercings, experimental)
+            raise ValueError('lookPiercings must be an object')
+        edits['lookPiercings'] = body['lookPiercings']
     if body.get('npcDress'):                    # clothes worn now over an NPC look (npcdress.py, 1.60.0, experimental)
         if not isinstance(body['npcDress'], dict):
             raise ValueError('npcDress must be an object')

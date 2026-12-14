@@ -10285,5 +10285,15 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "لا يمكن حفظه على هذه المركبة: إنها مركونة كاستدعاء عبر ScooterBrothers، ولا يستطيع Save Garage بعدُ تغيير قطع مركبة مستدعاة. ما تختاره يظهر في العرض ثلاثي الأبعاد فقط.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "هذه المركبة مركونة كاستدعاء عبر ScooterBrothers: مكانها في المرآب يحمل السيارة التي تُستدعى باسمها، وسجلها وحده هو سجل هذه المركبة. لا يستطيع Save Garage بعدُ تغيير لوحة مركبة مستدعاة، لذا يتركها كما هي.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "أضف سلسلة Niko وساعته وقميصه الداخلي بلا أكمام من زيّه في Operation Savage Glory",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "تدخل في الزي الذي يرتديه Jason، والقميص بلا أكمام مكان قميصه. قميص Niko المفتوح من ذلك الزي لا يمكن إضافته: اللعبة تملأ جزءًا من بيانات رسمه أثناء تشغيلها، لذلك لا يستطيع Save Garage بناءه. تجريبي، لم يُختبر على PS5 بعد."
+"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "تدخل في الزي الذي يرتديه Jason، والقميص بلا أكمام مكان قميصه. قميص Niko المفتوح من ذلك الزي لا يمكن إضافته: اللعبة تملأ جزءًا من بيانات رسمه أثناء تشغيلها، لذلك لا يستطيع Save Garage بناءه. تجريبي، لم يُختبر على PS5 بعد.",
+"Piercings come back after you take them off?": "هل تعود الثقوب بعد أن تنزعها؟",
+"With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.": "عندما يكون وجه شخصية أخرى مطبّقًا، قد يعود ثقب اشتريته في اللعبة ثم نزعته في استوديو اللعبة بعد كل حفظ وإعادة تحميل.",
+"This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.": "يزيل هذا كل الثقوب من سجلات المظهر، ويزيل أيضًا ثقوب الوجه من المتجر من الملابس. يبقى الشعر والمكياج والوشوم. وتبقى الثقوب مشتراة، فيمكنك وضع واحد منها مجددًا في اللعبة.",
+"The piercings come out of every look record when you save.": "تُزال الثقوب من كل سجلات المظهر عند الحفظ.",
+"Keep the piercings": "إبقاء الثقوب",
+"Take the piercings out of every look record ({0})": "إزالة الثقوب من كل سجلات المظهر ({0})",
+"Lucia’s piercings come out of every look record": "تُزال ثقوب Lucia من كل سجلات المظهر",
+"Jason’s piercings come out of every look record": "تُزال ثقوب Jason من كل سجلات المظهر",
+"Piercings taken out of every look record (Lucia)": "أُزيلت الثقوب من كل سجلات المظهر (Lucia)",
+"Piercings taken out of every look record (Jason)": "أُزيلت الثقوب من كل سجلات المظهر (Jason)"
 }

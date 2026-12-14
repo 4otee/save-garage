@@ -10285,5 +10285,15 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "이 차량에는 저장할 수 없어요. ScooterBrothers 호출로 세워져 있고, Save Garage는 아직 호출 차량의 부품을 바꿀 수 없어요. 고른 것은 3D로만 보여요.",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "이 차량은 ScooterBrothers 호출로 세워져 있어요. 차고 자리에는 호출 이름이 되는 일반 차가 들어 있고, 이 차량의 것은 기록뿐이에요. Save Garage는 아직 호출 차량의 번호판을 바꿀 수 없어서 그대로 둡니다.",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Niko의 Operation Savage Glory 의상에서 체인, 시계, 민소매 셔츠 추가",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason이 입고 있는 의상에 들어가며, 민소매 셔츠는 그의 티셔츠를 대신해요. 그 의상의 Niko의 앞이 열린 셔츠는 넣을 수 없어요. 게임이 실행 중에 그리기 데이터의 일부를 채우기 때문에 Save Garage가 만들 수 없어요. 실험적이며 아직 PS5에서 테스트되지 않았어요."
+"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason이 입고 있는 의상에 들어가며, 민소매 셔츠는 그의 티셔츠를 대신해요. 그 의상의 Niko의 앞이 열린 셔츠는 넣을 수 없어요. 게임이 실행 중에 그리기 데이터의 일부를 채우기 때문에 Save Garage가 만들 수 없어요. 실험적이며 아직 PS5에서 테스트되지 않았어요.",
+"Piercings come back after you take them off?": "뺀 피어싱이 다시 생기나요?",
+"With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.": "다른 캐릭터의 얼굴일 때, 게임에서 사서 게임 스튜디오에서 다시 뺀 피어싱이 저장하고 다시 불러올 때마다 돌아올 수 있어요.",
+"This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.": "모든 피어싱을 외형 기록에서 빼고, 상점의 얼굴 피어싱은 의상에서도 빼요. 머리, 메이크업, 타투는 그대로예요. 피어싱은 산 상태로 남으니 게임에서 다시 착용할 수 있어요.",
+"The piercings come out of every look record when you save.": "저장하면 모든 외형 기록에서 피어싱이 빠져요.",
+"Keep the piercings": "피어싱 유지",
+"Take the piercings out of every look record ({0})": "모든 외형 기록에서 피어싱 빼기 ({0})",
+"Lucia’s piercings come out of every look record": "Lucia의 피어싱이 모든 외형 기록에서 빠져요",
+"Jason’s piercings come out of every look record": "Jason의 피어싱이 모든 외형 기록에서 빠져요",
+"Piercings taken out of every look record (Lucia)": "모든 외형 기록에서 피어싱을 뺐어요 (Lucia)",
+"Piercings taken out of every look record (Jason)": "모든 외형 기록에서 피어싱을 뺐어요 (Jason)"
 }

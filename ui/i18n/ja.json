@@ -10285,5 +10285,15 @@
 "CAN’T BE SAVED on this vehicle: it is parked as a ScooterBrothers call, and Save Garage can’t change the parts of a called vehicle yet. What you pick is only shown in 3D.": "この車両には保存できません。ScooterBrothersの呼び出しとして停めてあり、Save Garageはまだ呼び出し車両のパーツを変更できません。選んだものは3Dで表示されるだけです。",
 "This vehicle is parked as a ScooterBrothers call: its garage spot holds the road car it is called as, and only its record is this vehicle’s. Save Garage can’t change the plate of a called vehicle yet, so it leaves it alone.": "この車両はScooterBrothersの呼び出しとして停めてあります。ガレージの枠には呼び出し名となる一般車が入っていて、この車両のものはレコードだけです。Save Garageはまだ呼び出し車両のナンバープレートを変更できないため、そのままにします。",
 "Add Niko’s chain, watch and tank top from his Operation Savage Glory outfit": "Niko の Operation Savage Glory の衣装からチェーン、腕時計、タンクトップを追加",
-"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason が着ている衣装に入り、タンクトップは彼の Tシャツと入れ替わります。その衣装の Niko の前開きシャツは付けられません。描画データの一部をゲームが実行中に埋めるため、Save Garage では作れません。実験的な機能で、PS5ではまだテストされていません。"
+"They go into the outfit Jason has on, the tank top in place of his T-shirt. Niko’s open shirt from that outfit can’t go on: the game fills in part of its drawing data while it runs, so Save Garage can’t build it. Experimental, not tested on a PS5 yet.": "Jason が着ている衣装に入り、タンクトップは彼の Tシャツと入れ替わります。その衣装の Niko の前開きシャツは付けられません。描画データの一部をゲームが実行中に埋めるため、Save Garage では作れません。実験的な機能で、PS5ではまだテストされていません。",
+"Piercings come back after you take them off?": "外したピアスが戻ってきますか？",
+"With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.": "別のキャラクターの顔のとき、ゲーム内で買ってゲームのスタジオで外したピアスが、セーブして読み込むたびに戻ってくることがあります。",
+"This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.": "すべてのピアスを外見レコードから外し、ショップのフェイスピアスは衣装からも外します。髪、メイク、タトゥーはそのままです。ピアスは購入済みのままなので、ゲーム内でまた着けられます。",
+"The piercings come out of every look record when you save.": "保存すると、すべての外見レコードからピアスが外れます。",
+"Keep the piercings": "ピアスを残す",
+"Take the piercings out of every look record ({0})": "すべての外見レコードからピアスを外す（{0}）",
+"Lucia’s piercings come out of every look record": "Luciaのピアスをすべての外見レコードから外す",
+"Jason’s piercings come out of every look record": "Jasonのピアスをすべての外見レコードから外す",
+"Piercings taken out of every look record (Lucia)": "すべての外見レコードからピアスを外しました（Lucia）",
+"Piercings taken out of every look record (Jason)": "すべての外見レコードからピアスを外しました（Jason）"
 }
