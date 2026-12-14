@@ -10306,5 +10306,7 @@
 "Lucia’s piercings come out of every look record": "Luciaのピアスをすべての外見レコードから外す",
 "Jason’s piercings come out of every look record": "Jasonのピアスをすべての外見レコードから外す",
 "Piercings taken out of every look record (Lucia)": "すべての外見レコードからピアスを外しました（Lucia）",
-"Piercings taken out of every look record (Jason)": "すべての外見レコードからピアスを外しました（Jason）"
+"Piercings taken out of every look record (Jason)": "すべての外見レコードからピアスを外しました（Jason）",
+"Idle animation": "待機アニメーション",
+"Idle animation is off while your system asks for less motion.": "システムで視差効果を減らす設定の間、待機アニメーションはオフです。"
 }
