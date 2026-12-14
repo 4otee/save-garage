@@ -9714,11 +9714,20 @@ def vodka_open(body):
     rel, slot = body.get('provider'), body.get('slot')
     if not isinstance(rel, str) or not isinstance(slot, str):
         raise Fail('bad_request')
-    asav, h, v = vodka.read_slot(root, rel, slot)
     keys = xbox_keys()
     if keys is None:
         raise Fail('xbox_keys_missing')
-    jsav, _ = xboxsave.decode(asav, keys)
+    try:
+        asav, h, v = vodka.read_slot(root, rel, slot)
+        jsav, _ = xboxsave.decode(asav, keys)
+    except vodka.VodkaError as e:
+        if e.code in ('vodka_no_save', 'vodka_legacy') or not platforms.STORY_RE.fullmatch(slot):
+            raise                               # not there, or not a story slot the page could have listed
+        raise vodka.unreadable(e, root, rel, slot, vodka_dir() / 'backups') from e
+    except (xboxsave.XboxSaveError, OSError) as e:
+        # vodkawrite-162: a save of VODKA's that doesn't read says what is wrong with it, its version folder and the copy
+        # Save Garage kept (vodka_unreadable), never only a code such as bad_slot
+        raise vodka.unreadable(e, root, rel, slot, vodka_dir() / 'backups') from e
     got = {'platform': 'vodka', 'platforms': ['vodka'], 'kind': 'vodka', 'slot': slot, 'name': xboxsave.name_for(slot),
            'title': h.title, 'container': asav}
     public = platform_public(got, {'fileName': v['dir'].parent.name + '/' + v['dir'].name})
@@ -10178,7 +10187,10 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, xbox_status())
             return self._send(404, {'error': 'not_found'})
         except xboxsave.XboxSaveError as e:
-            return self._send(409, {'error': e.code, 'detail': e.detail})
+            body = {'error': e.code, 'detail': e.detail}
+            if getattr(e, 'info', None):        # vodkawrite-162: the VODKA folder refused, the version that doesn't read
+                body['vodka'] = e.info
+            return self._send(409, body)
         except Fail as e:
             return self._send_fail(e)
         except (KeyError, ValueError) as e:
