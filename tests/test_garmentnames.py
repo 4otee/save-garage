@@ -213,6 +213,36 @@ class DisplayOnly(unittest.TestCase):
                     self.assertEqual(strip(a), strip(z))
 
 
+class DelightsCap(unittest.TestCase):
+    """GitHub #383: 9909f547 and ff5e50aa are two colour slots of one Delights Cap model
+    (garment_s01_hatcapcasual_mr1_009, colours 008 and 013) that the game names the same, so the clothes picker showed two
+    entries reading exactly alike. The game's colour slot number ("#8", "#13") is added so each reads apart."""
+
+    PAIR = ('9909f547', 'ff5e50aa')
+
+    def test_the_two_caps_read_apart(self):
+        a, b = (GN.parts(h)[0] for h in self.PAIR)
+        self.assertNotEqual(a, b)
+        self.assertNotEqual(GN.label(self.PAIR[0]), GN.label(self.PAIR[1]))
+        self.assertEqual(GN.parts('9909f547')[0], 'Delights Cap (Black & Pink, #8)')
+        self.assertEqual(GN.parts('ff5e50aa')[0], 'Delights Cap (Black & Pink, #13)')
+
+    def test_the_marker_is_the_game_colour_slot_and_the_rows_are_untouched_otherwise(self):
+        for h in self.PAIR:
+            e = next(x for x in WARDROBE if x['id'] == h)
+            self.assertEqual('%08x' % fl.joaat(e['n']), h)                 # the internal name hashes to the id
+            slot = int(e['n'].rsplit('_', 1)[1])                           # 8 or 13
+            p = GN.parts(h)
+            self.assertEqual(p[2], slot)                                   # the colour number is the slot
+            self.assertTrue(p[0].endswith('#%d)' % slot))                  # and the marker is that same slot
+            self.assertEqual(p[4], 'game')                                 # still the game's name, nothing invented
+
+    def test_still_starts_with_the_game_text(self):
+        import gamenames as GA
+        for h in self.PAIR:                                                # the add is a note inside the brackets
+            self.assertTrue(GN.parts(h)[0].startswith(GA.text(h)[:-1] + ', '))
+
+
 class Shown(unittest.TestCase):
     def test_catalog_carries_the_labels(self):
         c = items.catalog()

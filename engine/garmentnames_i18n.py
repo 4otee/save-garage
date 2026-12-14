@@ -6197,6 +6197,16 @@ ITEMS = {
     "ffffb43e": ["3c0e5bcc", "7996b2bf"],
 }
 
+# ADDED BY HAND (GitHub #383, put back after a regeneration): item hash -> the game's colour slot number, appended to the
+# colour inside the brackets ("#8", "#13"), the same in every language. Two colour slots of one Delights Cap model
+# (garment_s01_hatcapcasual_mr1_009, colours 008 and 013) the game names the same, "Delights Cap (Black & Pink)", so the
+# clothes picker showed two entries that read exactly alike; this tells them apart. garmentnames.LABELS carries the same
+# marker for English and the three languages the game ships no text in (Dutch, Arabic, Turkish). See garmentnames.
+SLOT = {
+    "9909f547": "8",
+    "ff5e50aa": "13",
+}
+
 OWN = {
     "013863ac": ["885a4b06", None],
     "01f714f7": ["ac9092b2", None],
@@ -57732,10 +57742,14 @@ for _lang, _words in {
 
 def name(lang, h):
     """The game's name of a wardrobe item (int or 8 hex digits) in a language, its variant in brackets, or None."""
-    p, t = ITEMS.get(h if isinstance(h, str) else '%08x' % (h & 0xffffffff)), TEXT.get(lang)
+    key = h if isinstance(h, str) else '%08x' % (h & 0xffffffff)
+    p, t = ITEMS.get(key), TEXT.get(lang)
     if not p or not t or p[0] not in t or (p[1] and p[1] not in t):
         return None
-    return t[p[0]] + (' (%s)' % t[p[1]] if p[1] else '')
+    if p[1]:
+        slot = SLOT.get(key)                                   # GitHub #383: the game's colour slot, telling look-alikes apart
+        return '%s (%s%s)' % (t[p[0]], t[p[1]], ', #%s' % slot if slot else '')
+    return t[p[0]]
 
 
 def own(lang, h, words):

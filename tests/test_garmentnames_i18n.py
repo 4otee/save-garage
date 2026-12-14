@@ -72,6 +72,32 @@ class Coverage(unittest.TestCase):
                 self.assertNotIn('~', v)                                                     # the game's markup applied
 
 
+class DelightsCap(unittest.TestCase):
+    """GitHub #383: the two look-alike Delights Cap colour slots read apart in every language, not just English."""
+
+    PAIR = ('9909f547', 'ff5e50aa')
+
+    def test_apart_in_every_language(self):
+        self.assertEqual(N.SLOT, {'9909f547': '8', 'ff5e50aa': '13'})
+        for lang in N.LANGS:
+            with self.subTest(lang):
+                nm = N.names(lang)
+                a, b = nm.get('9909f547'), nm.get('ff5e50aa')
+                if a is None and b is None:                     # Dutch, Arabic, Turkish: the page keeps the English words
+                    continue
+                self.assertNotEqual(a, b, lang)
+                self.assertTrue(a.endswith('#8)') and b.endswith('#13)'), (lang, a, b))
+
+    def test_the_marker_sits_inside_the_one_pair_of_brackets(self):
+        for lang, game in N.LANGS.items():
+            if not game:
+                continue
+            for h in self.PAIR:
+                v = N.name(lang, h)
+                self.assertEqual(v.count('('), 1, (lang, h, v))
+                self.assertEqual(v.count(')'), 1, (lang, h, v))
+
+
 class Page(unittest.TestCase):
     def test_the_api_answers_names_for_a_language(self):
         import app
