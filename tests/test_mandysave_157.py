@@ -228,8 +228,8 @@ class Write(unittest.TestCase):
             self.assertEqual(len(c), L.CACHE_N + 1 + len(ids(WORKING[pid]['after'])) + len(looked))   # the hat, then the rest after 22
             for x in e[L.K_CACHE]:
                 k = x[P.K_KIT]['$data'][2:]
-                if k in CW.LOOKS[pid]['cache']:
-                    self.assertEqual(x, json.loads(CW.LOOKS[pid]['cache'][k]))
+                if k in CW.LOOKS[pid]['cache']:             # the working save's entry (1.62.0: Vicki's bun with
+                    self.assertEqual(x, json.loads(L.CW_CACHE[k]))           # tints 255, charlooks.HAIR_TINT)
             self.assertEqual(kits(out, SAVED), kits(b, SAVED))                      # a saved outfit: never
             self.assertEqual(ent(out, 'jason'), ent(b, 'jason'))                    # the other character: never
             s0, s1 = fl.Save(b), fl.Save(out)
