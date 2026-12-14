@@ -20,7 +20,7 @@ WHAT IT CHANGES (the minimum consistent edit)
 THE COMPENDIUM KEY IS THE VEHICLE'S gameName (settled in round 16)
   The key of a listed vehicle is joaat(gameName), the game-text key of its display name (table C0898). For most
   vehicles the gameName is the model name, so the key is joaat(model): 153 of the 176 vehicles seen in the 20 saves.
-  For ten it is not, and all ten were cracked against the keys seen in game-written lists (GAME_NAMES): 60 guesses gave
+  For ten it is not (fourteen since 1.61.0: see GAME_NAMES), and the ten were cracked against the keys seen in game-written lists (GAME_NAMES): 60 guesses gave
   12 hits, all on seen keys, and 0 hits on 100,000 random decoys (expected 0.0014); the last three came from a token
   grammar, 3 of 3 targets and 0 of 30 decoys. Example: the driven 'airgator' is listed as e54c8bcf = joaat('airboat'),
   whose text is 'Airboat 09'. Two of them are the model name cut to 11 characters (seaenchantr, dominatorbu).
@@ -98,7 +98,12 @@ FLAG = 1
 # model -> gameName where they differ (each joaat equals a key seen in a game-written compendium list; round 16)
 GAME_NAMES = {'airgator': 'airboat', 'bombora': 's23', 'willard': 'transient', 'digger': 'excavator',
               'mobilityscooter': 'mobility', 'lurepredator': 'l35p', 'seashark': 'hydroblast', 'seaenchantress': 'seaenchantr',
-              'dominatorbuggy': 'dominatorbu', 'supervolito': 'svolito'}
+              'dominatorbuggy': 'dominatorbu', 'supervolito': 'svolito',
+              # 1.61.0 (GitHub #437): four more, each seen in every game-written save that lists the vehicle (13 saves with
+              # the first three, 17 with the last, of 30 on the dev machine) while joaat(model) only ever appears in saves
+              # Save Garage itself edited. Without them a save that discovered one of them read 'Set without its items'
+              # (a page counter one above its listed models) for BASE MODEL VEHICLES.
+              'transgressor': 'transgresso', 'calder': 'cb69', '216cstreamer': '216cstream', 'furrowtc2350': 'furrowtc235'}
 
 
 def key_of(model):
