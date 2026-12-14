@@ -10457,5 +10457,6 @@
 "Put this hash on Lucia or Jason": "把此哈希放到 Lucia 或 Jason 身上",
 "A face, hair, skin, tattoo or clothing hash on a part of the look, in Custom hash. Experimental.": "在自定义哈希中，把面部、头发、皮肤、纹身或服装哈希放到外观的某个部位上。实验性。",
 "hash custom hash any hash code on character model hash put a hash on lucia jason raw hash kit id 0x head face hair hairstyle hair colour brows beard make-up makeup overlay skin tone tattoo piece npc value underneath": "hash custom 自定义哈希 哈希 任意哈希 代码 角色 模型 lucia jason 原始哈希 套件 kit id 0x 头部 面部 头发 发型 发色 眉毛 胡须 妆容 化妆 叠加层 皮肤 肤色 纹身 部位 npc 数值",
-"Save Garage couldn’t check this hash. Try again.": "Save Garage 无法检查此哈希。请重试。"
+"Save Garage couldn’t check this hash. Try again.": "Save Garage 无法检查此哈希。请重试。",
+"Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "只有 3D 视图会改变。存档不会保存车辆的配置编号，只保存它的零件，所以 Save Garage 不会写入配置，游戏中的车辆保持原来的配置。要改变车辆，请更改它的零件。"
 }

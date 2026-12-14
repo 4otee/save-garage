@@ -3767,6 +3767,10 @@ a.mast-pill { text-decoration: none; }
 .ge-sec-h { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: var(--sg-text-body); font-weight: 700; color: var(--sg-text-1); }
 .ge-sec-h .icon { width: 1.05rem; height: 1.05rem; color: var(--sg-text-accent); }
 .ge-only { margin-inline-start: auto; font-size: .72rem; font-weight: 600; color: var(--sg-text-3); }
+/* 1.62.0: the Look list's note (app.js geCfgSel): on a line of its own under the 3D view's options */
+.m3d-opts > .m3d-cfg-note { flex-basis: 100%; }
+.m3d-cfg-note { margin: 0; }
+.m3d-cfg-note .ge-only { margin-inline-end: .35rem; }
 .ge-fine { margin: 0; font-size: var(--sg-text-label); line-height: 1.45; color: var(--sg-text-3); }
 .ge-cars { list-style: none; margin: 0; padding: 2px 2px .5rem; display: grid; grid-auto-flow: column; grid-auto-columns: 12rem; gap: .5rem;
   overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; }
