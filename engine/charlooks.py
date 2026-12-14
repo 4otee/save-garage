@@ -491,13 +491,16 @@ def proven(p):
 # sixsen7 see scars and smudged make-up on her, which the note says. Left out, mixed or one player only: Kodak (face and
 # wicks show for most, several "loaded as Jason"), Raul (no beard, a deep tan), Cal and Niko on 1.59.x (body only),
 # Roxy and the Final Chapter guard and boss (one player each).
+# 1.62.0 (dreswap): Dre'Quan on Jason left out again: two players on 1.60.x/1.61.0 (asapd4, thread 1581830294435139798;
+# nuttinginher, thread 1581861546202505277) saw only his hair go on and Jason's beard come off, with Jason's own face
+# ("it's just jason but bald"), so the look is mixed. What it writes is byte for byte what 1.59.x wrote when it was
+# confirmed (head, eyes, brows, lashes and hair, each worn with its render-cache entry), so nothing in the write went
+# wrong; the face part the game didn't draw on their first load. LOOK_NOTES says so on the look.
 PLAYER_CONFIRMED = {
     'hitman': {'who': 'jason', 'platform': 'PS5', 'label': 'Confirmed on PS5 (community)',
                'note': 'Load the edited slot from Load Game to see it', 'source': 'a community-confirmed recipe (PS5)'},
     'andrea': {'who': 'lucia', 'platform': 'PS5', 'note': '',
                'source': 'Discord #general, 12 Dec 2026: sayfifty, profentleaner (PS5, 1.59.x)'},
-    'drequan': {'who': 'jason', 'platform': 'PS5', 'note': '',
-                'source': 'Discord, 12 Dec 2026: im.fam, profentleaner (PS5), doixmegatron (1.59.x)'},
     'nicole': {'who': 'lucia', 'platform': 'PS5', 'note': 'Some players see scars and smudged make-up on her',
                'source': 'Discord, 12 Dec 2026: sayfifty, nametape, raylynx, sixsen7 (PS5, 1.59.x)'},
 }
@@ -628,6 +631,12 @@ LOOK_NOTES = {
                                           'look back takes them off. Jermaine Dukes has no hairstyle in the game’s '
                                           'data, so the Hair part gives Jason his own shaved buzz cut.'},
 }
+# 1.62.0 (dreswap): Dre'Quan on Jason, mixed reports (PLAYER_CONFIRMED): the note says what some players see and the
+# step that gave doixmegatron the look (a second load). No tattoos of his.
+LOOK_NOTES[('jason', 'drequan')] = {
+    'tattoos': frozenset(),
+    'note': 'Players report mixed results: some see Dre’Quan, others see only the hair change and Jason’s beard gone, '
+            'with Jason’s own face. If Jason’s face is still there, load the same save once more.'}
 LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos'])
 GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
