@@ -10296,5 +10296,15 @@
 "Close GTA VI, then click Download save below.": "Zamknij GTA VI, a potem kliknij Pobierz zapis poniżej.",
 "Your file then goes into that save. Send it from Send back.": "Twój plik trafi wtedy do tego zapisu. Wyślij go w kroku Odeślij.",
 "This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.": "Ten zapis pochodzi z pobrania zachowanego na tym komputerze. Wyślij na PS5 wkłada go z powrotem do tego pobrania, więc nowe pobranie nie jest potrzebne.",
-"Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.": "Twój plik już czeka na wysłanie na PS5, więc nie musisz go ponownie otwierać. Otwórz pobranie z listy poniżej, aby umieścić w nim plik."
+"Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.": "Twój plik już czeka na wysłanie na PS5, więc nie musisz go ponownie otwierać. Otwórz pobranie z listy poniżej, aby umieścić w nim plik.",
+"Piercings come back after you take them off?": "Kolczyki wracają po zdjęciu?",
+"With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.": "Z twarzą innej postaci kolczyk kupiony w grze i zdjęty ponownie w studiu gry może wracać po każdym zapisie i wczytaniu.",
+"This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.": "To usuwa wszystkie kolczyki z zapisów wyglądu, a kolczyki do twarzy ze sklepu także ze strojów. Włosy, makijaż i tatuaże zostają. Kolczyki pozostają kupione, więc możesz znów założyć jeden w grze.",
+"The piercings come out of every look record when you save.": "Kolczyki zostaną usunięte ze wszystkich zapisów wyglądu przy zapisie.",
+"Keep the piercings": "Zostaw kolczyki",
+"Take the piercings out of every look record ({0})": "Usuń kolczyki ze wszystkich zapisów wyglądu ({0})",
+"Lucia’s piercings come out of every look record": "Kolczyki postaci Lucia znikają ze wszystkich zapisów wyglądu",
+"Jason’s piercings come out of every look record": "Kolczyki postaci Jason znikają ze wszystkich zapisów wyglądu",
+"Piercings taken out of every look record (Lucia)": "Kolczyki usunięte ze wszystkich zapisów wyglądu (Lucia)",
+"Piercings taken out of every look record (Jason)": "Kolczyki usunięte ze wszystkich zapisów wyglądu (Jason)"
 }

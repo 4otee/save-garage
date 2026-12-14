@@ -5056,6 +5056,7 @@
     if (a.barber && typeof a.barber === 'object' && bbCount(a.barber)) d.barber = bbEdit(a.barber);   // saved with Barber picks
     if (a.nails && typeof a.nails === 'object' && nlCount(a.nails)) d.nails = nlEdit(a.nails);   // saved with nail salon picks
     if (a.charLooks && typeof a.charLooks === 'object' && clCount(a.charLooks)) d.charLooks = clEdit(a.charLooks);   // saved with a Character looks pick
+    if (a.lookPiercings && typeof a.lookPiercings === 'object' && lpCount(a.lookPiercings)) d.lookPiercings = lpEdit(a.lookPiercings);   // saved with the piercings taken out of the look records (1.62.0)
     if (a.npcDress && typeof a.npcDress === 'object' && ndCount(a.npcDress)) d.npcDress = ndEdit(a.npcDress);   // saved with clothes worn now over an NPC look (1.60.0)
     if (a.mmChar && typeof a.mmChar === 'object') { const m = mcFromApplied(a.mmChar); if (m) d.mmChar = m; }   // saved with Character glitches (expcodes' fork)
     if (a.garage) gaMerge(d, a.garage, true);
@@ -5085,6 +5086,9 @@
 
   const rawKey = (sec, path) => sec + ':' + JSON.stringify(path);
   const draftOf = file => S.drafts[file] || (S.drafts[file] = {money: {}, ammo: {}, stats: {}, world: {}, raw: {}, completion: {}, guns: {}, items: {}, removeItems: {}, consumables: {}, missingAmmo: {}, outfits: {}, equip: {}, outfitEditor: {}, stacksOn: {}, repairOn: {}});
+  // 1.62.0 (piercebuy, GitHub #400): "Take the piercings out of every look record" staged, {who: true} (clPierceFixHtml)
+  const lpEdit = x => Object.fromEntries(['lucia', 'jason'].filter(w => x?.[w] === true).map(w => [w, true]));
+  const lpCount = x => Object.keys(lpEdit(x)).length;
   // the bank's experimental extra stacks, ticked for this bank field ("inv:idx"); its changes then carry stacks: true
   const stacksOn = (file, key) => !!draftOf(file).stacksOn?.[key];
   // the BuckMe limit fix for this bank field: its change carries repair: true, and stays a change at the same amount
@@ -5135,6 +5139,7 @@
                            ...(bbCount(d.barber) ? {barber: bbEdit(d.barber)} : {}),
                            ...(nlCount(d.nails) ? {nails: nlEdit(d.nails)} : {}),
                            ...(clCount(d.charLooks) ? {charLooks: {experimental: true, ...clEdit(d.charLooks)}} : {}),
+                           ...(lpCount(d.lookPiercings) ? {lookPiercings: {experimental: true, ...lpEdit(d.lookPiercings)}} : {}),
                            ...(ndCount(d.npcDress) ? {npcDress: {experimental: true, ...ndEdit(d.npcDress)}} : {}),
                            ...(mcCount(d.mmChar) ? {mmChar: mcEdit(d.mmChar)} : {}),
                            ...(gaCount(d.garage) ? {garage: gaEdit(d.garage)} : {}),
@@ -5212,7 +5217,7 @@
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
                          + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gaCount(d.garage)
-                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar)
+                         + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
                          + ccCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
   const worldKey = w => stable(w || {});
@@ -5233,7 +5238,7 @@
   const scKey = c => scCount(c) ? '/sc:' + [...c.bankRows].sort().join(',') : '';   // the unused bank rows out (1.57.1)
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
-    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (ndCount(e?.npcDress) ? '|nd' + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
+    + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
     + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
@@ -5251,7 +5256,7 @@
     const out = {...d};
     for (const k of DRAFT_PARTS) if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {};
     if (out.fixInventory != null && !Array.isArray(out.fixInventory)) delete out.fixInventory;
-    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'charLooks', 'npcDress', 'slotsCleanup', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
+    for (const k of ['garage', 'storyHair', 'tattoos', 'barber', 'nails', 'charLooks', 'lookPiercings', 'npcDress', 'slotsCleanup', 'removeClothes', 'gunGear', 'mmChar']) if (out[k] != null && (typeof out[k] !== 'object' || Array.isArray(out[k]))) delete out[k];
     if (out.garage?.add && typeof out.garage.add === 'object') gaPspecClean(out.garage);   // a 1.56.0 police spec pick also called (1.57.0)
     try { norm(draftList(out)); editCount(out, ''); } catch { return null; }
     return out;
@@ -10471,6 +10476,25 @@
   const CL_PIERCE_MAX = 5;
   const CL_PIERCE = n => `Lucia owns ${n} face piercings from the shop, more than a player buys: an older Add everything put them in. Players saw them all come on her face after a hair change. Take them out first with “Remove Lucia’s hair, make-up and tattoos” under Tools & hair.`;
   const clPierceHtml = c => (c?.piercingRows || 0) > CL_PIERCE_MAX ? `<p class="note warn cl-pierce-note">${esc(CL_PIERCE(c.piercingRows))}</p>` : '';
+  // 1.62.0 (piercebuy, GitHub #400, XAgarthaX, PS5: with the Vicki or Mandy look on, piercings bought in the game and
+  // taken off again in the game's studio came back after every save and reload; with Lucia's own look they stayed off):
+  // the game puts a bought piercing in each of her look records, and with another character's face on it doesn't take
+  // it out of all of them again. "Take the piercings out of every look record" (engine lookrepair.take_piercings,
+  // staged as d.lookPiercings = {who: true}, sent with experimental: true) takes only piercings out, hair, make-up and
+  // tattoos stay, the piercings stay bought; it works on saves already written. Offered while a look of another
+  // character is on and the records hold a piercing (the engine's 'lookPiercings', a count), or while staged.
+  const lpOn = (x, who) => x?.[who] === true;              // x: d.lookPiercings (lpEdit, with the draft's parts)
+  const LP_REVIEW = {lucia: 'Lucia’s piercings come out of every look record', jason: 'Jason’s piercings come out of every look record'};
+  const lpReview = x => ['lucia', 'jason'].filter(who => lpOn(x, who)).map(who => ({label: T(LP_REVIEW[who]), plain: T('Experimental, not tested on a PS5 yet')}));
+  function clPierceFixHtml(s, who, c, pre) {
+    const staged = lpOn(draftOf(s.file).lookPiercings, who), n = c?.lookPiercings || 0;
+    if (!staged && (!n || !c || c.now === 'own')) return '';
+    const on = wdExp() || staged;
+    return `<div class="callout info cl-pierce-fix"><div><strong>${esc('Piercings come back after you take them off?')}</strong> ${riskTag('experimental')}</div>
+        <p>${esc('With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.')}</p>
+        <p class="note">${esc('This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.')}</p>
+        <div class="row">${staged ? `<span class="of-srow-state is-on">${esc('The piercings come out of every look record when you save.')}</span>` : ''}<button type="button" class="btn small${staged ? ' quiet' : ''}" data-act="${pre}-pierce" data-who="${who}" aria-pressed="${staged}" ${on ? '' : 'disabled'}>${ic(staged ? 'restore' : 'wrench')}<span>${esc(staged ? 'Keep the piercings' : `Take the piercings out of every look record (${nf.format(n)})`)}</span></button></div></div>`;
+  }
   const CL_HAIR_NOTE = 'With Hair, her barber hairstyle comes out of her inventory, as in saves where she wears hair the barber doesn’t sell. Putting her own look back returns it. Not tested on a console yet: if piercings show or the hair changes back after a save in the game, write the look again without Hair.';
   // "Put back the own look": the kept copy of it (cl-restore), else the look the game gives the character (cl-own), or
   // what is staged with Remove pick. pre: the actions' prefix, 'cl' (Character looks) or 'ns' (NPC swap, which hands
@@ -10554,7 +10578,7 @@
     const now = (!cw ? `<p class="bb-now note">${esc('Reading this save…')}</p>` : named ? `<p class="bb-now"><span>${esc('Look now:')}</span> <b data-no-i18n>${esc(named.name)}</b></p>` : CL_NOW[who][cw.now] ? `<p class="bb-now note">${esc(CL_NOW[who][cw.now])}</p>` : '')
       + (clPending(s, who) ? `<p class="bb-now note cl-wait">${esc(CL_WAIT)}</p>` : '')
       + (cw?.cacheMissing && CL_SKIP[who] ? `<div class="callout warn cl-skip" role="note">${sign('caution')}<span>${esc(CL_SKIP[who])}</span></div>` : '');
-    const partsHtml = clPartsHtml(who, list, pick, on, c), back = clBackHtml(s, who, c, pick, on, 'cl');
+    const partsHtml = clPartsHtml(who, list, pick, on, c), back = clBackHtml(s, who, c, pick, on, 'cl') + clPierceFixHtml(s, who, c, 'cl');
     const room = !!mdFreeSlot(s.file, who) && ofLeft(s.file, who) > 0;
     return body + intro + nsLink(who) + warn + how + gate + now + partsHtml + back + bsLink(who, c, on)
       + (list.length ? clList(s, who, list, pick, on, room) : `<p class="note">${esc('No character looks for this body yet.')}</p>`)
@@ -10772,7 +10796,12 @@
     if (!c || c.problem) return;
     const shapeNow = clEdit(d.charLooks)[who]?.shape;        // BODY SLIDERS stay staged when a look is picked or its pick removed
     const set = v => { d.charLooks = clEdit(d.charLooks); if (v && !v.restore && shapeNow && !v.shape) v = {...v, shape: shapeNow}; if (v) d.charLooks[who] = v; else delete d.charLooks[who]; if (!clCount(d.charLooks)) delete d.charLooks; };
-    if (a === 'cl-unpick') set(shapeNow ? {shape: shapeNow} : null);
+    if (a === 'cl-pierce') {                                 // 1.62.0 (piercebuy): every piercing out of the look records
+      const lp = Object.fromEntries(['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).map(w => [w, true]));
+      if (lp[who]) delete lp[who]; else if (wdExp()) lp[who] = true; else return;
+      if (Object.keys(lp).length) d.lookPiercings = lp; else delete d.lookPiercings;
+    }
+    else if (a === 'cl-unpick') set(shapeNow ? {shape: shapeNow} : null);
     else if (a === 'cl-sl-x' || a === 'cl-sl-clear') {       // one slider, or all of them, back to what the save holds / taken out of the save
       const sh = {...(shapeNow || {})}, pk = clEdit(d.charLooks)[who] || {};
       const l = b.dataset.layer, out = a === 'cl-sl-x' ? !(l in sh) && !!c.shape?.[l] : b.dataset.all === 'save';
@@ -11125,7 +11154,7 @@
     const words = clFold(q).split(/\s+/).filter(Boolean);
     return nsSort(list).filter(p => nsMatch(p, f) && words.every(w => clFold(`${p.name} ${clAka(p)} ${p.model || ''}`).includes(w)));
   }
-  const nsCount = d => clCount(d.charLooks) + (d.mmChar?.model?.id ? 1 : 0);
+  const nsCount = d => clCount(d.charLooks) + ['lucia', 'jason'].filter(w => lpOn(d.lookPiercings, w)).length + (d.mmChar?.model?.id ? 1 : 0);
   // where a look comes from, in a few words
   function nsFrom(p, who) {
     const from = p.src === 'save' ? 'From a save players confirmed working' : p.src === 'community' ? 'From a community save' : p.src === 'pick' ? 'From a community outfit file'
@@ -11239,8 +11268,9 @@
       + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : '') + nsAdvanced(s, who);
     const pick = clEdit(draftOf(s.file).charLooks)[who], list = (R.presets?.[who] || []).filter(p => p.id !== 'own');
     const back = clBackHtml(s, who, c, pick, on || !!pick, 'ns');
+    const pierce = clPierceFixHtml(s, who, c, 'ns');   // 1.62.0 (piercebuy, GitHub #400)
     const pickHtml = `<section class="group ns-pick" aria-labelledby="ns-pick-h"><div class="ns-pick-head"><h3 id="ns-pick-h">${esc(who === 'jason' ? 'Who should Jason look like?' : 'Who should Lucia look like?')}</h3></div>
-        ${back}${clPartsHtml(who, list, pick, on || !!pick, c)}
+        ${back}${pierce}${clPartsHtml(who, list, pick, on || !!pick, c)}
         ${list.length ? nsList(s, who, list, pick, cw?.now, on) : `<p class="note">${esc('No character looks for this body yet.')}</p>`}
         <div class="note cl-after">${clSteps(clAuto(s))}<p>${esc(CL_STEP_WRONG)}</p></div></section>`;
     // 1.59.1: the body sliders (Character looks' own block and actions) in the play-as hub too; 1.62.0: in Body sliders,
@@ -11308,11 +11338,11 @@
       $(a === 'ns-f' ? `[data-act="ns-f"][data-f="${CSS.escape(W.nsF)}"]` : '[data-act="ns-more"]')?.focus({preventScroll: true});
       return;
     }
-    const cl = {'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway'}[a];
+    const cl = {'ns-use': 'cl-use', 'ns-unpick': 'cl-unpick', 'ns-restore': 'cl-restore', 'ns-own': 'cl-own', 'ns-anyway': 'cl-anyway', 'ns-pierce': 'cl-pierce'}[a];
     if (!cl) return;
     await onCharLooks(cl, {dataset: {who, id: b.dataset.id || ''}});
     const id = b.dataset.id;
-    (id && $(`[data-nsid="${CSS.escape(id)}"] .ns-card-act button`) || $('.ns-pick .cl-back button') || $('#ns-pick-h'))?.focus({preventScroll: true});
+    (id && $(`[data-nsid="${CSS.escape(id)}"] .ns-card-act button`) || (a === 'ns-pierce' && $('.ns-pick .cl-pierce-fix button')) || $('.ns-pick .cl-back button') || $('#ns-pick-h'))?.focus({preventScroll: true});
   }
 
   // ---- salon safety: the Hair, Makeup and Tattoos categories warn that several picks can stop the game's barber, salon
@@ -27727,7 +27757,7 @@
     const feat = new Set((S.detail[S.slot]?.featured || []).flatMap(f => f.entries.map(e => `${e.group}:${e.row}`)));
     const stunt = S.stuntKeys[S.slot] || new Set();
     n.completion = compCount(d.completion, S.slot); n.world = worldCount(d.world) - (d.world?.teleport ? 1 : 0); n.teleport = d.world?.teleport ? 1 : 0; n.data = Object.keys(d.raw || {}).length; n.wardrobe = wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor) + (d.fixVariants ? 1 : 0) + fiCount(d.fixInventory); n.garage = gaCount(d.garage);
-    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks) + ndCount(d.npcDress);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, expcodes' fork)
+    n.wardrobe += shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + mcCount(d.mmChar) + clCount(d.charLooks) + ndCount(d.npcDress) + lpCount(d.lookPiercings);   // a story hairstyle (storyhair.py), a tattoo (tattoos.py), the Barber (barber.py), Character looks (charlooks.py), Character glitches (mmchar.py, expcodes' fork)
     n.npcswap = nsCount(d);                    // NPC swap (1.59.0): the same Character looks and model swap picks, counted where they are made too
     n.body = bsCount(d);                       // Body sliders (1.62.0): the sliders staged, Lucia's and Jason's
     n['world-lucia'] = worldWho(d.world, 'lucia'); n['world-jason'] = worldWho(d.world, 'jason');   // the Lucia and Jason columns (1.53.0)
@@ -28453,7 +28483,7 @@
   // save_bad_request with the part of the edit the engine refused and what in it (savedit.named, 1.51.0): the part as the
   // page names it, so a report says where to look. The field is the engine's own words, left in English.
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Wardrobe and gear', removeItems: 'Wardrobe and gear', removeClothing: 'Wardrobe and gear', gunGear: 'Weapon parts',
-    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', npcDress: 'Outfit editor', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
+    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
@@ -30247,6 +30277,7 @@
       .concat(bbReview(d.barber, s.file))
       .concat(mcReview(d.mmChar, s.file))
       .concat(clReview(d.charLooks, s.file))
+      .concat(lpReview(d.lookPiercings))
       .concat(ndReview(d.npcDress))
       .concat(nlReview(d.nails, s.file))
       .concat((d.fixInventory || []).map(k => { const R = S.items[s.file]?.invRepair?.characters?.find(x => x.key === k);
@@ -31876,7 +31907,7 @@
     S.saveAsk = null;
     const d = draftList(draftOf(s.file));
     const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
-      && !d.charLooks && !d.npcDress && !d.nails && !d.slotsCleanup;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
+      && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.nails && !d.slotsCleanup;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return
     if (none) {                                // this save's original only: the other saves keep their edits, saved or not

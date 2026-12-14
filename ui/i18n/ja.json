@@ -10296,5 +10296,15 @@
 "Close GTA VI, then click Download save below.": "GTA VIを閉じてから、下のセーブデータをダウンロードをクリックします。",
 "Your file then goes into that save. Send it from Send back.": "ファイルはそのあと、そのセーブデータに入ります。送り返すから送ってください。",
 "This save is from a download kept on this computer. Send to PS5 puts it back in that download, so no new download is needed.": "このセーブデータは、このコンピューターに保管されているダウンロードのものです。PS5に送るでそのダウンロードに戻されるので、新しいダウンロードは必要ありません。",
-"Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.": "ファイルはすでにPS5に送られるのを待っているので、もう一度開く必要はありません。下の一覧からダウンロードを開いて、ファイルをそこに入れてください。"
+"Your file is already waiting to go to your PS5, so you don’t need to open it again. Open a download from the list below to put your file in it.": "ファイルはすでにPS5に送られるのを待っているので、もう一度開く必要はありません。下の一覧からダウンロードを開いて、ファイルをそこに入れてください。",
+"Piercings come back after you take them off?": "外したピアスが戻ってきますか？",
+"With another character’s face on, a piercing bought in the game and taken off again in the game’s studio can come back after every save and reload.": "別のキャラクターの顔のとき、ゲーム内で買ってゲームのスタジオで外したピアスが、セーブして読み込むたびに戻ってくることがあります。",
+"This takes every piercing out of the look records, and the shop’s face piercings out of the outfits too. Hair, make-up and tattoos stay. The piercings stay bought, so you can put one on again in the game.": "すべてのピアスを外見レコードから外し、ショップのフェイスピアスは衣装からも外します。髪、メイク、タトゥーはそのままです。ピアスは購入済みのままなので、ゲーム内でまた着けられます。",
+"The piercings come out of every look record when you save.": "保存すると、すべての外見レコードからピアスが外れます。",
+"Keep the piercings": "ピアスを残す",
+"Take the piercings out of every look record ({0})": "すべての外見レコードからピアスを外す（{0}）",
+"Lucia’s piercings come out of every look record": "Luciaのピアスをすべての外見レコードから外す",
+"Jason’s piercings come out of every look record": "Jasonのピアスをすべての外見レコードから外す",
+"Piercings taken out of every look record (Lucia)": "すべての外見レコードからピアスを外しました（Lucia）",
+"Piercings taken out of every look record (Jason)": "すべての外見レコードからピアスを外しました（Jason）"
 }

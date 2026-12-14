@@ -433,7 +433,9 @@ def apply(b, edits):
     nail polish the character owns, or take them off); 'charLooks' is charlooks.py's ({'experimental': True, 'lucia':
     {'preset': id, 'parts': [...]} | {'restore': {'records': {...}}}, 'jason': {...}}, the Barber & salon's Character
     looks, experimental); 'npcDress' is npcdress.py's ({'experimental': True, 'lucia': {'kits': [[garment, state]]}},
-    the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
+    the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'lookPiercings' is lookrepair.apply_piercings's
+    ({'experimental': True, 'lucia': True}, NPC swap's and Character looks' "Take the piercings out of every look record",
+    1.62.0); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
     [hex], 'drop': [hex]}, 'jason': {...}, 'model': hex}, the Wardrobe's Character glitches, expcodes' fork); 'fixInventory'
     is invrepair.py's ({'characters': ['lucia', 'jason']}, run before everything else); 'gunGear' is gungear.py's
     ({'remove': [{'owner', 'gun', 'item', 'kit'}], 'reset': [{'owner', 'gun'}]}, the Wardrobe's Weapon parts: items
@@ -565,6 +567,10 @@ def _apply(b, edits, items0):
         import charlooks                             # face, hair and body in the look records, or the character's own put
         b, clog = _step('charLooks', charlooks.apply, b, edits['charLooks'])   # back; last of the look parts, so it
         log += clog                                  # is what the records hold
+    if edits.get('lookPiercings'):                   # 1.62.0 (piercebuy, GitHub #400, experimental): every piercing out of the
+        import lookrepair                            # look records and the shop's face piercings out of every record, after
+        b, plog = _step('lookPiercings', lookrepair.apply_piercings, b, edits['lookPiercings'])   # the look, so none is
+        log += plog                                  # left whatever look was written in the same edit
     if edits.get('npcDress'):                        # 1.60.0 (npcdress.py, experimental): clothes worn now over an NPC look,
         b, dlog = _step('npcDress', npcdress.apply, b, edits['npcDress'])   # after the look (one picked in this edit too),
         log += dlog                                  # its pieces kept in the outfit the character has on

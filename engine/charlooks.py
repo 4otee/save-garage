@@ -2375,7 +2375,8 @@ def read(b, lazy=False):
     community save's look (COMMUNITY, 1.59.1; absent otherwise), 'lookNote': how the look's tattoos come (LOOK_NOTES,
     1.61.0; absent otherwise), 'aka': another name the search finds it by (LOOK_NOTES; absent otherwise)}]}, 'characters': {who:
     {'problem', 'detail', 'records': [slot], 'now': preset id | 'own' | 'mixed' | None, 'own': {slot: [[kit, state]]}
-    (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos)}}}
+    (the records as they are, when 'own': the copy the page keeps for a restore), 'lookTattoos': [kit] (look_tattoos),
+    'lookPiercings': how many piercing kits lookrepair.take_piercings would take out (1.62.0; absent for none)}}}
     A generated look ('gen') is shorter (_short()). lazy (GET /api/items): the generated looks are left out and 'more':
     {who: how many} says to ask generated() for them (they are the same for every save)."""
     out = {'presets': {w: [] for w in WHO}, 'characters': {}, 'sliders': SLIDERS}
@@ -2449,6 +2450,13 @@ def read(b, lazy=False):
         n = shop_piercings(b, who)                    # 1.60.0 (piercings): the page warns past PIERCINGS_MAX
         if n:
             c['piercingRows'] = n
+        try:                                          # 1.62.0 (piercebuy, GitHub #400): what "Take the piercings out of
+            import lookrepair                         # every look record" would take (lookrepair.py PIERCINGS THAT
+            k = sum(len(g) for _, _, _, g, _ in lookrepair.pierce_plan(t, who)) if t is not None else 0   # COME BACK)
+        except (fl.FeatureError, KeyError, ValueError, IndexError, TypeError):
+            k = 0
+        if k:
+            c['lookPiercings'] = k
         out['characters'][who] = c
     return out
 
