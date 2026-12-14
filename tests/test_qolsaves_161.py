@@ -36,6 +36,8 @@ JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 CLOSE = 'You can close Save Garage. Your PS5 save is untouched, and your download stays on this PC.'
+CLOSE_WAIT = ('You can close Save Garage safely, nothing is lost: your PS5 save is untouched and your download stays on '
+              'this PC. But you’ll lose your place in the wait and have to start it again.')   # ps5changed-162
 SHE = ('To make room, remove owned clothing she doesn’t use (Wardrobe and gear, Tools & hair), take items out from under '
        'her guns (Weapon parts, What this gun has in this save), or pick fewer items.')
 HE = ('To make room, remove owned clothing he doesn’t use (Wardrobe and gear, Tools & hair), take items out from under '
@@ -238,7 +240,8 @@ console.log(JSON.stringify(out));""")
         no = ('transferLine', 'keyQueue', 'downloading', 'downloadFailed', 'saveQuick', 'saveRefused', 'sendBack', 'sendFailed',
               'pairing', 'fileOnItsOwn', 'xboxCloud', 'xbox', 'phone')
         self.assertEqual({k: out[k] for k in yes + no}, {**dict.fromkeys(yes, True), **dict.fromkeys(no, False)})
-        self.assertEqual(out['line'], '<p class="note close-ok">%s</p>' % CLOSE)
+        # ps5changed-162 (#445): a waiting card says closing gives up the place in the wait; CLOSE stays on failure cards
+        self.assertEqual(out['line'], '<p class="note close-ok">%s</p>' % CLOSE_WAIT)
         self.assertEqual(out['slot'], out['line'])
         self.assertEqual(out['xboxSlot'], '')
 
@@ -248,7 +251,7 @@ console.log(JSON.stringify(out));""")
                   '${cryptoLines(job)}${closeOk(job)}<div class="detail">${stageList(job)}</div>',      # Save edits, in the bar
                   "      + closeOk({kind: 'patch', error: err}, true);",
                   "fixHtml: `<button class=\"btn small primary\" type=\"button\" data-act=\"decrypt-slot\" data-file=\"${esc(s.file)}\">${ic('refresh')}Try again</button>`}) + closeOkSlot(s);",
-                  "    return loading('Decrypting this save…') + closeOkSlot(s);"):
+                  "    return loading('Decrypting this save…') + closeOkSlot(s) + noPlaySlot(s);"):     # ps5changed-162
             self.assertIn(s, JS)
         # the line's own card keeps saying how long it holds a place (saveline.RESUME_FOR): 5 minutes
         self.assertIn('Your place is kept, even if you restart Save Garage within 5 minutes.', JS)
