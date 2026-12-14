@@ -461,6 +461,9 @@ def manifest_size(res):
 # ---------------------------------------------------------------------------------------------------- the browser
 INIT = """(() => { try {
   if (localStorage.getItem('sg-wdx-preview') === null) localStorage.setItem('sg-wdx-preview', '1');
+  // the idle animation (1.62.0) off unless a check turns it on: the budgets measure a view that holds still when idle
+  const p = JSON.parse(localStorage.getItem('sg-wdx-prefs') || '{}');
+  if (!('idle' in p)) { p.idle = false; localStorage.setItem('sg-wdx-prefs', JSON.stringify(p)); }
   localStorage.setItem('save-garage-language', %s);
   localStorage.setItem('save-garage-platform', 'playstation');
 } catch (e) {} })();"""
@@ -1054,7 +1057,7 @@ def check_moods(res, pg, out, shots):
     for key, label in MOODS:
         c = control(label)
         if c is None:                    # the moods may sit behind a "Lighting mood" button
-            opener = stage_r.get_by_role('button', name=re.compile(r'mood', re.I))
+            opener = stage_r.get_by_role('button', name=re.compile(r'mood|lighting', re.I))
             if opener.count():
                 press(opener.first)
                 p.wait_for_timeout(200)
