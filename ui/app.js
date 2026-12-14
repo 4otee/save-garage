@@ -1936,7 +1936,8 @@
   const mustSignIn = st => !!(!st?.localEdit && st?.garlic && !st.garlic.signedIn && !st.ownPs5?.alone);
 
   // views outside the steps, opened from the masthead, the footer or a Help link; the steps stay as they are under them
-  const SIDE = ['credits', 'help', 'usage'];
+  // (1.62.0, discordtab-162: Join Discord, from its pill in the masthead and Find a feature)
+  const SIDE = ['credits', 'help', 'usage', 'discord'];
   // the screen to show: Credits or Help when one was opened, else the step the flow is at
   // the experimental Xbox cloud transfer (pull request #120, ui/xbox-download.js): only on Windows, once chosen there;
   // everywhere else this is false and the steps below are the PS5's, as before
@@ -2308,6 +2309,7 @@
     const st = S.state;
     if (!st) return;
     setAttr($('#help-pill'), 'aria-current', viewFor(st) === 'help' ? 'page' : 'false');
+    setAttr($('#discord-pill'), 'aria-current', viewFor(st) === 'discord' ? 'page' : 'false');
     const view = flowView(st);
     const steps = stepsOf(st);
     if (xboxUI()) { window.SGXboxFlow.renderRoute(routeEl); placeSun(); mastArt(view); return; }
@@ -2578,7 +2580,7 @@
   function declutter() {
     if (declutterQueued) return;
     declutterQueued = true;
-    requestAnimationFrame(() => { declutterQueued = false; pbRevealAll(main); if (['help', 'credits', 'usage'].includes(S.shownView)) return; clampLong(); foldWarnings(); });
+    requestAnimationFrame(() => { declutterQueued = false; pbRevealAll(main); if (['help', 'credits', 'usage', 'discord'].includes(S.shownView)) return; clampLong(); foldWarnings(); });
   }
   // parts drawn later (a tab's data, a job box) and a details opened by hand get the same treatment
   new MutationObserver(declutter).observe(main, {childList: true, subtree: true});
@@ -2631,7 +2633,7 @@
     }
     const job = st.job || {};
     const s = slotOf(S.slot);
-    const key = view === 'help' ? 'help' : [view, view === 'credits' ? flowView(st) : '', st.console?.host, st.paired, st.pairingStatus, st.rememberPairing, st.hasSession, S.sig, st.readyToUpload,   // Help never changes, so its open answers stay open
+    const key = view === 'help' || view === 'discord' ? view : [view, view === 'credits' ? flowView(st) : '', st.console?.host, st.paired, st.pairingStatus, st.rememberPairing, st.hasSession, S.sig, st.readyToUpload,   // Help and Join Discord never change (Help's open answers stay open)
       view === 'edit' ? [S.slot, S.tab, job.kind === 'recover' && job.status === 'done', st.reuseSummary?.localGroup && st.reuseSummary.sourceDate, S.detail[S.slot] ? 1 : 0, S.stats[S.slot] ? 1 : 0, S.items[S.slot] ? 1 : 0, S.catalog ? 1 : 0, S.garage[S.slot] ? 1 : 0, s?.modified, JSON.stringify(s?.applied || null), s?.decrypt || '', s?.decryptError?.code || '', s?.decryptStale ? 1 : 0,
         (st.slots || []).map(x => x.decrypt || '').join('')].join(',') : '',
       view === 'connect' ? [S.searching, JSON.stringify(S.consoles)].join(',') : '',
@@ -2655,7 +2657,7 @@
       ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     S.mainKey = key; S.shownView = view;
     const scroll = window.scrollY, inner = keepScrolls(), editor = view === 'edit' ? keepEditor(newView) : null;
-    main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage})[view]();
+    main.innerHTML = (xboxUI() && view === 'edit' ? window.SGXboxFlow.editorNav() : '') + ({connect: viewConnect, signin: viewSignin, pair: viewPair, download: viewDownload, edit: viewEdit, send: viewSend, credits: viewCredits, help: viewHelp, usage: viewUsage, discord: viewDiscord})[view]();
     if (xboxUI() && view === 'edit') main.insertAdjacentHTML('beforeend', window.SGXboxFlow.editorSend());
     const kept = editor ? editor() : false;      // the wardrobe editor: the same elements, patched (keepEditor), before anything mounts in it
     const recent = main.querySelector('[data-local-recent]');
@@ -2679,7 +2681,7 @@
     if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();   // the 3D garage editor
     // the long texts shortened (More help) and the warnings folded now, not a frame later: the page has its final height
     // before its scroll goes back, so nothing moves after (the 1.52.0 jump of 100 to 200 pixels on every pick)
-    if (!['help', 'credits', 'usage'].includes(view)) { clampLong(); foldWarnings(); }
+    if (!['help', 'credits', 'usage', 'discord'].includes(view)) { clampLong(); foldWarnings(); }
     if (view === 'edit') {                       // the save chosen stays in view in its row, which scrolls sideways on phones
       afterEdit(); savesRowShow(); window.scrollTo(0, scroll);
       if (kept) editor.anchor();
@@ -28238,6 +28240,34 @@
       </div>`;
   }
 
+  // ---- Join Discord (1.62.0, discordtab-162; the owner: "a join discord tab"): a page of its own, opened from its pill
+  // in the masthead, the Help page and Find a feature, like Help and Credits (SIDE). The invite is discord-invite.js's
+  // (dcInvite: the vanity invite, or the permanent one when the vanity is gone), tagged data-sg-discord so it follows
+  // that check. target=_blank: in a browser a new tab; in both desktop apps the system browser (the Windows app's
+  // NewWindowRequested and the macOS app's createWebViewWith hand every non-engine address to it), never this window.
+  // Channel names are the server's, kept out of translation. Nothing is sent from here.
+  const DC_PLACES = [
+    ['help', 'Need help?', '#general-support', 'Post in the support channels: this one for the app itself, or the one for your topic, like cars or outfits. Say what you tried and what you see.'],
+    ['sparkles', 'Have an idea?', '#feature-requests', 'Ask for a feature there, and see what others have asked for.'],
+    ['gauge', 'Is something down?', '#service-status', 'The status channel shows live whether GarlicSaves and Save Garage’s own services are up.']];
+  function viewDiscord() {
+    const places = DC_PLACES.map(([icon, h, chan, p]) => `<li class="dc-place">
+          <span class="porthole" aria-hidden="true">${ic(icon, icon === 'help')}</span>
+          <div class="dc-place-b"><h3>${h}</h3><p class="dc-chan" data-no-i18n>${esc(chan)}</p><p>${p}</p></div></li>`).join('');
+    return `
+      <section class="title-card dc-head" aria-labelledby="dc-h"><span class="chip">${ic('discord')}Community</span><h1 id="dc-h">Join the Save Garage Discord</h1>
+        <p>The Save Garage community: get help, share outfits, cars and saves, ask for features, and see updates and the live status channel.</p>
+        <div class="row dc-join"><a class="btn primary" href="${esc(dcInvite())}" data-sg-discord target="_blank" rel="noopener noreferrer">${ic('discord')}<span>Join the Discord</span>${ic('external', 1)}</a>
+          <span class="note">Opens in your browser.</span></div></section>
+      <div class="stack dc-body">
+        <section aria-labelledby="dc-where"><h2 id="dc-where" class="h3">Where to go</h2>
+          <ul class="dc-places" role="list">${places}</ul></section>
+        <div class="callout danger dc-safe"><strong>Stay safe.</strong> <span>Save Garage staff never DM you first asking for money or logins, and never ask you to paste commands. Anyone who does isn’t staff: don’t reply, and tell a moderator.</span></div>
+        <div class="row"><button class="btn" data-act="go" data-view="back">Continue${ic('arrow-right', 1)}</button></div>
+      </div>`;
+  }
+  // ---- end Join Discord
+
   // ---- Help (issue #31): answers for every step, built into the page, so they work offline and in every language (from
   // China, GitHub and savegarage.dev can't always be reached). The answers come from the README's Troubleshooting table,
   // the website guide's troubleshooting and FAQ, and docs/transfer-network.md. Each is a <details> with an id that the
@@ -28480,7 +28510,7 @@
     return `
       <section class="title-card st3-head"><h1>Help</h1>
         <p>Find the message or the problem you see. When a step fails, Show details lists what happened.</p>
-        <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button></div></section>
+        <div class="row"><button type="button" class="btn small" data-act="find-open">${ic('search')}Find a feature</button><button type="button" class="btn small quiet" data-act="go" data-view="discord">${ic('discord')}Join Discord</button></div></section>
       <div class="help">
         <nav class="help-toc" aria-label="Help"><ol>${toc}</ol></nav>
         <div class="help-groups">${groups}
@@ -28565,6 +28595,8 @@
   // A target is {view} for a step, {tab, wd, ga} for an Edit section (and sub-tab), {help: [group, answer]}, plus
   // find: the heading or label to bring into view there, open: a fold (its data-keep) to open first.
   const W_EDIT = 'Edit', W_WD = 'Wardrobe and gear', W_GA = 'Garage', W_COMP = 'Completion', W_WORLD = 'World';
+  // Join Discord's search words (1.62.0, discordtab-162), for both of its entries below; translated, so found in each language
+  const DC_WORDS = 'discord community server chat help chat live help support forum ask a question talk to people join invite link feature requests idea ideas suggest status down outage not working share outfits cars saves updates news';
   const FIND = [
     // the steps and what they hold
     ['Find my PS5', ['Connect'], 'connect console ip address network search', {view: 'connect'}],
@@ -28590,6 +28622,9 @@
     ['No game sound after sending the save back', ['Help'], 'no sound audio missing sounds silent party chat headset headphones all audio after transfer console settings', {help: ['send', 'no-sound']}],
     ['3D quality', ['Help'], '3d quality simple normal high detail slow memory phone graphics model viewer reload crash', {help: ['edit', '3d-quality']}],
     ['Credits', [], 'contributors thanks image credits', {view: 'credits'}],
+    // 1.62.0 (discordtab-162): the Discord page, by what people come to it for (its words are translated, DC_WORDS)
+    ['Join Discord', [], DC_WORDS, {view: 'discord'}],
+    ['Ask for help on Discord', [], DC_WORDS, {view: 'discord'}],
     ['Language', [], 'language translate deutsch français español português italiano polski русский العربية 日本語 한국어 中文', {lang: true}],
     ['Check for updates', [], 'update version new release automatically', {foot: '[data-act="update-check"], #update'}],
     // Edit: the sections, then what is inside them
