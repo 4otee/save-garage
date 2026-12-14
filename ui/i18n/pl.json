@@ -10252,5 +10252,14 @@
 "Mission images and some descriptions:": "Obrazy misji i niektóre opisy:",
 "Mission images and descriptions": "Obrazy i opisy misji",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "Obrazy misji na karcie Misje pochodzą z GTABase.com, pomniejszone.",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Niektóre opisy misji to krótkie streszczenia napisane dla Save Garage na podstawie poradników misji z GTABase.com, po angielsku. Pozostałe to własny tekst gry."
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Niektóre opisy misji to krótkie streszczenia napisane dla Save Garage na podstawie poradników misji z GTABase.com, po angielsku. Pozostałe to własny tekst gry.",
+"Send User data only, never Console Settings.": "Wysyłaj tylko dane użytkownika, nigdy Ustawienia konsoli.",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "Gdy PS5 zapyta, co przenieść, zaznacz Dane użytkownika i nic więcej. Jeśli zaznaczone są Ustawienia konsoli, Save Garage zatrzymuje przenoszenie i nie wysyła żadnych ustawień.",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "Na PS5 odznacz Ustawienia konsoli. Zaznacz tylko Dane użytkownika i wyślij ponownie. Save Garage nigdy nie wysyła ustawień konsoli.",
+"Console Settings is ticked on the PS5": "Na PS5 zaznaczone są Ustawienia konsoli",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "PS5 poprosiła o swoje ustawienia konsoli, bo w Przenoszeniu danych zaznaczone są Ustawienia konsoli. Save Garage nigdy nie wysyła ustawień konsoli, więc zatrzymał przenoszenie, zanim przeszedł jakikolwiek plik zapisu.",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "PS5 poprosiła o swoje ustawienia konsoli, gdy pliki zapisu już przeszły, bo w Przenoszeniu danych zaznaczone są Ustawienia konsoli. Save Garage nigdy nie wysyła ustawień konsoli, więc zatrzymał przenoszenie w tym miejscu i żadnych nie wysłał.",
+"On the PS5, untick Console Settings.": "Na PS5 odznacz Ustawienia konsoli.",
+"Tick only User data, then send again.": "Zaznacz tylko Dane użytkownika i wyślij ponownie.",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Jeśli nie, odznacz Ustawienia konsoli na PS5, zaznacz tylko Dane użytkownika i wyślij ponownie."
 }

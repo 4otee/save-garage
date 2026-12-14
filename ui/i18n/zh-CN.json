@@ -10255,5 +10255,14 @@
 "Mission images and some descriptions:": "任务图片和部分描述：",
 "Mission images and descriptions": "任务图片和描述",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "“任务”标签页中的任务图片来自 GTABase.com，已缩小。",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "部分任务描述是根据 GTABase.com 的任务攻略为 Save Garage 撰写的简短英文概要，其余是游戏自己的文本。"
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "部分任务描述是根据 GTABase.com 的任务攻略为 Save Garage 撰写的简短英文概要，其余是游戏自己的文本。",
+"Send User data only, never Console Settings.": "只传送用户数据，绝不要传送主机设置。",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "PS5 询问要传送什么时，只勾选用户数据，其他都不要选。如果勾选了主机设置，Save Garage 会停止传输，不发送任何设置。",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "在 PS5 上取消勾选主机设置。只勾选用户数据，然后再发送一次。Save Garage 从不发送主机设置。",
+"Console Settings is ticked on the PS5": "PS5 上勾选了主机设置",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "因为数据传输中勾选了主机设置，PS5 请求了它的主机设置。Save Garage 从不发送主机设置，所以在任何存档文件传过去之前就停止了传输。",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "因为数据传输中勾选了主机设置，PS5 在存档文件传过去之后请求了它的主机设置。Save Garage 从不发送主机设置，所以在那时停止了传输，没有发送任何设置。",
+"On the PS5, untick Console Settings.": "在 PS5 上取消勾选主机设置。",
+"Tick only User data, then send again.": "只勾选用户数据，然后再发送一次。",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "如果没有，在 PS5 上取消勾选主机设置，只勾选用户数据，然后再发送一次。"
 }

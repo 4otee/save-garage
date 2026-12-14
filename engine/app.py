@@ -2334,7 +2334,7 @@ def job_failed_code(error):
 # clock_first): a Cancel, and the player's own steps or the save, which no service caused.
 CLOCK_KEEPS = ('cancelled', 'backup_clock', 'busy', 'not_signed_in', 'not_paired', 'no_console', 'no_session', 'no_change',
                'nothing_to_upload', 'no_gta_save', 'no_story_slot', 'no_pending_download', 'disk_full', 'data_folder_denied',
-               'data_path_missing', 'send_permission')
+               'data_path_missing', 'send_permission', 'console_settings_ticked')
 
 
 def start_job(kind, fn, slots=None, target=None):
@@ -2390,6 +2390,9 @@ def start_job(kind, fn, slots=None, target=None):
                 error['ownTool'] = {'pid': info['ownTool']['pid']}
         if code == 'send_permission' and info and isinstance(info.get('refused'), dict):   # what the send tool was refused (#333)
             error['refused'] = {k: v for k, v in info['refused'].items() if k in ('kind', 'op', 'port', 'proto', 'role', 'path', 'errno', 'winerror')}
+        if code == 'console_settings_ticked' and info:  # consettings-161: whether save files went across before
+            error['afterFiles'] = bool(info.get('afterFiles'))
+            error.update({k: info[k] for k in ('files', 'total') if isinstance(info.get(k), int)})
         if slot:                                # the save the refusal is about (Fail.slot)
             error['slot'] = str(slot)[:80]
         if info and info.get('kept'):           # 1.59.1: GarlicSaves still has the job; Try again checks it first
@@ -7858,6 +7861,19 @@ def upload_fallback_event(line):
     return event if isinstance(event, dict) and event.get('issue') == 'ipv6_stall' else None
 
 
+def upload_settings_refused(line):
+    """dt_source's "[refused] {...}" line (consettings-161, GitHub #436): the PS5 asked for a console setting, so Console
+    Settings is ticked in Data Transfer, and the source sent nothing for it and ended the transfer: {'issue':
+    'console_settings_ticked', 'channel': 'data' | 'control', 'cmd': '0xb4', 'files': n}, or None for any other line."""
+    if not line.startswith('[refused] '):
+        return None
+    try:
+        event = json.loads(line[len('[refused] '):])
+    except ValueError:
+        return None
+    return event if isinstance(event, dict) and event.get('issue') == 'console_settings_ticked' else None
+
+
 # The PS5s that send back over IPv4 (config.json "sendIpv4": {hostId: {"at": epoch seconds, "worked": bool}}): set when
 # the automatic IPv4 fallback was needed for that PS5, so its next send-back gives the IPv4 answer from the start.
 # "worked": a data connection came over IPv4 since. Send over IPv4 switched off on the Send back step forgets it, and so
@@ -8446,6 +8462,20 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
             # doesn't support, so the PS5 closes on a new one: the note waits for that close, or goes with a file.
             unsupported = True
             log(line)
+        refusal = upload_settings_refused(line)
+        if refusal is not None:
+            # consettings-161 (GitHub #436, #244): Console Settings is ticked. The send tool sent no setting and ended the
+            # transfer; the send ends here, before the PS5 tries again. The PS5 asks for its settings after the last save
+            # file (#244), so the card says whether the save files had gone across first.
+            sent = files or (refusal.get('files') if isinstance(refusal.get('files'), int) else 0)
+            log('The PS5 asked for its console settings (%s on the %s connection): Console Settings is ticked in Data '
+                'Transfer. Save Garage never sends console settings, so it sent none and ended the transfer%s.'
+                % (refusal.get('cmd') or '0xb4', refusal.get('channel') or 'data',
+                   ' after %d of %d save files had gone across' % (min(sent, total), total) if sent else
+                   ', before any save file'))
+            raise Fail('console_settings_ticked', '%s on the %s connection, %d of %d files sent'
+                       % (refusal.get('cmd') or '0xb4', refusal.get('channel') or 'data', min(sent, total), total),
+                       info={'afterFiles': bool(sent), 'files': min(sent, total), 'total': total})
         event = upload_fallback_event(line)
         if event is not None:
             secs, where = event.get('seconds') or 20, {'global': 'global', 'local-only': 'local-only (fd..)'}.get(

@@ -10252,5 +10252,14 @@
 "Mission images and some descriptions:": "任務圖片和部分描述：",
 "Mission images and descriptions": "任務圖片和描述",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "「任務」分頁中的任務圖片來自 GTABase.com，已縮小。",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "部分任務描述是根據 GTABase.com 的任務攻略為 Save Garage 撰寫的簡短英文摘要，其餘是遊戲自己的文字。"
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "部分任務描述是根據 GTABase.com 的任務攻略為 Save Garage 撰寫的簡短英文摘要，其餘是遊戲自己的文字。",
+"Send User data only, never Console Settings.": "只傳送使用者資料，絕對不要傳送主機設定。",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "PS5 詢問要傳送什麼時，只勾選使用者資料，其他都不要選。如果勾選了「主機設定」，Save Garage 會停止傳輸，不傳送任何設定。",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "在 PS5 上取消勾選「主機設定」。只勾選「使用者資料」，然後再傳送一次。Save Garage 從不傳送主機設定。",
+"Console Settings is ticked on the PS5": "PS5 上勾選了「主機設定」",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "因為資料傳輸中勾選了「主機設定」，PS5 要求取得它的主機設定。Save Garage 從不傳送主機設定，所以在任何存檔檔案傳過去之前就停止了傳輸。",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "因為資料傳輸中勾選了「主機設定」，PS5 在存檔檔案傳過去之後要求取得它的主機設定。Save Garage 從不傳送主機設定，所以在那時停止了傳輸，沒有傳送任何設定。",
+"On the PS5, untick Console Settings.": "在 PS5 上取消勾選「主機設定」。",
+"Tick only User data, then send again.": "只勾選「使用者資料」，然後再傳送一次。",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "如果沒有，在 PS5 上取消勾選「主機設定」，只勾選「使用者資料」，然後再傳送一次。"
 }

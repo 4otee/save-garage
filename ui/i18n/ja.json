@@ -10252,5 +10252,14 @@
 "Mission images and some descriptions:": "ミッション画像と一部の説明:",
 "Mission images and descriptions": "ミッション画像と説明",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "ミッションタブのミッション画像はGTABase.comのものを縮小して使用しています。",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "一部のミッションの説明は、GTABase.comのミッションガイドをもとにSave Garageのために書いた短い要約（英語）です。それ以外はゲーム自体のテキストです。"
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "一部のミッションの説明は、GTABase.comのミッションガイドをもとにSave Garageのために書いた短い要約（英語）です。それ以外はゲーム自体のテキストです。",
+"Send User data only, never Console Settings.": "ユーザーデータだけを転送し、本体設定は絶対に転送しないでください。",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "PS5が転送する内容をたずねたら、ユーザーデータだけにチェックを入れてください。本体設定にチェックが入っていると、Save Garageは転送を止め、設定は何も送りません。",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "PS5で本体設定のチェックを外し、ユーザーデータだけにチェックを入れて、もう一度送信してください。Save Garageが本体設定を送ることはありません。",
+"Console Settings is ticked on the PS5": "PS5で本体設定にチェックが入っています",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "データ転送で本体設定にチェックが入っているため、PS5が本体設定を求めました。Save Garageは本体設定を送らないため、セーブデータのファイルを送る前に転送を止めました。",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "データ転送で本体設定にチェックが入っているため、セーブデータのファイルを送った後でPS5が本体設定を求めました。Save Garageは本体設定を送らないため、そこで転送を止め、設定は何も送っていません。",
+"On the PS5, untick Console Settings.": "PS5で本体設定のチェックを外してください。",
+"Tick only User data, then send again.": "ユーザーデータだけにチェックを入れて、もう一度送信してください。",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "変更が反映されていなければ、PS5で本体設定のチェックを外し、ユーザーデータだけにチェックを入れて、もう一度送信してください。"
 }

@@ -10252,5 +10252,14 @@
 "Mission images and some descriptions:": "Изображения миссий и некоторые описания:",
 "Mission images and descriptions": "Изображения и описания миссий",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "Изображения миссий на вкладке «Миссии» взяты с GTABase.com, в уменьшенном размере.",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Некоторые описания миссий это краткие пересказы, написанные для Save Garage по гайдам миссий GTABase.com, на английском. Остальные это собственный текст игры."
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "Некоторые описания миссий это краткие пересказы, написанные для Save Garage по гайдам миссий GTABase.com, на английском. Остальные это собственный текст игры.",
+"Send User data only, never Console Settings.": "Передавай только «Данные пользователя», никогда «Настройки консоли».",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "Когда PS5 спросит, что передать, отметь «Данные пользователя» и больше ничего. Если отмечены «Настройки консоли», Save Garage останавливает перенос и не отправляет никаких настроек.",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "На PS5 сними отметку с «Настроек консоли». Отметь только «Данные пользователя» и отправь снова. Save Garage никогда не отправляет настройки консоли.",
+"Console Settings is ticked on the PS5": "На PS5 отмечены «Настройки консоли»",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "PS5 запросила свои настройки консоли, потому что в «Переносе данных» отмечены «Настройки консоли». Save Garage никогда не отправляет настройки консоли, поэтому остановил перенос до того, как ушёл хоть один файл сохранения.",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "PS5 запросила свои настройки консоли после того, как файлы сохранения ушли, потому что в «Переносе данных» отмечены «Настройки консоли». Save Garage никогда не отправляет настройки консоли, поэтому остановил перенос на этом месте и не отправил ни одной.",
+"On the PS5, untick Console Settings.": "На PS5 сними отметку с «Настроек консоли».",
+"Tick only User data, then send again.": "Отметь только «Данные пользователя» и отправь снова.",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "Если нет, сними на PS5 отметку с «Настроек консоли», отметь только «Данные пользователя» и отправь снова."
 }

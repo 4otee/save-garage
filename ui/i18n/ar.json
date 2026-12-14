@@ -10252,5 +10252,14 @@
 "Mission images and some descriptions:": "صور المهام وبعض الأوصاف:",
 "Mission images and descriptions": "صور المهام وأوصافها",
 "The mission pictures on the Missions tab are from GTABase.com, resized.": "صور المهام في تبويب المهام من GTABase.com، بحجم مصغّر.",
-"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "بعض أوصاف المهام ملخصات قصيرة كُتبت لـ Save Garage استنادًا إلى أدلة المهام في GTABase.com، بالإنجليزية. أما البقية فهي نص اللعبة نفسه."
+"Some mission descriptions are short summaries written for Save Garage from GTABase.com’s mission guides, in English. The others are the game’s own text.": "بعض أوصاف المهام ملخصات قصيرة كُتبت لـ Save Garage استنادًا إلى أدلة المهام في GTABase.com، بالإنجليزية. أما البقية فهي نص اللعبة نفسه.",
+"Send User data only, never Console Settings.": "أرسل بيانات المستخدم فقط، ولا ترسل إعدادات الجهاز أبدًا.",
+"When the PS5 asks what to transfer, tick User data and nothing else. If Console Settings is ticked, Save Garage stops the transfer and sends no settings.": "عندما يسأل PS5 عمّا يُنقل، اختر بيانات المستخدم فقط ولا شيء غيرها. إذا كان خيار إعدادات الجهاز محددًا، يوقف Save Garage النقل ولا يرسل أي إعدادات.",
+"On the PS5, untick Console Settings. Tick only User data, then send again. Save Garage never sends console settings.": "على جهاز PS5، ألغِ تحديد إعدادات الجهاز. حدّد بيانات المستخدم فقط، ثم أرسل مرة أخرى. لا يرسل Save Garage إعدادات الجهاز أبدًا.",
+"Console Settings is ticked on the PS5": "خيار إعدادات الجهاز محدد على جهاز PS5",
+"The PS5 asked for its console settings, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer before any save file went across.": "طلب جهاز PS5 إعدادات الجهاز الخاصة به، لأن خيار إعدادات الجهاز محدد في نقل البيانات. لا يرسل Save Garage إعدادات الجهاز أبدًا، لذلك أوقف النقل قبل نقل أي ملف حفظ.",
+"The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "طلب جهاز PS5 إعدادات الجهاز الخاصة به بعد نقل ملفات الحفظ، لأن خيار إعدادات الجهاز محدد في نقل البيانات. لا يرسل Save Garage إعدادات الجهاز أبدًا، لذلك أوقف النقل عند هذه النقطة ولم يرسل أيًا منها.",
+"On the PS5, untick Console Settings.": "على جهاز PS5، ألغِ تحديد إعدادات الجهاز.",
+"Tick only User data, then send again.": "حدّد بيانات المستخدم فقط، ثم أرسل مرة أخرى.",
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "إن لم تكن موجودة، ألغِ تحديد إعدادات الجهاز على جهاز PS5، وحدّد بيانات المستخدم فقط، ثم أرسل مرة أخرى."
 }
