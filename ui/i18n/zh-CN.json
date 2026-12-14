@@ -10150,7 +10150,6 @@
 "For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "如果是 Xbox，请在上方选择 Xbox，并使用 Xbox 页面自己的“打开这台电脑上的存档”。",
 "friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add": "朋友 好友 改档 修改 模组 mod 别人 发来 别人的存档 其他存档 discord 网站 分享 下载 导入 文件 存档文件 sarc 加载 读取 收到 放哪里 添加",
 "share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "分享 代码 粘贴 车 车辆 朋友 导入 文件",
-"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "滑块 体型 身材 肌肉 粗 更大 曲线 丰满 胖 瘦 体重 臀部 屁股 胸 胯 身高 尺寸",
 "Autosave: loaded with Continue": "自动存档：用“继续”读取",
 "Tip: a manual save is safer to edit and load.": "提示：编辑和读取手动存档更安全。",
 "The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "游戏一旦再次存档就会覆盖自动存档，所以对它的编辑很容易丢失。请在游戏中创建一个手动存档（暂停菜单、游戏、保存），然后在这里打开该存档并进行编辑。之后从“读取游戏”读取它。",
@@ -10264,5 +10263,17 @@
 "The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "因为数据传输中勾选了主机设置，PS5 在存档文件传过去之后请求了它的主机设置。Save Garage 从不发送主机设置，所以在那时停止了传输，没有发送任何设置。",
 "On the PS5, untick Console Settings.": "在 PS5 上取消勾选主机设置。",
 "Tick only User data, then send again.": "只勾选用户数据，然后再发送一次。",
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "如果没有，在 PS5 上取消勾选主机设置，只勾选用户数据，然后再发送一次。"
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "如果没有，在 PS5 上取消勾选主机设置，只勾选用户数据，然后再发送一次。",
+"Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.": "Lucia 和 Jason 的体重、肌肉、胸部、臀部和胯部，以及可分享的身体代码。",
+"The body sliders and body codes have their own section now.": "身体滑块和身体代码现在有了自己的版块。",
+"Paste a body code": "粘贴身体代码",
+"A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "身体代码以 SGBODY1 开头。它会把 Lucia 或 Jason 的滑块设为代码中的数值。在你保存编辑之前，存档不会有任何变化。",
+"Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "用游戏自带的调节项改变 Lucia 或 Jason 的身体：身体各部位的体重和肌肉，以及胸部、臀部和胯部。在你保存编辑之前，存档不会有任何变化。",
+"Experimental options are on: you can use the sliders and body codes.": "实验性选项已开启：你可以使用滑块和身体代码。",
+"Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.": "请打开实验性选项来使用滑块和身体代码。衣橱和装备顶部也有同一个开关。",
+"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "身体滑块 滑块 体型 身材 肌肉 粗 更大 曲线 丰满 胖 瘦 体重 臀部 屁股 胸 胸部 胯 大腿 身高 尺寸 身体代码 sgbody",
+"body code sgbody sgbody1 paste share import copy friend sliders": "身体代码 sgbody sgbody1 粘贴 分享 导入 复制 朋友 滑块",
+"Use this body code": "使用此身体代码",
+"Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "打开身体滑块，代码已填在框中。在你使用它并保存编辑之前，不会有任何变化。",
+"the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.": "让身体滑块容易找到的点子：在编辑中有自己的版块，最上方就是粘贴身体代码。"
 }

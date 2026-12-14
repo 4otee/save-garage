@@ -53,7 +53,7 @@
     scooterAircraft: 'crashes', // LAZER, Buzzard, jets, heli, APC under ScooterBrothers: crash on call (flag 4)
     pulsebike: 'crashes',       // PR #192, crash on spawn, PR paused (xey1337 8 Dec)
     // feature-level tested flags, shown on a card of their own
-    bodySliders: 'ps5',         // Body sliders (PR #332, Character looks and NPC swap): Hasta187 (GitHub #312) and
+    bodySliders: 'ps5',         // Body sliders (PR #332, their own Edit section from 1.62.0): Hasta187 (GitHub #312) and
                                 // MartinXJason (GitHub #202, Jason's back and arms much bigger, no problems) on PS5.
                                 // Still Experimental on the card; not tested on an Xbox yet
   };

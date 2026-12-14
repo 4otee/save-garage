@@ -264,7 +264,7 @@ class Page(unittest.TestCase):
 
     def test_slider_reset_easy_to_find(self):
         h = self.r['sliders']
-        self.assertIn('Show the sliders', h)                               # closed
+        self.assertIn('data-act="ns-body"', h)                             # 1.62.0: a link to Body sliders
         self.assertIn('data-act="cl-sl-clear" data-all="save"', h)
 
     def test_wiring(self):

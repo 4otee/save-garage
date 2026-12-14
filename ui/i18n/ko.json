@@ -10147,7 +10147,6 @@
 "For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "Xbox라면 위에서 Xbox를 고른 뒤 Xbox 페이지에 있는 이 컴퓨터의 세이브 열기를 사용하세요.",
 "friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add": "친구 모드 개조 모딩 누군가 보낸 다른 세이브 남의 세이브 디스코드 사이트 공유 다운로드 가져오기 파일 세이브 파일 sarc 불러오기 받은 어디 넣기 추가",
 "share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "공유 코드 붙여넣기 차 차량 친구 가져오기 파일",
-"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "슬라이더 체형 근육 두꺼운 더 크게 굴곡 뚱뚱 마른 체중 엉덩이 가슴 골반 키 크기",
 "Autosave: loaded with Continue": "자동 저장: ‘Continue’(이어하기)로 불러와요",
 "Tip: a manual save is safer to edit and load.": "팁: 수정하고 불러오기에는 수동 저장이 더 안전해요.",
 "The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "게임이 다시 저장하는 즉시 자동 저장을 덮어쓰기 때문에, 자동 저장의 수정 내용은 잃기 쉬워요. 게임에서 수동 저장을 만든 다음(일시 정지 메뉴, 게임, 저장), 여기서 그 세이브를 열고 수정하세요. 불러올 때는 게임 불러오기에서 고르세요.",
@@ -10261,5 +10260,17 @@
 "The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "데이터 전송에서 본체 설정이 선택되어 있어서, 세이브 파일이 넘어간 뒤에 PS5가 본체 설정을 요청했어요. Save Garage는 본체 설정을 절대 보내지 않으므로, 그 시점에서 전송을 멈추고 아무 설정도 보내지 않았어요.",
 "On the PS5, untick Console Settings.": "PS5에서 본체 설정 선택을 해제하세요.",
 "Tick only User data, then send again.": "사용자 데이터만 선택한 다음 다시 보내세요.",
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "그렇지 않다면 PS5에서 본체 설정 선택을 해제하고, 사용자 데이터만 선택한 다음 다시 보내세요."
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "그렇지 않다면 PS5에서 본체 설정 선택을 해제하고, 사용자 데이터만 선택한 다음 다시 보내세요.",
+"Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.": "Lucia와 Jason의 체중, 근육, 가슴, 엉덩이, 골반, 그리고 공유할 체형 코드.",
+"The body sliders and body codes have their own section now.": "체형 슬라이더와 체형 코드가 이제 전용 섹션에 있습니다.",
+"Paste a body code": "체형 코드 붙여넣기",
+"A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "체형 코드는 SGBODY1로 시작합니다. Lucia 또는 Jason의 슬라이더를 코드의 값으로 맞춥니다. 편집을 저장하기 전까지 세이브는 아무것도 바뀌지 않습니다.",
+"Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "게임 자체의 조절 항목으로 Lucia나 Jason의 체형을 바꿉니다: 신체 부위별 체중과 근육, 가슴, 엉덩이, 골반. 편집을 저장하기 전까지 세이브는 아무것도 바뀌지 않습니다.",
+"Experimental options are on: you can use the sliders and body codes.": "실험적 옵션이 켜져 있습니다: 슬라이더와 체형 코드를 사용할 수 있습니다.",
+"Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.": "슬라이더와 체형 코드를 사용하려면 실험적 옵션을 켜세요. 같은 스위치가 옷장과 장비 맨 위에도 있어요.",
+"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "체형 슬라이더 슬라이더 체형 근육 두꺼운 더 크게 굴곡 뚱뚱 마른 체중 엉덩이 가슴 골반 허벅지 키 크기 체형 코드 sgbody",
+"body code sgbody sgbody1 paste share import copy friend sliders": "체형 코드 sgbody sgbody1 붙여넣기 공유 가져오기 복사 친구 슬라이더",
+"Use this body code": "이 체형 코드 사용",
+"Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "코드가 입력된 상태로 체형 슬라이더를 엽니다. 코드를 사용하고 편집을 저장하기 전까지 아무것도 바뀌지 않습니다.",
+"the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.": "체형 슬라이더를 쉽게 찾게 하자는 아이디어: 편집에 전용 섹션을 두고 맨 위에 체형 코드 붙여넣기를 배치."
 }

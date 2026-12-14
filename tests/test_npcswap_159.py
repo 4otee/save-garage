@@ -294,7 +294,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("['wardrobe', 'Wardrobe and gear', 'shirt'], ['npcswap', 'NPC swap', 'user'],", APP)
         self.assertIn("if (S.tab === 'npcswap') return S.items[s.file]?.failed ? failed(S.items[s.file].failed) : S.items[s.file] ? panelNpcSwap(s) : loading('Reading this save…');", APP)
         after = block('  async function afterEdit() {', "    if (S.tab === 'garage') m3dLoad();")
-        self.assertIn("if (S.tab === 'npcswap' && !S.items[file]) {", after)
+        self.assertIn("if ((S.tab === 'npcswap' || S.tab === 'body') && !S.items[file]) {", after)   # Body sliders too (1.62.0)
         self.assertIn('S.items[file] = await itemsGet(file);', after[after.index("S.tab === 'npcswap'"):])
         self.assertIn('n.npcswap = nsCount(d);', APP)
         self.assertIn("if (a.startsWith('ns-')) { onNpcSwap(a, b); return; }", APP)

@@ -10147,7 +10147,6 @@
 "For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.": "لجهاز Xbox، اختر Xbox في الأعلى واستخدم خانة فتح ملف حفظ من هذا الكمبيوتر الخاصة بصفحة Xbox.",
 "friend friends modded mod someone sent another save other persons save someone elses someones discord website shared downloaded import file save file sarc sarc0000 memory.dat load got received put where add": "صديق أصدقاء معدل مود شخص أرسل حفظ آخر حفظ شخص آخر ديسكورد موقع مشارك محمل استيراد ملف ملف حفظ sarc تحميل وصلني استلمت أضع أين إضافة",
 "share code paste sgv sgv2 sgv1 car vehicle friend import file sgvehicle": "مشاركة رمز لصق سيارة مركبة صديق استيراد ملف",
-"slider sliders body shape muscles muscle thick bigger curvy fat thin weight booty chest hips height size": "منزلق منزلقات شكل الجسم عضلات سمين أكبر منحنيات نحيف وزن مؤخرة صدر أرداف طول حجم",
 "Autosave: loaded with Continue": "الحفظ التلقائي: يُحمَّل باختيار «Continue» (متابعة)",
 "Tip: a manual save is safer to edit and load.": "نصيحة: الحفظ اليدوي أكثر أمانًا للتعديل والتحميل.",
 "The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.": "تكتب اللعبة فوق الحفظ التلقائي بمجرد أن تحفظ مجددًا، لذا تضيع التعديلات عليه بسهولة. في اللعبة، أنشئ حفظًا يدويًا (قائمة الإيقاف المؤقت، اللعبة، حفظ)، ثم افتح ذلك الحفظ هنا وأجرِ تعديلاتك. حمّله من تحميل اللعبة.",
@@ -10261,5 +10260,17 @@
 "The PS5 asked for its console settings after the save files had gone across, because Console Settings is ticked in Data Transfer. Save Garage never sends console settings, so it stopped the transfer there and sent none.": "طلب جهاز PS5 إعدادات الجهاز الخاصة به بعد نقل ملفات الحفظ، لأن خيار إعدادات الجهاز محدد في نقل البيانات. لا يرسل Save Garage إعدادات الجهاز أبدًا، لذلك أوقف النقل عند هذه النقطة ولم يرسل أيًا منها.",
 "On the PS5, untick Console Settings.": "على جهاز PS5، ألغِ تحديد إعدادات الجهاز.",
 "Tick only User data, then send again.": "حدّد بيانات المستخدم فقط، ثم أرسل مرة أخرى.",
-"If not, untick Console Settings on the PS5, tick only User data, and send again.": "إن لم تكن موجودة، ألغِ تحديد إعدادات الجهاز على جهاز PS5، وحدّد بيانات المستخدم فقط، ثم أرسل مرة أخرى."
+"If not, untick Console Settings on the PS5, tick only User data, and send again.": "إن لم تكن موجودة، ألغِ تحديد إعدادات الجهاز على جهاز PS5، وحدّد بيانات المستخدم فقط، ثم أرسل مرة أخرى.",
+"Weight, muscle, chest, butt and hips for Lucia and Jason, and body codes to share.": "الوزن والعضلات والصدر والمؤخرة والأرداف لـ Lucia وJason، ورموز الجسم لمشاركتها.",
+"The body sliders and body codes have their own section now.": "منزلقات الجسم ورموز الجسم لها قسم خاص بها الآن.",
+"Paste a body code": "لصق رمز جسم",
+"A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.": "يبدأ رمز الجسم بـ SGBODY1. يضبط المنزلقات على قيم الرمز، لـ Lucia أو Jason. لا يتغير شيء في حفظك حتى تحفظ تعديلاتك.",
+"Change Lucia’s or Jason’s body with the game’s own controls: weight and muscle for each part of the body, chest, butt and hips. Nothing changes in your save until you save your edits.": "غيّر جسم Lucia أو Jason بأدوات التحكم الخاصة باللعبة: الوزن والعضلات لكل جزء من الجسم، والصدر والمؤخرة والأرداف. لا يتغير شيء في حفظك حتى تحفظ تعديلاتك.",
+"Experimental options are on: you can use the sliders and body codes.": "الخيارات التجريبية مفعّلة: يمكنك استخدام المنزلقات ورموز الجسم.",
+"Turn on Experimental options to use the sliders and body codes. The same switch is at the top of Wardrobe and gear.": "شغّل الخيارات التجريبية لتستخدم المنزلقات ورموز الجسم. المفتاح نفسه موجود أعلى خزانة الملابس والعتاد.",
+"body sliders slider shape muscles muscle thick bigger curvy fat thin weight booty butt chest breasts hips thigh height size body code sgbody": "منزلقات الجسم منزلق منزلقات شكل الجسم عضلات سمين أكبر منحنيات نحيف وزن مؤخرة صدر أثداء أرداف فخذ طول حجم رمز الجسم sgbody",
+"body code sgbody sgbody1 paste share import copy friend sliders": "رمز الجسم sgbody sgbody1 لصق مشاركة استيراد نسخ صديق منزلقات",
+"Use this body code": "استخدام رمز الجسم هذا",
+"Opens Body sliders with the code in the box. Nothing changes until you use it and save your edits.": "يفتح منزلقات الجسم والرمز في الخانة. لا يتغير شيء حتى تستخدمه وتحفظ تعديلاتك.",
+"the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.": "فكرة جعل منزلقات الجسم سهلة العثور عليها: قسم خاص بها في التعديل، مع لصق رمز جسم في الأعلى."
 }
