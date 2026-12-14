@@ -125,7 +125,7 @@
    their words sit on the art's dark scrims or on a dark stage, so they keep the night tokens whatever the page around
    them uses. A dark stage also shows the game's models, paint and clothing the way the game lights them. */
 :root[data-theme="light"] :is(.mast, .bank-face, .bank-tuck, .passed, .pic-zoom, .wd-zoom-hint, .wd-who-card, .ga-vcard-media,
-  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .of-card-media, .opv-3d-view, .st-view,
+  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .wdx-stage, .of-card-media, .opv-3d-view, .st-view,
   .st-rz-cap, .mm-pick, .tpm-layer) {
   color-scheme: dark;
   --sg-shell: #f8f0e8; --sg-haze: #c4c1d8; --sg-smoke: #a29fbb;
@@ -151,25 +151,25 @@
 }
 /* ...and with a colour-vision set chosen, the same places keep that set's night colours (ui/colour-vision.css) */
 :root[data-theme="light"][data-cv="protanopia"] :is(.mast, .bank-face, .bank-tuck, .passed, .pic-zoom, .wd-zoom-hint, .wd-who-card, .ga-vcard-media,
-  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .of-card-media, .opv-3d-view, .st-view,
+  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .wdx-stage, .of-card-media, .opv-3d-view, .st-view,
   .st-rz-cap, .mm-pick, .tpm-layer) {
   --sg-sign-green: #4ea8ff; --sg-sign-green-text: #b4d8ff; --sg-sign-yellow: #ffe14a; --sg-sign-yellow-text: #fff3b0;
   --sg-sign-red: #ff5a00; --sg-sign-red-text: #ff8f4d; --sg-focus: #ffa8cc; --sg-cv-select: var(--sg-text-1);
 }
 :root[data-theme="light"][data-cv="deuteranopia"] :is(.mast, .bank-face, .bank-tuck, .passed, .pic-zoom, .wd-zoom-hint, .wd-who-card, .ga-vcard-media,
-  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .of-card-media, .opv-3d-view, .st-view,
+  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .wdx-stage, .of-card-media, .opv-3d-view, .st-view,
   .st-rz-cap, .mm-pick, .tpm-layer) {
   --sg-sign-green: #5ab0ff; --sg-sign-green-text: #b8dcff; --sg-sign-yellow: #ffeb70; --sg-sign-yellow-text: #fff6c2;
   --sg-sign-red: #e35a00; --sg-sign-red-text: #ff8c42; --sg-cv-select: var(--sg-text-1);
 }
 :root[data-theme="light"][data-cv="tritanopia"] :is(.mast, .bank-face, .bank-tuck, .passed, .pic-zoom, .wd-zoom-hint, .wd-who-card, .ga-vcard-media,
-  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .of-card-media, .opv-3d-view, .st-view,
+  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .wdx-stage, .of-card-media, .opv-3d-view, .st-view,
   .st-rz-cap, .mm-pick, .tpm-layer) {
   --sg-sign-green: #21b9e8; --sg-sign-green-text: #a0e4ff; --sg-sign-yellow: #fff27a; --sg-sign-yellow-text: #fff8c4;
   --sg-sign-red: #ff2f5c; --sg-sign-red-text: #ff9db2; --sg-cv-select: var(--sg-text-1);
 }
 :root[data-theme="light"][data-cv="high-contrast"] :is(.mast, .bank-face, .bank-tuck, .passed, .pic-zoom, .wd-zoom-hint, .wd-who-card, .ga-vcard-media,
-  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .of-card-media, .opv-3d-view, .st-view,
+  .ga-vcard-badges, .ga-card-badges, .ga-spot-badge, .ga3-gcard-pic, .w3e-view, .w3e-fav, .wdx-stage, .of-card-media, .opv-3d-view, .st-view,
   .st-rz-cap, .mm-pick, .tpm-layer) {
   --sg-bg: #000000; --sg-surface-1: #0b0b14; --sg-surface-2: #16151f; --sg-surface-3: #22202e;
   --sg-surface-sunken: #000000; --sg-text-1: #ffffff; --sg-text-2: #e8e6f2; --sg-text-3: #d4d1e6;

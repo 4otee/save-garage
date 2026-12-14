@@ -10457,5 +10457,7 @@
 "Save Garage couldn’t check this hash. Try again.": "Save Garage가 이 해시를 확인하지 못했습니다. 다시 시도하세요.",
 "Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "3D 보기만 바뀌어요. 세이브에는 차의 구성 번호가 없고 부품만 저장돼요. 그래서 Save Garage는 구성을 쓰지 않고, 게임에서 차는 원래 구성 그대로예요. 차를 바꾸려면 부품을 바꾸세요.",
 "Save Garage’s backup service is busy, checking again in {0} s": "Save Garage 백업 서비스가 바빠요. {0}초 후에 다시 확인해요",
-"The Save Garage pool is busy, checking again in {0} s": "Save Garage 풀이 바빠요. {0}초 후에 다시 확인해요"
+"The Save Garage pool is busy, checking again in {0} s": "Save Garage 풀이 바빠요. {0}초 후에 다시 확인해요",
+"Idle animation": "대기 애니메이션",
+"Idle animation is off while your system asks for less motion.": "시스템에서 움직임 줄이기를 요청하는 동안 대기 애니메이션은 꺼져 있어요."
 }

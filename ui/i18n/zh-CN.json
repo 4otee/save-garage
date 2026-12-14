@@ -10460,5 +10460,7 @@
 "Save Garage couldn’t check this hash. Try again.": "Save Garage 无法检查此哈希。请重试。",
 "Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "只有 3D 视图会改变。存档不会保存车辆的配置编号，只保存它的零件，所以 Save Garage 不会写入配置，游戏中的车辆保持原来的配置。要改变车辆，请更改它的零件。",
 "Save Garage’s backup service is busy, checking again in {0} s": "Save Garage 的备用服务正忙，{0} 秒后再次检查",
-"The Save Garage pool is busy, checking again in {0} s": "Save Garage 池正忙，{0} 秒后再次检查"
+"The Save Garage pool is busy, checking again in {0} s": "Save Garage 池正忙，{0} 秒后再次检查",
+"Idle animation": "待机动画",
+"Idle animation is off while your system asks for less motion.": "系统要求减少动态效果时，待机动画会关闭。"
 }

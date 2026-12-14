@@ -7,6 +7,7 @@
 //   viewer-look.js    normal map convention, skin light, seam normals, cross-fades and rim glow, texture uploads
 //   viewer-camera.js  presets from the body's bones, eased orbit moves
 //   viewer-npc.js     the NPC a character is dressed as (host.npcLook): that look's own body, head and hair (1.61.0)
+//   viewer-idle.js    the idle animation: breathing, a weight shift, the head and arms moving a little (1.62.0)
 //
 // LOADING. Every piece shows its web file first. With quality 'hd' (High) each worn piece then fetches its HD file
 // (HD+ where the assets have it, else hd) two at a time in the order base, garments by size, face hair, scalp hair, and
@@ -16,6 +17,11 @@
 // next time a piece goes back on. The view draws only when something changed (0 frames a second when idle).
 // CAMERA. Presets (CAMERAS, keys 1 to 7) from the body's bones, eased along the orbit (instant with reduced motion),
 // damped drag, wheel and pinch, keyboard turning; a click on a garment picks it (viewer:pick), a double click frames it.
+// IDLE (1.62.0, wardroberedo). Over the standing pose the character breathes and sways a little (viewer-idle.js), drawn
+// at a gentle frame rate (IDLE.fps) and only while the view is on the screen and the tab is shown. The motion stops
+// while the camera moves (it carries on a moment after), goes back to the still pose for a photo, a picture
+// (renderTo, holdPose) and Arms out, and is off with prefers-reduced-motion or the camera bar's "Idle animation" switch
+// (ctx.prefs 'idle', on by default). While it plays the still picture waits; once it stops the still picture is drawn.
 // LOST CONTEXT. The page's rule: Simple from then on, the view made again, never a page reload.
 export const NAME = 'viewer';
 export const LANE = 'A';
@@ -92,16 +98,29 @@ export function create(ctx = {}) {
   // see sleeves and sides); the feet stand on the floor after every change of pose or shoes
   let armsOut = ctx.prefs?.get?.('armsOut', false) === true;
   const stance = {key: null, feet: '', floor: null};
+  // the idle animation (viewer-idle.js): rig over the body, its clock (seconds, stopped while the camera moves), how much
+  // of the motion shows (amp, 0..1), the last idle frame drawn, holds (a photo, a picture: the still pose meanwhile),
+  // whether the stage is on the screen and the tab shown, and the standing pose (stance.ver) the rig was bound on
+  // pick: the switch as this browser left it (ctx.prefs 'idle'), null when never set: then on, except with a software
+  // graphics driver (as the still picture). cost: the idle frames' drawing time (ms, averaged), which slows the frame
+  // rate where drawing is slow (at most a quarter of the time goes to idle frames). 'idleFps' (a number, for tests and
+  // slow machines) fixes the frame rate instead
+  const idle = {pick: typeof ctx.prefs?.get?.('idle', null) === 'boolean' ? ctx.prefs.get('idle', null) : null, rig: null, clock: 0, amp: 0, prev: 0, drawn: 0, quietAt: 0, holds: 0,
+    seen: true, shown: true, ver: -1, rebind: true, roots: [], active: false, fps: 30, change: -1, cost: 0, at: 0,
+    fixed: Number(ctx.prefs?.get?.('idleFps', 0)) || 0, get on() { return this.pick ?? !view?.software; }};
+  // prefers-reduced-motion, read once (the idle animation asks every frame)
+  const rmq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const calm = () => !!rmq?.matches;
 
   // ---- the parts
   async function parts() {
     if (M) return M;
     const v = q();
-    const [V, S, H, L, Cm, St, Sl, N] = await Promise.all([host.viewerModule(), import(`./avatar-stream.js${v}`), import(`./viewer-hair.js${v}`),
+    const [V, S, H, L, Cm, St, Sl, N, I] = await Promise.all([host.viewerModule(), import(`./avatar-stream.js${v}`), import(`./viewer-hair.js${v}`),
       import(`./viewer-look.js${v}`), import(`./viewer-camera.js${v}`), import(`./viewer-stances.js${v}`), import(`./viewer-still.js${v}`),
-      import(`./viewer-npc.js${v}`)]);
+      import(`./viewer-npc.js${v}`), import(`./viewer-idle.js${v}`)]);
     const THREE = await import('three');
-    M = {V, THREE, S, H, L, C: Cm, St, Sl, N};
+    M = {V, THREE, S, H, L, C: Cm, St, Sl, N, I};
     return M;
   }
   const chars = () => host.models3d?.()?.manifest || null;
@@ -144,8 +163,11 @@ export function create(ctx = {}) {
     el = region;
     if (!el || typeof document === 'undefined') return;
     ctx.css?.('viewer.css');
-    const camBtn = (k, i) => `<button type="button" class="btn small quiet wdx-cam-b" data-wdx-cam="${k}" aria-pressed="${k === cam.preset}" title="${i + 1}">${CAM_LABEL[k]}</button>`;
+    // 1.62.0 (wardroberedo): the camera bar is one quiet row: the camera presets behind one button (the preset in use on
+    // it; the presets, turn and zoom in its panel), then Turntable, Idle animation, Arms out and Reset view
+    const camBtn = (k, i) => `<button type="button" class="wdx-cam-b" data-wdx-cam="${k}" aria-pressed="${k === cam.preset}" aria-keyshortcuts="${i + 1}"><span>${CAM_LABEL[k]}</span><kbd aria-hidden="true" data-no-i18n>${i + 1}</kbd></button>`;
     const ico = (id, label, attr) => `<button type="button" class="btn small quiet wdx-cam-i" ${attr} aria-label="${label}" title="${label}"><svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg></button>`;
+    const svg = id => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
     el.insertAdjacentHTML('beforeend', `<div class="wdx-view" data-wdx-view>
       <div class="wdx-canvas" data-wdx-canvas tabindex="0" role="group" aria-roledescription="3D view" aria-label="3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset."></div>
       <div class="wdx-ghost" data-wdx-ghost aria-hidden="true"></div>
@@ -155,13 +177,21 @@ export function create(ctx = {}) {
       <div class="wdx-msg" data-wdx-msg hidden><p data-wdx-msg-text></p><button type="button" class="btn small" data-wdx-retry hidden>Show in 3D</button></div>
       <pre class="wdx-perf" data-wdx-perf data-no-i18n hidden></pre>
       <div class="wdx-cams" role="toolbar" aria-label="3D view controls">
-        <div class="wdx-cams-row" data-wdx-rove="cams">${CAMERAS.map(camBtn).join('')}</div>
-        <div class="wdx-cams-row wdx-cams-tools" data-wdx-rove="cam-tools">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('user', 'Arms out, to check the fit', `data-wdx-arms aria-pressed="${armsOut}"`)}${ico('restore', 'Reset view', 'data-wdx-reset')}</div>
+        <div class="wdx-cams-row wdx-cams-tools" data-wdx-rove="cam-tools">
+          <button type="button" class="btn small quiet wdx-cam-m" data-wdx-cam-menu aria-expanded="false" aria-controls="wdx-cam-pop" aria-labelledby="wdx-cam-l wdx-cam-now" title="Camera presets">${svg('camera')}<span class="vh" id="wdx-cam-l">Camera presets</span><span id="wdx-cam-now" data-wdx-cam-now>${CAM_LABEL[cam.preset]}</span>${svg('chevron-down')}</button>
+          <span class="wdx-cams-sep" aria-hidden="true"></span>
+          ${ico('refresh', 'Turntable', 'data-wdx-spin aria-pressed="false"')}${ico('wind', 'Idle animation', `data-wdx-idle aria-pressed="${idle.on && !reduced()}"${reduced() ? ' disabled' : ''}`)}${ico('user', 'Arms out, to check the fit', `data-wdx-arms aria-pressed="${armsOut}"`)}${ico('restore', 'Reset view', 'data-wdx-reset')}
+        </div>
+        <div class="wdx-cam-pop" id="wdx-cam-pop" data-wdx-cam-pop role="group" aria-label="Camera presets" hidden>
+          <div class="wdx-cams-row wdx-cams-presets" data-wdx-rove="cams">${CAMERAS.map(camBtn).join('')}</div>
+          <div class="wdx-cams-row wdx-cams-turn" data-wdx-rove="cam-turn">${ico('dpad-left', 'Turn left', 'data-wdx-turn="-1"')}${ico('dpad-right', 'Turn right', 'data-wdx-turn="1"')}${ico('minus', 'Zoom out', 'data-wdx-zoom="1"')}${ico('plus', 'Zoom in', 'data-wdx-zoom="-1"')}</div>
+        </div>
       </div>
     </div>`);
     const $ = s => el.querySelector(s);
     dom = {view: $('[data-wdx-view]'), canvas: $('[data-wdx-canvas]'), ghost: $('[data-wdx-ghost]'), pill: $('[data-wdx-pill]'), hd: $('[data-wdx-hd]'), busy: $('[data-wdx-busy]'),
-      hdText: $('[data-wdx-hd-text]'), msg: $('[data-wdx-msg]'), msgText: $('[data-wdx-msg-text]'), retry: $('[data-wdx-retry]'), perf: $('[data-wdx-perf]')};
+      hdText: $('[data-wdx-hd-text]'), msg: $('[data-wdx-msg]'), msgText: $('[data-wdx-msg-text]'), retry: $('[data-wdx-retry]'), perf: $('[data-wdx-perf]'),
+      camMenu: $('[data-wdx-cam-menu]'), camPop: $('[data-wdx-cam-pop]'), camNow: $('[data-wdx-cam-now]')};
     const s0 = store?.get?.().camera;
     if (s0?.preset && CAMERAS.includes(s0.preset)) cam.preset = s0.preset;
     cam.turntable = !!s0?.turntable && !reduced();
@@ -170,7 +200,9 @@ export function create(ctx = {}) {
     on(dom.view, 'click', e => {
       const b = e.target.closest?.('button');
       if (!b || !dom.view.contains(b)) return;
-      if (b.dataset.wdxCam) camera(b.dataset.wdxCam);
+      if (b.dataset.wdxCam) { camera(b.dataset.wdxCam); camPop(false); }
+      else if ('wdxCamMenu' in b.dataset) camPop(dom.camPop?.hidden);
+      else if ('wdxIdle' in b.dataset) setIdle(!idle.on);
       else if (b.dataset.wdxTurn) turn(Number(b.dataset.wdxTurn) * 0.4);
       else if (b.dataset.wdxZoom) zoomBy(Number(b.dataset.wdxZoom) > 0 ? 1 / 0.82 : 0.82);
       else if ('wdxSpin' in b.dataset) setTurntable(!cam.turntable);
@@ -180,6 +212,17 @@ export function create(ctx = {}) {
     });
     on(dom.canvas, 'keydown', onKey);
     on(dom.canvas, 'sg-3d-lost', onLost);
+    // the camera presets' panel: Esc closes it (focus back on its button), a press elsewhere too
+    on(dom.view, 'keydown', e => { if (e.key === 'Escape' && dom.camPop && !dom.camPop.hidden) { e.preventDefault(); e.stopPropagation(); camPop(false); dom.camMenu?.focus(); } });
+    on(document, 'pointerdown', e => { if (dom.camPop && !dom.camPop.hidden && !e.target.closest?.('[data-wdx-cam-pop], [data-wdx-cam-menu]')) camPop(false); }, true);
+    // the idle animation only while the tab is shown and the stage is on the screen; never with reduced motion
+    on(document, 'visibilitychange', () => { idle.shown = document.visibilityState !== 'hidden'; if (idle.shown) view?.wake?.(); });
+    if (typeof IntersectionObserver === 'function') {
+      const io = new IntersectionObserver(es => { for (const x of es) idle.seen = x.isIntersecting; if (idle.seen) view?.wake?.(); });
+      io.observe(dom.canvas);
+      offs.push(() => io.disconnect());
+    }
+    if (rmq?.addEventListener) on(rmq, 'change', () => { syncBar(); view?.wake?.(); });
     // pointer: a click without a drag picks, a double click frames the piece
     let down = null;
     on(dom.canvas, 'pointerdown', e => { down = {x: e.clientX, y: e.clientY, at: performance.now()}; });
@@ -200,6 +243,9 @@ export function create(ctx = {}) {
       offs.push(bus.on('quality:change', d => setQuality(d?.quality, {hdplus: d?.hdplus})));
       offs.push(bus.on('light:change', () => view?.render()));
       offs.push(bus.on('host:update', onHostUpdate));
+      // Photo mode frames and shoots the still pose
+      offs.push(bus.on('photo:open', () => holdPose(true)));
+      offs.push(bus.on('photo:close', () => holdPose(false)));
     }
     if (store?.subscribe) offs.push(store.subscribe(s => { const tt = !!s.camera?.turntable && !reduced(); if (tt !== cam.turntable) setTurntable(tt, false); }, ['camera']));
     if (ctx.prefs?.get?.('viewerPerf', false)) dom.perf.hidden = false;
@@ -219,8 +265,24 @@ export function create(ctx = {}) {
   function syncBar() {
     if (!dom.view) return;
     for (const b of dom.view.querySelectorAll('[data-wdx-cam]')) b.setAttribute('aria-pressed', String(b.dataset.wdxCam === cam.preset));
+    if (dom.camNow && dom.camNow.textContent !== t(CAM_LABEL[cam.preset])) dom.camNow.textContent = CAM_LABEL[cam.preset];
     dom.view.querySelector('[data-wdx-spin]')?.setAttribute('aria-pressed', String(cam.turntable));
     dom.view.querySelector('[data-wdx-arms]')?.setAttribute('aria-pressed', String(armsOut));
+    const ib = dom.view.querySelector('[data-wdx-idle]');
+    if (ib) {
+      const rm = calm();
+      ib.setAttribute('aria-pressed', String(idle.on && !rm));
+      ib.disabled = rm;
+      const label = rm ? 'Idle animation is off while your system asks for less motion.' : 'Idle animation';
+      if (ib.getAttribute('title') !== label) { ib.setAttribute('title', label); ib.setAttribute('aria-label', label); }
+    }
+  }
+  // the camera presets' panel (the bar's Camera presets button)
+  function camPop(open) {
+    if (!dom.camPop || !dom.camMenu) return;
+    dom.camPop.hidden = !open;
+    dom.camMenu.setAttribute('aria-expanded', String(!!open));
+    if (open) (dom.camPop.querySelector('[data-wdx-cam][aria-pressed="true"]') || dom.camPop.querySelector('button'))?.focus();
   }
   function note(text, retry = false) {
     if (!dom.msg) return;
@@ -248,6 +310,7 @@ export function create(ctx = {}) {
     }
     view = v;
     if (quality !== 'simple' && view.quality === 'simple') quality = 'simple';      // a software driver: Simple unless picked
+    syncBar();                                                                   // (the idle switch's default knows the driver now)
     built++;
     const {THREE, S, H} = P;
     hairShared = H.sharedUniforms(THREE);
@@ -344,6 +407,7 @@ export function create(ctx = {}) {
   function tick(now) {
     if (!view) return false;
     let more = false;
+    const tween = !!cam.tween;
     if (cam.tween) {
       const k = Math.min(1, (now - cam.tween.t0) / cam.tween.ms), e = M.C.easeInOut(k), p = cam.tween.path(e);
       view.controls.target.copy(p.target); view.camera.position.copy(p.position);
@@ -351,9 +415,10 @@ export function create(ctx = {}) {
       view.dirty = true;
     }
     if (cam.turntable) { orbit(0.0045, 0); more = true; view.dirty = true; }
-    if (view.controls.update()) { view.dirty = true; more = true; }
+    const damped = view.controls.update();
+    if (damped) { view.dirty = true; more = true; }
     if (cam.active) more = true;
-    for (const f of [...fades]) {
+    for (const f of fades) {                       // (a Set may lose its entry while it is walked)
       const k = Math.min(1, (now - f.t0) / f.ms);
       for (const U of f.ins) { U.sgFade.value = k; U.sgFadeSide.value = 0; }
       for (const U of f.outs) { U.sgFade.value = k; U.sgFadeSide.value = 1; }
@@ -363,9 +428,105 @@ export function create(ctx = {}) {
     keepAboveFloor();
     syncShared();
     syncContact();
-    const moving = more || inflight.size > 0 || loading.size > 0 || coverBusy;
+    // the idle animation: held while the camera is moved by hand or eased (not by the turntable)
+    if (idleTick(now, cam.active || tween || (damped && !cam.turntable))) more = true;
+    const moving = more || inflight.size > 0 || loading.size > 0 || coverBusy || idle.active;
     if (stillTick(now, moving)) more = true;
     return more;
+  }
+  // ---- the idle animation (viewer-idle.js)
+  function idleWanted() {
+    return idle.on && !calm() && !armsOut && !paused && idle.holds === 0 && !lk && !!base && !!view?.base && !store?.get?.().ui?.photo;
+  }
+  function idleFps() {
+    const F = M.I.IDLE.fps;
+    if (idle.fixed > 0) return Math.min(60, idle.fixed);
+    return view.software ? F.slow : (phone() || view.quality === 'simple') ? F.phone : F.desktop;
+  }
+  // the time between idle frames: the frame rate's, or longer where a frame costs much (a quarter of the time at most)
+  function idleGap() {
+    const base = 1000 / idle.fps;
+    return idle.fixed > 0 ? base : Math.max(base, idle.cost * M.I.IDLE.duty);
+  }
+  // the rig on the body as it stands now: bound again after a change of pose, of pieces or of the body
+  function idleBind() {
+    const v = view, I = M.I;
+    if (!v?.base) return false;
+    // the pieces are looked at again only after the view changed (render() marks it; the idle frames themselves don't)
+    if (idle.rig?.base === v.base && idle.ver === stance.ver && !idle.rebind) {
+      if (v.changedAt === idle.change) return true;
+      idle.change = v.changedAt;
+      const roots = [...v.slots.values()].map(x => x.root);
+      if (roots.length === idle.roots.length && roots.every((r, i) => r === idle.roots[i])) return true;
+    }
+    const roots = [...v.slots.values()].map(x => x.root);
+    idle.rig ||= I.createIdle(M.THREE);
+    // the standing pose back first, unless Viewer.setStance posed every bone afresh (a new stance.ver)
+    if (idle.rig.base === v.base && idle.ver === stance.ver) idle.rig.neutral(); else idle.rig.forget();
+    const grafted = [], loose = [];
+    for (const sl of v.slots.values()) {
+      for (const b of sl.root.userData.sgGrafted || []) grafted.push(b);
+      if (sl.bound) continue;
+      // what isn't skinned follows the bone it sits on: strand hair the bone most of its strands hang from, the rest the head
+      let name = 'SKEL_Head';
+      sl.root.traverse(o => { const U = o.geometry?.userData; if (U?.sgSegBone && U.sgBoneNames?.length) name = mainBone(U) || name; });
+      const bone = v.base.bones.get(name) || v.base.bones.get('SKEL_Head');
+      if (bone) loose.push({root: sl.root, bone});
+    }
+    idle.rig.bind(v.base, {grafted, loose});
+    idle.ver = stance.ver; idle.roots = roots; idle.rebind = false; idle.change = v.changedAt; idle.fps = idleFps();
+    return true;
+  }
+  function mainBone(U) {
+    const n = new Uint32Array(U.sgBoneNames.length);
+    for (let i = 0; i < U.sgSegBone.length; i++) n[U.sgSegBone[i]]++;
+    let best = 0;
+    for (let i = 1; i < n.length; i++) if (n[i] > n[best]) best = i;
+    return U.sgBoneNames[best];
+  }
+  // one frame's worth: answers whether it wants the next frame. held: the camera is being moved
+  function idleTick(now, held) {
+    const I = M?.I;
+    if (!I || !view) return false;
+    const dt = idle.prev ? Math.min(I.IDLE.maxStepMs, Math.max(0, now - idle.prev)) : 0;
+    idle.prev = now;
+    if (held) idle.quietAt = now;
+    if (idle.holds > 0 || !idleWanted()) {
+      // a photo or a picture wants the still pose at once; turned off, it eases back to it
+      if (idle.holds > 0 || calm() || armsOut || paused || lk || !view.base) idle.amp = 0;
+      else idle.amp = Math.max(0, idle.amp - dt / I.IDLE.outMs);
+      if (idle.amp > 0 && idleBind()) { idle.rig.apply(idle.clock, I.ease(idle.amp)); view.dirty = true; idle.active = true; return true; }
+      if (idle.rig?.posed) { idle.rig.neutral(); view.render(); }
+      idle.active = false;
+      return false;
+    }
+    if (!idle.shown || !idle.seen) { idle.active = false; return false; }      // frozen as it is until it is seen again
+    idle.active = true;
+    if (now - idle.quietAt < I.IDLE.resumeMs) return true;                      // the camera moved a moment ago: wait
+    if (!idleBind()) { idle.active = false; return false; }
+    idle.clock += dt / 1000;
+    idle.amp = Math.min(1, idle.amp + dt / I.IDLE.inMs);
+    // what the last idle frame cost to draw (the view's own frame time), averaged
+    if (idle.at && view.frameInfo?.at >= idle.at) { const ms = view.frameInfo.ms || 0; idle.cost = idle.cost ? idle.cost * 0.75 + ms * 0.25 : ms; idle.at = 0; }
+    if (now - idle.drawn < idleGap() - 2) return true;                           // a gentle frame rate: not every frame
+    idle.drawn = now; idle.at = now;
+    idle.rig.apply(idle.clock, I.ease(idle.amp));
+    view.dirty = true;
+    return true;
+  }
+  function setIdle(on) {
+    idle.pick = !!on;
+    ctx.prefs?.set?.('idle', idle.pick);
+    syncBar();
+    view?.wake?.();
+  }
+  // the still pose while a photo or a picture is drawn (Photo mode, lighting.capture, renderTo): holdPose(true) puts it
+  // on at once, holdPose(false) lets the idle animation carry on; holds count, so they can overlap
+  function holdPose(on) {
+    idle.holds = Math.max(0, idle.holds + (on ? 1 : -1));
+    if (idle.holds > 0) { idle.amp = 0; if (idle.rig?.posed) { idle.rig.neutral(); view?.base?.root.updateMatrixWorld(true); view?.render(); } idle.active = false; }
+    else view?.wake?.();
+    return idle.holds;
   }
   function syncShared() {
     if (!hairShared || !view?.renderer) return;
@@ -894,6 +1055,9 @@ export function create(ctx = {}) {
       if (lk || framed) v.render();
     }
     attachLoose();
+    // the idle rig again over the new pose (the same moment of its motion, so nothing jumps)
+    idle.rebind = true;
+    if (idle.active && idle.amp > 0 && idle.holds === 0 && idleBind()) idle.rig.apply(idle.clock, M.I.ease(idle.amp));
   }
   // what isn't skinned. Strand hair (scalp hair, brows, lashes, beards, body hair) is posed strand by strand with the
   // body bone under its root, found once per file from the body's nearest vertex: a ponytail moves with the head, chest
@@ -1519,6 +1683,7 @@ export function create(ctx = {}) {
     queue?.cancel();
     fades.clear(); cam.tween = null;
     still.obj?.dispose(); still.obj = null; still.go = false;
+    idle.rig?.forget(); idle.rig = null; idle.roots = []; idle.active = false; idle.amp = 0; idle.rebind = true;
     coverRun++; coverBusy = false; clearTimeout(coverTimer); coverCache.clear();
     if (contact) { for (const m of [contact.body, ...contact.feet]) { m.geometry.dispose(); m.material.dispose(); } contact.tex.dispose(); contact = null; }
     if (view) { try { view.dispose(); } catch { /* gone already */ } }
@@ -1557,7 +1722,11 @@ export function create(ctx = {}) {
   function three() { return view?.renderer && M ? {THREE: M.THREE, scene: view.scene, camera: view.camera, renderer: view.renderer, viewer: view} : null; }
   // a still picture drawn off the screen: the view's drawing buffer is resized for one frame (so tone mapping and
   // smoothing are the view's own), read into a canvas, scaled down when supersampled, and the view drawn again
-  async function renderTo(w, h, {transparent = false, scale = 1} = {}) {
+  async function renderTo(w, h, opts = {}) {
+    holdPose(true);
+    try { return await renderNow(w, h, opts); } finally { holdPose(false); }
+  }
+  async function renderNow(w, h, {transparent = false, scale = 1} = {}) {
     const v = view;
     if (!v?.renderer || !base || typeof document === 'undefined') return null;
     w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
@@ -1610,6 +1779,10 @@ export function create(ctx = {}) {
       gpuBytes: view ? perf.bytes : 0, hd: {...hd}, tier: tiers.size > 1 ? 'mixed' : [...tiers][0] || 'web', quality, cache: cache ? {bytes: cache.bytes, entries: cache.size} : null,
       queue: queue?.stats() || null, slicer: slicer?.stats() || null, hdJobs: [...hdJobs.values()].map(j => `${j.key}:${j.tier}:${j.state}`),
       still: still.obj ? {passes: still.obj.count, of: still.obj.max} : null, pose: armsOut ? 'bind' : stance.key || 'bind',
+      // 1.62.0: the idle animation (on: the switch; active: moving now; fps: its frame rate; holds: photos and pictures)
+      idle: {on: idle.on && !calm(), active: idle.active, amp: Math.round(idle.amp * 100) / 100, fps: idle.fps, gap: M ? Math.round(view ? idleGap() : 0) : 0, cost: Math.round(idle.cost * 10) / 10, holds: idle.holds,
+        wanted: !!M && idleWanted(), seen: idle.seen, shown: idle.shown, clock: Math.round(idle.clock * 10) / 10,
+        rig: idle.rig?.stats?.() || null},
       // 1.61.0: the NPC look drawn ('' for the player's own model)
       model: C?.npc || '', char: base ? who : '', making: !!charBusy,
       // 1.60.0: what is drawn and loading, and the camera (the QA probe checks a piece change never moves it)
@@ -1629,5 +1802,5 @@ export function create(ctx = {}) {
     el?.querySelector?.('[data-wdx-view]')?.remove?.();
     el = null; dom = {}; stage = null;
   }
-  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, showLook, on, wear, prefetch, pause, dispose};
+  return {mount, setCharacter, dress, preview, endPreview, camera, highlight, setHidden, setQuality, setStage, renderTo, stats, three, showLook, on, wear, prefetch, pause, holdPose, idle: setIdle, dispose};
 }

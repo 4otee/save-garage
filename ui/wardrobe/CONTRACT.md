@@ -357,14 +357,13 @@ is '1', the mounted editor sets `window.__wdxDebug`, frozen and read-only: `cont
 otherwise. Nothing may change the editor through it.
 
 What the shell draws and does:
-- The bar: Back to the page (phone full screen), the Looks rail button (open or icons, kept in `ctx.prefs` 'rail'),
-  Lucia or Jason, "Play as another character" with the Experimental tag (a line of its own on a phone), Undo and Redo (their title names the step), 3D quality (Simple, Normal, High, and Highest (HD+) when
-  the assets have the HD+ tier; not on phones), the Browse drawer button (tablet), full screen (phone), Keyboard
-  shortcuts.
-- Panels: Looks and Browse are each in a `section.wdx-panel` with the shell's heading (`h3.wdx-ph`: "Looks",
-  "Browse"); Looks and Browse draw no title of their own. Browse's heading is for screen readers only beside the stage
-  (desktop, compact). The Looks panel starts with the shell's "Play as another character" card (the two faces, the
-  characters on offer as name tags, the Experimental tag; not on a phone, where the bar has the button).
+- The bar (1.62.0): Back to the page (phone full screen), Lucia or Jason, "Play as another character" with the
+  Experimental tag (in More on a phone), the Quick mode mark while it is on, Undo and Redo (their title names the step),
+  the side panel's drawer button (tablet), full screen (phone), and More: 3D quality (Simple, Normal, High, and Highest
+  (HD+) when the assets have the HD+ tier), Quick mode, Keyboard shortcuts, Back to the classic editor.
+- Panels (1.62.0): Looks and Browse are each in a `section.wdx-panel` with the shell's heading (`h3.wdx-ph`: "Looks",
+  "Browse", for screen readers), both in the side panel behind its two tabs; Looks and Browse draw no title of their
+  own.
 - Play as another character (wardrobeux-157): the bar's button and the Looks card open the Characters sheet (a modal
   `<dialog>` in the footer region): Lucia or Jason to dress (`ctx.setWho`), the Experimental warning (keep a backup),
   and for each character the Character looks `host.charLooks()` lists (Vicki, Mandy...) with "Use this look" or
@@ -528,7 +527,9 @@ No other engine change is planned. A lane needing one asks lane H to amend this 
 
 ## 11. Performance budgets (spec 3.7; `index.BUDGETS`)
 
-- Frame time 16.7 ms on desktop while interacting, 33 ms on phones; render on demand, 0 fps when idle.
+- Frame time 16.7 ms on desktop while interacting, 33 ms on phones; render on demand, 0 fps when idle, except the idle
+  animation (1.62.0): at most `IDLE.fps` (30 desktop, 24 phone or Simple, 12 software) and at most a quarter of the time
+  where a frame costs more (`IDLE.duty`); 0 while it is off, held, the tab is hidden or the stage is off the screen.
 - Under 150 draw calls for a full outfit (web tier); triangles under 300k (web), 1.5M (HD).
 - GPU memory: Simple 192 MB, Normal 384 MB, High 1.2 GB; past that drop HD textures of hidden or covered pieces first.
 - Pixel ratio caps: Simple 1, Normal min(dpr, 1.5), High min(dpr, 2); photos off-screen up to 4096 px.
@@ -571,7 +572,7 @@ breaks a caller.
     "data": {"lane": "C", "exports": ["NAME", "LANE", "CATEGORIES", "FACETS", "SORTS", "create"],
              "instance": ["load", "ready", "query", "item", "group", "categories", "thumb", "storyLooks", "saveOutfits", "names", "info", "dispose"]},
     "viewer": {"lane": "A", "exports": ["NAME", "LANE", "CAMERAS", "AUTO_FRAME", "BUSY_DELAY", "PREFETCH_MAX", "dressPlan", "stillGone", "create"],
-               "instance": ["mount", "setCharacter", "dress", "preview", "endPreview", "camera", "highlight", "setHidden", "setQuality", "setStage", "renderTo", "stats", "three", "showLook", "on", "wear", "prefetch", "pause", "dispose"]},
+               "instance": ["mount", "setCharacter", "dress", "preview", "endPreview", "camera", "highlight", "setHidden", "setQuality", "setStage", "renderTo", "stats", "three", "showLook", "on", "wear", "prefetch", "pause", "holdPose", "idle", "dispose"]},
     "lighting": {"lane": "B", "exports": ["NAME", "LANE", "MOODS", "BACKDROPS", "MAX_LIGHTS", "ASPECTS", "PHOTO_MAX", "create"],
                  "instance": ["mount", "apply", "backdrop", "addLight", "updateLight", "removeLight", "openPhoto", "closePhoto", "capture", "dispose"]},
     "builder": {"lane": "E", "exports": ["NAME", "LANE", "ACTIONS", "STATUS", "create"],
@@ -732,6 +733,34 @@ breaks a caller.
   - browse: a tile of a worn piece takes it off (`item:try` with `off`; Delete too); a change of what is worn redraws
     the tiles' marks without making their pictures again; the tiles on view are fetched ahead; PREVIEW_DELAY 350.
   - Words: dev_scratch/i18n/delta_160_wdxnext.py.
+
+- Contract 1, wardroberedo-162 (the owner: "cluttered and overwhelming", and Lucia and Jason "stiff"; done as lane H
+  across lanes A, B, E and H; no API removed, nothing the editor writes changed):
+  - Layout: the Looks rail column is gone. One side panel beside the stage (`div.wdx-side#wdx-side`, `data-wdx-side`)
+    holds Browse and Looks behind two tabs (`role="tab"`, `data-wdx-side-tab`, the store's `ui.panel` picks one; the
+    phone keeps its tab bar and sheet, the side panel's parts joining the editor's grid with `display: contents`). The
+    Wearing strip and the footer are one dock (grid areas `wear foot` side by side on desktop and compact, stacked on a
+    tablet): the status pills, Share and Write to save (the one primary action) at the strip's end; the footer's
+    "n pieces on." only speaks while nothing is on (`data-wdx-empty` on `.wdx-sum`). Under 1024 px the side panel is the
+    drawer (`data-wdx-drawer-toggle` controls `#wdx-side`). `ui.rail` is 'open' (phone 'closed'): Looks is drawn whole.
+  - Bar: who you dress, Play as another character, Undo and Redo, and one More menu (`data-wdx-more`, its panel
+    `data-wdx-more-p`): 3D quality, Quick mode (a switch), Keyboard shortcuts, Back to the classic editor, and on a phone
+    Play as another character. While Quick mode is on the bar shows it (`.wdx-quick-on`, also `button[data-wdx-quick]`).
+    The rail toggle and the Looks card ("Play as another character" with the faces) are gone; the NPC model picker
+    (`data-wdx-npc`, `data-wdx-model`) moved into the Characters sheet.
+  - Stage (lanes A and B): lighting's four keys are two buttons at the top inline-start corner, Lighting
+    (`data-wdx-lt-main`, its panel with three tabs, `data-wdx-lt-open` = mood, backdrop, lights) and Photo mode; the
+    camera bar is one dock at the floor: Camera presets (`data-wdx-cam-menu`, the seven presets with their keys and turn
+    and zoom in `data-wdx-cam-pop`), then Turntable, Idle animation (`data-wdx-idle`), Arms out and Reset view. The
+    stage is one of the page's night places on the light theme (ui/appearance.css), so its tools read on the dark booth.
+  - Idle animation (lane A, private file viewer-idle.js): breathing, a weight shift (the thighs turn back, so the feet
+    stay planted), the head and arms moving a little, built over the standing pose; skinned clothes follow their bones,
+    grafted bones turn as the body's, strand hair and loose pieces follow their bone. No blink: the export's eyelids
+    are not rigged. On by default (`ctx.prefs` 'idle'; off by default on a software graphics driver), off with
+    prefers-reduced-motion and Arms out, held while the camera moves, frozen while the tab is hidden or the stage is off
+    the screen. viewer gains `holdPose(on)` (the still pose meanwhile, counted; renderTo, lighting.capture and Photo
+    mode use it) and `idle(on)`; `stats().idle`. `ctx.prefs` 'idleFps' fixes its frame rate (tests, slow machines).
+  - icons in ui/index.html: `i-wind`, `i-camera`, `i-dots`. Words: dev_scratch/i18n/delta_162_wardroberedo.py (2 texts).
 
 - Contract 1, wdxui-161 (the owner's look-and-feel refactor, done as lane H; styling and one markup change, no API,
   event, data hook or text changes): one depth ladder for the editor (shell.css `--wdx-booth`, `--wdx-cut`,

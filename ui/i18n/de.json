@@ -10457,5 +10457,7 @@
 "Save Garage couldn’t check this hash. Try again.": "Save Garage konnte diesen Hash nicht prüfen. Versuche es erneut.",
 "Only the 3D view changes. The save keeps no configuration number for a car, only its parts, so Save Garage doesn’t write a configuration and in the game the car keeps its own. To change the car, change its parts.": "Nur die 3D-Ansicht ändert sich. Der Spielstand speichert keine Konfigurationsnummer für ein Auto, nur seine Teile. Deshalb schreibt Save Garage keine Konfiguration, und im Spiel behält das Auto seine eigene. Um das Auto zu ändern, ändere seine Teile.",
 "Save Garage’s backup service is busy, checking again in {0} s": "Der Ersatzdienst von Save Garage ist ausgelastet, neue Prüfung in {0} s",
-"The Save Garage pool is busy, checking again in {0} s": "Der Pool von Save Garage ist ausgelastet, neue Prüfung in {0} s"
+"The Save Garage pool is busy, checking again in {0} s": "Der Pool von Save Garage ist ausgelastet, neue Prüfung in {0} s",
+"Idle animation": "Leerlauf-Animation",
+"Idle animation is off while your system asks for less motion.": "Die Leerlauf-Animation ist aus, solange dein System weniger Bewegung wünscht."
 }
