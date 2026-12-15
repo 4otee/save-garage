@@ -84,7 +84,7 @@ class TheWords(unittest.TestCase):
             self.assertIn(s, APP)
         self.assertIn('`The vehicle count below leaves out these ${nf.format(names.length)}:`', APP)
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             for s in (NOTE, COUNT, COUNT_1):

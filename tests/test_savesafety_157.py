@@ -311,7 +311,7 @@ class SendBackNotice(unittest.TestCase):
         self.assertIn("if (st.console && !offlineId(id)) {", UI)            # another PS5's download opens as files
 
     def test_new_strings_in_all_thirteen_languages_without_em_dash(self):
-        self.assertEqual(len(sorted(I18N.glob('*.json'))), 14)
+        self.assertEqual(len(sorted(I18N.glob('*.json'))), 15)
         for code in LANGS:
             d = json.loads((I18N / (code + '.json')).read_text(encoding='utf-8'))
             for text in self.NOTICE + self.AFTER_FAIL + self.OTHER:

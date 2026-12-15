@@ -149,7 +149,7 @@ class Page(unittest.TestCase):
     def test_the_page_says_it_in_12_languages(self):
         js = (self.ROOT / 'ui' / 'app.js').read_text('utf-8')
         langs = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((self.ROOT / 'ui' / 'i18n').glob('*.json'))}
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for t in self.NEW:
             self.assertIn(t, js)
             self.assertNotIn('—', t)

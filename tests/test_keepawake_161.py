@@ -454,7 +454,7 @@ class Source(unittest.TestCase):
         key = 'Save Garage keeps this computer awake while it waits.'
         self.assertIn(key, (ROOT / 'ui' / 'app.js').read_text('utf-8'))
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             v = json.loads(f.read_text('utf-8')).get(key)
             self.assertTrue(v and v != key, f.name)

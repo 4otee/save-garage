@@ -251,7 +251,7 @@ class Cards(unittest.TestCase):
         self.assertIn('data-act="reach-out-send"', JS)                          # the live wait help, too
 
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in UI_KEYS:
                 self.assertTrue(d.get(k), (code, k))

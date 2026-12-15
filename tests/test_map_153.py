@@ -102,7 +102,7 @@ class Page(unittest.TestCase):
             self.assertTrue(cls.startswith('mp3') or cls in known, cls)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         texts = ['Dark map', 'Places on the map', 'Collectibles, stunts, shops and more. Pick one, then Teleport here.', 'Search places',
                  'Search results', 'Show on the map', '{0} shown', 'Show all', 'Hide all', 'Loading the places…', 'The places couldn’t be loaded.',
                  'Map data:', 'No place matches.', 'Done in this save', 'Not done yet in this save', 'Teleport here', 'Door code:',

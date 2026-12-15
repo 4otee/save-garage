@@ -7,7 +7,7 @@
 (() => {
   const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['nl', 'Nederlands'], ['fr', 'Français'], ['es', 'Español'],
     ['pt-BR', 'Português (Brasil)'], ['it', 'Italiano'], ['pl', 'Polski'], ['ru', 'Русский'], ['ar', 'العربية'],
-    ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）'], ['zh-TW', '繁體中文'], ['tr', 'Türkçe']];
+    ['ja', '日本語'], ['ko', '한국어'], ['zh-CN', '中文（简体）'], ['zh-TW', '繁體中文'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt']];
   const RTL = new Set(['ar']);
   const NO_SPACE = new Set(['ja', 'zh-CN', 'zh-TW']);  // sentences are joined without a space
   const KEY = 'save-garage-language';

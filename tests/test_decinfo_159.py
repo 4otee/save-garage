@@ -433,7 +433,7 @@ TEXTS = [t for t in dict.fromkeys(TEXTS) if 'decrypts 2 saves' not in t]
 
 class Languages(unittest.TestCase):
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         self.assertGreaterEqual(len(TEXTS), 50)
         for code, d in LANGS.items():
             for t in TEXTS:

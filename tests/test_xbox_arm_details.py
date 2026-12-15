@@ -77,7 +77,7 @@ class Page(unittest.TestCase):
 
     def test_messages(self):
         langs = [json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))]
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for code in ('xbox_windows_arm', 'xbox_cloud_failed'):
             i = self.JS.index('    %s:\'' % code) + len(code) + 6
             text = self.JS[i:self.JS.index("'", i)]

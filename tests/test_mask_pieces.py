@@ -232,7 +232,7 @@ class Page(unittest.TestCase):
         self.assertLess(acc.index("'masks'"), acc.index("'neck'"))                        # a neck gaiter is a mask
 
     def test_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for lang, d in LANGS.items():
             with self.subTest(lang):
                 for k in (TIP, HEAD):

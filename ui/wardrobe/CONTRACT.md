@@ -485,8 +485,8 @@ section 15, wdxnext-160). Other lanes
   DOM (canvas, a PNG card, a file name, `confirm`) goes through `ctx.t()`.
 - Game text (garment names, outfit names, the save's labels), codes and hashes are wrapped in an element with
   `data-no-i18n`.
-- 14 languages plus English: ar, de, es, fr, it, ja, ko, nl, pl, pt-BR, ru, tr, zh-CN, zh-TW. Arabic is right to left.
-  Every new English string needs all 14, no em dash, the same `{n}` placeholders.
+- 15 languages plus English: ar, de, es, fr, it, ja, ko, nl, pl, pt-BR, ru, tr, vi, zh-CN, zh-TW. Arabic is right to left.
+  Every new English string needs all 15, no em dash, the same `{n}` placeholders.
 - Each lane writes its strings as a delta script in the outer repo, `dev_scratch/i18n/delta_158_wdx_<lane letter>.py`
   (the format of `delta_158_wdxbase.py`: KEYS, TR per language, idempotent, `--root <save-garage dir>`), applies it in
   its branch and commits the changed ui/i18n/*.json. On a merge conflict in ui/i18n/*.json take the target branch's

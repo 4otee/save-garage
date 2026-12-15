@@ -268,7 +268,7 @@ console.log(JSON.stringify(out));
         self.assertIn("['If it still fails, turn on Send over IPv4 on the Send back step and try again.',", JS)
 
     def test_every_text_is_on_the_page_and_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for t in NEW + REUSED:
             self.assertIn(t, JS)
             self.assertNotIn('—', t)

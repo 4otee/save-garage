@@ -468,7 +468,7 @@ class Page(unittest.TestCase):
 
     def test_every_new_text_in_14_languages_without_dashes(self):
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for f in langs:
             d = json.loads(f.read_text('utf-8'))
             for k in self.NEW:

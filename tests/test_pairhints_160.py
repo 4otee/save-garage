@@ -323,7 +323,7 @@ class Docs(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in KEYS:
                 v = d.get(k)

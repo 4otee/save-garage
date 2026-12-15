@@ -112,7 +112,7 @@ class Wiring(unittest.TestCase):
 
 class Strings(unittest.TestCase):
     def test_new_string_in_all_thirteen_languages(self):
-        self.assertEqual(len(sorted(I18N.glob('*.json'))), 14)
+        self.assertEqual(len(sorted(I18N.glob('*.json'))), 15)
         for code in LANGS:
             d = json.loads((I18N / (code + '.json')).read_text(encoding='utf-8'))
             self.assertIn(g.CRASH_WARN_TEXT, d, code)

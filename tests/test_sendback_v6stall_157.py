@@ -449,7 +449,7 @@ class Page(unittest.TestCase):
     ]
 
     def test_every_new_text_is_on_the_page_and_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         transfer = re.search(r"const PS5_TRANSFER = '([^']*)'", JS)[1]
         for text in self.NEW:
             self.assertIn(text.replace(transfer, '${esc(PS5_TRANSFER)}'), JS)

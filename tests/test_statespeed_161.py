@@ -317,7 +317,7 @@ class Page(unittest.TestCase):
         self.assertNotIn('—', JS[JS.index('  const SLOW_WHY'):JS.index('  const SLOW_WHY') + 600])
 
     def test_every_new_line_is_in_all_14_languages(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for s in self.NEW:
                 self.assertTrue(d.get(s), (code, s))

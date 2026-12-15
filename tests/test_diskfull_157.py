@@ -378,7 +378,7 @@ class Translations(unittest.TestCase):
              'Free space on that drive: {0} MB', 'Free space on that drive: {0} GB']
 
     def test_every_text_in_all_12_languages(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for t in self.TEXTS:
             self.assertIn(t.split(' {0}')[0], JS)             # each is the page's own text
         for code, d in LANGS.items():

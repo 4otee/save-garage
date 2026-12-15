@@ -371,7 +371,7 @@ class ThePage(unittest.TestCase):
             self.assertIn(s, APP)
             self.assertNotIn('—', s)
         files = sorted((UI / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in new + [k for k in d if k.startswith('Pick a lighter 3D quality.') or k.startswith('Save Garage keeps your choice in this browser')]:

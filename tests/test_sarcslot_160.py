@@ -249,7 +249,7 @@ class EveryList(unittest.TestCase):
             self.assertIn(sel, CSS)
 
     def test_translations(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in ('Save info', 'Save file name', 'File date', 'Time played', 'Newest', 'Saved', '{0} h {1} min', '{0} min'):
                 v = d.get(k)

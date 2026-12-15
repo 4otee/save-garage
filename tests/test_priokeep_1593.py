@@ -312,7 +312,7 @@ class Race(gd.Folder):
 
 class Page(unittest.TestCase):
     def test_every_new_text_in_14_languages(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in NEW_TEXTS:
                 self.assertTrue(d.get(k), (code, k))

@@ -286,7 +286,7 @@ console.log(JSON.stringify({kept: keptCard(st), any: anySaveCard(st)}));
         self.assertIn('fromHere({console: st.console}, st.localFrom)', dest)
 
     def test_every_new_text_in_14_languages_without_dashes(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for text in NEW:
             self.assertIn(text, JS)
             self.assertNotIn('—', text)

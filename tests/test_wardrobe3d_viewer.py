@@ -540,7 +540,7 @@ class Words(unittest.TestCase):
         delta = ROOT.parent / 'dev_scratch' / 'i18n' / 'delta_158_wdx_a.py'
         js = (WD / 'viewer.js').read_text('utf-8')
         langs = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((UI / 'i18n').glob('*.json'))}
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         words = ['Upper body', 'Three-quarter', 'HD {0} of {1}', 'High detail: {0} of {1} pieces loaded',
                  '3D view. Drag or use the arrow keys to turn, plus and minus to zoom, 1 to 7 for camera presets, R to reset.',
                  'The 3D view ran out of memory, so it’s on Simple quality now.',

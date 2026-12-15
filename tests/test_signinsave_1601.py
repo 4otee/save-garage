@@ -213,7 +213,7 @@ class Page(unittest.TestCase):
     def test_every_language(self):
         strings = [s for s in re.findall(r"'([^']{12,})'", self.block())]
         self.assertGreaterEqual(len(strings), 16)
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for s in strings:
                 self.assertIn(s, d, (code, s[:50]))

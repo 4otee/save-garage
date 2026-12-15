@@ -228,7 +228,7 @@ class Page(unittest.TestCase):
         self.assertLess(box.index('USER_DATA_ONLY'), box.index('NO_POWER'))
 
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for f in LANGS:
             d = json.loads(f.read_text(encoding='utf-8'))
             for text in CARD:

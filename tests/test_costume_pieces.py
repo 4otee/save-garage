@@ -254,7 +254,7 @@ class Page(unittest.TestCase):
         self.assertIn("find: 'Costume looks'", APP)
 
     def test_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         texts = ({LINES['lucia'], 'Costume looks', M.COMBOS['try_on']['note'], M.COMBOS['mascot_head']['note']}
                  | {lk['title'] for lk in COSTUME}
                  | {f'Furry, mascot and animal costumes and a few uniforms for {w}. Most use pieces only other characters wear '

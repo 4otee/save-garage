@@ -283,7 +283,7 @@ class Languages(unittest.TestCase):
         for k in self.NEW:
             for part in re.split(r'\{\d\}', k):
                 self.assertIn(part.strip(), fw, k)
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in self.NEW:
                 self.assertTrue(d.get(k), (code, k))

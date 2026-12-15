@@ -87,7 +87,7 @@ class TaskFirstEdit(unittest.TestCase):
         self.assertIn('<ol class="how next">', guide)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for text in NEW:
             self.assertNotIn('—', text)
             for code, d in LANGS.items():

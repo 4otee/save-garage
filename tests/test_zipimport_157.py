@@ -250,7 +250,7 @@ class EveryLanguage(unittest.TestCase):
         for k in self.KEYS:
             self.assertIn(k.replace('{0} files', '${f.files} files').replace('{0} file,', '1 file,'), js)
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for f in langs:
             d = json.loads(f.read_text('utf-8'))
             for k in self.KEYS:

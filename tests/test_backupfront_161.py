@@ -323,7 +323,7 @@ class Card(unittest.TestCase):
                 'with a server error each time Save Garage tried it, so nothing was done. That is on the servers’ side: '
                 'your PS5, your network and Save Garage are fine. Your saves are safe on this computer.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for k in keys:

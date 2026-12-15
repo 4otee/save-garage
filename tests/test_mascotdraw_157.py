@@ -133,7 +133,7 @@ class Page(unittest.TestCase):
         self.assertIn("case 'not_shown': text = '%s'" % WHY, BUILDER)
 
     def test_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for t in NEW_TEXT:
             self.assertNotIn('—', t)
         for lang, d in LANGS.items():

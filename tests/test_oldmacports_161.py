@@ -214,7 +214,7 @@ class Card(unittest.TestCase):
                + cards.between(cards.I18N, '  const norm =', '  // the units a text') + cards.between(cards.I18N, '  // the units a text', '  // placeholders numbered')
                + cards.between(cards.I18N, '  // placeholders numbered', '\n  let lang'))
         units = cards.node(tpl + 'console.log(JSON.stringify(%s.map(units)));' % json.dumps(sorted(texts)))
-        self.assertEqual(len(cards.LANGS), 14)
+        self.assertEqual(len(cards.LANGS), 15)
         for text, keys in zip(sorted(texts), units):
             for code, d in cards.LANGS.items():
                 ok = bool(d.get(keys[0])) or all(d.get(k) for k in keys[1:]) and len(keys) > 1

@@ -189,7 +189,7 @@ class Wiring(unittest.TestCase):
         self.assertEqual(set(why), {'network', 'cors', 'stalled', 'slow', 'http', 'json', 'format', 'other', 'offline'})
         new = sorted(set(why.values())) + ['Try again', 'If savegarage.dev opens in your browser, allow Save Garage and msedgewebview2.exe (the Windows app’s web view) in your firewall or antivirus.']
         files = sorted((UI / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for s in new:
             self.assertNotIn('—', s)
         for f in files:

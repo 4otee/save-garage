@@ -230,7 +230,7 @@ class EveryLanguage(unittest.TestCase):
             'On Windows, see app/docs/transfer-network.md for the private-network firewall repair.')
 
     def test_new_in_all_14_and_the_old_gone(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in self.NEW:
                 self.assertIn(k, JS.replace('&amp;', '&'), k[:40])

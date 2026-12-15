@@ -192,7 +192,7 @@ console.log(JSON.stringify({fresh, stored, later, off: c.nw3On(), junk: d.nw3On(
 
 class Translations(unittest.TestCase):
     def test_all_languages(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for text in CONTRACT['strings']:
             self.assertTrue(text in APP or any(text in f.read_text('utf-8') for f in WD.glob('*.js')), text)
             for code, d in LANGS.items():

@@ -239,7 +239,7 @@ class Page(unittest.TestCase):
                 self.assertTrue(d.get(k), (f.name, k[:40]))
                 self.assertNotIn('—', d[k], (f.name, k[:40]))
                 self.assertEqual(sorted(re.findall(r'\{\d+\}', k)), sorted(re.findall(r'\{\d+\}', d[k])), (f.name, k[:40]))
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 14)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 15)
 
     def test_strings_on_the_page(self):
         for k in self.EN[2:8] + self.EN[9:]:
