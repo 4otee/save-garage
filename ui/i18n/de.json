@@ -5281,6 +5281,7 @@
 "Above {0}, the rest goes into extra stacks. The game may not let you spend them.": "Über {0} kommt der Rest in zusätzliche Stapel. Das Spiel lässt dich die vielleicht nicht ausgeben.",
 "BuckMe pending is money on its way. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe ausstehend ist Geld, das unterwegs ist. BuckMe zeigt es als ausstehend, und das Spiel zahlt es nach und nach auf die Bank ein, sobald unter dem Limit Platz ist.",
 "Cash or Family Savings of {0} isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.": "Bargeld oder Family Savings von {0} wird nicht im Spielstand gespeichert und steht deshalb nicht hier. Hol dir im Spiel ein wenig, speichere und lade erneut herunter, um es zu bearbeiten.",
+"This character has no cash in this save yet, so there is nothing to edit here. Cash of {0} isn’t stored in the save, so it only shows once you have some in the game.": "Diese Figur hat in diesem Spielstand noch kein Bargeld, also gibt es hier nichts zu bearbeiten. Bargeld von {0} wird nicht im Spielstand gespeichert und erscheint erst, wenn du im Spiel etwas hast.",
 "What is wrong:": "Was nicht stimmt:",
 "Fixed when you save:": "Behoben, wenn du speicherst:",
 "{0} of the {1} in your bank can’t be spent.": "{0} der {1} auf deiner Bank können nicht ausgegeben werden.",

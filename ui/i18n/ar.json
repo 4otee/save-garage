@@ -5281,6 +5281,7 @@
 "Above {0}, the rest goes into extra stacks. The game may not let you spend them.": "فوق {0}، يذهب الباقي إلى رزم إضافية. قد لا تسمح لك اللعبة بإنفاقها.",
 "BuckMe pending is money on its way. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe المعلّق هو مال في الطريق. يعرضه BuckMe على أنه معلّق، وتودعه اللعبة في البنك شيئًا فشيئًا عندما تتوفر مساحة تحت الحد.",
 "Cash or Family Savings of {0} isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.": "النقد أو مدخرات العائلة بقيمة {0} لا تُحفظ في ملف الحفظ، لذلك لا تظهر هنا. احصل على القليل في اللعبة، ثم احفظ ونزّل الملف مجددًا لتعديله.",
+"This character has no cash in this save yet, so there is nothing to edit here. Cash of {0} isn’t stored in the save, so it only shows once you have some in the game.": "لا تملك هذه الشخصية أي نقود في ملف الحفظ هذا بعد، لذا لا يوجد ما يمكن تعديله هنا. النقود بقيمة {0} لا تُحفظ في ملف الحفظ، لذا تظهر فقط عندما تمتلك بعضها في اللعبة.",
 "What is wrong:": "ما المشكلة:",
 "Fixed when you save:": "يُصلَح عند الحفظ:",
 "{0} of the {1} in your bank can’t be spent.": "لا يمكن إنفاق {0} من أصل {1} في حسابك المصرفي.",

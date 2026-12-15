@@ -5281,6 +5281,7 @@
 "Above {0}, the rest goes into extra stacks. The game may not let you spend them.": "Сверх {0} остальное идёт в дополнительные стопки. Игра может не дать их потратить.",
 "BuckMe pending is money on its way. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "«BuckMe: ожидает» означает деньги в пути. BuckMe показывает их как ожидающие, и игра понемногу зачисляет их в банк, когда под лимитом есть место.",
 "Cash or Family Savings of {0} isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.": "Наличные или Семейные сбережения на {0} не хранятся в сохранении, поэтому их здесь нет. Получите немного в игре, сохранитесь и скачайте снова, чтобы изменить их.",
+"This character has no cash in this save yet, so there is nothing to edit here. Cash of {0} isn’t stored in the save, so it only shows once you have some in the game.": "У этого персонажа в этом сохранении пока нет наличных, поэтому здесь нечего редактировать. Наличные в размере {0} не сохраняются, поэтому они появляются, только когда они есть у вас в игре.",
 "What is wrong:": "Что не так:",
 "Fixed when you save:": "Исправится при сохранении:",
 "{0} of the {1} in your bank can’t be spent.": "{0} из {1} на вашем счёте нельзя потратить.",

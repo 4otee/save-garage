@@ -177,5 +177,56 @@ class ByName(unittest.TestCase):
         self.assertEqual(money_stats(out)[(CASH, 1)], 5001)
 
 
+def inv_cols(rows, parents):
+    return {M.K_MAIN: {M.K_GUID: col('int64_array', [r[0] for r in rows]), M.K_PARENT: col('int_array', [r[1] for r in rows]),
+                       M.K_ITEM: col('int_array', [r[2] for r in rows]), M.K_SLOT: col('int_array', [r[3] for r in rows]),
+                       M.K_QTY: col('int64_array', [r[4] for r in rows]), M.K_FLAG: [False] * len(rows)},
+            M.K_ITEMS: col('int_array', [(k << 4) | 1 for k in range(len(rows))]), M.K_PARENTS: col('int64_array', parents)}
+
+
+def inv_wallet(cash):
+    rows = [(100, 0, M.joaat('sp_player'), M.joaat('slotid_none'), 1), (201, 0, M.MONEY_CAT, M.CASH_SLOT, cash)]
+    return inv_cols(rows, [100])
+
+
+def inv_no_wallet():
+    """A protagonist early in the story: a wallet item but no currency_cash row (the game stores no $0 balance)."""
+    return inv_cols([(100, 0, M.joaat('sp_player'), M.joaat('slotid_none'), 1)], [100])
+
+
+def save_invs(invs, stats=()):
+    inv_txt = json.dumps({'$0x7a47cb05': {'$0xd3f59a5e': {'$0x789bdd41': invs}}}, separators=(',', ':')).encode()
+    group = {'$0x92f37a48': col('int_array', [s[0] for s in stats]), '$0x4d20ff5b': col('int_array', [0] * len(stats)),
+             '$0x46be9d78': col('int_array', [s[1] for s in stats]), '$0x450ce2f0': col('int64_array', [s[2] for s in stats])}
+    st_txt = json.dumps({'$0x7a47cb05': {'$0x0635cbd9': {'$0x97232209': group}}}, separators=(',', ':')).encode()
+    return synth.container([(M.SEC_INV, inv_txt), (M.SEC_STAT, st_txt)])
+
+
+class WalletPresence(unittest.TestCase):
+    """.silenthate. (Discord): only Jason's cash field showed, Lucia's was missing. When a protagonist's wallet holds no
+    cash, the game stores no currency_cash row, so scan lists no 'cash' item for them: expected, not a bug, and the
+    editor must not fabricate or create a money box. The page (Lucia inv 0, Jason inv 1) sees one cash item and not the
+    other and names the one with no cash. This matches a real PS5 save seen on Discord (Jason 15,244, Lucia none)."""
+
+    def test_both_wallets_show_both_cash(self):
+        info = M.scan(save_invs([inv_wallet(5000), inv_wallet(7000)]))
+        self.assertEqual({x['inv']: x['value'] for x in info['items'] if x['kind'] == 'cash'}, {LUCIA: 5000, JASON: 7000})
+
+    def test_only_jason_has_a_wallet(self):
+        info = M.scan(save_invs([inv_no_wallet(), inv_wallet(7000)]))
+        cash = [(x['inv'], x['value']) for x in info['items'] if x['kind'] == 'cash']
+        self.assertEqual(cash, [(JASON, 7000)])                                 # Lucia: no cash item, nothing fabricated
+
+    def test_only_lucia_has_a_wallet(self):
+        info = M.scan(save_invs([inv_wallet(5000), inv_no_wallet()]))
+        self.assertEqual([(x['inv'], x['value']) for x in info['items'] if x['kind'] == 'cash'], [(LUCIA, 5000)])
+
+    def test_lucia_cash_round_trips_when_her_wallet_exists(self):
+        b = save_invs([inv_wallet(5000), inv_wallet(5000)])
+        out, _ = M.patch(b, [change(b, LUCIA, 'cash', 12345)])
+        self.assertEqual(item(out, LUCIA, 'cash')['value'], 12345)
+        self.assertEqual(item(out, JASON, 'cash')['value'], 5000)               # the other protagonist is untouched
+
+
 if __name__ == '__main__':
     unittest.main()

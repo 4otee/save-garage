@@ -5281,6 +5281,7 @@
 "Above {0}, the rest goes into extra stacks. The game may not let you spend them.": "超過 {0} 的部分會放進額外的錢堆。遊戲可能不讓你花這些錢。",
 "BuckMe pending is money on its way. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "BuckMe 待入帳是正在路上的錢。BuckMe 會顯示為待入帳，等上限下面有空間時，遊戲會一點一點存入銀行。",
 "Cash or Family Savings of {0} isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.": "{0} 的現金或家庭儲蓄不會存進存檔，所以這裡不列出。先在遊戲里弄到一點，儲存後重新下載，就能編輯了。",
+"This character has no cash in this save yet, so there is nothing to edit here. Cash of {0} isn’t stored in the save, so it only shows once you have some in the game.": "此角色在這個存檔中還沒有現金，因此這裡沒有可修改的內容。{0} 的現金不會儲存在存檔中，只有當你在遊戲中擁有一些現金後才會顯示。",
 "What is wrong:": "哪裡有問題：",
 "Fixed when you save:": "儲存後修復：",
 "{0} of the {1} in your bank can’t be spent.": "你銀行裡 {1} 中的 {0} 無法花掉。",

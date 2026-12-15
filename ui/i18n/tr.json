@@ -5281,6 +5281,7 @@
 "Above {0}, the rest goes into extra stacks. The game may not let you spend them.": "{0} üzerinde, kalanı ek yığınlara girer. Oyun onları harcamanıza izin vermeyebilir.",
 "BuckMe pending is money on its way. BuckMe shows it as pending, and the game pays it into the bank bit by bit, when there is room under the limit.": "Bekleyen BuckMe, yoldaki paradır. BuckMe onu beklemede gösterir ve oyun, sınırın altında yer olduğunda onu bankaya azar azar yatırır.",
 "Cash or Family Savings of {0} isn’t stored in the save, so it isn’t listed here. Get a little in the game, save, and download again to edit it.": "{0} değerinde nakit veya Family Savings kayıtta saklanmaz, bu yüzden burada listelenmez. Oyunda biraz edinin, kaydedin ve düzenlemek için yeniden indirin.",
+"This character has no cash in this save yet, so there is nothing to edit here. Cash of {0} isn’t stored in the save, so it only shows once you have some in the game.": "Bu karakterin bu kayıtta henüz nakit parası yok, bu yüzden burada düzenlenecek bir şey yok. {0} tutarındaki nakit kayıtta saklanmaz, bu yüzden ancak oyunda bir miktar olduğunda görünür.",
 "What is wrong:": "Sorun ne:",
 "Fixed when you save:": "Kaydettiğinizde düzeltilen:",
 "{0} of the {1} in your bank can’t be spent.": "Bankanızdaki {1} içinden {0} harcanamaz.",
