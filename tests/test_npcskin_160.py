@@ -35,8 +35,9 @@ BOX = {'lucia': 'Keep Lucia’s own skin', 'jason': 'Keep Jason’s own skin'}
 HINT = {'lucia': 'For a look not confirmed on a PS5: Lucia keeps her own skin tone, arms and legs. The face, hair and body shape still change.',
         'jason': 'For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.'}
 # 1.61.0 (ownskin; Discord, 1.60.1: "Keep Lucia's own skin" greyed out): with a look picked that the box isn't for, the
-# note under it says why, in place of HINT
-WHY_SAVE = 'Not needed for this look: its skin comes from a save that works in the game.'
+# note under it says why, in place of HINT. 1.63.0 (lucskintoggle): a confirmed look now takes the box (an opt-in); the
+# note under it is the experimental caveat, and the box is NOT greyed
+WHY_SAVE = 'Experimental: this changes a look confirmed on a console and has not been tested that way. The skin tone, arms and legs stay yours; the face, hair and body shape still change.'
 WHY_NONE = {'lucia': 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.',
             'jason': 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.'}
 REPORTED = ('bailey', 'kat', 'cellerica_cassie')                 # the three looks of the report, on Lucia
@@ -301,11 +302,13 @@ class OwnSkin(unittest.TestCase):
         self.assertEqual(go(out, 'jason', preset='tal_kb', ownSkin=True), (out, []))
 
     def test_refused(self):
-        """Only with a look whose skin is unsure, and only true or false."""
+        """Only with a look that brings another character's skin (own_skin_strips), and only true or false. 1.63.0
+        (lucskintoggle): the own look, a look that brings no other skin (Alicia, face and hair), a restore and a
+        non-bool stay refused; a confirmed look is no longer refused (test_confirmed_looks_take_it)."""
         own = L.read(self.b)['characters']['lucia']['own']
-        for c in ({'preset': 'mandy', 'ownSkin': True}, {'preset': 'own', 'ownSkin': True},
-                  {'preset': 'nicole', 'ownSkin': True}, {'preset': 'kat', 'ownSkin': 1},
-                  {'preset': 'kat', 'ownSkin': 'yes'}, {'restore': own, 'ownSkin': True}, {'ownSkin': True}):
+        for c in ({'preset': 'own', 'ownSkin': True}, {'preset': 'alicia', 'ownSkin': True},
+                  {'preset': 'kat', 'ownSkin': 1}, {'preset': 'kat', 'ownSkin': 'yes'},
+                  {'restore': own, 'ownSkin': True}, {'ownSkin': True}):
             with self.assertRaises(fl.FeatureError) as e:
                 L.apply(self.b, {'experimental': True, 'lucia': c})
             self.assertEqual(str(e.exception), 'bad_request', c)
@@ -390,13 +393,15 @@ class PageRun(unittest.TestCase):
         self.assertNotIn(NOTE, o['mandyRow'])
         self.assertNotIn('ownSkin', o['unticked'])
         self.assertTrue(o['bailey']['ownSkin'])
-        self.assertNotIn('ownSkin', o['mandy'])
-        self.assertIn('disabled', o['mandyBox'])
+        # 1.63.0 (lucskintoggle): with the box ticked, picking Mandy (a confirmed look) now keeps the tick; the box
+        # stays on, not greyed, and its note is the experimental caveat (not the plain hint, not a greyed reason)
+        self.assertTrue(o['mandy']['ownSkin'])
+        self.assertNotIn('disabled', o['mandyBox'])
+        self.assertIn('checked', o['mandyBox'])
         self.assertIn(HINT['lucia'], o['box'])                         # Kat: the box's own hint, no reason
         self.assertNotIn('cl-ownskin-why', o['box'])
-        # 1.61.0 (ownskin): a greyed-out box says why, visibly under it (not a tooltip), in place of the hint
         self.assertIn(WHY_SAVE, o['mandyBox'])
-        self.assertIn('cl-ownskin-why', o['mandyBox'])
+        self.assertNotIn('cl-ownskin-why', o['mandyBox'])
         self.assertNotIn(HINT['lucia'], o['mandyBox'])
         self.assertNotIn('ownSkin', o['alicia'])
         self.assertIn('disabled', o['aliciaBox'])
