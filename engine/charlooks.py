@@ -785,13 +785,17 @@ LOOK_NOTES[('jason', 'drequan')] = {
 # her body skin, and the confirmed recipe keeps Lucia's own upper-body skin (KEEP_KITS c4a50ff5), so the upper-body
 # ones do not come across (666_mastema: lower body shows, upper doesn't). None of this changes what the look writes;
 # the row now says so. The hair guidance (reused verbatim for its translations) stays as the last sentence.
+# 1.63.0 (vickidecal; GitHub #400/#424): the Mandy base also leaves a body decal (BODY_DECALS d7ecebfc), which drew on
+# Lucia as a stray arm mark that could not be taken off. It is now in the Tattoos list and removed by the own look too,
+# so the row names it alongside the hand mark. Still display only; the look writes the same bytes.
 LOOK_NOTES[('lucia', 'vicki')] = {
     'tattoos': frozenset(),
-    'note': 'The mark on Lucia’s right hand is Mandy’s make-up, which every look built on the Mandy save carries; it '
-            'now shows in the Tattoos list, and putting Lucia’s own look back takes it off. Vicki’s body tattoos are '
-            'part of her skin: Lucia keeps her own upper-body skin, so the upper-body ones do not come across, though '
-            'her lower body shows. Vicki’s hair now takes the look’s hair colour, Light Blonde, instead of coming out '
-            'black (not tested on a console yet). To change it, pick a hair colour at the Barber after writing the look.'}
+    'note': 'The mark on Lucia’s right hand is Mandy’s make-up, and the look also carries an extra body mark from the '
+            'Mandy save it is built on; both now show in the Tattoos list, and putting Lucia’s own look back takes them '
+            'off. Vicki’s body tattoos are part of her skin: Lucia keeps her own upper-body skin, so the upper-body '
+            'ones do not come across, though her lower body shows. Vicki’s hair now takes the look’s hair colour, '
+            'Light Blonde, instead of coming out black (not tested on a console yet). To change it, pick a hair colour '
+            'at the Barber after writing the look.'}
 # 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
 # on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
 # Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
@@ -800,7 +804,16 @@ LOOK_NOTES[('lucia', 'vicki')] = {
 # surfaces them and putting Lucia's own look back takes them off with the rest of the look. The looks still write them
 # unchanged, as the working saves confirmed them; nothing else about the written look changes.
 MAKEUP_DECALS = frozenset({'bdee046e', 'a28df068'})
-LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos']) | MAKEUP_DECALS
+# 1.63.0 (vickidecal; GitHub #400/#424): Mandy's base also carries a body decal, d7ecebfc, in the look records' body
+# group (not the face), and the Mandy, Sexyy Red and Vicki looks built on the save write it (charlooksworn body/after;
+# test_mandysave_157 'shared'). The game's data gives it no role at all (ROLES.get is None, not even 'decal'), so
+# look_tattoos never listed it and no button took it off: on Lucia's body it rendered as a stray placeholder arm mark
+# that could not be removed. It is the same class as the make-up decals above (a Mandy-base decal that draws wrong on
+# Lucia), so fold it into LOOK_TATTOOS the same way: the Tattoos list now surfaces it and putting Lucia's own look back
+# takes it off with the rest of the body group. The looks still write it unchanged, as the working saves confirmed
+# them; nothing else about the written look changes. (Valentina and Nicole do not carry it.)
+BODY_DECALS = frozenset({'d7ecebfc'})
+LOOK_TATTOOS = frozenset(k for d in LOOK_NOTES.values() for k in d['tattoos']) | MAKEUP_DECALS | BODY_DECALS
 GEN_CACHE ={k: v.encode() for k, v in CC.entries().items()}
 # 1.59.0 (jasonlook): the game's own entries of a SAVE_LOOKS look's worn pieces, from its working save (charlooksworn
 # JASON, tools/gen_charlooksworn.py --jason): no rule of the built ones gives the Hulk save's head, brows or body decal
@@ -2614,7 +2627,8 @@ def look_tattoos(who, recs):
     lists the parlours' and the catalogue's tattoos and the rows at the tattoo slot); putting the own look back takes
     them out with the rest of the look (the group 'body'), so the page points there. 1.61.0 (bones): and a look's
     tattoos that are body decals of its outfit (LOOK_TATTOOS: Bones', and Freddie's, Big Mike's, Dardan's and
-    Jermaine Dukes's skin decals; 1.63.0 mandydecal, GitHub #424: Mandy's make-up decals MAKEUP_DECALS). Read only."""
+    Jermaine Dukes's skin decals; 1.63.0 mandydecal, GitHub #424: Mandy's make-up decals MAKEUP_DECALS; 1.63.0
+    vickidecal, GitHub #400/#424: Mandy's base body decal BODY_DECALS). Read only."""
     return sorted({k for _, _, kits in recs for k, _ in kits or ()
                    if (ROLES.get(k) == 'tattoo' or k in LOOK_TATTOOS) and k not in C.OWN[who]})
 
