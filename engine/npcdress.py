@@ -35,7 +35,7 @@ THE GUARD (hold() and rekeep(), savedit runs them)
   so when it does. The look parts (Story hairstyles, the Barber, Tattoos, Character looks, Character glitches) change a
   look on purpose and come after it.
 
-WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 'jason': ...})
+WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 'jason': ..., 'force': False})
   The clothes of the outfit the character has on (the worn record) become exactly these garments; everything else in
   it (the look pieces, the player's own kits that aren't clothes) stays where it is, byte for byte, and so do the render
   cache and the outfit pointers. 1.60.0 (kodakoutfit): so does a piece of the look's own outfit the worn record holds
@@ -49,7 +49,10 @@ WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 
   * a catalogue wardrobe item for this character that Save Garage can give (charlooks.slot_wearable), or a piece the
     worn record holds now (the look's own clothes, kept on: they came with the look's "clothes" option); anything else
     is 'npc_only' (GitHub #312: NPC-only pieces stay out; the NPC's own outfit is worn through the look's clothes
-    option), a catalogue item for the other body 'not_compatible';
+    option), a catalogue item for the other body 'not_compatible'. The top-level 'force' flag (default False,
+    experimental, may not render) downgrades both 'npc_only' and 'not_compatible' to allowed: the piece is written only
+    as a worn-record kit with its validated state, never added to the catalogue (it is not slot_wearable) and never
+    given a worn flag. Every other refusal below still fires with force on;
   * not one a PS5 showed hiding an outfit (equip.HIDES, 'hides_outfit'), dropped after a load (garmentdrops,
     'garment_dropped') or never shown on a console (tryonpieces.NO_SHOW_IDS, 'not_shown');
   * worn in a StateName the game writes: a known word (equip.STATES) or one this garment has in the character's records
@@ -237,10 +240,13 @@ def rekeep(b, held):
 
 # ---------------------------------------------------------------- wear it now
 def _norm(edit):
-    if not isinstance(edit, dict) or set(edit) - {'experimental', 'lucia', 'jason'}:
+    if not isinstance(edit, dict) or set(edit) - {'experimental', 'lucia', 'jason', 'force'}:
         raise fl.FeatureError('bad_request')
     if edit.get('experimental') is not True:
         raise fl.FeatureError('experimental_off')
+    force = edit.get('force', False)
+    if not isinstance(force, bool):
+        raise fl.FeatureError('bad_request')
     out = {}
     for who in WHO:
         c = edit.get(who)
@@ -258,7 +264,7 @@ def _norm(edit):
         out[who] = kits
     if not out:
         raise fl.FeatureError('bad_request')
-    return out
+    return out, force
 
 
 def _slot(kit, rowmap):
@@ -269,9 +275,11 @@ def _slot(kit, rowmap):
     return equip._kit_slot(h, rowmap)
 
 
-def plan(t, inv, who, want):
+def plan(t, inv, who, want, force=False):
     """(span of the worn record's kits, old kits, new kits, [catalogue garments to add], {garment: on}) for one character;
-    the refusals of the module docstring."""
+    the refusals of the module docstring. force True (experimental, may not render) lets an npc_only or not_compatible
+    piece through: it is written only as a worn-record kit, never added to the catalogue or given a worn flag. Every
+    other guard still runs."""
     st, kits = _state(t, who)
     if kits is None:
         raise fl.FeatureError('looks_layout', '%08x' % WORN)
@@ -293,7 +301,7 @@ def plan(t, inv, who, want):
         h = int(k, 16)
         if h in equip.HIDES.get(who, {}):
             raise fl.FeatureError('hides_outfit', k)
-        if not (k in now or L.slot_wearable(who, k)):
+        if not (k in now or L.slot_wearable(who, k)) and not force:
             raise fl.FeatureError('not_compatible' if L.slot_wearable(other, k) else 'npc_only', k)
         if h in garmentdrops.DROPPED and k not in now:
             raise fl.FeatureError('garment_dropped', k)
@@ -375,13 +383,13 @@ def _flag_rows(inv, who, flags):
 
 def apply(b, edit):
     """-> (bytes, log). Wear it now (module docstring)."""
-    want = _norm(edit)
+    want, force = _norm(edit)
     s = fl.Save(b)
     try:
         t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
     except Exception as e:
         raise fl.FeatureError('looks_layout', 'section') from e
-    plans = {who: plan(t, inv, who, kits) for who, kits in want.items()}
+    plans = {who: plan(t, inv, who, kits, force) for who, kits in want.items()}
     log = []
     add = [{'owner': who, 'item': k} for who, p in plans.items() for k in p[3]]
     if add:                                             # a catalogue garment not owned yet goes into the wardrobe first
@@ -389,7 +397,7 @@ def apply(b, edit):
         log += ilog
         s = fl.Save(b)
         t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
-        plans = {who: plan(t, inv, who, kits) for who, kits in want.items()}
+        plans = {who: plan(t, inv, who, kits, force) for who, kits in want.items()}
     t0, inv0 = t, inv
     done = {}
     for who, (span, old, new, _add, flags) in sorted(plans.items(), key=lambda x: -x[1][0][0]):
@@ -424,7 +432,7 @@ def apply(b, edit):
     again = fl.Save(out)
     t2, inv2 = again.text(L.LOOKS), again.text(money.SEC_INV)
     for who, kits in want.items():                     # the same edit again changes nothing
-        p = plan(t2, inv2, who, kits)
+        p = plan(t2, inv2, who, kits, force)
         if p[3] or p[2] != p[1] or _flag_rows(inv2, who, p[4])[1]:
             raise fl.FeatureError('verify_failed')
     for who, (old, new, rows) in done.items():
