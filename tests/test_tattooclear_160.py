@@ -113,18 +113,19 @@ class PlainSave(unittest.TestCase):
 
     def test_a_looks_tattoo_is_named_and_the_own_look_takes_it_off(self):
         # 1.63.0 (mandydecal, GitHub #424): Vicki carries her own tattoo 4ddc4266 and Mandy's two make-up decals
-        # (MAKEUP_DECALS, drawn on skin, role 'decal'), all three now named so the own look can take them off.
+        # (MAKEUP_DECALS, drawn on skin, role 'decal'). 1.63.0 (vickidecal, GitHub #400/#424): and Mandy's base body
+        # decal d7ecebfc (BODY_DECALS). All four now named so the own look can take them off.
         out, _ = charlooks.apply(self.b, {'experimental': True, 'lucia': {'preset': 'vicki', 'parts': ['face', 'hair', 'body']}})
         c = charlooks.read(out, lazy=True)['characters']
-        self.assertEqual(c['lucia']['lookTattoos'], ['4ddc4266', 'a28df068', 'bdee046e'])
+        self.assertEqual(c['lucia']['lookTattoos'], ['4ddc4266', 'a28df068', 'bdee046e', 'd7ecebfc'])
         self.assertEqual(c['jason']['lookTattoos'], [])
         self.assertEqual(_has(out)['lucia'], [])                       # in no tattoo list
-        for h in (b'0x4ddc4266', b'0xa28df068', b'0xbdee046e'):
-            self.assertIn(h, fl.Save(out).text(P.LOOKS))               # all three are in the look records
+        for h in (b'0x4ddc4266', b'0xa28df068', b'0xbdee046e', b'0xd7ecebfc'):
+            self.assertIn(h, fl.Save(out).text(P.LOOKS))               # all four are in the look records
         back, _ = charlooks.apply(out, {'experimental': True, 'lucia': {'preset': 'own', 'parts': ['face', 'hair', 'body']}})
         self.assertEqual(charlooks.read(back, lazy=True)['characters']['lucia']['lookTattoos'], [])
-        for h in (b'0x4ddc4266', b'0xa28df068', b'0xbdee046e'):
-            self.assertNotIn(h, fl.Save(back).text(P.LOOKS))           # the own look takes all three off
+        for h in (b'0x4ddc4266', b'0xa28df068', b'0xbdee046e', b'0xd7ecebfc'):
+            self.assertNotIn(h, fl.Save(back).text(P.LOOKS))           # the own look takes all four off
         self.assertEqual(charlooks.read(self.b, lazy=True)['characters']['lucia']['lookTattoos'], [])
 
 

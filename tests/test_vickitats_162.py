@@ -63,7 +63,8 @@ class Written(unittest.TestCase):
         self.assertIn(VICKI_TATTOO, written)
         self.assertTrue(set(MAKEUP + VICKI_OWN_DECALS) <= written)
         tat = L.read(out, lazy=True)['characters']['lucia']['lookTattoos']
-        self.assertEqual(sorted(tat), sorted([VICKI_TATTOO] + MAKEUP))
+        # 1.63.0 (vickidecal, GitHub #400/#424): Mandy's base body decal d7ecebfc is surfaced too
+        self.assertEqual(sorted(tat), sorted([VICKI_TATTOO] + MAKEUP + ['d7ecebfc']))
         self.assertFalse(set(VICKI_OWN_DECALS) & set(tat))      # Vicki's own make-up is not offered for removal
 
     def test_vicki_tattoo_is_not_in_the_worn_record(self):
