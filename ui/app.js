@@ -12189,8 +12189,12 @@
   // 1.57.0 (vitherenegade): and the face piercings the shop sells (catalogue piercings in the main list, l 1): Add everything
   // put all 28 of Lucia's in, a form the game writes only for the ones bought, and stray ones came back on her
   // (engine lookrepair.py SHOP PIERCINGS); the Piercings category's own Add all still adds them
+  // 1.64.0 (lilchungus999): and the Body Armor vest's colours (the one slot the game keeps a single vest at, engine
+  // items.py ONE VEST ROW): Add everything and Unlock all clothing wrote them as extra rows there, which reverted a
+  // vest bought in a colour back to black on load; pick a colour one at a time, after Remove body armour under World
+  const WD_VEST_SLOT = '9fd13851';     // slotid_wardrobe_armor_torso: every catalogue item here is a vest
   const wdBulkOK = e => (S.wd.story || !e.tg.includes('story')) && (S.wd.watch || !e.tg.includes('watch')) && !e.tg.includes('anycamo')
-    && !(e.k === 'piercing' && e.l === 1);
+    && !(e.k === 'piercing' && e.l === 1) && e.s !== WD_VEST_SLOT;
   // 1.57.0 (zymdog, Discord, 10 Dec 2026: the game crashed after Add all in this category for several guns, and the page
   // said "Not as the game writes it"): Add all for one gun picks only what the game itself keeps on a gun (engine
   // items.py WHAT ONE GUN HOLDS, gungear.py WHAT THE GAME WRITES): 3 kits, 2 of them variants at most (1.60.0: more on the
