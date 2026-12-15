@@ -791,9 +791,10 @@ LOOK_NOTES[('jason', 'drequan')] = {
 # tattoos and only a mark on Lucia's right hand. That mark is Mandy's make-up (MAKEUP_DECALS bdee046e/a28df068, the
 # shared Mandy base), already surfaced in the Tattoos list and removed by the own look (mandydecal, #424). Vicki's own
 # tattoo kit 4ddc4266 is written (her body group), and Lucia's own tattoos stay (KEEP_ROLES); her other tattoos are in
-# her body skin, and the confirmed recipe keeps Lucia's own upper-body skin (KEEP_KITS c4a50ff5), so the upper-body
-# ones do not come across (666_mastema: lower body shows, upper doesn't). None of this changes what the look writes;
-# the row now says so. The hair guidance (reused verbatim for its translations) stays as the last sentence.
+# her body skin. 1.63.0 (vicki1to1) then stopped keeping Lucia's own upper-body skin for the Vicki look (DROP_OWN_KEEP
+# c4a50ff5, dropped_keep), so the look writes Vicki's own upper-body skin and her tattoos come across the way the
+# confirmed working save (SARC0007) holds them, which did change what the Vicki look writes (666_mastema: before this
+# only the lower body showed). The hair guidance (reused verbatim for its translations) stays as the last sentence.
 # 1.63.0 (vickidecal; GitHub #400/#424): the Mandy base also leaves a body decal (BODY_DECALS d7ecebfc), which drew on
 # Lucia as a stray arm mark that could not be taken off. It is now in the Tattoos list and removed by the own look too,
 # so the row names it alongside the hand mark. Still display only; the look writes the same bytes.
@@ -1093,7 +1094,10 @@ def _brings(who, p):
 def dropped_keep(who, preset):
     """The player's own kits this particular look does not keep (DROP_OWN_KEEP): a kit the look writes its own version
     of, so the player's would sit beside it and the game draws the wrong one (Vicki's upper-body skin). Empty for every
-    other look, so nothing else changes."""
+    other look, so nothing else changes. Also empty when the player ticked Keep the character's own skin (ownSkin): that
+    option keeps every own skin kit, so dropping one would contradict it and leave the player's skin out."""
+    if preset.get('ownSkin'):
+        return frozenset()
     return DROP_OWN_KEEP.get((who, preset.get('id')), frozenset())
 
 

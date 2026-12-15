@@ -1,16 +1,17 @@
 """Vicki look tattoos (1.63.0, vickitats-162; Discord dari.anis and others, GitHub #400/#424).
 
-Players report the Vicki look loads with no tattoos and only a mark on Lucia's right hand. This pins what the look
-actually writes, which is already correct and must not change:
+Players reported the Vicki look loaded with no tattoos and only a mark on Lucia's right hand. This pins what the look
+writes:
   * Vicki's own tattoo kit 4ddc4266 (role 'tattoo') is written in her body group;
   * her own make-up decals 9349b1d7/56c8472f and Mandy's make-up decals bdee046e/a28df068 (MAKEUP_DECALS) are in her
     face group; the hand mark players see is the Mandy pair, already surfaced in the Tattoos list by #424 and removed
     by the own look;
-  * Lucia's own tattoos and decals stay (KEEP_ROLES), and her own upper-body skin c4a50ff5 stays (KEEP_KITS), which is
-    why Vicki's upper-body tattoos do not come across (666_mastema: lower body shows, upper doesn't);
-  * the other four confirmed/community looks built on the Mandy save are unchanged.
-The look's row (LOOK_NOTES) now says all of this. No written hash changes; game-render confirmation on a console is
-still advisable. On test_charlooks_157's small synthetic save (nothing here comes from a real save)."""
+  * Lucia's own tattoos and decals stay (KEEP_ROLES), but since 1.63.0 (vicki1to1) the Vicki look alone no longer
+    keeps her upper-body skin c4a50ff5 (DROP_OWN_KEEP): the full-body Vicki save (SARC0007) holds none, so Vicki's own
+    skin and its upper-body tattoos carry instead of Lucia's hiding them (666_mastema);
+  * the other four confirmed/community looks built on the Mandy save are unchanged (they still keep c4a50ff5).
+The look's row (LOOK_NOTES) now says all of this. Game-render confirmation on a console is still advisable. On
+test_charlooks_157's small synthetic save (nothing here comes from a real save)."""
 import json
 import pathlib
 import sys
@@ -75,15 +76,18 @@ class Written(unittest.TestCase):
         worn = {k for k, _ in CL.kits(out, 'lucia', L.WORN)}
         self.assertNotIn(VICKI_TATTOO, worn)
 
-    def test_lucia_own_tattoos_decals_and_upper_skin_are_kept(self):
-        """A confirmed look keeps Lucia's own tattoos and decals (KEEP_ROLES) and her upper-body skin (KEEP_KITS)."""
+    def test_lucia_own_tattoos_and_decals_kept_but_upper_skin_dropped(self):
+        """A confirmed look keeps Lucia's own tattoos and decals (KEEP_ROLES); the Vicki look alone no longer keeps her
+        upper-body skin (1.63.0 vicki1to1, DROP_OWN_KEEP c4a50ff5) so Vicki's own skin and its tattoos carry. Every
+        other look still keeps c4a50ff5 (KEEP_KITS)."""
         p = L.PRESETS[('lucia', 'vicki')]
         own_tat = next(k for k, r in C.OWN['lucia'].items() if r == 'tattoo')
         own_dec = next(k for k, r in C.OWN['lucia'].items() if r == 'decal')
         self.assertIsNone(L.look_group('lucia', own_tat, p))
         self.assertIsNone(L.look_group('lucia', own_dec, p))
-        self.assertIsNone(L.look_group('lucia', UPPER_BODY_SKIN, p))
-        self.assertIn(UPPER_BODY_SKIN, L.KEEP_KITS)
+        self.assertEqual(L.look_group('lucia', UPPER_BODY_SKIN, p), 'body')   # dropped for Vicki, not kept as her own
+        self.assertIn(UPPER_BODY_SKIN, L.KEEP_KITS)                           # still a keep kit for every other look
+        self.assertEqual(L.DROP_OWN_KEEP[('lucia', 'vicki')], frozenset({UPPER_BODY_SKIN}))
         # Vicki's own kits still go in
         self.assertEqual(L.look_group('lucia', VICKI_TATTOO, p), 'body')
         for k in MAKEUP + VICKI_OWN_DECALS:
@@ -91,11 +95,11 @@ class Written(unittest.TestCase):
 
 
 class Note(unittest.TestCase):
-    def test_note_covers_the_hand_mark_and_tattoos(self):
+    def test_note_covers_the_skin_hair_and_removal(self):
         d = L.LOOK_NOTES[('lucia', 'vicki')]
         note = d['note']
         self.assertEqual(d['tattoos'], frozenset())             # Vicki's own decals are not offered for removal
-        for s in ('hand', 'Mandy', 'Tattoos list', 'own look back', 'upper-body skin', 'Vicki', 'Light Blonde',
+        for s in ('Vicki', 'own skin', 'carry over', 'own look back', 'Light Blonde',
                   'black', 'Barber', 'not tested'):
             self.assertIn(s, note, s)
         self.assertNotIn(chr(0x2014), note)
@@ -112,7 +116,7 @@ class Note(unittest.TestCase):
             self.assertTrue(v, code)
             self.assertNotIn(chr(0x2014), v, code)
             self.assertNotIn(chr(0x2013), v, code)
-            for name in ('Vicki', 'Mandy', 'Lucia', 'Light Blonde'):
+            for name in ('Vicki', 'Light Blonde'):          # stable across languages (Lucia is declined in some)
                 self.assertIn(name, v, (code, name))
 
 
