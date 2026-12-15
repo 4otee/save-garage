@@ -271,14 +271,17 @@ class Api(unittest.TestCase):
         self.assertFalse(any(p.get('gen') for w in L.WHO for p in lazy['presets'][w]))
         # 1.60.0 (nikolook): + Jason's kept copy's 'whole' (what Niko Bellic's recipe changes, for Put back byte for
         # byte: about 1 KB here, an empty cache entry as null; a game-written save's own cache entries, 15 to 30 KB)
-        self.assertLess(len(json.dumps(lazy)), 42_000)
+        # 1.63.0 (lucskintoggle): the 'ownSkin' flag is now carried on every look that brings another character's skin
+        # (the confirmed looks too, so the opt-in box is offered), a few hundred bytes more; budget raised to match.
+        self.assertLess(len(json.dumps(lazy)), 43_000)
         g = L.generated()
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
         x = next(p for p in g['lucia'] if p['id'] == 'ali')     # (Nicole until 1.59.1, now a community save's look)
         self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left',
                                   'npcOnly',                     # 1.60.0 (npcslot): pieces only NPCs can wear, a count
-                                  'skinUnsure'})                 # 1.60.0 (npcskin): its skin may not match (Ali's has skin kits)
+                                  'skinUnsure',                  # 1.60.0 (npcskin): its skin may not match (Ali's has skin kits)
+                                  'ownSkin'})                    # 1.63.0 (lucskintoggle): the Keep own skin box is offered
         ali = L.PRESETS[('lucia', 'ali')]
         kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in ali['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
