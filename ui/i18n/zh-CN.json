@@ -10479,5 +10479,6 @@
 "This code is a different model from the car it replaces.": "此代码的车型与它替换的车辆不同。",
 "The spot will hold the code’s model, not the one there now.": "该车位将停放代码中的车型，而非当前的车辆。",
 "This code’s record is the model’s stock build: no custom parts, upgrades or mod rows.": "此代码的记录是该车型的原厂配置：没有任何自定义部件、升级或改装项。",
-"If you expected a custom build, the car it was shared from may not have been saved in the game first (a car built but never parked and saved shares as its stock version), or a different code was shared.": "如果你期待的是自定义改装，分享出来的那辆车可能没有先在游戏中保存（已改装但从未停放并保存的车会以原厂状态分享），也可能分享的是另一个代码。"
+"If you expected a custom build, the car it was shared from may not have been saved in the game first (a car built but never parked and saved shares as its stock version), or a different code was shared.": "如果你期待的是自定义改装，分享出来的那辆车可能没有先在游戏中保存（已改装但从未停放并保存的车会以原厂状态分享），也可能分享的是另一个代码。",
+"This piece belongs to a character’s look (a face, hair or body piece an NPC wears), not clothes, so it can’t be worn even with NPC-only clothes turned on. Any clothes in the same outfit were still put on.": "This piece belongs to a character’s look (a face, hair or body piece an NPC wears), not clothes, so it can’t be worn even with NPC-only clothes turned on. Any clothes in the same outfit were still put on."
 }
