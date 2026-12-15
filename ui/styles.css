@@ -1021,6 +1021,21 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .gn3d-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .gn3d-foot .note { margin: 0; flex: 1 1 18rem; }
 @media (max-width: 40rem) { .gn3d .gn3d-view { aspect-ratio: 4 / 3; } }
+
+/* the approximate 3D body preview in the Body sliders section (GitHub #465, ui/body3d.js) */
+.bs-3d { display: grid; gap: var(--sg-space-2); margin: var(--sg-space-3) 0; }
+.bs-3d-head { gap: .5rem; }
+.b3d { display: grid; gap: .6rem; --opv-accent: var(--sg-lagoon); --opv-accent-rgb: 70 222 214; }
+.b3d .b3d-view { aspect-ratio: 3 / 4; max-height: 60vh; }
+.b3d-canvas, .b3d-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.b3d-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.b3d-banner p { margin: 0; }
+.b3d-msg { margin: 0; font-size: var(--sg-text-label); color: var(--sg-text-3); }
+.b3d-msg:empty { display: none; }
+.b3d-msg.is-err { color: var(--sg-text-1); }
+.b3d-note { margin: 0; }
+@media (max-width: 40rem) { .b3d .b3d-view { aspect-ratio: 4 / 5; } }
+
 .wd-part-pills { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: var(--sg-space-4); }
 
 .wd-wgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: var(--sg-space-3); }

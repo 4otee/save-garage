@@ -10462,5 +10462,11 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "Save Garage 的备用服务正忙，{0} 秒后再次检查",
 "The Save Garage pool is busy, checking again in {0} s": "Save Garage 池正忙，{0} 秒后再次检查",
 "Idle animation": "待机动画",
-"Idle animation is off while your system asks for less motion.": "系统要求减少动态效果时，待机动画会关闭。"
+"Idle animation is off while your system asks for less motion.": "系统要求减少动态效果时，待机动画会关闭。",
+"View in 3D (approximate)": "查看 3D（近似）",
+"Close the 3D preview": "关闭 3D 预览",
+"Approximate preview": "近似预览",
+"A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "根据滑块数值生成的粗略 3D 参考。它不是游戏显示的精确体型，精确体型只能在游戏中制作。",
+"The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "该人形是刻意风格化的。体重、肌肉、胸部、臀部、胯部和大腿会改变对应的身体部位。",
+"Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "方向键旋转人形，加号和减号缩放，{0} 重置视图。"
 }

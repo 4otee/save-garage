@@ -10459,5 +10459,11 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "خدمة Save Garage الاحتياطية مشغولة، سيتم التحقق مجددًا خلال {0} ثانية",
 "The Save Garage pool is busy, checking again in {0} s": "تجمّع Save Garage مشغول، سيتم التحقق مجددًا خلال {0} ثانية",
 "Idle animation": "حركة الوقوف",
-"Idle animation is off while your system asks for less motion.": "حركة الوقوف متوقفة ما دام نظامك يطلب حركة أقل."
+"Idle animation is off while your system asks for less motion.": "حركة الوقوف متوقفة ما دام نظامك يطلب حركة أقل.",
+"View in 3D (approximate)": "عرض بالأبعاد الثلاثية (تقريبي)",
+"Close the 3D preview": "إغلاق المعاينة ثلاثية الأبعاد",
+"Approximate preview": "معاينة تقريبية",
+"A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "دليل تقريبي ثلاثي الأبعاد مبني على قيم المنزلقات. ليس هو الجسم الدقيق الذي تعرضه اللعبة، فذلك لا يمكن إنشاؤه إلا داخل اللعبة.",
+"The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "الشكل منمَّق عمدًا. الوزن والعضلات والصدر والمؤخرة والوركان والفخذان تغيّر الجزء المقابل من الجسم.",
+"Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "تدير مفاتيح الأسهم الشكل، وعلامتا الزائد والناقص للتكبير والتصغير، و{0} يعيد ضبط العرض."
 }

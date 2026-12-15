@@ -10459,5 +10459,11 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "De reservedienst van Save Garage is druk, opnieuw controleren over {0} s",
 "The Save Garage pool is busy, checking again in {0} s": "De Save Garage-pool is druk, opnieuw controleren over {0} s",
 "Idle animation": "Rustanimatie",
-"Idle animation is off while your system asks for less motion.": "De rustanimatie staat uit zolang je systeem om minder beweging vraagt."
+"Idle animation is off while your system asks for less motion.": "De rustanimatie staat uit zolang je systeem om minder beweging vraagt.",
+"View in 3D (approximate)": "In 3D bekijken (bij benadering)",
+"Close the 3D preview": "3D-voorbeeld sluiten",
+"Approximate preview": "Voorbeeld bij benadering",
+"A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "Een ruwe 3D-indicatie op basis van de schuifwaarden. Het is niet het exacte lichaam dat het spel toont, dat kan alleen in het spel worden gemaakt.",
+"The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "De figuur is met opzet gestileerd. Gewicht, spieren, borst, billen, heupen en dijen veranderen het bijbehorende lichaamsdeel.",
+"Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "Pijltjestoetsen draaien de figuur, plus en min zoomen, en {0} zet de weergave terug."
 }

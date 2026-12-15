@@ -10459,5 +10459,11 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "Le service de secours de Save Garage est occupé, nouvelle vérification dans {0} s",
 "The Save Garage pool is busy, checking again in {0} s": "Le pool Save Garage est occupé, nouvelle vérification dans {0} s",
 "Idle animation": "Animation au repos",
-"Idle animation is off while your system asks for less motion.": "L’animation au repos est désactivée tant que ton système demande moins de mouvement."
+"Idle animation is off while your system asks for less motion.": "L’animation au repos est désactivée tant que ton système demande moins de mouvement.",
+"View in 3D (approximate)": "Voir en 3D (approximatif)",
+"Close the 3D preview": "Fermer l’aperçu 3D",
+"Approximate preview": "Aperçu approximatif",
+"A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "Un repère 3D approximatif établi à partir des valeurs des curseurs. Ce n’est pas le corps exact affiché par le jeu, qui ne peut être créé que dans le jeu.",
+"The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "La silhouette est volontairement stylisée. Le poids, les muscles, la poitrine, les fesses, les hanches et les cuisses modifient la partie du corps correspondante.",
+"Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "Les flèches font pivoter la silhouette, plus et moins zooment, et {0} réinitialise la vue."
 }
