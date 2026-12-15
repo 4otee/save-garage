@@ -189,7 +189,7 @@ class Page(unittest.TestCase):
                  'This is about the Autosave (memory.dat), not this manual save: the Autosave’s edits would make it too big to send back. Your edits fit this manual save.',
                  'Save edits to all saves but the Autosave', 'Leave the Autosave out', 'Autosave', 'Manual save {0}']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             for t in texts:

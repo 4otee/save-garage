@@ -46,8 +46,8 @@ class Registered(unittest.TestCase):
         codes = [c for c, _ in PAGE_LANGS]
         self.assertIn(('zh-TW', '繁體中文'), PAGE_LANGS)
         self.assertEqual(codes.index('zh-TW'), codes.index('zh-CN') + 1)
-        self.assertEqual(len(PAGE_LANGS), 15)                     # English and 14 translations
-        self.assertEqual(sorted(p.stem for p in I18N.glob('*.json')), sorted(OTHERS + ['zh-TW']))
+        self.assertEqual(len(PAGE_LANGS), 16)                     # English and 15 translations
+        self.assertEqual(sorted(p.stem for p in I18N.glob('*.json')), sorted(OTHERS + ['vi', 'zh-TW']))
 
     def test_left_to_right_without_spaces(self):
         rtl = JS.split('const RTL = new Set(', 1)[1].split(')', 1)[0]

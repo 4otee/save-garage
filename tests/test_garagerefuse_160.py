@@ -265,7 +265,7 @@ class TheSaveEditsCard(unittest.TestCase):
 
     def test_every_new_text_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for p in files:
             d = json.loads(p.read_text('utf-8'))
             for k in KEYS:

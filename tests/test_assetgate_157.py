@@ -311,7 +311,7 @@ class Page(unittest.TestCase):
             for code, d in LANGS.items():
                 self.assertIn(text, d, '%s: %s' % (code, text[:50]))
                 self.assertNotIn('\u2014', d[text])
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
 
     def test_the_page_words_a_refusal_by_the_gate_and_renews(self):
         self.assertIn("const gated = G && !E.offline && ((E.kind === 'http' && [401, 403].includes(E.status)) || (G !== 'ok' && E.kind === 'cors'));", JS)

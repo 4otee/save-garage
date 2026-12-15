@@ -254,7 +254,7 @@ const problemCard = (p, o) => `<section data-pb="${p.code}"><h3>${esc(p.title)}<
 
 class Words(unittest.TestCase):
     def test_new_texts_in_app_and_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for t in NEW:
             self.assertIn(t, JS)
             self.assertNotIn('\u2014', t)

@@ -96,7 +96,7 @@ class Page(unittest.TestCase):
 class Text(unittest.TestCase):
     def test_every_language(self):
         self.assertNotIn('—', HEAD_TIP)
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for lang, d in LANGS.items():
             with self.subTest(lang=lang):
                 self.assertTrue(d.get(HEAD_TIP), 'missing')

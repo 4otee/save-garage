@@ -247,7 +247,7 @@ class PageAndCatalogue(unittest.TestCase):
         self.assertIn("canAdd = mineFam && gg3Can(e, code) && !own", APP)
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for lang, d in LANGS.items():
             for k in self.NEW:
                 with self.subTest(lang=lang, key=k[:40]):

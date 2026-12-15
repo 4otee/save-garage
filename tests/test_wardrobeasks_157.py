@@ -276,7 +276,7 @@ class NpcHair(unittest.TestCase):
                 self.assertEqual(worn[i], {('fr1', model + '_full')})
 
     def test_names_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         keys = [n for _, n, _, _ in SH.NPC_STYLES] + ['Other characters', 'Add by item code', TP.NO_LUCIA_MASCOT,
                                                       'Save Garage doesn’t know this code', 'How do I add an item by its code?']
         for k in keys:

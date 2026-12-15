@@ -312,7 +312,7 @@ class Page(unittest.TestCase):
               'To mark single stunts done, open Pick one by one under a type. This only marks stunts done: a stunt the save has done stays done.',
               'To complete single challenges, open Pick one by one under a category. This only completes challenges: one the save has completed stays completed.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in en:

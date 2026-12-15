@@ -249,7 +249,7 @@ class Page(unittest.TestCase):
         self.assertIn('webkitdirectory', JS)
         self.assertIn('zipFolder: files => folderZip(files)', (ROOT / 'ui' / 'app.js').read_text('utf-8'))
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for s in self.NEW:
             self.assertIn(s, JS)
             self.assertNotIn('—', s)

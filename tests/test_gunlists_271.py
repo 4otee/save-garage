@@ -268,7 +268,7 @@ console.log(JSON.stringify(out));
                 self.assertTrue(d.get(s), (f, s))
                 self.assertNotIn('—', d[s])
                 self.assertEqual(re.findall(r'\{\d\}', s), re.findall(r'\{\d\}', d[s]), (f, s))
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 14)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 15)
 
 
 if __name__ == '__main__':

@@ -151,7 +151,7 @@ class FindStatic(unittest.TestCase):
         self.assertIn('<span>Paste a car code, an outfit code or an item hash to see where it goes.</span>', JS)
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for text in NEW + KW:
             self.assertNotIn('—', text)
             self.assertIn(text, JS)

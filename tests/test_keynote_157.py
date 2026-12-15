@@ -209,7 +209,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(UI.count(SLOW), 1)
 
     def test_words_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for w in WORDS:
             self.assertIn(w, UI)
             for code, d in LANGS.items():

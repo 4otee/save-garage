@@ -221,7 +221,7 @@ class Card(unittest.TestCase):
                 'Your edits to the Autosave weren’t saved: they would make it too big for the PS5.',
                 'Your other saves are saved and ready to send.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         self.assertIn('tr', [f.stem for f in files])
         for f in files:
             d = json.loads(f.read_text('utf-8'))

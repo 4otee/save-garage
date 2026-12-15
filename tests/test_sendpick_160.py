@@ -254,7 +254,7 @@ class Texts(unittest.TestCase):
         self.assertIn("'Replace the Autosave with your file?'", PANEL)
 
     def test_every_new_text_in_14_languages_without_dashes(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, table in LANGS.items():
             for k in NEW:
                 self.assertIn(k, table, (code, k[:40]))

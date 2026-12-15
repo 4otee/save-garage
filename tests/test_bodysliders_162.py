@@ -238,7 +238,7 @@ console.log(JSON.stringify(out));"""
             self.assertEqual(self.r['en'][w][0][1].get('tab'), 'body', w)             # the first result (weight, butt, hips: in the first 3)
 
     def test_in_every_language(self):
-        self.assertEqual(len(self.r['langs']), 14)
+        self.assertEqual(len(self.r['langs']), 15)
         for code, r in self.r['langs'].items():
             for k in ('title', 'first', 'last'):
                 self.assertIn(['Body sliders', {'tab': 'body'}], r[k], (code, k))
@@ -275,7 +275,7 @@ class Credit(unittest.TestCase):
 
 class Strings(unittest.TestCase):
     def test_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for text in NEW:
             self.assertIn(text, APP)
             self.assertNotIn('—', text)

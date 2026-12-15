@@ -183,7 +183,7 @@ class Page(unittest.TestCase):
                 '{0} of the game’s {1} aren’t identified yet (books or comics), so they can’t be marked here. The line still '
                 'reaches {2} with the book swaps under Experimental, or with ones you found in the game.')
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for k in keys:

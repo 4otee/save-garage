@@ -204,7 +204,7 @@ class Words(unittest.TestCase):
                 for name in ('Save Garage', 'PS5', 'GTA VI'):
                     self.assertLessEqual(name in k, name in d[k], (code, name, k))
             self.assertTrue(d.get(CLOSE), code)                 # the failure cards' line stays translated
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 14)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 15)
 
     def test_the_page_says_them(self):
         page = JS.replace('kept for ${LINE_KEEPS} minutes', 'kept for {0} minutes')

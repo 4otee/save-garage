@@ -361,7 +361,7 @@ class Page(unittest.TestCase):
 
     def test_in_14_languages(self):
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         for k in self.NEW:
             self.assertIn(k, js)

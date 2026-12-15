@@ -253,7 +253,7 @@ class Card(unittest.TestCase):
         texts.add('The file it was refused:')
         texts.add(cards.node('console.log(JSON.stringify(ERR.send_permission))'))
         units = cards.node(tpl + 'console.log(JSON.stringify(%s.map(units)));' % json.dumps(sorted(texts)))
-        self.assertEqual(len(cards.LANGS), 14)
+        self.assertEqual(len(cards.LANGS), 15)
         for text, keys in zip(sorted(texts), units):
             whole = keys[0]
             for code, d in cards.LANGS.items():

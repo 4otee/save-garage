@@ -30,7 +30,7 @@ class Guidance(unittest.TestCase):
             self.assertIn(t, row)
 
     def test_translated(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for t in TEXTS + ['{0} of {1} of its record lists isn’t in this save yet.', '{0} of {1} of its record lists aren’t in this save yet.']:
                 self.assertTrue(d.get(t), (code, t))

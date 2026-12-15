@@ -337,6 +337,11 @@
   --sg-tracking-display: 0;
   --sg-tracking-hero: 0;
 }
+:root:lang(vi) {
+  /* The bundled subsets lack many Vietnamese diacritics. Use one system font for the whole word. */
+  --sg-font-text: "Segoe UI", system-ui, Arial, sans-serif;
+  --sg-font-display: "Segoe UI", system-ui, Arial, sans-serif;
+}
 :root:lang(ar) {
   --sg-font-text: "Onest SG", "Segoe UI", "Noto Sans Arabic", "SF Arabic", "Geeza Pro", Tahoma, system-ui, sans-serif;
   --sg-font-display: "Archivo SG", "Segoe UI", "Noto Kufi Arabic", "Noto Sans Arabic", "SF Arabic", "Geeza Pro", Tahoma, sans-serif;

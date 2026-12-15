@@ -268,7 +268,7 @@ class Page(unittest.TestCase):
               'Takes out {0} of the clothes the story gives or sells for this mission, so the game can hand them out again.',
               'Chapter {0}, not finished in this save.', 'No story mission this save hasn’t finished has its items owned already.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in en:

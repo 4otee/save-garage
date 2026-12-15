@@ -388,7 +388,7 @@ TEXTS += re.findall(r"(?:title|why): '([^']+)'", GS_BLOCK) + re.findall(r"steps:
 
 class Languages(unittest.TestCase):
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         self.assertGreaterEqual(len(TEXTS), 17)
         for code, d in LANGS.items():
             for t in TEXTS:

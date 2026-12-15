@@ -397,7 +397,7 @@ class Words(unittest.TestCase):
             self.assertTrue(w in INDEX or all(p in INDEX for p in probe.split()) , w)
 
     def test_all_languages(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for w in WORDS + OLD_WORDS:
                 with self.subTest(code=code, text=w[:40]):

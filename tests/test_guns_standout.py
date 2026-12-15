@@ -379,7 +379,7 @@ class Page(unittest.TestCase):
                 self.assertTrue(d.get(s), (f.name, s))
                 self.assertNotIn('—', d[s])
                 self.assertEqual(re.findall(r'\{\d\}', s), re.findall(r'\{\d\}', d[s]), (f.name, s))
-        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 14)
+        self.assertEqual(len(list((ROOT / 'ui' / 'i18n').glob('*.json'))), 15)
 
 
 class RealSaves(unittest.TestCase):

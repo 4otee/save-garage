@@ -230,7 +230,7 @@ class Page(unittest.TestCase):
     def test_every_language(self):
         js = (ROOT / 'ui' / 'xbox-download.js').read_text('utf-8') + (ROOT / 'ui' / 'app.js').read_text('utf-8')
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for k in self.KEYS:
             self.assertIn("'%s'" % k, js)
             self.assertNotIn('\u2014', k)

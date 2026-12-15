@@ -383,7 +383,7 @@ class Files(unittest.TestCase):
 
     def test_words_in_every_language(self):
         srcs = APP + (WD / 'browse.js').read_text('utf-8') + (WD / 'looks.js').read_text('utf-8') + (WD / 'builder.js').read_text('utf-8')
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for w in WORDS + REUSED:
             self.assertIn(w, srcs, w)
             for code, d in LANGS.items():

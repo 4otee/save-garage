@@ -399,7 +399,7 @@ out.diff = a.looks.diffOf({pieces: [{id: 'aaaaaaaa', state: null}, {id: 'bbbbbbb
 
     def test_words_in_every_language(self):
         langs = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for code, d in langs.items():
             for s in STRINGS:
                 with self.subTest(code=code, text=s[:30]):

@@ -572,7 +572,7 @@ class TheCards(unittest.TestCase):
            'Your PS5 waits only about {0} minutes on its Data Transfer screen. If GarlicSaves can’t send the keys by then, the PS5 stops, and Save Garage then tells you what to do next.')
 
     def test_every_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for k in self.NEW:
             self.assertIn(k.replace('{0}', '${PS5_KEY_MINUTES}'), JS)
             self.assertNotIn('\u2014', k)

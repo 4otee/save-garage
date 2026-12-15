@@ -93,7 +93,7 @@ class CardWords(unittest.TestCase):
         card = re.sub(r'//[^\n]*', '', card)            # its comments
         texts = [t for t in re.findall(r"'([^'\n]*)'", card) if re.search(r'[A-Z][a-z]', t) and not t.startswith(('sg-app:', 'data-'))]
         self.assertGreaterEqual(len(texts), 11, texts)
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for t in texts:
                 self.assertTrue(d.get(t), (code, t))

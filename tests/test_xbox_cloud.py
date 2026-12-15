@@ -405,7 +405,7 @@ class WayBackText(unittest.TestCase):
         self.assertNotIn('back onto an Xbox console yet', app_js)
         self.assertIn("window.SGPlatformChoice?.isSupported() === true", app_js)
         files = sorted((self.REPO / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for s in self.EN:
             self.assertIn(s, app_js)
             for f in files:

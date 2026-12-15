@@ -392,7 +392,7 @@ class Page(unittest.TestCase):
                  'That garage can’t be removed: the story or an edition gives it.',
                  'A car belongs to that garage. Move it to another garage in the game first, then download the save again.',
                  'That garage stays: the save doesn’t show that Save Garage gave it, so it may have been bought in the game.')
-        self.assertEqual(len(self.LANGS), 14)
+        self.assertEqual(len(self.LANGS), 15)
         for w in words:
             self.assertIn(w, self.APP, w)
             for code, d in self.LANGS.items():

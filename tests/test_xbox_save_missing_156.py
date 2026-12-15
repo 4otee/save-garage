@@ -181,7 +181,7 @@ class TheMessage(unittest.TestCase):
 
     def test_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for p in files:
             d = json.loads(p.read_text('utf-8'))
             with self.subTest(lang=p.stem):

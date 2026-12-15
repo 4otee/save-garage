@@ -145,7 +145,7 @@ class Page(unittest.TestCase):
             self.assertIn('dir="rtl"', pagecheck.page(['app.js (missing)'], 'ar', ui))
 
     def test_every_word_is_translated_in_all_14_languages(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for s in (pagecheck.TITLE, pagecheck.LEAD, pagecheck.REASON, pagecheck.FIX, pagecheck.RELOAD) + pagecheck.STEPS:
                 self.assertTrue(d.get(s), (code, s))

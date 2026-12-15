@@ -366,7 +366,7 @@ class Page(unittest.TestCase):
         self.assertIn('data-act="signin" ${s.retryIn ? \'disabled\' : \'\'}', SIGNIN_VIEW)
 
     def test_new_texts_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for t in NEW_TEXTS:
             self.assertIn(t.replace('{0}', '${') if '{0}' in t else t, JS.replace('${s.waitLeft}', '${').replace('${Math.max(1, n)}', '${')
                           .replace('${Math.ceil(n / 60)}', '${'), t)

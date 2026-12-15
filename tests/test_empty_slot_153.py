@@ -269,7 +269,7 @@ class Page(unittest.TestCase):
             self.assertNotIn('—', t)
 
     def test_translated_in_all_14(self):
-        self.assertEqual(len(self.LANGS), 14)
+        self.assertEqual(len(self.LANGS), 15)
         for code, d in self.LANGS.items():
             for t in self.texts() + ['A save is empty']:
                 self.assertTrue(d.get(t), (code, t))

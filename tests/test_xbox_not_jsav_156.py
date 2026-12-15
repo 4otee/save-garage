@@ -293,7 +293,7 @@ class TheCard(unittest.TestCase):
         texts = ['Save Garage can’t read this save', 'Save Garage can’t read what’s inside this save, so it won’t open it. It may not be a story save, or it may be damaged.',
                  'Nothing was sent, and no save was changed.', 'Check that it is a story save: the Autosave or a save you made in the game.',
                  'Download your saves again from the Xbox cloud, then open the editor.', 'Choose another copy of the save.', 'Go to Download']
-        self.assertEqual(len(PC.LANGS), 14)
+        self.assertEqual(len(PC.LANGS), 15)
         for code, d in PC.LANGS.items():
             for t in texts:
                 with self.subTest(lang=code, text=t):

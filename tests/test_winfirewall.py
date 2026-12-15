@@ -444,7 +444,7 @@ class PageText(unittest.TestCase):
             for part in re.split(r'\{\d\}', k):
                 self.assertIn(part, block, k)
         files = sorted((self.ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             for k in self.NEW + vendors:

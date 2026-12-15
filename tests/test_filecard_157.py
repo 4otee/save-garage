@@ -271,7 +271,7 @@ class Cards(unittest.TestCase):
           console.log(JSON.stringify([...t]));""" % json.dumps(list(CODES) + ['xbox_not_a_save']))
         self.assertGreater(len(texts), 20)
         self.assertIn('This file is empty: it has {0} bytes. The download didn’t finish, or saved nothing.', texts)
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             with self.subTest(code):
                 self.assertEqual([t for t in texts if not d.get(t)], [])

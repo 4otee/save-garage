@@ -138,7 +138,7 @@ class Page(unittest.TestCase):
         self.assertTrue(m.group(1).endswith(self.STEP))
         self.assertIn("'Try once more.', '%s'" % self.STEP, js)       # the key_disabled card's steps
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for p in langs:
             d = json.loads(p.read_text('utf-8'))
             for k in (m.group(1), self.STEP):

@@ -62,7 +62,7 @@ class Steps(unittest.TestCase):
         self.assertIn('/* the end of the st3 block */', CSS)
 
     def test_every_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for text in TEXTS:
             self.assertNotIn('—', text)
             for f in LANGS:

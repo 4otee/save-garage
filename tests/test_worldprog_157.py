@@ -303,7 +303,7 @@ class Page(unittest.TestCase):
             if '{' not in s:
                 self.assertIn(s, js)
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for f in langs:
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in en:

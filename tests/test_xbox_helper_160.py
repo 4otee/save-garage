@@ -220,7 +220,7 @@ class Texts(unittest.TestCase):
         keys = {k for k in re.findall(r"'([^']+)'", block) if ' ' in k}
         table = XE.ui_errors()
         keys |= {table['xbox_helper_failed'], table['xbox_app_missing'], PCT_NOTE.replace('(71%)', '({0})')}
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in keys:
                 self.assertTrue(d.get(k), (code, k[:60]))

@@ -249,7 +249,7 @@ class Page(unittest.TestCase):
                 'This marks each one as not owned again, as the game keeps a variant nobody has.',
                 'Reset and Remove do it themselves from now on.')
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for f in files:
             d = json.loads(f.read_text('utf-8'))
             for k in keys:

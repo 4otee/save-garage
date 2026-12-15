@@ -244,7 +244,7 @@ class EveryTextInEveryLanguage(unittest.TestCase):
     def test_translated(self):
         tpl = between(I18N, '  const NUM =', '  const SPLIT') + between(I18N, '  const norm =', '  // the units a text') + between(I18N, '  // placeholders numbered', '\n  let lang')
         keys = run_node(tpl + 'console.log(JSON.stringify(%s.map(t => renumber(templateOf(t)))));' % json.dumps(NEW))
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in keys:
                 v = d.get(k)

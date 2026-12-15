@@ -122,7 +122,7 @@ class Edit(unittest.TestCase):
 class Words(unittest.TestCase):
     def test_new_text_in_every_language(self):
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
         for k in (LINE, HOW):
             self.assertIn(k, js)
