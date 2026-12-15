@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const clamp = (v, lo, hi) => (Number.isFinite(v) ? (v < lo ? lo : v > hi ? hi : v) : lo);
 const SKIN = {lucia: 0xe6b59a, jason: 0xd69c78};
 
 // base proportions per character, in rough metres (the figure stands about 1.8 tall). Jason is broader in the
@@ -61,7 +61,7 @@ export class BodyPreview {
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x404654, 1.0);
     scene.add(hemi);
-    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    const key = this.key = new THREE.DirectionalLight(0xffffff, 1.6);
     key.position.set(2.2, 3.4, 2.6);
     if (!simple) { key.castShadow = true; key.shadow.mapSize.set(simple ? 256 : 1024, simple ? 256 : 1024);
       key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
@@ -96,11 +96,16 @@ export class BodyPreview {
     this._ro?.observe(host);
     window.addEventListener('resize', this._onResize);
 
-    // the context-loss handling the car views use: bubble an event so the page can switch to Simple and show it again
-    renderer.domElement.addEventListener('webglcontextlost', e => {
+    // the context-loss handling the car views use: bubble an event so the page can switch to Simple and show it again.
+    // Kept as a named handler so dispose() can remove it before its own forceContextLoss(), whose webglcontextlost is a
+    // deliberate teardown, not a real loss to report (viewer3d.js does the same).
+    this._onLost = e => {
       e.preventDefault();
+      this._lost = true;
+      if (this._dead) return;
       host.dispatchEvent(new CustomEvent('sg-3d-lost', {bubbles: true, detail: {quality: this.quality}}));
-    });
+    };
+    renderer.domElement.addEventListener('webglcontextlost', this._onLost);
 
     this.setFigure(this.who);
     this.reset();
@@ -282,7 +287,10 @@ export class BodyPreview {
     for (const p of Object.values(this.parts)) p.mesh.geometry.dispose();
     this._mat?.dispose();
     if (this.floor) { this.floor.geometry.dispose(); this.floor.material.dispose(); }
+    this.key?.shadow?.map?.dispose();
+    this.renderer.domElement.removeEventListener('webglcontextlost', this._onLost);
     this.renderer.dispose();
+    if (!this._lost) this.renderer.forceContextLoss();   // release the WebGL context; a lost one has nothing left to give
     this.renderer.domElement.remove();
   }
 }
