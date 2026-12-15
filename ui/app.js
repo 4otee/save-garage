@@ -10536,6 +10536,8 @@
       // alone; alone, with the kept copy's file length (size) when it only takes kits out: the file comes back byte for byte
       const shape = v.shape && typeof v.shape === 'object' && !v.restore ? Object.fromEntries(Object.entries(v.shape).filter(([k, x]) => clHex(k) && (x === '' || clHex(x)))) : null;
       if (shape && Object.keys(shape).length) out[who] = {...(out[who] || {}), shape, ...(!out[who] && Number.isInteger(v.size) && v.size > 0 ? {size: v.size} : {})};
+      // BODY SLIDERS reset (resetsliders-164): the body back to the character's default, alone (no look, no pick)
+      if (v.resetShape === true && !out[who]) out[who] = {resetShape: true};
       // 1.62.0 (anyhash-162): custom hashes (engine charlookshash.py), with a look or sliders or alone, never with a
       // put-back; 'hashes': the ones written before, with a look or custom hashes
       const cu = ahList(v.custom);
@@ -10825,7 +10827,7 @@
       <button type="button" class="btn small primary" data-act="ns-open" data-who="${who}">${ic('user')}<span>${esc('Open NPC swap')}</span>${ic('chevron-right', 1)}</button></div>`;
   // 1.62.0 (sliders-162): where the body sliders were (here and in NPC swap), a link to their own section (panelBodySliders);
   // with sliders in the save, "Take every slider out of the save" stays here too (1.61.0, lookback: easy to find)
-  const bsCount = d => Object.values(clEdit(d.charLooks)).reduce((n, p) => n + Object.keys(p?.shape || {}).length, 0);
+  const bsCount = d => Object.values(clEdit(d.charLooks)).reduce((n, p) => n + (p?.resetShape ? 1 : Object.keys(p?.shape || {}).length), 0);   // resetsliders-164: a reset counts as one body change
   const bsLink = (who, c, on) => `<div class="callout info bs-link"><span>${esc('The body sliders and body codes have their own section now.')}</span>
       <button type="button" class="btn small primary" data-act="ns-body" data-who="${who}">${ic('sliders')}<span>${esc('Body sliders')}</span>${ic('chevron-right', 1)}</button>${Object.keys(c?.shape || {}).length
         ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : ''}</div>`;
@@ -10957,11 +10959,16 @@
     const state = n ? `<span class="of-srow-state is-on">${esc(T(`${nf.format(n)} ${n === 1 ? 'slider' : 'sliders'} set. Written when you save.`))}</span><button type="button" class="btn small quiet" data-act="cl-sl-clear" data-who="${who}">${esc('Undo all sliders')}</button>` : '';
     // 1.61.0 (lookback; luniipaws: "How do I revert the body scaling back to normal?"): shown with the sliders closed too
     const wipe = Object.keys(has).length ? `<button type="button" class="btn small quiet" data-act="cl-sl-clear" data-all="save" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Take every slider out of the save')}</button>` : '';
+    // resetsliders-164 (Discord svelchris999 "can i make lucia from bodybuilder back to normal", s1lentvv, v1.ant): one
+    // clear control that puts every body-slider control back to the character's default (the build, skin, hands and feet
+    // stay). shapeAny covers the body-shape kits a slider layer holds that the sliders can't show, so it is offered even
+    // then; it falls back to the sliders the save holds for a reading from before the field.
+    const reset = (c.shapeAny ?? Object.keys(has).length > 0) ? `<button type="button" class="btn small primary" data-act="cl-sl-reset" data-who="${who}" ${on ? '' : 'disabled'}>${ic('refresh')}<span>${esc('Reset to default')}</span></button>` : '';
     return `<section class="cl-sliders" aria-labelledby="cl-sl-h-${who}"><div class="cl-sl-head"><h4 id="cl-sl-h-${who}">${esc('Body sliders')}</h4><span class="risk caution">${sign('caution')}${esc('Experimental')}</span>${testedBadge('bodySliders')}</div>
       <p class="note cl-sl-tested">${esc(CL_SL_TESTED)}</p>
       <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
         : 'The game’s own body controls for Lucia: chest, butt, hips, and weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body she has, her own or a look’s. A slider you don’t touch leaves that part as it is.')}</p>
-      <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${wipe}</div>
+      <div class="row cl-back">${open ? '' : `<button type="button" class="btn small" data-act="cl-sl-open" data-who="${who}" ${on ? '' : 'disabled'}>${ic('sliders')}<span>${esc('Show the sliders')}</span></button>`}${state}${reset}${wipe}</div>
       ${open && !full ? `<div class="row cl-sl-share"><label for="cl-sl-code-${who}">${esc('Body code')}</label><input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>` : ''}
       ${open ? `<p class="note cl-sl-scale">${esc(CL_SL_SCALE)}</p><div class="cl-sl-list">${rows}</div><p class="note">${esc('Extreme values look extreme in the game, and clothes stretch with the body. To go back, take the sliders out of the save or put the own look back.')}</p>` : ''}</section>`;
@@ -11091,6 +11098,13 @@
       d.charLooks = clEdit(d.charLooks);
       const size = !rest && Object.values(sh).every(k => k === '') ? clKept(s.file, who)?.size : null;   // all out: the file as it was
       if (Object.keys(sh).length && !pk.restore) d.charLooks[who] = {...(rest || {}), shape: sh, ...(Number.isInteger(size) ? {size} : {})}; else if (rest) d.charLooks[who] = rest; else delete d.charLooks[who];
+      if (!clCount(d.charLooks)) delete d.charLooks;
+    }
+    else if (a === 'cl-sl-reset') {                          // resetsliders-164: every body-slider control back to the character's default
+      if (!wdExp()) return;                                  // a write: Experimental options on
+      if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);   // the own look, kept before the first write
+      d.charLooks = clEdit(d.charLooks);
+      d.charLooks[who] = {resetShape: true};                 // sliders only, alone: it drops any staged pick for this character
       if (!clCount(d.charLooks)) delete d.charLooks;
     }
     else if (a === 'cl-sl-copy') {                           // the body as it would be saved, as a code to share
@@ -11362,7 +11376,8 @@
   // A look not proven on a console says so there too (clProven).
   function clReview(x, file) {
     // BODY SLIDERS: a slider pick is a line of its own, with or without a look; tested on PS5 by players (1.60.0)
-    return Object.entries(clEdit(x)).flatMap(([who, v]) => [...(v.preset || v.restore ? [v] : []), ...(v.shape ? [{sliders: Object.keys(v.shape).length}] : []), ...(v.custom ? [{hashes: v.custom.length}] : [])].map(v => {
+    return Object.entries(clEdit(x)).flatMap(([who, v]) => [...(v.preset || v.restore ? [v] : []), ...(v.shape ? [{sliders: Object.keys(v.shape).length}] : []), ...(v.resetShape ? [{reset: true}] : []), ...(v.custom ? [{hashes: v.custom.length}] : [])].map(v => {
+      if (v.reset) return {label: `${whoName(who)}: ${T('Reset to default')}`, plain: T(CL_SL_STATUS)};   // resetsliders-164: body sliders back to default
       if (v.sliders) return {label: T(`${whoName(who)}: ${nf.format(v.sliders)} body ${v.sliders === 1 ? 'slider' : 'sliders'}`), plain: T(CL_SL_STATUS)};
       if (v.hashes) return {label: T(`${whoName(who)}: ${nf.format(v.hashes)} custom ${v.hashes === 1 ? 'hash' : 'hashes'}`), plain: T('Experimental, not tested yet')};   // 1.62.0 (anyhash-162)
       const own = v.restore || v.preset === 'own';
@@ -11373,6 +11388,7 @@
   const clSentSl = (who, n) => ({label: T(`${whoName(who)}: ${nf.format(n)} body ${n === 1 ? 'slider' : 'sliders'}`), value: T(CL_SL_STATUS)});
   function clSent(c) {
     if (c?.feature !== 'charlooks' || !['lucia', 'jason'].includes(c.character)) return null;
+    if (c.look === 'sliders' && c.reset) return {label: `${whoName(c.character)}: ${T('Reset to default')}`, value: T(CL_SL_STATUS)};   // resetsliders-164: body sliders reset
     if (c.look === 'sliders') return clSentSl(c.character, c.sliders || 0);
     if (c.look === 'custom') { const n = (c.custom || []).length; return {label: T(`${whoName(c.character)}: ${nf.format(n)} custom ${n === 1 ? 'hash' : 'hashes'}`), value: T('Experimental, not tested yet')}; }   // 1.62.0 (anyhash-162)
     const m = /^(.+) look \((?:Lucia|Jason)\)$/.exec(String(c.label || ''));

@@ -1366,6 +1366,21 @@ def shape_now(who, recs):
     return {}
 
 
+# BODY SLIDERS reset (resetsliders-164, Discord svelchris999/s1lentvv/v1.ant "can i make lucia from bodybuilder back to
+# normal"): once the body is over-buffed players want the character's default body back. The save keeps no copy of the
+# body as it was before the first slider edit (the 'size'/restore copy a single apply hands back is the page's, not
+# written into the save), so there is no offline way to undo only Save Garage's slider edits back to the player's
+# original shape. Reset instead takes every body-slider control back to its base: it removes every kit on a slider
+# layer (SLIDER_LAYERS) from the look records, the body-shape kits the sliders don't offer (non-opt kits on a slider
+# layer) too, one control per layer. The build (layer 1e047664) and the body layers the sliders don't govern stay, so
+# the body is the base the character's build gives with no shape control on top. This is the same removal body_shape
+# does for a pick of {layer: ''} on every slider layer, but it covers the layers shape_now (opt kits only) can't name.
+def reset_shape(who, kits):
+    """A look record's kits with every body-slider control kit taken out (Reset body sliders): the build and the body
+    layers the sliders don't govern stay. One kit per slider layer goes, whether or not the sliders offer its amount."""
+    return [x for x in kits if SHAPE_LAYER.get(x[0]) not in SLIDER_LAYERS]
+
+
 def _bkind(who, kit):
     """What a kit is to the Barber ('style', 'colour', ...), or None."""
     return BB._kind(who, int(kit, 16)) if HEX.match(kit or '') else None
@@ -1405,8 +1420,12 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces', 'custom', 'hashes'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
+    if 'resetShape' in c:                          # BODY SLIDERS reset (resetsliders-164): take every slider kit out, alone
+        if c['resetShape'] is not True or set(c) - {'resetShape'}:
+            raise fl.FeatureError('bad_request', who)
+        return ('reset', None, None, None, None)
     # 1.62.0 (anyhash-162): custom hashes (charlookshash.py), alone here (apply() writes a look or sliders picked with
     # them first); 'hashes': the custom hashes written before, with a look, 'own' or the custom ones
     hashes = AH()._hashes(who, c['hashes']) if 'hashes' in c else {}
@@ -2174,7 +2193,7 @@ CACHE_SKIP = {
 def extras(t, who, choice):
     """[(start, end, new bytes)] for the worn record, the cache and the two outfit pointers, and what they become."""
     kind, arg, _size = choice[:3]
-    if kind == 'shape':                            # BODY SLIDERS alone: the look records only (no drawn piece changes)
+    if kind in ('shape', 'reset'):                 # BODY SLIDERS alone / reset: the look records only (no drawn piece changes)
         return [], {}
     st = worn_state(t, who)
     if kind == 'custom':                           # 1.62.0 (anyhash-162): custom hashes (charlookshash.py)
@@ -2380,6 +2399,15 @@ def plan(t, who, choice):
     """[(slot, (start, end), old kits, new kits)] of the records that change."""
     kind, arg, _size = choice[:3]
     recs = records(t, who)
+    if kind == 'reset':                            # BODY SLIDERS reset (resetsliders-164): every slider kit out of every record
+        out = []
+        for slot, span, kits in recs:
+            if kits is None:
+                raise fl.FeatureError('looks_layout', '%08x' % slot)
+            new = reset_shape(who, kits)
+            if new != kits:
+                out.append((slot, span, kits, new))
+        return out
     if kind == 'restore':
         by = {s: (span, kits) for s, span, kits in recs}
         out = []
@@ -2617,6 +2645,9 @@ def read(b, lazy=False):
                 c['problem'] = 'no_look'
             else:
                 c['shape'] = shape_now(who, recs)
+                # resetsliders-164: any body-slider control kit present (the opt kits shape_now names and the body-shape
+                # kits a slider layer holds that the sliders don't offer), so the page can offer Reset to default
+                c['shapeAny'] = any(SHAPE_LAYER.get(k) in SLIDER_LAYERS for _, _, kits in recs if kits for k, _ in kits)
                 c['lookTattoos'] = look_tattoos(who, recs)
                 c['now'] = now(who, recs) or ('own' if not any(_PRESET_KITS.get(k) and k not in C.OWN[who]
                                                                for _, _, kits in recs for k, _ in kits) else 'mixed')
@@ -2839,6 +2870,8 @@ def apply(b, choice):
             label, what = 'Own look put back anyway (%s)' % P.NAME[who], 'restore'
         elif kind == 'shape':
             label, what = 'Body sliders (%s)' % P.NAME[who], 'sliders'
+        elif kind == 'reset':                          # BODY SLIDERS reset (resetsliders-164)
+            label, what = 'Body sliders reset (%s)' % P.NAME[who], 'sliders'
         else:
             label, what = '%s look (%s)' % (arg[0]['name'], P.NAME[who]), arg[0]['id']
         log.append({'what': FEATURE, 'feature': FEATURE, 'character': who, 'label': label, 'look': what,
@@ -2850,6 +2883,8 @@ def apply(b, choice):
                     'players': bool(kind == 'preset' and player_confirmed(arg[0])), 'experimental': True})
         if anyway:
             log[-1]['anyway'] = True
+        if kind == 'reset':                            # BODY SLIDERS reset (resetsliders-164): a slider change, marked a reset
+            log[-1]['reset'] = True
         if kind == 'custom':                           # 1.62.0 (anyhash-162): each hash, its name, and its drawing data
             st2 = worn_state(t2, who)
             worn_now = {k for k, _ in st2['kits'][1] or []} if st2['kits'] else set()
