@@ -14924,12 +14924,57 @@
       <div class="osh-pop" role="group" aria-label="${esc(`${T('Share')}: ${label}`)}"><button type="button" class="btn small quiet" data-act="vsh-copy" data-key="${esc(key)}">${ic('copy')}<span>Copy code</span></button>
         <button type="button" class="btn small quiet" data-act="vsh-file" data-key="${esc(key)}">${ic('download')}<span>Download file</span></button></div></details>`;
   const vshName = (G, words) => (words || []).map(h => (G.appNames || []).find(n => n.hash === h)?.text).filter(Boolean).join(' ');
-  function vshClip(text, extra = '', warn = false) {
+  // WebKit needs the clipboard write to start in the click, before the share request
+  // returns. Resolve the item only with the engine's code for the most recent click.
+  let vshCopyId = 0;
+  async function vshWrite(request, id) {
+    if (typeof ClipboardItem === 'function' && navigator.clipboard?.write) {
+      const data = request.then(r => {
+        const code = r?.cars?.[0]?.code;
+        if (id !== vshCopyId || r?.refused || !code) throw new Error('No vehicle code');
+        return new Blob([code], {type: 'text/plain'});
+      });
+      // A denied write can reject before the browser even looks at the item.
+      data.catch(() => {});
+      try {
+        await navigator.clipboard.write([new ClipboardItem({'text/plain': data})]);
+        return true;
+      } catch { /* older browsers may only support writing a string */ }
+    }
+    const r = await request;
+    if (id !== vshCopyId || r?.refused || !r?.cars?.[0]?.code) return false;
+    try { await navigator.clipboard.writeText(r.cars[0].code); return true; } catch { return false; }
+  }
+  function vshClip(text, extra, warn, copied, from) {
     const done = () => toast(T(`Code copied (${nf.format(text.length)} characters). Paste it in a chat, or in Import a shared car.`) + extra, warn ? 'warn' : 'ok');
-    const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.className = 'vh'; document.body.append(ta); ta.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch { /* no clipboard */ } ta.remove();
-      if (ok) done(); else toast(T('Couldn’t copy the code. Use Download file instead.'), 'error'); };
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    if (copied) { done(); return; }
+    // Leave the code selected for a manual copy if clipboard access is blocked.
+    // A second click can also grant a fresh gesture without exporting the car again.
+    const d = document.createElement('dialog');
+    d.className = 'dialog';
+    d.setAttribute('aria-labelledby', 'vsh-copy-title');
+    d.innerHTML = `<div class="dialog-box"><h2 id="vsh-copy-title">${esc(T('Vehicle code'))}</h2>
+      <p>${esc(T('The code is in the box: copy it from there.') + extra)}</p>
+      <div class="osh-in"><textarea readonly dir="ltr" rows="4" spellcheck="false" data-no-i18n aria-labelledby="vsh-copy-title"></textarea></div>
+      <div class="dialog-actions"><button type="button" class="btn primary">${ic('copy')}${esc(T('Copy code'))}</button>
+        <button type="button" class="btn quiet">${esc(T('Close'))}</button></div></div>`;
+    const box = d.querySelector('textarea'), [copy, close] = d.querySelectorAll('button');
+    box.value = text;
+    const select = () => { box.focus(); box.select(); };
+    box.addEventListener('click', select);
+    close.onclick = () => d.close();
+    d.onclose = () => { d.remove(); if (from?.isConnected) from.focus({preventScroll: true}); };
+    copy.onclick = async () => {
+      select();
+      try { await navigator.clipboard.writeText(text); } catch {
+        try { if (!document.execCommand('copy')) return; } catch { return; }
+      }
+      if (d.open) { d.close(); done(); }
+    };
+    document.body.append(d);
+    d.showModal();
+    select();
+    try { if (document.execCommand('copy')) { d.close(); done(); } } catch { /* leave selected */ }
   }
   function vshDownload(text, base) {
     const link = document.createElement('a');
@@ -15123,17 +15168,23 @@
       // truckcode-160 (Discord thread 1581380635505991810): the car as this page shows it, with its Garage changes (a
       // Studio merge, a livery, a part), not as the save was opened: the engine applies the same edit Save sends
       const edit = gaCount(g) ? gaEdit(g) : null;
-      let r;
-      try { r = await api('/api/garage/share', {file: s.file, ...(a === 'vsh-all' ? {keys} : {key: keys[0]}), ...(edit ? {garage: edit} : {})}); } catch (e) { r = {refused: e.code || 'request_failed'}; }
-      if (r.refused || !r.cars?.length) { toast(vshSays(r.refused), 'error'); return; }
+      const request = api('/api/garage/share', {file: s.file, ...(a === 'vsh-all' ? {keys} : {key: keys[0]}), ...(edit ? {garage: edit} : {})})
+        .catch(e => ({refused: e.code || 'request_failed'}));
+      const id = a === 'vsh-copy' ? ++vshCopyId : 0;
+      const copied = id && vshWrite(request, id);
+      const r = await request;
+      if (id && id !== vshCopyId) return;
+      if (!r?.cars?.length || r.refused || (id && !r.cars[0]?.code)) { toast(vshSays(r?.refused), 'error'); return; }
       const c = r.cars[0], left = r.cars.filter(x => x.editsLeftOut), withEd = r.cars.some(x => x.withEdits);
       // what the code holds besides the save: the changes made here, or why they aren't in it (the edit refused, or
       // the edit takes the car out of its garage spot)
       const extra = left.length ? ` ${T(r.edits && r.edits !== 'applied' ? 'Your changes in Save Garage couldn’t be added to it, so it is the car as the save holds it. Save shows which change is refused.'
           : 'Your changes take this car out of its garage spot, so it is the car as the save holds it.')}`
         : withEd ? ` ${T('It has your changes to this car in Save Garage.')}` : '';
-      if (a === 'vsh-copy') vshClip(c.code, extra, !!left.length);
-      else { vshDownload(r.file, a === 'vsh-all' ? 'garage' : `${c.label}${c.plate ? '-' + c.plate : ''}`); toast(T('Vehicle file saved to your downloads.') + extra, left.length ? 'warn' : 'ok'); }
+      if (a === 'vsh-copy') {
+        const ok = await copied;
+        if (id === vshCopyId) vshClip(c.code, extra, !!left.length, ok, b.closest('details')?.querySelector('summary'));
+      } else { vshDownload(r.file, a === 'vsh-all' ? 'garage' : `${c.label}${c.plate ? '-' + c.plate : ''}`); toast(T('Vehicle file saved to your downloads.') + extra, left.length ? 'warn' : 'ok'); }
       return;
     }
     if (a === 'vsh-read') { VSH.text = $('#vsh-code')?.value || VSH.text; await vshRead(s.file, 'code', VSH.text); return; }
