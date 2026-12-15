@@ -2792,7 +2792,7 @@
   // a selector that finds the same control again after a re-render: its id, or its action and the data it acts on
   function focusKey(el) {
     if (el.id && !/^f[a-z0-9]{7}$/.test(el.id)) return '#' + CSS.escape(el.id);
-    const keys = ['act', 'tab', 'view', 'what', 'who', 'file', 'key', 'world', 'edit', 'feature', 'value', 'line', 'group', 'gun', 'id', 'cat', 'wdItem', 'wdGun'];
+    const keys = ['act', 'tab', 'view', 'what', 'who', 'file', 'key', 'world', 'edit', 'feature', 'value', 'line', 'group', 'gun', 'id', 'cat', 'wdItem', 'wdGun', 'car'];
     const attrs = keys.filter(k => el.dataset[k] != null).map(k => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(el.dataset[k])}"]`);
     return attrs.length ? el.tagName.toLowerCase() + attrs.join('') : null;
   }
@@ -24250,7 +24250,19 @@
     const t = document.createElement('div'); t.innerHTML = (S.ga.sub === 'merge' ? mmEditor : geEditor)(s, gaPlan(s.file));   // EXPCODES' FORK: Merge Cars
     const neu = t.firstElementChild, host = neu.querySelector('[data-ge3d-host]');
     if (GE.el && host) host.append(GE.el);
-    old.replaceWith(neu);
+    // Keep the live strip and its thumbnails in place through loading, including
+    // an in-progress trackpad scroll. The parts panel has its own navigation.
+    const strip = old.querySelector(':scope > .st-strip'), nextStrip = neu.querySelector(':scope > .st-strip');
+    if (strip && nextStrip) {
+      const cars = strip.querySelector('.st-cars'), top = cars.scrollTop, left = cars.scrollLeft;
+      old.className = neu.className;
+      for (const child of [...old.childNodes]) if (child !== strip) child.remove();
+      while (neu.firstChild !== nextStrip) strip.before(neu.firstChild);
+      while (neu.lastChild !== nextStrip) strip.after(neu.lastChild);
+      if (!strip.isEqualNode(nextStrip)) morph(strip, nextStrip);
+      if (cars.scrollTop !== top) cars.scrollTop = top;
+      if (cars.scrollLeft !== left) cars.scrollLeft = left;
+    } else old.replaceWith(neu);
     if (had) { try { const n = main.querySelector(had); n?.focus({preventScroll: true}); if (n && caret) n.setSelectionRange(caret[0], caret[1]); } catch { /* not a selector */ } }
     geMount();
   }
