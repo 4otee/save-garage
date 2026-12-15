@@ -10275,7 +10275,6 @@
 "the idea of making the Body sliders easy to find: their own section in Edit, with Paste a body code at the top.": "讓身體滑桿容易找到的點子：在編輯中有自己的區塊，最上方就是「貼上身體代碼」。",
 "Players report mixed results: some see Dre’Quan, others see only the hair change and Jason’s beard gone, with Jason’s own face. If Jason’s face is still there, load the same save once more.": "玩家的回報不一：有些人看到的是 Dre’Quan，另一些人只看到髮型變了、Jason 的鬍子沒了，臉仍是 Jason 自己的。如果還是 Jason 的臉，請再讀取一次同一個存檔。",
 "Not saved yet. Save Garage keeps using the setting shown above until you press Save.": "尚未儲存。在你按下「儲存」之前，Save Garage 會繼續使用上方顯示的設定。",
-"Vicki’s hair now takes the look’s hair colour, Light Blonde, instead of coming out black (not tested on a console yet). To change it, pick a hair colour at the Barber after writing the look.": "Vicki 的頭髮現在會使用該造型的髮色 Light Blonde，不再顯示為黑色（尚未在主機上測試）。如需更改，請在寫入造型後到理髮店選擇髮色。",
 "No garage in the game": "遊戲中沒有這個車庫",
 "The game has no garage by this name. Ocean Beach’s garages in the game are Thompson Court, Shore Court and Atlantic Court. Players report that cars put here don’t show on the map or in ScooterBrothers.": "遊戲中沒有這個名字的車庫。遊戲裡 Ocean Beach 的車庫是 Thompson Court、Shore Court 和 Atlantic Court。玩家回報，放在這裡的車既不會出現在地圖上，也不會出現在 ScooterBrothers 中。",
 "Add your cars to a garage the game shows instead: remove each car here, then add it again in another garage. Once this one is empty, Remove a garage under Garages and properties (with Experimental on) takes it back out.": "請改為把車加到遊戲中顯示的車庫：先在這裡逐輛移除，再加到其他車庫。這個車庫清空後，在「車庫和房產」下用「移除車庫」（需開啟實驗性）把它移出。",
@@ -10459,5 +10458,6 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "Save Garage 的備用服務正忙，{0} 秒後再次檢查",
 "The Save Garage pool is busy, checking again in {0} s": "Save Garage 主機池正忙，{0} 秒後再次檢查",
 "Idle animation": "待機動畫",
-"Idle animation is off while your system asks for less motion.": "系統要求減少動態效果時，待機動畫會關閉。"
+"Idle animation is off while your system asks for less motion.": "系統要求減少動態效果時，待機動畫會關閉。",
+"Vicki now comes with her own skin, so her tattoos carry over, and her hair takes the look’s colour, Light Blonde, instead of coming out black. This is as close to Vicki as the save data allows (not tested on a console yet). To change the hair, pick a colour at the Barber after writing the look, and to take everything off again put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking with it.": "Vicki 現在會帶上她自己的皮膚，所以她的刺青也會一起保留，頭髮也會使用該造型的颜色 Light Blonde，不再顯示為黑色。這已是存檔資料所能做到、最接近 Vicki 的效果（尚未在主機上測試）。如需更改頭髮，請在寫入造型後到理髮店選擇颜色；要再次全部去掉，請把 Lucia 自己的造型放回。感謝 dari.anis 與我們一起測試並堅持到底。"
 }
