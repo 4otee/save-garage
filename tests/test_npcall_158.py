@@ -94,8 +94,8 @@ class Data(unittest.TestCase):
         hand = {(p['who'], p['id']) for p in C.PRESETS}
         self.assertFalse(hand & set(ids))
         self.assertFalse({p['id'] for p in GEN} & {p['id'] for p in C.PRESETS})
-        models = [p['model'] for p in GEN if p['id'] not in NPC.HAIR]   # 1.62.0: a model's other hairstyles (gangpeds)
-        self.assertEqual(len(models), len(set(models)))
+        models = [p['model'] for p in GEN if p['id'] not in NPC.HAIR and p['id'] not in NPC.FACE]
+        self.assertEqual(len(models), len(set(models)))   # 1.62.0: a model's other hairstyles (gangpeds), dancer faces (npcwants)
         self.assertFalse(set(models) & set(HAND))
         for p in GEN:
             self.assertIn(p['kind'], ('cast', 'people'))
@@ -176,7 +176,7 @@ class Data(unittest.TestCase):
     def test_size(self):
         """A compact module (the size the research note gives), loaded only with Character looks."""
         size = (ROOT / 'engine' / 'charlooksnpc.py').stat().st_size
-        self.assertLess(size, 450_000)
+        self.assertLess(size, 460_000)              # 1.62.0 (npcwants): the 21 club dancer face looks (FACE_VARIANTS)
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertNotIn('import charlooksnpc', app)
         self.assertFalse(re.search(r'^import charlooks\b', app, re.M))
