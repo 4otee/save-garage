@@ -122,6 +122,27 @@ HAIR_TYPES = {'afro': 'afro', 'afropuff': 'afro puffs', 'bob': 'bob', 'boxbraid'
               'fohawk': 'faux hawk', 'halfbun': 'half bun', 'knot': 'knot', 'lob': 'lob', 'mullet': 'mullet',
               'ponytail': 'ponytail', 'quiff': 'quiff'}
 HAIR_MODEL = re.compile(r'hair([a-z]+)_[a-z]{2}\d_\d{3}_([a-z]+)_')
+# 1.63.0 (s4shair): hair_name() reads a hairstyle's name off the game's internal hair-model name (its type and texture
+# word), which for the San4San (gang 's4s') and PTT Youngin$ gangs is misleading, so a community member (Sanfos) went
+# through those gang members' hairstyles and gave the real salon names. Keyed by the hairstyle's hair kit (the hair
+# item hash, h in the HAIR_VARIANTS loop), so the one name lands on every gang member who wears that exact hairstyle
+# (San4San (M), its boss and guard; PTT Youngin$ (M) and #2) and never on another model that shares only a generic
+# auto-name. A label-only override: it changes the name shown, never a kit, hash, look id or outfit.
+# Left as their auto names (not in Sanfos's list, or Sanfos was unsure and the ped data did not confirm): the box
+# braids / quiff / mullet San4San (M) wears, San4San (M) 'Curly afro 2' d77d1ddb (Sanfos "same as curly locs??", but
+# the data shows a different hair model from the curly locs), PTT 'Curly afro 2' 5e5ba844 ("same as s4", the same
+# unsure one), PTT 'Twisted locs' ba178a12 (Sanfos "Messy Bun locs", which would read the same as the confirmed
+# 2e3c75eb "messy bun locs" beside it), and the PTT Youngin$ base-look hairstyles (PTTY$ / PTTY$2; a base look shows no
+# hairstyle name and this never adds one).
+HAIR_NAMES = {
+    '8f9848fa': 'Plaits',                '7cb47be2': 'Long Wicks',           '75ed5138': 'Thick Wicks',
+    '2349f3ac': 'Tied Locs',             '1081af08': 'medium wicks',         '5b420f3e': '2 strands',
+    '8dd3af92': '2 barrels',             '2e3c75eb': 'messy bun locs',       '4e975100': 'TempFade FreeForms',
+    'fdfe4fb1': 'hightop freeforms',     '7348fd6e': '3 Barrels',            '72b5a434': 'Asap Rocky Braids',
+    'e2db323d': 'cash city',             '79d66bb2': 'Bantu Knots',          '46f9a75f': 'shoulder length locs',
+    '0fdc1235': 'finger coils',          '9d5af8a6': 'front taper Plaits',   '0c6e6288': 'barrel Twist bun',
+    '6d0cd71a': 'pop smoke braids',      '05e5ce95': 'odell mohawk',         'ee257325': 'Kill monger dreads',
+}
 OWN_HAIR = {'lucia': ['c3705dc9', 'b9691420', '776b20b8', '72c83830'],
             'jason': ['cce8414e', '1aa4451f', '38c92bd2', 'bb795106', 'bdbfef4d', 'ca00e972']}
 # 1.62.0 (npcwants; Discord channel 1580962722991054939 and the owner's list): more NPC-swap looks were asked for. Each
@@ -709,10 +730,11 @@ def build(a):
             trial = {'who': base['who'], **look, '_heads': base['_heads']}
             if not apart(trial, presets, own[base['who']]):
                 continue
-            label = hair_name(drawable)
+            base_label = HAIR_NAMES.get(h) or hair_name(drawable)  # Sanfos's real name for s4s/ptt hairstyles, else auto
+            label = base_label
             k = 2
             while label.lower() in said:
-                label = '%s %d' % (hair_name(drawable), k)
+                label = '%s %d' % (base_label, k)
                 k += 1
             said.add(label.lower())
             n += 1
