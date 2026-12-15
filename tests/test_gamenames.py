@@ -105,6 +105,9 @@ class Shown(unittest.TestCase):
         self.assertEqual(cars[fl.joaat('bus2_frag')]['label'], 'Bus')
         self.assertEqual(hashnames.lookup(0x03ce65e0)['text'], 'Open Casket 10s Sport Rims (vehiclemod_rim_uni_10_sports_006)')
         self.assertEqual(garage.model_label(fl.joaat('bus2_frag')), 'Bus')
+        # 1.63.0: the Bomb collar easter-egg id, in no game table, gets a name so the Save data tab stops showing a raw hash
+        self.assertEqual(hashnames.lookup(0x5dca5b2e), {'kind': 'Item', 'text': 'Bomb collar'})
+        self.assertNotIn('5dca5b2e', GA.ITEMS)         # still named only in itemnames, not the generated game-database table
 
 
 class DisplayOnly(unittest.TestCase):
