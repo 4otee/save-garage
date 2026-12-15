@@ -5561,6 +5561,16 @@
     };
     const order = ['bank', 'savings', 'pending', 'stash', 'cash'], rest = items.filter(x => x !== bank).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.inv - b.inv);
     const pend = items.find(x => x.kind === 'pending');
+    // A protagonist with no cash in this save has no wallet money row, so there is no cash field for them (.silenthate. on
+    // Discord saw Jason's cash but not Lucia's). Cash of $0 isn't stored, so there is nothing to surface or safely create.
+    // The two protagonists are always inventory 0 (Lucia) and 1 (Jason); when one of them has a cash card and the other
+    // does not, name the missing one and say why, rather than leaving a silent gap.
+    const cashInvs = new Set(items.filter(x => x.kind === 'cash').map(x => x.inv));
+    const missingCash = [0, 1].some(inv => cashInvs.has(inv)) ? [0, 1].filter(inv => !cashInvs.has(inv)) : [];
+    const noCashNote = inv => `
+        <section class="field mg3-card cashfield mg3-nocash" style="--tube: var(--sg-tube-${inv === 0 ? 'lucia' : 'jason'})">
+          <div class="mg3-card-head"><h3 class="mg3-name">${who({kind: 'cash', inv})}${esc(name({kind: 'cash', inv}))}</h3></div>
+          <p class="mg3-line is-caution">${sign('caution')}<span>This character has no cash in this save yet, so there is nothing to edit here. Cash of $0 isn’t stored in the save, so it only shows once you have some in the game.</span></p></section>`;
     // the limits, in plain words, so nobody wonders why money doesn't show up in the game
     const limits = `<section class="mg3-limits" aria-labelledby="mg3-lim-h"><h3 id="mg3-lim-h">${ic('info')}Why money might not show in the game</h3><ul>
         ${bank ? `<li>${sign('tested')}<span>Up to $${nf.format(bank.max)} in the bank is safe. Shops can spend all of it. This limit grows as the story goes on.</span></li>` : ''}
@@ -5573,7 +5583,7 @@
       ${!items.length ? empty('This save has no money balances to edit.', 'cash') + limits
         : `<div class="mg3-money-top">${bank || sav ? `<div class="bank-stack" aria-hidden="true">${bankFace(bank, sav, shown)}</div>` : ''}${bank ? card(bank) : ''}</div>
           ${limits}
-          ${rest.length ? `<div class="mg3-cards">${rest.map(card).join('')}</div>` : ''}`}</div>`;
+          ${rest.length || missingCash.length ? `<div class="mg3-cards">${rest.map(card).join('')}${missingCash.map(noCashNote).join('')}</div>` : ''}`}</div>`;
   }
   // a problem next to the thing it is about: what is wrong, how to fix it (left out when the text already says), and the
   // button that does it. what and fix are HTML (the page's own words, with game names in data-no-i18n); key names the
