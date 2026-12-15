@@ -31,8 +31,9 @@ VICKI_SAVE = '/home/helm/projects/gta-6-save/saves/Vicky full body'      # the w
 BUN, LIGHT_BLONDE, WORN = '49ac91c5', '18661102', '9d26590d'
 COLOUR, STYLE = 'afa8b4c2', 'e5b081a3'                    # Lucia's barber 'Intense Dark Brown' and 'Straight Classic'
 LOOK = '%08x' % TC.LOOK
-KEYS = ('This hair comes with another character’s look from NPC swap, so the Barber can’t recolour it. Put the '
-        'character’s own look back in NPC swap, or pick a Barber hairstyle first.',
+KEYS = ('This hair comes with another character’s look from NPC swap, and this look has no hair colour the Barber '
+        'can change. An NPC swap look that comes with its own hair colour can be recoloured here after you write it. '
+        'To recolour this hair, put the character’s own look back in NPC swap, or pick a Barber hairstyle first.',
         'Put Lucia’s own look back in NPC swap, then try again.',
         'Put Jason’s own look back in NPC swap, then try again.',
         'Hair from another character’s look',
