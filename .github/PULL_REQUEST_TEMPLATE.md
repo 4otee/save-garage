@@ -1,6 +1,3 @@
-<!-- PR-PAUSE: New pull requests are on hold for now while we tighten the rules in CONTRIBUTING.md; issues and bug
-     reports are still welcome. -->
-
 <!-- Fill in every section. A pull request without test results or without the AI section is closed.
      Never paste a save file, a backup, an account name or an ID. -->
 
