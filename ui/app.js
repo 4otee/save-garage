@@ -209,7 +209,7 @@
     ['records', 'Records', 'Combat, vehicle and other counters.'],
     ['trophies', 'Trophy counters', 'Counters behind some of the trophies. A PS5 keeps edited values, even above the game\u2019s own totals. Raising one may make the game award the trophy the next time the counter goes up, and trophy sites such as PSNProfiles may flag that. The things a counter counts are not changed, so the numbers can stop matching.'],
     ['gadgets', 'Gadgets', 'Flags for gadgets you picked up.']];
-  const TYPE_MAX = {int32: 2147483647, u32: 4294967295, int64: 9007199254740991, int16: 32767, u8: 127, float: 1e12};
+  const TYPE_MAX = {int32: 2147483647, u32: 4294967295, int64: 9007199254740991, int16: 32767, u8: 255, float: 1e12};
   const STAGE = {
     pair_waiting_console: 'Waiting for the PS5', pair_reading: 'Reading the pairing request', paired: 'Paired',
     connecting: 'Connecting to your PS5', key_retry: 'The key service was slow, trying again', need_power: 'Press the PS5 power button', reading_list: 'Reading the save list',
@@ -24961,8 +24961,10 @@
   const fmtRaw = (v, t) => t === 'float' ? nf2.format(v) : nf.format(v);
   const compact = new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1});
   // All stats: a cap far below where a counter could overflow as the game keeps adding to it (the meaning of most of
-  // these stats is unknown, so this guards against the worst breakage, not against every bad value)
-  const SAFE_MAX = {int64: 999999999999, int32: 9999999, u32: 9999999, int16: 9999, u8: 99, float: 999999999};
+  // these stats is unknown, so this guards against the worst breakage, not against every bad value). u8 is the exception:
+  // it is one unsigned byte, so 255 is the field's own ceiling (the game wraps past it regardless) and capping lower only
+  // stopped byte-sized completion counters reaching their target (Discord: "can't edit past 99 / past 255").
+  const SAFE_MAX = {int64: 999999999999, int32: 9999999, u32: 9999999, int16: 9999, u8: 255, float: 999999999};
   // a stat already holding more than the cap isn't a simple counter (often an id or a set of flags): keep the type's range
   const capOf = x => Math.abs(x.v) > (SAFE_MAX[x.type] ?? Infinity) ? TYPE_MAX[x.type] : (SAFE_MAX[x.type] ?? TYPE_MAX[x.type]);
 
