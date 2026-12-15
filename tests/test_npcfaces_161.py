@@ -30,7 +30,7 @@ NF = UI / 'npcfaces.js'
 APP = (UI / 'app.js').read_text(encoding='utf-8')
 INDEX = (UI / 'wardrobe' / 'index.js').read_text(encoding='utf-8')
 CSS = (UI / 'styles.css').read_text(encoding='utf-8')
-LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
+LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'vi', 'zh-CN', 'zh-TW')
 STRINGS = ('Face preview', 'Point at a face, tap it or move to it with Tab to see it bigger.', 'Preview')
 BASE = 'https://assets.example/g/k1/'
 NAMES = ('cs_mandy', 'cs_andrea', 'player_story000_00', 'a_f_y_beach_01', 'CS_Vicki')
