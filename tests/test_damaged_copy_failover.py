@@ -72,22 +72,22 @@ class Base(unittest.TestCase):
         self.on = True
         self.job = {'status': 'running', 'log': [], 'backup': [], 'crypto': {}}
 
-    def router(self, g, b):
-        return garlic.FailoverGarlic(g, b, allowed=lambda: self.on, notify=app.crypto_failover)
+    def router(self, g, b, priority=None):
+        return garlic.FailoverGarlic(g, b, allowed=lambda: self.on, notify=app.crypto_failover, priority=priority)
 
     def text(self):
         return '\n'.join(l['m'] if isinstance(l, dict) else str(l) for l in self.job['log'])
 
 
 class DownloadDecrypt(Base):
-    def download(self, g, b):
+    def download(self, g, b, priority=None):
         make_download_session(self.root, time.strftime('%Y%m%d-%H%M%S'),
                               accounts=[(44, '22222222', 'PlayerOne', 'PPSA01547', [AUTO])], chosen_entry=44)
         state = {'console': CONSOLE, 'paired': True, 'session': None, 'slots': [], 'skipped': [], 'users': [],
                  'readyToUpload': False, 'user': None, 'entryId': None, 'title': None, 'localEdit': False}
         with patch.object(app, 'DATA', self.root), patch.dict(app.STATE, state), patch.dict(app.JOB, self.job, clear=True), \
                 patch.object(app.G, 'reachable', return_value=True), \
-                patch.object(app, 'W', self.router(g, b)), patch.object(app, 'BACKUP', b):
+                patch.object(app, 'W', self.router(g, b, priority)), patch.object(app, 'BACKUP', b):
             try:
                 app.job_retry_decrypt()
                 app.decrypts_idle(10)
@@ -108,6 +108,16 @@ class DownloadDecrypt(Base):
         dec = Path(slots[0]['dir'])
         self.assertEqual((dec / 'memory.dat').read_bytes()[:4], b'JSAV')
         self.assertEqual(sorted(p.name for p in dec.parent.iterdir()), [AUTO])     # no try's folder left behind
+
+    def test_a_priority_account_still_uses_the_backup_for_a_damaged_copy(self):
+        # priobackup-162: a Priority account keeps to GarlicSaves while GarlicSaves is only busy/slow, but a damaged
+        # result is not a busy case, so the backup (another console) still gets the damaged copy, as for a free account.
+        g, b = FakeGarlic(good=False), FakeBackup(good=True)
+        slots, skipped = self.download(g, b, priority=lambda: True)
+        self.assertEqual([s['file'] for s in slots], [AUTO])
+        self.assertEqual(g.calls, [('decrypt', AUTO)])                      # GarlicSaves not asked again
+        self.assertEqual(b.calls, [('decrypt', AUTO)])                      # the backup cleared the damaged copy
+        self.assertEqual(self.job['backup'], ['decrypt'])
 
     def test_backup_off_keeps_the_three_garlicsaves_decrypts_and_decrypt_bad(self):
         self.on = False
