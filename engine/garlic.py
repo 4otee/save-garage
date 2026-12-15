@@ -3819,6 +3819,25 @@ class FailoverGarlic:
         """Whether GarlicSaves' error e may send the job to the backup."""
         return isinstance(e, self.RETRYABLE) or self._worker_failed(e) or self._key_refused(e)
 
+    # 1.63.0 (priobackup-162): the "GarlicSaves is only busy, slow, rate-limited or not answering" errors, where an
+    # account with Priority keeps to GarlicSaves (it waits the busy queue out within the player's wait) and never takes
+    # a place on Save Garage's one thin backup service, so that free pool is kept for players without Priority. Every
+    # OTHER failover case (a job GarlicSaves' worker couldn't finish, WORKER_FAILED; a key it refused, keydis-161; a bad
+    # or damaged result, BadResult/ResultRefused) is a failure waiting on GarlicSaves can't clear but the backup (another
+    # console, its own key) still can, so those go to the backup for a Priority account too, as before.
+    GARLIC_WAIT = (RateLimited, Unavailable, NetworkError, JobTimedOut, ResultPending)
+
+    def _garlic_only(self, e):
+        """Whether GarlicSaves' error e (None for a hedge, where GarlicSaves is only slow or busy) is a busy/slow case
+        an account with Priority must keep on GarlicSaves rather than send to the backup (see GARLIC_WAIT)."""
+        return self._has_priority() and (e is None or isinstance(e, self.GARLIC_WAIT))
+
+    def _backup_for(self, e):
+        """Whether Save Garage's backup service may take a job now, given GarlicSaves' error e (None for a hedge while
+        GarlicSaves is merely slow or busy). The backup must be allowed (allowed()), and for a Priority account only
+        when GarlicSaves gave a failure waiting can't clear (see _garlic_only)."""
+        return self._can_failover() and not self._garlic_only(e)
+
     # ---- without GarlicSaves' job details (a primary that isn't a Garlic): one try, then the fallback once
     def _run_simple(self, op, args, kw):
         try:
@@ -4018,11 +4037,21 @@ class FailoverGarlic:
         lock, changed = threading.Lock(), threading.Event()
         race = {'closed': False, 'winner': None, 'progress': {}, 'trouble': None, 'order': [], 'tries': 0, 'all': [],
                 'backs': 0, 'primary_end': None, 'backup_busy': False, 'back_why': None, 'wait': None, 'front': None,
+                'prio_said': False,
                 'backoff': Backoff(self.BACKUP_EVERY, self.BACKUP_EVERY * self.BACKUP_CAP, self.BACKUP_JITTER)}
         runners = {}
         user_stop = getattr(self.primary, 'stop', None)
         backup_kw = {k: v for k, v in kw.items() if k == 'on_status'}
         say = kw.get('on_status')
+
+        def prio_kept():
+            """1.63.0 (priobackup-162): Show details, once, when a Priority account is kept on GarlicSaves instead of
+            using Save Garage's backup service while GarlicSaves is busy, slow, rate-limited or not answering."""
+            if say is not None and not race['prio_said']:
+                race['prio_said'] = True
+                say("your account has GarlicSaves Priority, so this %s stays on GarlicSaves and does not use Save "
+                    "Garage's backup service (that backup pool is kept for players without Priority); GarlicSaves "
+                    "waits out a busy or slow queue within the wait you allow" % op)
 
         def backup_status(text):                # the backup's own words: "busy, trying again in 30 s" marks it busy
             if 'busy' in str(text):
@@ -4356,9 +4385,12 @@ class FailoverGarlic:
                         if (backup is None or (isinstance(outcome[1], self.RETRYABLE) and backup.checked is None
                                                 and race['tries'] < self.BACKUP_TRIES)) \
                                 and self._can_failover():
-                            gate(True)
-                            start_backup(e, early=False)
-                            continue
+                            if not self._backup_for(e):     # a Priority account stays on GarlicSaves (reserve the pool)
+                                prio_kept()
+                            else:
+                                gate(True)
+                                start_backup(e, early=False)
+                                continue
                         # (no backup try yet: only when the backup was switched off during the job, so GarlicSaves'
                         # own error ends it; 1.60.0: this read an unset outcome and threw UnboundLocalError)
                         if hold and backup is not None and backup_busy(backup, outcome[1]) and time.monotonic() < deadline:
@@ -4428,7 +4460,8 @@ class FailoverGarlic:
                         if isinstance(primary.outcome[1], ResultPending):
                             raise pe                # GarlicSaves finished it: Try again fetches it
                         if r.early and isinstance(e, self.RETRYABLE) and r.checked is None \
-                                and self._failover_error(primary.outcome[1]) and race['tries'] < self.BACKUP_TRIES and self._can_failover():
+                                and self._failover_error(primary.outcome[1]) and race['tries'] < self.BACKUP_TRIES \
+                                and self._backup_for(primary.outcome[1]):
                             gate(True)
                             start_backup(primary.outcome[1], early=False)
                             continue
@@ -4487,7 +4520,10 @@ class FailoverGarlic:
                             "GarlicSaves' free queue is closed, so Save Garage stops asking it until its stats say it is "
                             "open or due to reopen (or %d min have passed)" % max(1, round(self.CLOSED_EVERY / 60))))
                     if now < deadline:
-                        if not b_on and now >= wait['backup_next'] and self._can_failover() and gate(False):
+                        # a Priority account only ever waits for the backup after a worker failure it can't clear
+                        # (why 'worker'); it is never kept waiting on the backup while GarlicSaves is merely busy
+                        if not b_on and now >= wait['backup_next'] and self._can_failover() \
+                                and (wait['why'] == 'worker' or not self._has_priority()) and gate(False):
                             start_backup(FreeWait('still waiting for %s' % waited_for(wait['why'], fq or wait)), early=False,
                                          once=True)
                             backup = runners.get('backup')
@@ -4500,7 +4536,9 @@ class FailoverGarlic:
                                 start_primary(deadline - now)
                                 primary = runners.get('primary')
                 elif hold and (backup is None or backup_stuck) and primary is not None and primary.outcome is None \
-                        and now < deadline:
+                        and not self._has_priority() and now < deadline:
+                    # a Priority account is never put into this "both busy" free wait: GarlicSaves waits its own limit
+                    # out within the player's wait and the backup pool stays free for players without Priority
                     with lock:
                         trouble, st = race['trouble'], race['progress'].get('status')
                     # GarlicSaves waits out its limit and the backup is busy (no hedge of its own, or a hedge that
@@ -4520,9 +4558,15 @@ class FailoverGarlic:
                 elif primary is None and now - t0 >= self.PRIMARY_DELAY:
                     start_primary()             # the backup is slow too: GarlicSaves gets the job as well
                 elif backup is None and primary is not None and primary.outcome is None and self._early_ok():
-                    reason = hedge_reason(now, t0)
-                    if reason is not None and gate(False):
-                        start_backup(reason, early=True)
+                    if self._has_priority():                # a Priority account is never hedged to the backup pool
+                        with lock:
+                            trouble = race['trouble']
+                        if trouble is not None:             # GarlicSaves busy/slow/limited: it stays on GarlicSaves
+                            prio_kept()
+                    else:
+                        reason = hedge_reason(now, t0)
+                        if reason is not None and gate(False):
+                            start_backup(reason, early=True)
                 if progress is not None:
                     b_on = backup is not None and backup.outcome is None
                     p_on = primary is not None and primary.outcome is None
