@@ -581,6 +581,16 @@ OWN_BARBER = {'lucia': (), 'jason': ('colour', 'beardColour', 'shade')}
 # (776b20b8, 72c83830) are still kept, and every other look (Mandy, Sexyy Red, Valentina, the generated looks) is
 # unchanged. {(who, id): kits of the player's own this look does not keep though KEEP_KITS/KEEP_ROLES would}.
 DROP_OWN_KEEP = {('lucia', 'vicki'): frozenset({'c4a50ff5'})}
+# 1.63.1 (vickibody; Discord thread 1581871338828603516, dari.anis and "a lot of us", GitHub #400/#424): dari reported
+# the Vicki look still loads with the wrong body shape (the previous, fuller body) and a stray arm mark. The confirmed
+# full-body save (saves/SARC0007) holds three body kits in Lucia's base look record that charlooksworn lacks, because
+# the game's data gives them no role, no drawable and no render-cache entry, so tools/gen_charlooksworn.py cannot tag
+# them: Vicki's own body shape control 4f23a9d1 (a bodysliders layer kit the body apply was stripping, so the game kept
+# drawing the previous shape) and her two further shape controls dd500b66 and 1da907af. The generated file stays as the
+# generator writes it; these go in over the top so the Vicki body matches the confirmed save (4ddc4266 and the Mandy
+# base decal d7ecebfc then map to Vicki's own body instead of drawing as a stray mark). {(who, id): body kits added to
+# the look's body group}. EXPERIMENTAL: this changes save bytes and is not console A/B confirmed yet (LOOK_NOTES).
+LOOK_BODY_EXTRA = {('lucia', 'vicki'): ('4f23a9d1', 'dd500b66', '1da907af')}
 OWN_ONE = ('eyecaps', 'teeth')                             # one per look: the look's own one, when it brings one, replaces it
 # 1.62.0 (vickihair-162; module docstring, VICKI'S HAIR COLOUR): a hair whose working-save entry carries the hair
 # data's fixed tint (Tint0, Tint1, Tint2 = 0) is written with 255, as every other working look's hair is, so the hair
@@ -666,7 +676,14 @@ def _players(entry, p):
 # only), worn and cached; and a skin set kit (tag 179c8d5c), held only
 SAVE_ROLES = {'17438c7f': 'bodydecal', '3ad03430': 'skinset'}
 GROUP.update({'bodydecal': 'body', 'skinset': 'body'})
-ROLES = {**{k: r for r, ks in NPC.ROLES.items() for k in ks.split()}, **C.ROLES, **SAVE_ROLES}
+# 1.63.1 (vickibody; Discord thread 1581871338828603516, dari.anis and "a lot of us", GitHub #400/#424): two body-shape
+# control kits the confirmed full-body Vicki save (saves/SARC0007) holds in Lucia's base look record. They carry no
+# render-cache entry, no drawable and no role in the game's data, so tools/gen_charlooksworn.py could not tag them and
+# charlooksworn left them out of the Vicki body group (LOOK_BODY_EXTRA puts them back). Giving them the body role
+# 'shape' puts them in the body group so a body apply replaces the record's copy with the look's once, with no
+# duplicate on a reapply (reskin). Vicki's own shape control 4f23a9d1 is already 'shape' (a bodysliders layer kit).
+VICKI_BODY_ROLES = {'dd500b66': 'shape', '1da907af': 'shape'}
+ROLES = {**{k: r for r, ks in NPC.ROLES.items() for k in ks.split()}, **C.ROLES, **SAVE_ROLES, **VICKI_BODY_ROLES}
 # 1.58.0 (playaswrite): every look is written the way the working saves hold one (see "EVERY LOOK THE WORKING SAVES'
 # WAY" above): the drawn pieces of the other character, in this order, also go into the outfit the character wears,
 # each with the render-cache entry built from the game's data for it (charlookscache.py, tools/gen_charlookscache.py).
@@ -972,6 +989,10 @@ def _presets():
         if w:                                              # the look of the working save, not the community file's pick
             p = {**p, 'src': 'save', 'confirmed': True, 'cw': True, 'note': CW_NOTE,
                  **{g: [list(x) for x in w[g]] for g in GROUPS + ('worn', 'outfit')}, 'looked': list(w.get('looked', []))}
+            extra = LOOK_BODY_EXTRA.get((p['who'], p['id']))   # 1.63.1 (vickibody): body kits the generator cannot tag
+            if extra:
+                have = {k for k, _ in p['body']}
+                p['body'] = p['body'] + [[k, BASE] for k in extra if k not in have]
         elif p['src'] != 'story':                          # the story disguises are her own pieces: look records only
             p = {**p, 'worn': worn_of(p), 'faceOnly': face_only(p)}
         out[(p['who'], p['id'])] = p
