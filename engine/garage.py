@@ -1715,6 +1715,16 @@ CRASH_WARN_TEXT = ('Some players report this can crash the game when it is spawn
                    'your save before you load it.')
 CRASH_WARN_MODELS = frozenset({J('marshall'), J('pulsebike'), J('riot')})
 CRASH_WARN_POLICE_SPEC = frozenset({J('sovereign107'), J('riot')})
+# BOOST ON A VEHICLE WITH NO ENGINE TO TUNE (1.64.0, branch nitrocrash-164; Discord #support, rcg5). The game's vehicle
+# data gives a few utility and emergency vehicles a boost slot (nitrous or KERS) but no real engine to tune, and fitting
+# one crashes the game when the vehicle is called or spawned: "nitro on my firetruck crashed the game after calling
+# scooterbros" and "wheel chair with nitro crashes the app too when calling it in" (msg ids 1581499561476620391,
+# 1581500555354705923). A curated set, like CRASH_WARN_MODELS, extended as reports are confirmed. Unlike the
+# spawn/call crash warnings above (a warning only, the save still written), a boost here is refused (mod_boost_crash):
+# it has no benefit on these vehicles and only breaks the save, so Save Garage won't write it. Clearing the slot back to
+# stock (part None) is still allowed, so a save that already has one can be fixed.
+BOOST_CRASH_MODELS = frozenset({J('firetruk2'), J('wheelchair')})
+BOOST_WORDS = frozenset({J('nitrous_boost_basic'), 0x1b6f6504})   # the two boost part words: Nitrous Boost, KERS Boost
 # CRASH-PRONE CALLS OF ADDED ROAD CARS (1.57.0, branch addcar-157; dev_scratch/research/addcar-157.md). Ordinary cars
 # added in a garage spot that players report crash the game when ScooterBrothers delivers them, while the same models
 # bought in the game are reported to work. {model: why it is listed}. The records these models get were compared field
@@ -2510,7 +2520,9 @@ def _mod_set(raw):
 def _check_mods(mh, pairs, force=False):
     """Refuse a set that the model can't take (MODS): mod_wrong_slot (the model has no such slot, or the part is one of
     its parts of another slot), mod_tracker (a tracker word or the marker, never written: TRACKERS), mod_unknown_part
-    (not a part of that slot of the model), mod_no_stock (null on a slot every configuration of the model fills).
+    (not a part of that slot of the model), mod_no_stock (null on a slot every configuration of the model fills),
+    mod_boost_crash (a nitrous/KERS boost on a vehicle the game crashes with one fitted: BOOST_CRASH_MODELS; refused even
+    under force, as mod_tracker is, since it only breaks the save; clearing the slot to stock is still allowed).
     Returns {slot: (word or None, item or 0)}.
 
     force (the Mod shop's experimental FORCE override, OFFLINE only): let a part through that the model's own data does
@@ -2527,6 +2539,8 @@ def _check_mods(mh, pairs, force=False):
     for slot, part in pairs:
         if slot == 'light_tint_rear' and part == REAR_TINT_NONE:
             part = None                                   # REAR TINT NONE: no rear tint is no word, as the game keeps it
+        if slot == 'boost' and part is not None and mh in BOOST_CRASH_MODELS:
+            raise fl.FeatureError('mod_boost_crash')      # BOOST ON A VEHICLE WITH NO ENGINE: refused even under force
         if slot not in sl:
             if not force:
                 raise fl.FeatureError('mod_wrong_slot')
@@ -2694,6 +2708,10 @@ def _swap_changes(st, sw):
     put, taken = [], set()
     for w in sw['put']:                                  # a shop part of one of the model's slots: that slot's old word out
         slots = [slot for slot, o in opts.items() if w in o or g154.LOOSE_SLOT.get(w) == slot]
+        # BOOST ON A VEHICLE WITH NO ENGINE: refuse via the studio swap too, as _check_mods does. The 1.54 slot data has
+        # no boost slot, so the boost word is matched directly rather than by slot.
+        if w in BOOST_WORDS and st['model'] in BOOST_CRASH_MODELS:
+            raise fl.FeatureError('mod_boost_crash')
         if any(sl in taken for sl in slots):             # one part per slot: the first put for a slot wins (the game takes
             continue                                     # one part of a slot: two spoilers don't show, 2026-12-11)
         taken |= set(slots)
@@ -5495,8 +5513,11 @@ def _plan_upgrades(req, s, v):
         g, up = hits[0]
         if len(hits) != 1 or up['why']:
             raise fl.FeatureError('read_only')
+        up_mh = next((h for h, m in MODELS.items() if m['name'] == up['model']), None)
         add, rows_spec, words = [], [], []
         for uid in e['add']:
+            if uid == 'nitrous' and up_mh in BOOST_CRASH_MODELS:
+                raise fl.FeatureError('mod_boost_crash')   # BOOST ON A VEHICLE WITH NO ENGINE: the quick nitrous upgrade too
             if uid in up['blocked']:
                 raise fl.FeatureError('slot_in_use')
             if uid in up['installed']:

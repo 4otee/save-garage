@@ -509,6 +509,8 @@
     save_mod_wrong_slot: 'A part picked belongs to another slot of this car, so nothing was written.',
     save_mod_tracker: 'A tracker isn’t a mod Save Garage writes.',
     save_mod_no_stock: 'That slot always holds a part on this car, so it can’t be left empty. Pick one of its parts.',
+    // BOOST ON A VEHICLE WITH NO ENGINE (garage.py BOOST_CRASH_MODELS; rcg5): nitrous/KERS on a firetruck or wheelchair crashes the game
+    save_mod_boost_crash: 'A nitrous or KERS boost crashes the game on this vehicle, which has no engine to tune, so Save Garage leaves it off. You can still set the boost back to Stock.',
     // parts from other cars (garage.py PARTS FROM OTHER CARS, experimental)
     save_partswap_unsupported: 'A part from another car is for a slot this car doesn’t have, so nothing was written. Pick a part marked Fits or May not show.',
     save_mod_slot_locked: 'That slot holds a part the game manages itself on this car, so it is left alone.',
