@@ -10565,20 +10565,25 @@
   const CL_OWNSKIN = {lucia: 'Keep Lucia’s own skin', jason: 'Keep Jason’s own skin'};
   const CL_OWNSKIN_NOTE = {lucia: 'For a look not confirmed on a PS5: Lucia keeps her own skin tone, arms and legs. The face, hair and body shape still change.',
     jason: 'For a look not confirmed on a PS5: Jason keeps his own skin tone, arms and legs. The face, hair and body shape still change.'};
-  // 1.61.0 (ownskin; Discord, 1.60.1: "Keep Lucia's own skin" greyed out): the box is only for a look whose skin is
-  // unsure (the engine refuses 'ownSkin' for any other); with another look picked the note under it says why it is off:
-  // a look written as a working save holds it (confirmed, a community save's, proven), or one that brings no other
-  // character's skin tone, arms or legs (most face-and-hair looks, a story disguise), so the own skin stays anyway
-  const CL_OWNSKIN_SAVE = 'Not needed for this look: its skin comes from a save that works in the game.';
+  // 1.63.0 (lucskintoggle; Discord thread 1582201662431297682, dari.anis: "allow us to use the lucia skin toggle no
+  // matter the npc we pick"): the box is now offered for a confirmed look too (the engine's 'ownSkin': own_skin_strips,
+  // any look that brings another character's skin), as an opt-in. It stays off by default, so a confirmed look's
+  // default output is unchanged; ticked, it keeps the player's own skin, which changes the confirmed look (untested on
+  // a console), so the note says so. A look that brings no other character's skin (most face-and-hair looks, a story
+  // disguise) still has no box: the own skin stays anyway (CL_OWNSKIN_NONE).
+  const CL_OWNSKIN_SAVE = 'Experimental: this changes a look confirmed on a console and has not been tested that way. The skin tone, arms and legs stay yours; the face, hair and body shape still change.';
   const CL_OWNSKIN_NONE = {lucia: 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Lucia keeps her own.',
     jason: 'Not needed for this look: it brings no other character’s skin tone, arms or legs, so Jason keeps his own.'};
   const clOwnSkinOn = (who, pick) => !!(S.wd.clOwnSkin?.[who] ?? pick?.ownSkin);
+  const clOwnSkinAvail = p => p?.ownSkin === true;   // 1.63.0: the engine offers the box for this look (own_skin_strips)
   function clOwnSkinHtml(who, list, pick, on) {
-    if (!list.some(clSkinU)) return '';
-    const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null, off = !!picked && !clSkinU(picked);
-    const why = off ? (clCw(picked) || clProven(picked) ? CL_OWNSKIN_SAVE : CL_OWNSKIN_NONE[who]) : '';
+    if (!list.some(clOwnSkinAvail)) return '';
+    const picked = pick?.preset ? list.find(p => p.id === pick.preset) : null, off = !!picked && !clOwnSkinAvail(picked);
+    // the note: the greyed reason when a look brings no other skin; the experimental caveat for a confirmed look (its
+    // skin is from a save, so ticking the box changes a confirmed look); the plain hint for an unsure look or no pick
+    const note = off ? CL_OWNSKIN_NONE[who] : picked && !clSkinU(picked) ? CL_OWNSKIN_SAVE : CL_OWNSKIN_NOTE[who];
     return `<label class="check cl-ownskin"><input type="checkbox" data-cl-ownskin data-who="${who}" ${clOwnSkinOn(who, pick) && !off ? 'checked' : ''} ${on && !off ? '' : 'disabled'} aria-describedby="cl-ownskin-n-${who}"><span>${esc(CL_OWNSKIN[who])}</span></label>
-      <p class="note cl-ownskin-note${why ? ' cl-ownskin-why' : ''}" id="cl-ownskin-n-${who}">${esc(why || CL_OWNSKIN_NOTE[who])}</p>`;
+      <p class="note cl-ownskin-note${off ? ' cl-ownskin-why' : ''}" id="cl-ownskin-n-${who}">${esc(note)}</p>`;
   }
   // 1.60.0 (piercings; vitherenegade, Discord: full face piercings and a ponytail after NPC swaps and hairstyle changes):
   // more of the shop's face piercings than a player buys (the engine's 'piercingRows', past charlooks.PIERCINGS_MAX: an
@@ -10866,7 +10871,7 @@
     const d = draftOf(s.file), pick = clEdit(d.charLooks)[who];
     (S.wd.clOwnSkin ||= {})[who] = el.checked;
     const p = pick?.preset ? (S.items[s.file]?.charLooks?.presets?.[who] || []).find(x => x.id === pick.preset) : null;
-    if (pick?.preset && clSkinU(p)) {             // the pick as it is (its parts and body sliders), with or without it
+    if (pick?.preset && clOwnSkinAvail(p)) {      // the pick as it is (its parts and body sliders), with or without it
       const next = {...pick};
       delete next.ownSkin;
       if (el.checked) next.ownSkin = true;
@@ -10965,7 +10970,7 @@
     else if (a === 'cl-use') {
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length) clKeep(s.file, who, c.own);          // the own look (with the worn record and its pointers), kept before the first look is written
       const p = (R.presets?.[who] || []).find(x => x.id === b.dataset.id);
-      set({preset: b.dataset.id, parts: clPartsFor(p, S.wd.clParts?.[who] || CL_PARTS) || [...CL_LOOK], ...(clSkinU(p) && S.wd.clOwnSkin?.[who] ? {ownSkin: true} : {}), ...(clAddP(p) && S.wd.clAddPieces?.[who] ? {addPieces: true} : {})});
+      set({preset: b.dataset.id, parts: clPartsFor(p, S.wd.clParts?.[who] || CL_PARTS) || [...CL_LOOK], ...(clOwnSkinAvail(p) && S.wd.clOwnSkin?.[who] ? {ownSkin: true} : {}), ...(clAddP(p) && S.wd.clAddPieces?.[who] ? {addPieces: true} : {})});
       toast('Look picked. It is written when you save.', 'ok');
     } else if (a === 'cl-restore') {
       const kept = clKept(s.file, who);

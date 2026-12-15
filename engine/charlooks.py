@@ -457,7 +457,8 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
   other ways back (an earlier download, the Barber, the body sliders).
 
 WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
-                  'ownSkin': True (skin_unsure looks only, 1.60.0), 'addPieces': True (a recipe look with
+                  'ownSkin': True (any look that brings another character's skin, own_skin_strips: 1.60.0 for an
+                  unsure look, 1.63.0 for a confirmed look too as an opt-in), 'addPieces': True (a recipe look with
                   RECIPE_PIECES only, 1.62.0)} |
                   {'restore': {'records': {...}, 'size': n, 'worn': {'active', 'last'}}}, 'jason': {...}})
   The kit lists of the records above and, for every look but a story disguise (and to take one off), the worn record
@@ -898,14 +899,26 @@ def _role(who, kit):
     return C.OWN[who].get(kit) or ROLES.get(kit)
 
 
-def skin_unsure(p):
-    """Whether a look's skin may not match its character in the game: a look of another character with skin kits of
-    its own (SKIN_ROLES), made from the game's data (not a working or community save's look, not 'own' or a story
-    disguise, not PROVEN). The page says SKIN_NOTE and offers 'ownSkin'."""
-    if p.get('cw') or p.get('id') == 'own' or p.get('src') in ('own', 'story', 'save', 'community') or proven(p):
+def own_skin_strips(p):
+    """Whether 'Keep the player's own skin' ('ownSkin', own_skin) would take another character's skin out of this
+    look: a look with skin kits of its own (SKIN_ROLES), whoever has confirmed it; never 'own' or a story disguise
+    (the player's own pieces). 1.63.0 (lucskintoggle, Discord thread 1582201662431297682, dari.anis): the toggle is
+    offered for a confirmed look too, as an opt-in that leaves the look's default output unchanged, not only for a
+    look nobody has proven (skin_unsure)."""
+    if p.get('id') == 'own' or p.get('src') in ('own', 'story'):
         return False
     own = C.OWN[p['who']]
     return any(ROLES.get(k) in SKIN_ROLES and k not in own for g in GROUPS for k, _ in p.get(g) or [])
+
+
+def skin_unsure(p):
+    """Whether a look's skin may not match its character in the game: a look of another character with skin kits of
+    its own (SKIN_ROLES), made from the game's data (not a working or community save's look, not 'own' or a story
+    disguise, not PROVEN). The page says SKIN_NOTE; the own-skin box defaults on for it (every confirmed look offers
+    it too since 1.63.0, own_skin_strips, but off)."""
+    if p.get('cw') or p.get('src') in ('save', 'community') or proven(p):
+        return False
+    return own_skin_strips(p)
 
 
 def own_skin(p):
@@ -1082,8 +1095,11 @@ def look_group(who, kit, preset):
     was); since 1.59.0 every other look of another character too (keeps_own). 'own' and the story disguises (the
     player's own pieces, their own overlays among them) put back every kit of their groups, as before."""
     if preset.get('confirmed'):
-        if kit in KEEP_KITS or C.OWN[who].get(kit) in KEEP_ROLES:
+        r = C.OWN[who].get(kit)
+        if kit in KEEP_KITS or r in KEEP_ROLES:
             return None
+        if preset.get('ownSkin') and r in SKIN_ROLES:    # 1.63.0 (lucskintoggle): with the opt-in box, a confirmed
+            return None                                  # look keeps the player's own skin too, as keeps_own does
         return group_of(who, kit)
     g = group_of(who, kit)
     if g is None or preset.get('id') == 'own' or preset.get('src') in ('own', 'story'):
@@ -1409,8 +1425,8 @@ def _choice(who, c):
     if not parts:                     # a story face has no body: her own stays; the outfit part is a CW look's (or
         # a look's with LOOK_PIECES, 1.60.0) only
         raise fl.FeatureError('bad_request', who)
-    if c.get('ownSkin'):              # 1.60.0 (npcskin): the player's own skin, for a look whose skin is unsure only
-        if not skin_unsure(p):
+    if c.get('ownSkin'):              # 1.60.0 (npcskin): the player's own skin, for any look that brings another's
+        if not own_skin_strips(p):    # (1.63.0 lucskintoggle: a confirmed look too, an opt-in; off it writes as before)
             raise fl.FeatureError('bad_request', who)
         p = own_skin(p)               # (the parts stay the look's: a body of hands and feet only still gives hers back)
     if c.get('addPieces'):            # 1.62.0 (nikoraid): a recipe look's other pieces too, for a look with them only
@@ -2425,6 +2441,7 @@ def _short(p):
     kits = [k for k in p['outfit'] if k[1] in OUTFIT_STATES]
     return {'id': p['id'], 'name': p['name'], 'model': p['model'], 'src': 'gen', 'gen': True, 'kind': p['kind'],
             'faceOnly': bool(p.get('faceOnly')), 'tested': proven(p), **({'skinUnsure': True} if skin_unsure(p) else {}),
+            **({'ownSkin': True} if own_skin_strips(p) else {}),       # 1.63.0 (lucskintoggle): the box is offered
             'kits': {g: len(p[g]) for g in GROUPS}, 'parts': [g for g in GROUPS if p.get(g)],
             'outfit': {'kits': ' '.join(k if s == BASE else '%s.%s' % (k, s) for k, s in kits), 'label': 'cbe62f7c',
                        'flag': 0, 'allowUnwritten': True} if kits else None,
@@ -2526,6 +2543,7 @@ def read(b, lazy=False):
                                     'gen': bool(p.get('gen')), 'kind': p.get('kind') or 'cast',
                                     'faceOnly': bool(p.get('faceOnly')),
                                     **({'skinUnsure': True} if skin_unsure(p) else {}),
+                                    **({'ownSkin': True} if own_skin_strips(p) else {}),    # 1.63.0 (lucskintoggle)
                                     **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p),
                                     **add_pieces_entry(p), **look_note(p)}, p))
     try:
