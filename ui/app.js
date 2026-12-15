@@ -6493,7 +6493,7 @@
     }
     if (!again && S.models3d.assets?.gate?.state === 'ok' && m3dRefused(S.models3d)) return m3dLoad(true, true);
     M3X = null;
-    if (S.manualView === 'help' || (['wardrobe', 'garage', 'npcswap'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
+    if (S.manualView === 'help' || (['wardrobe', 'garage', 'npcswap', 'body'].includes(S.tab) && viewFor(S.state) === 'edit')) { S.mainKey = ''; renderMain(); }
   }
   // 1.57.0: the grant the models are read under (/api/models3d assets.gate, engine/assetgrant.py) lasts one to two
   // days; once it is half way through (renewAt) the engine has the next one. A page left open that long takes it, and
@@ -6861,6 +6861,7 @@
     }
     if (W3.viewer) { W3.ctl?.abort(); W3.ctl = null; W3.viewer.dispose(); W3.viewer = null; W3.who = ''; W3.base = ''; W3.redo = !!W3.run; }
     if (GN.viewer) { GN.ctl?.abort(); GN.viewer.dispose(); GN.viewer = null; GN.key = ''; GN.failed = ''; }   // the gun in 3D (gn3dMount loads it again)
+    if (B3.viewer) { B3.ctl?.abort(); B3.ctl = null; B3.viewer.dispose(); B3.viewer = null; B3.who = ''; B3.key = ''; B3.quality = ''; B3.framed = false; if (B3.failed === 'lost') B3.failed = ''; }   // the Body sliders' body (b3dSync loads it again on the new quality)
     if (W3.failed === 'lost') W3.failed = '';
     if (viewFor(S.state || {}) === 'edit') { S.mainKey = ''; renderMain(); }
     if (fk) { try { main.querySelector(fk)?.focus({preventScroll: true}); } catch { /* not a selector */ } }
@@ -9226,14 +9227,18 @@
     })();
   }
 
-  // ---- the APPROXIMATE 3D body preview for the Body sliders section (GitHub #465; ui/body3d.js). A deliberately
-  // stylized figure built from three.js primitives (no GTA VI body mesh, nothing downloaded), scaled from the slider
-  // amounts: an honest rough guide, never the exact in-game body (the banner over it says so). Lazy, like the other
-  // on-page 3D views: three.js and the module load only when the preview is opened, and it is let go when the section
-  // leaves the page (b3dMount/b3dClose, called from the render's after-pass). Inside the Body sliders section only.
-  let B3_MOD = null;
-  const b3dModule = () => (B3_MOD ||= import('./body3d.js' + m3dVer()).catch(e => { B3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
-  const B3 = {host: null, viewer: null, who: '', tok: 0, failed: '', loading: false};
+  // ---- the APPROXIMATE 3D body preview for the Body sliders section (GitHub #465). Since 1.64.0 it shapes the SAME real
+  // character body the Wardrobe's 3D view uses: viewer3d.js (m3dModule) loads Lucia's or Jason's base model through the
+  // models3d plumbing (the same w3dChar(who).base and layers), then the Body slider amounts are turned into a body shape
+  // (ui/body3d.js bodyPose: per-bone scales over the base skeleton's rest pose) and laid on with viewer.setPose. It stays
+  // an approximate guide (the bone scale is not the game's blend; the banner says so), but on the real mesh, not a
+  // primitive mannequin. Lazy, like the other on-page 3D views: the viewer and the model load only when the preview is
+  // opened, and it is let go when the section leaves the page (b3dMount/b3dClose, from the render's after-pass). Inside
+  // the Body sliders section only. When the models aren't reachable (offline, grant refused, no base) it says so, as the
+  // Wardrobe view does, and draws nothing.
+  let B3_MOD = null, B3_POSE = null;
+  const b3dModule = () => (B3_MOD ||= import('./body3d.js' + m3dVer()).then(m => { B3_POSE = m.bodyPose; return m; }).catch(e => { B3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
+  const B3 = {host: null, viewer: null, who: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false};
   const B3D_KEYS = 'Arrow keys turn the figure, plus and minus zoom, and 0 resets the view.';
   // the amounts the sliders show now (the save's own and any staged pick), read straight from the rendered sliders so
   // the figure matches what the player sees, live while a slider is dragged. A slider the game doesn't name, or one left
@@ -9274,61 +9279,88 @@
     b3dSync(who);
   }
   function b3dClose() {
+    B3.ctl?.abort();
     B3.viewer?.dispose();
     B3.host?.remove();
-    Object.assign(B3, {host: null, viewer: null, who: '', failed: '', loading: false});
+    Object.assign(B3, {host: null, viewer: null, who: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false});
   }
-  // the view's WebGL context lost (out of graphics memory): Simple from now on, and the figure again on it (once)
+  // the view's WebGL context lost (out of graphics memory): Simple from now on, and the body again on it (once); on
+  // Simple already it says so and waits for the open button or a quality pick (m3dLost, as the other 3D views do)
   function b3dLost(q) {
     const L = m3dLost(q || B3.viewer?.quality);
+    B3.ctl?.abort(); B3.ctl = null;
     B3.viewer?.dispose();
-    Object.assign(B3, {viewer: null, who: '', failed: L.again ? '' : 'lost'});
+    Object.assign(B3, {viewer: null, who: '', key: '', quality: '', framed: false, loading: false, failed: L.again ? '' : 'lost'});
     if (L.again) { S.mainKey = ''; renderMain(); } else b3dMarks();
   }
   function b3dMarks() {
-    const msg = main.querySelector('.b3d-msg');
-    B3.host?.closest('[data-b3d-host]')?.querySelectorAll('[data-act="bs-3d-do"], [data-act="bs-3d-spin"]').forEach(btn => { btn.disabled = !B3.viewer; });
+    const host = B3.host?.closest('[data-b3d-host]'), msg = main.querySelector('.b3d-msg');
+    host?.querySelectorAll('[data-act="bs-3d-do"], [data-act="bs-3d-spin"]').forEach(btn => { btn.disabled = !B3.viewer?.renderer; });
+    const spinBtn = host?.querySelector('[data-act="bs-3d-spin"]');
+    if (spinBtn) spinBtn.setAttribute('aria-pressed', String(!!B3.spin));
     if (!msg) return;
-    msg.classList.toggle('is-err', !!B3.failed);
+    msg.classList.toggle('is-err', !!(B3.failed && B3.failed !== 'none'));
     msg.textContent = B3.failed ? T(M3D_ERR[B3.failed] || M3D_ERR.offline) : B3.loading ? T('Loading the 3D model…') : '';
   }
-  // the module and the viewer made on first open, then the figure set and morphed; a later change swaps the figure
-  // (Lucia/Jason) or re-reads the amounts. No network, no abort chain: the morph is synchronous once the viewer exists
-  async function b3dSync(who) {
+  // the viewer made on first open (viewer3d, the Wardrobe's engine), the character's real base body loaded, then the
+  // sliders shaped onto it with setPose. A later change re-shapes it live, or swaps the body (Lucia/Jason) or the
+  // quality with one load at a time (m3dGuard keeps the unsaved edits and marks the load, as the other 3D views do).
+  function b3dSync(who) {
     if (!B3.host) return;
-    if (B3.viewer) {
-      if (B3.who !== who) { B3.viewer.setFigure(who); B3.who = who; }
-      B3.viewer.setQuality(m3dQuality());
-      B3.viewer.setRegions(b3dRegions(who));
+    if (B3.failed === 'lost') { b3dMarks(); return; }        // out of memory on Simple: waits for the open button or a pick
+    if (!S.models3d) m3dLoad();
+    const q = m3dQuality(), C = w3dChar(who);
+    if (!C) {                                                // the real body isn't here: models still coming, offline, or none
+      const M = S.models3d;
+      B3.loading = !!(M?.loading || !M);
+      B3.failed = B3.loading ? '' : M?.failed ? 'offline' : 'none';
+      b3dMarks();
       return;
     }
-    if (B3.loading || B3.failed) return;
-    B3.loading = true; b3dMarks();
-    const tok = ++B3.tok;
-    try {
-      const mod = await b3dModule();
-      if (tok !== B3.tok || !B3.host) return;
-      const canvas = B3.host.querySelector('.b3d-canvas');
-      B3.viewer = new mod.BodyPreview(canvas, {quality: m3dQuality()});
-      B3.who = who;
-      B3.viewer.setFigure(who);
-      B3.viewer.setRegions(b3dRegions(who));
-      B3.failed = '';
-    } catch (e) {
-      B3.failed = e?.code === 'module' ? 'module' : 'webgl';   // the module couldn't load, or WebGL isn't available
-    } finally {
-      B3.loading = false; b3dMarks();
-    }
+    const key = `${who}|${q}`;
+    B3.want = {who, q, key};
+    // already on this character and quality: re-shape from the sliders now, live, with no reload
+    if (B3.viewer?.renderer && B3.key === key && B3_POSE) { B3.viewer.setPose(B3_POSE(b3dRegions(who))); b3dMarks(); return; }
+    if (B3.run) return;                                      // a load is under way; it takes B3.want when it is free
+    B3.run = (async () => {
+      for (let n = 0; n < 6 && B3.host && B3.want && B3.want.key !== B3.key; n++) {
+        const want = B3.want, ctl = B3.ctl = new AbortController();
+        const done = await m3dGuard('body', want.q);
+        B3.loading = true; B3.failed = ''; b3dMarks();
+        try {
+          const [mod, CC] = [await m3dModule(), (await b3dModule(), w3dChar(want.who))];
+          if (!B3.host || ctl.signal.aborted) { done(); break; }
+          if (!CC) { done(); B3.failed = 'none'; break; }
+          if (!B3.viewer?.renderer || B3.quality !== want.q) {
+            B3.viewer?.dispose();
+            B3.viewer = new mod.Viewer(B3.host.querySelector('.b3d-canvas'), {quality: want.q, view: [0.42, 0.1, 1]});
+            B3.quality = want.q; B3.who = ''; B3.framed = false; B3.viewer.setSpin(B3.spin);
+          }
+          if (B3.who !== want.who) { await B3.viewer.loadBase(m3dTier(CC.base), {meshLayers: CC.layers, signal: ctl.signal}); B3.who = want.who; B3.framed = false; }
+          if (!B3.viewer.renderer) { done(); break; }
+          B3.viewer.setPose(B3_POSE(b3dRegions(want.who)));
+          if (!B3.framed) { B3.viewer.frame(); B3.framed = true; } else B3.viewer.render();
+          B3.key = want.key; B3.failed = '';
+          m3dDrawn(done);
+        } catch (e) {
+          done();
+          if (!B3.host || ctl.signal.aborted || e?.name === 'AbortError' || B3.viewer?.lost) break;
+          B3.failed = e?.code && M3D_ERR[e.code] ? e.code : 'offline'; B3.key = want.key;   // tried: again on the next change
+        }
+        B3.loading = false; b3dMarks();
+      }
+      B3.run = null; B3.loading = false; b3dMarks();
+    })();
   }
-  // the figure follows a slider while it is dragged (the input handler), without a full redraw
-  function b3dLive(who) { if (B3.viewer && ['lucia', 'jason'].includes(who)) B3.viewer.setRegions(b3dRegions(who)); }
+  // the body follows a slider while it is dragged (the input handler): a reshape on the real mesh, no reload
+  function b3dLive(who) { if (B3_POSE && B3.viewer?.renderer && B3.who === who && ['lucia', 'jason'].includes(who)) B3.viewer.setPose(B3_POSE(b3dRegions(who))); }
   // the preview's buttons: open or close it, the view controls (turn, zoom, reset) and the turntable
   function onBody3d(a, b) {
     const who = ['lucia', 'jason'].includes(b.dataset.who) ? b.dataset.who : S.wd.who === 'jason' ? 'jason' : 'lucia';
     if (a === 'bs-3d') { S.wd.body3d = !S.wd.body3d; if (!S.wd.body3d) b3dClose(); wdRender(true); $('[data-act="bs-3d"]')?.focus({preventScroll: true}); return; }
     const v = B3.viewer;
-    if (!v) return;
-    if (a === 'bs-3d-spin') { v.setSpin(!v.spin); b.setAttribute('aria-pressed', String(!!v.spin)); return; }
+    if (!v?.renderer) return;
+    if (a === 'bs-3d-spin') { B3.spin = !B3.spin; v.setSpin(B3.spin); b.setAttribute('aria-pressed', String(B3.spin)); return; }
     if (a === 'bs-3d-do') {
       const d = b.dataset.do;
       if (d === 'left') v.rotate(-0.3); else if (d === 'right') v.rotate(0.3);
@@ -11714,9 +11746,10 @@
         <input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" value="${esc(S.wd.bsTyped || '')}" aria-describedby="bs-code-d" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>
       <p class="note" id="bs-code-d">${esc('A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.')}</p></div>`;
-  // the approximate 3D preview's entry and host (GitHub #465; the viewer lives in ui/body3d.js, mounted by b3dMount).
-  // Kept next to panelBodySliders so the section's own render path has them. The button opens or closes the preview;
-  // the host is only drawn once opened (S.wd.body3d), so nothing of the viewer loads until a player asks for it
+  // the approximate 3D preview's entry and host (GitHub #465; the real body is loaded and shaped by b3dSync through
+  // viewer3d.js and ui/body3d.js, mounted by b3dMount). Kept next to panelBodySliders so the section's own render path
+  // has them. The button opens or closes the preview; the host is only drawn once opened (S.wd.body3d), so nothing of
+  // the viewer or the model loads until a player asks for it
   const b3dButton = who => `<button type="button" class="btn small${S.wd.body3d ? '' : ' quiet'} b3d-btn" data-act="bs-3d" data-who="${who}" aria-pressed="${!!S.wd.body3d}"${S.wd.body3d ? ' aria-controls="b3d-box"' : ''}>${ic(S.wd.body3d ? 'x' : 'eye')}${S.wd.body3d ? 'Close the 3D preview' : 'View in 3D (approximate)'}</button>`;
   const b3dPlace = who => !S.wd.body3d ? '' : `<div class="b3d" id="b3d-box" data-b3d-host data-who="${who}">
       <div class="callout caution b3d-banner" role="note"><span class="risk caution">${sign('caution')}${esc('Experimental')}</span>
@@ -11729,9 +11762,9 @@
         <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="in">${ic('plus')}Zoom in</button>
         <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="out">${ic('minus')}Zoom out</button>
         <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="reset">${ic('refresh')}Reset view</button>
-        <button type="button" class="btn small quiet" data-act="bs-3d-spin" aria-pressed="${!!B3.viewer?.spin}">${ic('refresh')}Turntable</button>
+        <button type="button" class="btn small quiet" data-act="bs-3d-spin" aria-pressed="${!!B3.spin}">${ic('refresh')}Turntable</button>
       </div>
-      <p class="note b3d-note">${esc('The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.')}</p>
+      <p class="note b3d-note">${esc('Lucia and Jason are shown on the game’s own body. Each slider scales the matching part of the body, as an approximate guide.')}</p>
       <div class="m3d-opts">${m3dQualitySel()}</div>${m3dWhyNote()}</div>`;
   function panelBodySliders(s) {
     const R = S.items[s.file]?.charLooks, who = S.wd.who === 'jason' ? 'jason' : 'lucia';
