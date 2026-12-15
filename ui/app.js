@@ -19252,6 +19252,9 @@
   const GA_BP_TESTED = 'Tested on an Xbox by players, not yet on a PS5. Keep a backup of your save.';
   // BODY ARMOUR GRADES (garage.py): the car's own body armour is a grade players saw bullets go through (protectionWeak)
   const GA_BP_WEAK = 'In players’ tests, bullets went through the body armour grade this car has. Make Bulletproof fits the grade that stops them.';
+  // WHEEL EDIT KEEPS BULLETPROOF (garage.py, protectionTyresDropped): the car kept its glass and body armour but lost
+  // the run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof puts it back.
+  const GA_BP_DROPPED = 'This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.';
   const GA_PROTECTION = {glass: 'Bulletproof windows', tyres: 'Run-flat tyres', body: 'Body armour'};
   function gaProtectionSummary(v, on = null) {
     if (on === 'stack' || (on == null && v?.protectionStacked)) return T('Windows and both tyre and armour grades (5 parts)');
@@ -19303,6 +19306,7 @@
       <div id="ga-bp-note-${target}">${pills ? `<div class="ga-parts-list">${pills}</div>` : ''}
         <p class="ga-mod-note note">${esc(T(detail) + stackHelp)}</p>
         ${edit && v?.protectionWeak ? `<p class="ga-mod-note note">${esc(T(GA_BP_WEAK))}</p>` : ''}
+        ${edit && v?.protectionTyresDropped ? `<p class="ga-mod-note note">${esc(T(GA_BP_DROPPED))}</p>` : ''}
         ${edit ? `<p class="ga-mod-note note">${esc(T(GA_BP_WHAT))}</p><p class="ga-mod-note note">${esc(T(GA_BP_TESTED))}</p>` : ''}</div>
     </div>`;
   }
@@ -19348,7 +19352,7 @@
     return `<h4 class="st-gh">${esc(T('Bulletproof'))} <span class="st-only">${esc(T('Experimental'))}</span></h4>
       <p class="st-note">${esc(T(GA_BP_WHAT))} ${esc(T(GA_BP_TESTED))}</p>
       <button type="button" class="st-row st-row-wide${pending ? ' is-changed' : n ? ' is-mod' : ''}" data-act="st-armor" aria-pressed="${n >= 3}"${why ? ' disabled' : ''}><span class="st-row-n">${esc(T('Make Bulletproof'))}</span><span class="st-row-v" data-no-i18n>${esc(val)}</span></button>
-      <p class="st-note">${esc(T(why || 'Both grades of tyres and armour can be stacked from this car in Your garages.'))}${!why && x.v?.protectionWeak ? ' ' + esc(T(GA_BP_WEAK)) : ''}</p>`;
+      <p class="st-note">${esc(T(why || 'Both grades of tyres and armour can be stacked from this car in Your garages.'))}${!why && x.v?.protectionWeak ? ' ' + esc(T(GA_BP_WEAK)) : ''}${!why && x.v?.protectionTyresDropped ? ' ' + esc(T(GA_BP_DROPPED)) : ''}</p>`;
   }
   function gaBulletproofMount(root) {
     // HTML has no indeterminate attribute. Leave mixed boxes unchecked so Space completes the set.

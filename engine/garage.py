@@ -2759,6 +2759,15 @@ def _protection_stacked(words):
         sum(w in PROTECTION_WORDS for w in words) == len(PROTECTION_WORDS)
 
 
+def _protection_tyres_dropped(words):
+    """The in-game wheel-change signature (WHEEL EDIT KEEPS BULLETPROOF, Discord red.john666): the car keeps its
+    bulletproof glass and body armour but the run-flat tyre armour layer is gone, which the game itself drops when
+    the wheels are changed in game. Read of the save only; Make Bulletproof fits the full set back. Not a weak-body
+    car (that is _protection_weak) and not an already full set."""
+    p = _protection(words)
+    return 'glass' in p and 'body' in p and 'tyres' not in p
+
+
 def _protection_ok(words):
     # No armour word twice, at most one lower body grade, and one tyre grade unless all five parts are there (a
     # recognised stack). The two body grades _03 and _04 together are the tested body (BODY ARMOUR GRADES).
@@ -7906,6 +7915,8 @@ def read(b):
                 'share_no_record' if not (cars.get(r['guid']) or {}).get('key') else \
                 'model_held_back' if mh_inv in HELD_BACK else \
                 'share_edition_car' if edition_copy(mh_inv, r, _record_model(raw_r)) else None
+            prot_edit = _protection_ok(words_r) and mh_inv not in HELD_BACK \
+                and (car_mods.get(r['guid']) or {}).get('why', 'layout') in (None, 'no_slots')
             vehicles.append({'model': fl.hexid(mh) if mh is not None else None, 'item': fl.hexid(r['item']),
                              'label': label, 'where': where,
                              'storage': storage, 'guid': '%016x' % (r['guid'] & M64), 'tracked': tracked,
@@ -7962,8 +7973,10 @@ def read(b):
                              'protectionStacked': _protection_stacked(words_r),
                              # BODY ARMOUR GRADES: a body grade bullets went through (_01, _02 or _04 alone)
                              'protectionWeak': _protection_weak(words_r),
-                             'protectionEdit': _protection_ok(words_r) and mh_inv not in HELD_BACK
-                             and (car_mods.get(r['guid']) or {}).get('why', 'layout') in (None, 'no_slots'),
+                             'protectionEdit': prot_edit,
+                             # WHEEL EDIT KEEPS BULLETPROOF (red.john666): glass and body are there but the run-flat
+                             # tyre armour was dropped in game when the wheels changed; Make Bulletproof restores it
+                             'protectionTyresDropped': prot_edit and bool(words_r) and _protection_tyres_dropped(words_r),
                              # PAINT FINISH (1.57.0; EXPERIMENTAL): the finish its paint type words are, and whether
                              # "finishes" can change it (edit) or why not (why: a MODS why, paint_layout, paint_pns)
                              'paintFinish': _finish_view(_finish_state(car_mods.get(r['guid']), v, r)),
