@@ -10471,5 +10471,10 @@
 "Try NPC-only clothes (experimental, may not show in game)": "Try NPC-only clothes (experimental, may not show in game)",
 "Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "未新增的防彈背心（Lucia），她已經有一件背心，遊戲會保留其顏色；請先在「世界」中使用「移除防彈背心」，再在遊戲中選擇新顏色：{0}",
 "Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "未新增的防彈背心（Jason），他已經有一件背心，遊戲會保留其顏色；請先在「世界」中使用「移除防彈背心」，再在遊戲中選擇新顏色：{0}",
-"This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.": "這輛車有防彈車窗和車身裝甲，但沒有防爆輪胎，在遊戲中更換輪圈時遊戲會移除它。設為防彈會重新裝回整套。"
+"This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.": "這輛車有防彈車窗和車身裝甲，但沒有防爆輪胎，在遊戲中更換輪圈時遊戲會移除它。設為防彈會重新裝回整套。",
+"This code is for:": "此代碼對應：",
+"This code is a different model from the car it replaces.": "此代碼的車型與它替換的車輛不同。",
+"The spot will hold the code’s model, not the one there now.": "該車位將停放代碼中的車型，而非目前的車輛。",
+"This code’s record is the model’s stock build: no custom parts, upgrades or mod rows.": "此代碼的記錄是該車型的原廠配置：沒有任何自訂部件、升級或改裝項。",
+"If you expected a custom build, the car it was shared from may not have been saved in the game first (a car built but never parked and saved shares as its stock version), or a different code was shared.": "如果你期待的是自訂改裝，分享出來的那輛車可能沒有先在遊戲中儲存（已改裝但從未停放並儲存的車會以原廠狀態分享），也可能分享的是另一個代碼。"
 }

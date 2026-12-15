@@ -10471,5 +10471,10 @@
 "Try NPC-only clothes (experimental, may not show in game)": "Try NPC-only clothes (experimental, may not show in game)",
 "Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "追加しなかった防弾ベスト（Lucia）、すでにベストを持っていて、ゲームはその色を保持します。新しい色をゲーム内で選ぶには、まず「ワールド」の「防弾ベストを削除」を使ってください: {0}",
 "Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "追加しなかった防弾ベスト（Jason）、すでにベストを持っていて、ゲームはその色を保持します。新しい色をゲーム内で選ぶには、まず「ワールド」の「防弾ベストを削除」を使ってください: {0}",
-"This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.": "この車には防弾ガラスとボディアーマーはありますが、ランフラットタイヤがありません。ゲーム内でホイールを変えるとゲームがこれを取り除きます。「防弾にする」でフルセットを元に戻せます。"
+"This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.": "この車には防弾ガラスとボディアーマーはありますが、ランフラットタイヤがありません。ゲーム内でホイールを変えるとゲームがこれを取り除きます。「防弾にする」でフルセットを元に戻せます。",
+"This code is for:": "このコードの対象:",
+"This code is a different model from the car it replaces.": "このコードは、置き換える車とは別のモデルです。",
+"The spot will hold the code’s model, not the one there now.": "その枠には、今ある車ではなくコードのモデルが入ります。",
+"This code’s record is the model’s stock build: no custom parts, upgrades or mod rows.": "このコードの記録はモデルの標準仕様です。カスタムパーツもアップグレードもMOD行もありません。",
+"If you expected a custom build, the car it was shared from may not have been saved in the game first (a car built but never parked and saved shares as its stock version), or a different code was shared.": "カスタムビルドを期待していた場合、共有元の車がゲーム内で先に保存されていなかった可能性があります（組んだだけで駐車・保存していない車は標準仕様で共有されます）。あるいは別のコードが共有された可能性もあります。"
 }

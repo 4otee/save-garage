@@ -10471,5 +10471,10 @@
 "Try NPC-only clothes (experimental, may not show in game)": "Try NPC-only clothes (experimental, may not show in game)",
 "Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "추가하지 않은 방탄조끼 (Lucia), 이미 조끼가 있고 게임이 색상을 유지합니다. 새 색상을 게임에서 고르려면 먼저 월드의 방탄조끼 제거를 사용하세요: {0}",
 "Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "추가하지 않은 방탄조끼 (Jason), 이미 조끼가 있고 게임이 색상을 유지합니다. 새 색상을 게임에서 고르려면 먼저 월드의 방탄조끼 제거를 사용하세요: {0}",
-"This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.": "이 차에는 방탄 유리와 차체 장갑은 있지만 런플랫 타이어가 없어요. 게임에서 휠을 바꾸면 게임이 이것을 없애요. '방탄으로 만들기'로 전체 세트를 다시 넣어요."
+"This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.": "이 차에는 방탄 유리와 차체 장갑은 있지만 런플랫 타이어가 없어요. 게임에서 휠을 바꾸면 게임이 이것을 없애요. '방탄으로 만들기'로 전체 세트를 다시 넣어요.",
+"This code is for:": "이 코드의 대상:",
+"This code is a different model from the car it replaces.": "이 코드는 교체할 차량과 다른 모델입니다.",
+"The spot will hold the code’s model, not the one there now.": "해당 자리에는 현재 차량이 아니라 코드의 모델이 들어갑니다.",
+"This code’s record is the model’s stock build: no custom parts, upgrades or mod rows.": "이 코드의 기록은 모델의 기본 사양입니다: 커스텀 부품, 업그레이드, 모드 항목이 없습니다.",
+"If you expected a custom build, the car it was shared from may not have been saved in the game first (a car built but never parked and saved shares as its stock version), or a different code was shared.": "커스텀 빌드를 기대했다면, 공유된 차량이 게임에서 먼저 저장되지 않았을 수 있습니다(제작만 하고 주차·저장하지 않은 차량은 기본 사양으로 공유됩니다). 또는 다른 코드가 공유되었을 수 있습니다."
 }
