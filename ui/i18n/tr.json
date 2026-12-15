@@ -10460,5 +10460,11 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "Save Garage’ın yedek hizmeti meşgul, {0} sn sonra yeniden kontrol edilecek",
 "The Save Garage pool is busy, checking again in {0} s": "Save Garage havuzu meşgul, {0} sn sonra yeniden kontrol edilecek",
 "Idle animation": "Bekleme animasyonu",
-"Idle animation is off while your system asks for less motion.": "Sistemin daha az hareket istediği sürece bekleme animasyonu kapalı."
+"Idle animation is off while your system asks for less motion.": "Sistemin daha az hareket istediği sürece bekleme animasyonu kapalı.",
+"View in 3D (approximate)": "3B’de görüntüle (yaklaşık)",
+"Close the 3D preview": "3B önizlemeyi kapat",
+"Approximate preview": "Yaklaşık önizleme",
+"A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "Sürgü değerlerinden oluşturulan kaba bir 3B kılavuz. Oyunun gösterdiği tam vücut değildir, o yalnızca oyunun içinde oluşturulabilir.",
+"The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "Figür bilerek biçemlendirilmiştir. Ağırlık, kas, göğüs, kalça, basen ve uyluklar ilgili vücut bölümünü değiştirir.",
+"Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "Ok tuşları figürü döndürür, artı ve eksi yakınlaştırır, {0} ise görünümü sıfırlar."
 }

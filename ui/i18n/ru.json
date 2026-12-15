@@ -10460,5 +10460,11 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "Резервный сервис Save Garage занят, проверим снова через {0} с",
 "The Save Garage pool is busy, checking again in {0} s": "Пул Save Garage занят, проверим снова через {0} с",
 "Idle animation": "Анимация ожидания",
-"Idle animation is off while your system asks for less motion.": "Анимация ожидания выключена, пока твоя система просит меньше движения."
+"Idle animation is off while your system asks for less motion.": "Анимация ожидания выключена, пока твоя система просит меньше движения.",
+"View in 3D (approximate)": "Посмотреть в 3D (приблизительно)",
+"Close the 3D preview": "Закрыть 3D-превью",
+"Approximate preview": "Приблизительный предпросмотр",
+"A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "Приблизительный 3D-ориентир по значениям ползунков. Это не точное тело, которое показывает игра, его можно создать только в игре.",
+"The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "Фигура намеренно стилизована. Вес, мышцы, грудь, ягодицы, бёдра и ноги меняют соответствующую часть тела.",
+"Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "Стрелки вращают фигуру, плюс и минус масштабируют, а {0} сбрасывает вид."
 }

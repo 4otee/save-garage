@@ -10460,5 +10460,11 @@
 "Save Garage’s backup service is busy, checking again in {0} s": "Save Garageのバックアップサービスは混雑しています。{0}秒後にもう一度確認します",
 "The Save Garage pool is busy, checking again in {0} s": "Save Garage プールは混雑しています。{0}秒後にもう一度確認します",
 "Idle animation": "待機アニメーション",
-"Idle animation is off while your system asks for less motion.": "システムで視差効果を減らす設定の間、待機アニメーションはオフです。"
+"Idle animation is off while your system asks for less motion.": "システムで視差効果を減らす設定の間、待機アニメーションはオフです。",
+"View in 3D (approximate)": "3Dで見る（近似）",
+"Close the 3D preview": "3Dプレビューを閉じる",
+"Approximate preview": "近似プレビュー",
+"A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "スライダーの値から作った大まかな3Dの目安です。ゲームが表示する正確な体ではなく、正確な体はゲーム内でのみ作れます。",
+"The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "この人型はあえてデフォルメしています。体重、筋肉、胸、お尻、腰、太ももがそれぞれ対応する部位を変えます。",
+"Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "矢印キーで人型を回転、プラスとマイナスで拡大縮小、{0}で視点をリセットします。"
 }

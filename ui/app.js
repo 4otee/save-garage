@@ -2729,6 +2729,7 @@
     if (view === 'edit' && S.tab === 'teleport' && main.querySelector('[data-tpm-host]')) tpMount();   // the 3D map, moved into this drawing
     w3dMount();                                  // the Wardrobe's 3D outfit view, moved into this drawing (or let go)
     gn3dMount();                                 // Weapon parts' gun in 3D, the same way
+    b3dMount();                                  // Body sliders' approximate 3D preview (GitHub #465), the same way
     nw3Mount();                                  // the new Wardrobe (preview), moved into this drawing (or closed)
     if (main.querySelector('[data-gp3d-host]')) gpMount(); else if (GP.viewer || S.ga.pol.want) gpClose();   // the Police section's 3D preview
     if (main.querySelector('[data-ge3d-host]')) geMount(); else if (GE.viewer || S.ga.ge.want) geClose();   // the 3D garage editor
@@ -9225,6 +9226,116 @@
     })();
   }
 
+  // ---- the APPROXIMATE 3D body preview for the Body sliders section (GitHub #465; ui/body3d.js). A deliberately
+  // stylized figure built from three.js primitives (no GTA VI body mesh, nothing downloaded), scaled from the slider
+  // amounts: an honest rough guide, never the exact in-game body (the banner over it says so). Lazy, like the other
+  // on-page 3D views: three.js and the module load only when the preview is opened, and it is let go when the section
+  // leaves the page (b3dMount/b3dClose, called from the render's after-pass). Inside the Body sliders section only.
+  let B3_MOD = null;
+  const b3dModule = () => (B3_MOD ||= import('./body3d.js' + m3dVer()).catch(e => { B3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
+  const B3 = {host: null, viewer: null, who: '', tok: 0, failed: '', loading: false};
+  const B3D_KEYS = 'Arrow keys turn the figure, plus and minus zoom, and 0 resets the view.';
+  // the amounts the sliders show now (the save's own and any staged pick), read straight from the rendered sliders so
+  // the figure matches what the player sees, live while a slider is dragged. A slider the game doesn't name, or one left
+  // alone, keeps its value; the figure maps only the named regions (body3d.js), never a guessed one
+  function b3dRegions(who) {
+    const s = slotOf(S.slot), R = s && S.items[s.file]?.charLooks, SL = R?.sliders || [], out = {};
+    for (const el of $$(`input[data-cl-slider][data-who="${CSS.escape(who)}"]`, main)) {
+      const x = SL.find(y => y.id === el.dataset.clSlider), o = x?.opts[+el.value];
+      if (x && o && typeof o[0] === 'number') out[x.name] = o[0];
+    }
+    return out;
+  }
+  function b3dMount() {
+    const ph = main.querySelector('[data-b3d-host]');
+    if (!ph) { if (B3.host) b3dClose(); return; }
+    const who = ph.dataset.who === 'jason' ? 'jason' : 'lucia';
+    if (!B3.host) {
+      const host = B3.host = document.createElement('div');
+      host.className = 'opv-3d-view b3d-view';
+      host.tabIndex = 0;
+      host.setAttribute('role', 'img');
+      host.setAttribute('aria-describedby', 'b3d-keys');
+      host.innerHTML = `<div class="b3d-canvas"></div><p class="vh" id="b3d-keys">${esc(T(B3D_KEYS))}</p>`;
+      host.addEventListener('keydown', e => {
+        const k = {ArrowLeft: ['turn', -1], ArrowRight: ['turn', 1], ArrowUp: ['tilt', 1], ArrowDown: ['tilt', -1], '+': ['zoom', -1], '=': ['zoom', -1], '-': ['zoom', 1], '_': ['zoom', 1], Home: ['reset'], 0: ['reset']}[e.key];
+        if (!k || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        const v = B3.viewer;
+        if (!v) return;
+        if (k[0] === 'turn') v.rotate(0.3 * k[1]); else if (k[0] === 'tilt') v.rotate(0, 0.2 * k[1]);
+        else if (k[0] === 'zoom') v.zoom(k[1] < 0 ? 0.85 : 1 / 0.85); else v.reset();
+      });
+      host.addEventListener('sg-3d-lost', e => b3dLost(e.detail?.quality));
+    }
+    const slot = ph.querySelector('.b3d-slot');
+    if (B3.host.parentNode !== slot) slot.append(B3.host);
+    B3.host.setAttribute('aria-label', `${T('Approximate preview')}: ${whoName(who)}`);
+    b3dSync(who);
+  }
+  function b3dClose() {
+    B3.viewer?.dispose();
+    B3.host?.remove();
+    Object.assign(B3, {host: null, viewer: null, who: '', failed: '', loading: false});
+  }
+  // the view's WebGL context lost (out of graphics memory): Simple from now on, and the figure again on it (once)
+  function b3dLost(q) {
+    const L = m3dLost(q || B3.viewer?.quality);
+    B3.viewer?.dispose();
+    Object.assign(B3, {viewer: null, who: '', failed: L.again ? '' : 'lost'});
+    if (L.again) { S.mainKey = ''; renderMain(); } else b3dMarks();
+  }
+  function b3dMarks() {
+    const msg = main.querySelector('.b3d-msg');
+    B3.host?.closest('[data-b3d-host]')?.querySelectorAll('[data-act="bs-3d-do"], [data-act="bs-3d-spin"]').forEach(btn => { btn.disabled = !B3.viewer; });
+    if (!msg) return;
+    msg.classList.toggle('is-err', !!B3.failed);
+    msg.textContent = B3.failed ? T(M3D_ERR[B3.failed] || M3D_ERR.offline) : B3.loading ? T('Loading the 3D model…') : '';
+  }
+  // the module and the viewer made on first open, then the figure set and morphed; a later change swaps the figure
+  // (Lucia/Jason) or re-reads the amounts. No network, no abort chain: the morph is synchronous once the viewer exists
+  async function b3dSync(who) {
+    if (!B3.host) return;
+    if (B3.viewer) {
+      if (B3.who !== who) { B3.viewer.setFigure(who); B3.who = who; }
+      B3.viewer.setQuality(m3dQuality());
+      B3.viewer.setRegions(b3dRegions(who));
+      return;
+    }
+    if (B3.loading || B3.failed) return;
+    B3.loading = true; b3dMarks();
+    const tok = ++B3.tok;
+    try {
+      const mod = await b3dModule();
+      if (tok !== B3.tok || !B3.host) return;
+      const canvas = B3.host.querySelector('.b3d-canvas');
+      B3.viewer = new mod.BodyPreview(canvas, {quality: m3dQuality()});
+      B3.who = who;
+      B3.viewer.setFigure(who);
+      B3.viewer.setRegions(b3dRegions(who));
+      B3.failed = '';
+    } catch (e) {
+      B3.failed = e?.code === 'module' ? 'module' : 'webgl';   // the module couldn't load, or WebGL isn't available
+    } finally {
+      B3.loading = false; b3dMarks();
+    }
+  }
+  // the figure follows a slider while it is dragged (the input handler), without a full redraw
+  function b3dLive(who) { if (B3.viewer && ['lucia', 'jason'].includes(who)) B3.viewer.setRegions(b3dRegions(who)); }
+  // the preview's buttons: open or close it, the view controls (turn, zoom, reset) and the turntable
+  function onBody3d(a, b) {
+    const who = ['lucia', 'jason'].includes(b.dataset.who) ? b.dataset.who : S.wd.who === 'jason' ? 'jason' : 'lucia';
+    if (a === 'bs-3d') { S.wd.body3d = !S.wd.body3d; if (!S.wd.body3d) b3dClose(); wdRender(true); $('[data-act="bs-3d"]')?.focus({preventScroll: true}); return; }
+    const v = B3.viewer;
+    if (!v) return;
+    if (a === 'bs-3d-spin') { v.setSpin(!v.spin); b.setAttribute('aria-pressed', String(!!v.spin)); return; }
+    if (a === 'bs-3d-do') {
+      const d = b.dataset.do;
+      if (d === 'left') v.rotate(-0.3); else if (d === 'right') v.rotate(0.3);
+      else if (d === 'in') v.zoom(0.85); else if (d === 'out') v.zoom(1 / 0.85); else if (d === 'reset') v.reset();
+    }
+  }
+
   // ---- What this gun has in this save (1.56.0, GitHub #199, louieuser on Xbox; engine gungear.py, staged as a gunGear
   // edit; experimental). Under the gun picker of Weapon parts: the save's kits for the gun and, under each, its parts,
   // camos and finishes with what is fitted, a Remove (or why it stays) on each, and Reset to the standard kit. A gun that
@@ -11585,6 +11696,25 @@
         <input type="text" class="cl-sl-code" id="cl-sl-code-${who}" data-no-i18n spellcheck="false" autocomplete="off" placeholder="SGBODY1-…" maxlength="${CL_CODE_MAX}" value="${esc(S.wd.bsTyped || '')}" aria-describedby="bs-code-d" ${on ? '' : 'disabled'}>
         <button type="button" class="btn small" data-act="cl-sl-paste" data-who="${who}" ${on ? '' : 'disabled'}>${esc('Use this code')}</button><button type="button" class="btn small quiet" data-act="cl-sl-copy" data-who="${who}">${ic('copy')}<span>${esc('Copy my body code')}</span></button></div>
       <p class="note" id="bs-code-d">${esc('A body code starts with SGBODY1. It sets the sliders to the code’s amounts, for Lucia or Jason. Nothing changes in your save until you save your edits.')}</p></div>`;
+  // the approximate 3D preview's entry and host (GitHub #465; the viewer lives in ui/body3d.js, mounted by b3dMount).
+  // Kept next to panelBodySliders so the section's own render path has them. The button opens or closes the preview;
+  // the host is only drawn once opened (S.wd.body3d), so nothing of the viewer loads until a player asks for it
+  const b3dButton = who => `<button type="button" class="btn small${S.wd.body3d ? '' : ' quiet'} b3d-btn" data-act="bs-3d" data-who="${who}" aria-pressed="${!!S.wd.body3d}"${S.wd.body3d ? ' aria-controls="b3d-box"' : ''}>${ic(S.wd.body3d ? 'x' : 'eye')}${S.wd.body3d ? 'Close the 3D preview' : 'View in 3D (approximate)'}</button>`;
+  const b3dPlace = who => !S.wd.body3d ? '' : `<div class="b3d" id="b3d-box" data-b3d-host data-who="${who}">
+      <div class="callout caution b3d-banner" role="note"><span class="risk caution">${sign('caution')}${esc('Experimental')}</span>
+        <p><strong>Approximate preview</strong><span aria-hidden="true">. </span><span>${esc('A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.')}</span></p></div>
+      <div class="b3d-slot"></div>
+      <p class="b3d-msg" role="status" aria-live="polite"></p>
+      <div class="m3d-tools b3d-tools" role="group" aria-label="View controls">
+        <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="left"><span aria-hidden="true">⟲</span> Turn left</button>
+        <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="right">Turn right <span aria-hidden="true">⟳</span></button>
+        <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="in">${ic('plus')}Zoom in</button>
+        <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="out">${ic('minus')}Zoom out</button>
+        <button type="button" class="btn small quiet" data-act="bs-3d-do" data-do="reset">${ic('refresh')}Reset view</button>
+        <button type="button" class="btn small quiet" data-act="bs-3d-spin" aria-pressed="${!!B3.viewer?.spin}">${ic('refresh')}Turntable</button>
+      </div>
+      <p class="note b3d-note">${esc('The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.')}</p>
+      <div class="m3d-opts">${m3dQualitySel()}</div>${m3dWhyNote()}</div>`;
   function panelBodySliders(s) {
     const R = S.items[s.file]?.charLooks, who = S.wd.who === 'jason' ? 'jason' : 'lucia';
     const on = wdExp(), c = R?.characters?.[who];
@@ -11601,7 +11731,10 @@
       + (c?.detail ? `<p class="note" data-no-i18n>${esc(c.problem + ': ' + c.detail)}</p>` : ''));
     const pick = clEdit(draftOf(s.file).charLooks)[who], card = clSliders(s, who, R, c, pick, on || !!pick, true);
     if (!card) return wrap(head + whoHtml + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
-    return wrap(head + gate + whoHtml + `<section class="group bs-sec" aria-label="${esc(T('Body sliders'))}">${bsCode(who, on)}${card}</section>`);
+    // the approximate 3D preview (GitHub #465): a button that opens a live figure built from the slider amounts, and
+    // the figure's host, both inside this section only (never NPC swap or Wardrobe)
+    const preview = `<div class="bs-3d"><div class="row bs-3d-head">${b3dButton(who)}</div>${b3dPlace(who)}</div>`;
+    return wrap(head + gate + whoHtml + `<section class="group bs-sec" aria-label="${esc(T('Body sliders'))}">${bsCode(who, on)}${preview}${card}</section>`);
   }
   // open Body sliders (for a character); on another step it opens the Edit step first
   function bsOpen(who) {
@@ -19914,7 +20047,7 @@
   }
   // the studio's search box, and Escape out of a part list
   document.addEventListener('input', e => {             // 1.57.0 PLATES: the plate pictures' search
-    if (e.target?.dataset?.clSlider !== undefined && e.target.type === 'range') { onCharLooksSlider(e.target, false); return; }   // Character looks: a body slider's amount, while dragging
+    if (e.target?.dataset?.clSlider !== undefined && e.target.type === 'range') { onCharLooksSlider(e.target, false); b3dLive(e.target.dataset.who); return; }   // Character looks: a body slider's amount, while dragging (the 3D preview follows it live)
     const el = e.target;
     if (!el.matches?.('[data-ge-plq]')) return;
     S.ga.ge.plq = el.value;
@@ -31685,6 +31818,7 @@
     if (a === 'cl-go') { nw3GoTo(b.dataset.place, b.dataset.who); return; }   // Play as another character: to Character looks or the model swap
     if (a.startsWith('pa-')) { onPlayAs(a, b); return; }
     if (a.startsWith('ns-')) { onNpcSwap(a, b); return; }   // NPC swap (1.59.0): Character looks' handler and the model swap's, in one section   // Play as another character, the sheet from the Edit step's main view (playas)
+    if (a.startsWith('bs-')) { onBody3d(a, b); return; }    // Body sliders' approximate 3D preview (GitHub #465)
     if (a.startsWith('cl-')) { onCharLooks(a, b); return; }
     if (a.startsWith('nd-')) { onNpcDress(a, b); return; }   // 1.60.0 (npcdress): Wear it now over an NPC look   // Character looks (charlooks.py)
     if (a.startsWith('wd-')) {                  // Wardrobe and gear
