@@ -56,8 +56,11 @@ WORKING = {
                    103632d5 49ac91c5 18661102 0a4780c5 c16b785b 535c3858 4a8df156 3845e72b ce4dee0e b6eb5ca8 c4f3abea
                    0e906361 322b75c7 d7ecebfc a18db6f1 55bc168d e2cf81e3 78dbdd55 01f83d44 9c73231c e98904df 75d96b01
                    ca9a0cef ba26c63b e180d739 9187134f 53f9a174 4ddc4266''',
-        'kept': '''9df06b83 c4a50ff5 1058a252 49400ca6 446b58a5 70dae552 57a44e85 6b138f66 568c336a 311dcee0 20b0fcc8
+        # 1.63.0 (vicki1to1): the full-body Vicki save holds NO c4a50ff5 (Lucia's own upper-body skin); the look writes
+        # Vicki's own skin 0e906361 instead, so her tattoos carry. Her strand colours and overlays she keeps as before.
+        'kept': '''9df06b83 1058a252 49400ca6 446b58a5 70dae552 57a44e85 6b138f66 568c336a 311dcee0 20b0fcc8
                    117d2b10 09ee558b 3556a951 c59b1098 776b20b8 adb206b7 9a20772d 72c83830''',
+        'gone': 'c4a50ff5',                         # 1.63.0 (vicki1to1): not kept for Vicki, unlike the Mandy-body looks
         'worn': '''0a4780c5 c16b785b 535c3858 4a8df156 3845e72b c05b9e31 ce4dee0e 85de0416 9349b1d7 56c8472f c679fde8
                    2bef8f94 0505c0fb e76ee9cc d8e95667 0e906361 322b75c7 4d156356 49ac91c5 614a8cef d7ecebfc a18db6f1''',
         'zone': 'e76ee9cc d8e95667 49ac91c5 0e906361 322b75c7 c679fde8 2bef8f94 0505c0fb 4d156356 614a8cef',
@@ -205,7 +208,7 @@ class Write(unittest.TestCase):
             for k in old:                                       # every kit of hers the working saves keep stays
                 if k in ids(w['kept']) or k in ('343c3d48', '27297d1b'):
                     self.assertIn(k, new, (pid, slot, k))
-            for k in ids(GONE):
+            for k in ids(GONE) + ids(w.get('gone', '')):     # 1.63.0 (vicki1to1): Vicki's own gone kits (c4a50ff5) too
                 self.assertNotIn(k, new, (pid, slot, k))
             self.assertEqual(len(new), len(set(new)))
 

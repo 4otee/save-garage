@@ -572,6 +572,15 @@ KEEP_KITS = frozenset({'c4a50ff5', '776b20b8', '72c83830'})  # her upper-body sk
 # two) and the barber's hair colour and beard colour kits he wears (OWN_BARBER: kept unless the look brings its own)
 OWN_KEEP = {'lucia': KEEP_KITS, 'jason': frozenset(k for k, r in C.OWN['jason'].items() if r == 'haircolour')}
 OWN_BARBER = {'lucia': (), 'jason': ('colour', 'beardColour', 'shade')}
+# 1.63.0 (vicki1to1; Discord thread 1581871338828603516, dari.anis and "a lot of us", GitHub #400): the confirmed Vicki
+# look is the full-body Vicki save (SARC0007). That save writes Vicki's own upper-body skin 0e906361 and holds NO
+# c4a50ff5 (Lucia's own upper-body skin); count on SARC0007 is 0, against 3 in the Mandy save. Vicki's upper-body
+# tattoos are drawn on her own skin, so keeping Lucia's c4a50ff5 (as KEEP_KITS does for the Mandy-body looks) left two
+# upper-body skin kits in her records and the game drew Lucia's, hiding Vicki's skin and its tattoos. So the Vicki look
+# alone does NOT keep c4a50ff5: her own skin and its tattoos carry, as the working save holds them. Her strand colours
+# (776b20b8, 72c83830) are still kept, and every other look (Mandy, Sexyy Red, Valentina, the generated looks) is
+# unchanged. {(who, id): kits of the player's own this look does not keep though KEEP_KITS/KEEP_ROLES would}.
+DROP_OWN_KEEP = {('lucia', 'vicki'): frozenset({'c4a50ff5'})}
 OWN_ONE = ('eyecaps', 'teeth')                             # one per look: the look's own one, when it brings one, replaces it
 # 1.62.0 (vickihair-162; module docstring, VICKI'S HAIR COLOUR): a hair whose working-save entry carries the hair
 # data's fixed tint (Tint0, Tint1, Tint2 = 0) is written with 255, as every other working look's hair is, so the hair
@@ -790,12 +799,11 @@ LOOK_NOTES[('jason', 'drequan')] = {
 # so the row names it alongside the hand mark. Still display only; the look writes the same bytes.
 LOOK_NOTES[('lucia', 'vicki')] = {
     'tattoos': frozenset(),
-    'note': 'The mark on Lucia’s right hand is Mandy’s make-up, and the look also carries an extra body mark from the '
-            'Mandy save it is built on; both now show in the Tattoos list, and putting Lucia’s own look back takes them '
-            'off. Vicki’s body tattoos are part of her skin: Lucia keeps her own upper-body skin, so the upper-body '
-            'ones do not come across, though her lower body shows. Vicki’s hair now takes the look’s hair colour, '
-            'Light Blonde, instead of coming out black (not tested on a console yet). To change it, pick a hair colour '
-            'at the Barber after writing the look.'}
+    'note': 'Vicki now comes with her own skin, so her tattoos carry over, and her hair takes the look’s colour, Light '
+            'Blonde, instead of coming out black. This is as close to Vicki as the save data allows (not tested on a '
+            'console yet). To change the hair, pick a colour at the Barber after writing the look, and to take '
+            'everything off again put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking '
+            'with it.'}
 # 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
 # on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
 # Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
@@ -1082,6 +1090,13 @@ def _brings(who, p):
     return _BRINGS[key]
 
 
+def dropped_keep(who, preset):
+    """The player's own kits this particular look does not keep (DROP_OWN_KEEP): a kit the look writes its own version
+    of, so the player's would sit beside it and the game draws the wrong one (Vicki's upper-body skin). Empty for every
+    other look, so nothing else changes."""
+    return DROP_OWN_KEEP.get((who, preset.get('id')), frozenset())
+
+
 def keeps_own(who, kit, preset):
     """Whether a look keeps this kit of the player's own in the look records (1.59.0, jasonlook; module docstring, THE
     PLAYER'S OWN SKIN STAYS): the skin overlays, make-up, body decals and tattoos (KEEP_ROLES), the eye caps and teeth
@@ -1096,7 +1111,7 @@ def keeps_own(who, kit, preset):
         return True
     if r in OWN_ONE:
         return r not in roles
-    if r in KEEP_ROLES or kit in OWN_KEEP[who]:
+    if (r in KEEP_ROLES or kit in OWN_KEEP[who]) and kit not in dropped_keep(who, preset):
         return True
     k = _bkind(who, kit)
     return k in OWN_BARBER[who] and k not in kinds
@@ -1109,7 +1124,7 @@ def look_group(who, kit, preset):
     player's own pieces, their own overlays among them) put back every kit of their groups, as before."""
     if preset.get('confirmed'):
         r = C.OWN[who].get(kit)
-        if kit in KEEP_KITS or r in KEEP_ROLES:
+        if (kit in KEEP_KITS or r in KEEP_ROLES) and kit not in dropped_keep(who, preset):
             return None
         if preset.get('ownSkin') and r in SKIN_ROLES:    # 1.63.0 (lucskintoggle): with the opt-in box, a confirmed
             return None                                  # look keeps the player's own skin too, as keeps_own does

@@ -160,5 +160,47 @@ class Note(unittest.TestCase):
             self.assertIn('Vicki', v, code)
 
 
+class Skin(unittest.TestCase):
+    """1.63.0 (vicki1to1; dari.anis): the full-body Vicki save (SARC0007) writes Vicki's own upper-body skin 0e906361
+    and holds NO c4a50ff5 (Lucia's own upper-body skin, a KEEP_KIT); her upper-body tattoos are drawn on that skin. The
+    Vicki look now matches the save: it drops the c4a50ff5 keep so Vicki's skin and its tattoos carry. The Mandy save
+    keeps c4a50ff5, so Mandy and every other look are unchanged."""
+    def test_dropped_keep_is_vicki_only(self):
+        self.assertEqual(L.dropped_keep('lucia', {'id': 'vicki'}), frozenset({'c4a50ff5'}))
+        self.assertEqual(L.dropped_keep('lucia', {'id': 'mandy'}), frozenset())
+        self.assertEqual(L.dropped_keep('lucia', {'id': 'andrea'}), frozenset())
+        self.assertIn('c4a50ff5', L.KEEP_KITS)                       # Lucia's own upper-body skin, kept by other looks
+
+    def test_look_group_moves_c4a50ff5_for_vicki_only(self):
+        pv, pm = L.PRESETS[('lucia', 'vicki')], L.PRESETS[('lucia', 'mandy')]
+        self.assertTrue(pv['confirmed'] and pm['confirmed'])
+        self.assertEqual(L.look_group('lucia', 'c4a50ff5', pv), 'body')   # Vicki: written over by her own 0e906361
+        self.assertIsNone(L.look_group('lucia', 'c4a50ff5', pm))          # Mandy: kept, as its working save keeps it
+        for p in (pv, pm):                                                # the two strand colours stay for both
+            self.assertIsNone(L.look_group('lucia', '776b20b8', p))
+            self.assertIsNone(L.look_group('lucia', '72c83830', p))
+
+    def test_vicki_write_carries_her_skin_and_tattoo(self):
+        """On a synthetic Lucia with her own skin: picking Vicki drops c4a50ff5 and brings Vicki's own upper and lower
+        body skin, her tattoo and her skin overlays. Mandy keeps Lucia's upper-body skin."""
+        b = TC.save()
+        self.assertIn('c4a50ff5', [k for k, _ in TC.kits(b, 'lucia', TC.LOOK)])     # the base has Lucia's own
+        out, _ = TC.go(b, preset='vicki')
+        new = [k for k, _ in TC.kits(out, 'lucia', TC.LOOK)]
+        self.assertNotIn('c4a50ff5', new)                                           # Lucia's upper-body skin gone
+        for k in ('0e906361', '322b75c7', '4ddc4266', 'c05b9e31', '85de0416'):      # Vicki's skin, feet, tattoo, overlays
+            self.assertIn(k, new, k)
+        m, _ = TC.go(b, preset='mandy')
+        self.assertIn('c4a50ff5', [k for k, _ in TC.kits(m, 'lucia', TC.LOOK)])     # Mandy keeps it
+
+    @unittest.skipUnless(os.path.exists(VICKI_SAVE), 'the working Vicki save is not on this machine')
+    def test_working_vicki_save_has_no_c4a50ff5(self):
+        """The ground truth: the full-body Vicki save holds Vicki's own 0e906361 and no c4a50ff5 anywhere."""
+        t = fl.Save(pathlib.Path(VICKI_SAVE).read_bytes()).text(L.LOOKS)
+        s = bytes(t).decode('latin1')
+        self.assertEqual(s.count('c4a50ff5'), 0)
+        self.assertGreater(s.count('0e906361'), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
