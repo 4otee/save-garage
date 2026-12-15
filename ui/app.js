@@ -360,8 +360,10 @@
     // the Barber (barber.py)
     save_barber_layout: 'This character’s looks in this save aren’t stored the way the game writes them, so their hair is left as it is.',
     save_barber_no_hair: 'None of this character’s looks in this save holds a hairstyle yet, so there is nothing to change. Play past the prologue, save, and try again.',
-    // 1.61.0 (GitHub #400, engine barber.py HAIR FROM A CHARACTER LOOK): hair that came with an NPC swap look
-    save_barber_look_hair: 'This hair comes with another character’s look from NPC swap, so the Barber can’t recolour it. Put the character’s own look back in NPC swap, or pick a Barber hairstyle first.',
+    // 1.61.0 (GitHub #400, engine barber.py HAIR FROM A CHARACTER LOOK): hair that came with an NPC swap look.
+    // 1.63.0 (hairrecolour-162): the message fires only when the look carries no Barber hair colour; an NPC swap
+    // look that comes with its own hair colour (the confirmed Vicki/Mandy looks hold Light Blonde) can be recoloured.
+    save_barber_look_hair: 'This hair comes with another character’s look from NPC swap, and this look has no hair colour the Barber can change. An NPC swap look that comes with its own hair colour can be recoloured here after you write it. To recolour this hair, put the character’s own look back in NPC swap, or pick a Barber hairstyle first.',
     save_barber_look_face: 'This character wears another character’s look from NPC swap, and the Barber can’t tell which part of it is the hair, so the hair is left as it is.',
     // Character looks (charlooks.py)
     save_looks_layout: 'This character’s look records in this save aren’t stored the way the game writes them, so their look is left as it is.',
