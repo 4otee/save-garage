@@ -16137,7 +16137,7 @@
     const row = (what, was, now) => rows.push(`<div><dt>${what}</dt><dd><span class="ga3-was">${was}</span><span class="vh"> becomes </span>${ic('arrow-right', true)}<span class="ga3-now">${now}</span></dd></div>`);
     const plate = t => `<span class="ga-mini-plate" data-no-i18n dir="ltr">${esc(t)}</span>`;
     const bar = h => h ? `<span data-no-i18n>${esc((G?.sirens?.options || []).find(o => o.hash === h)?.name || h)}</span>` : '<span>None (bare roof)</span>';
-    if (k && g.plates[k]) row('<span>Plate</span>', v.plate ? plate(v.plate) : `<span>${esc(GA_NO_PLATE[gaNoPlateKind(v)])}</span>`, plate(g.plates[k].to));
+    if (k && g.plates[k]) row('<span>Plate</span>', v.plate ? plate(gaPlateSay(v.plate)) : `<span>${esc(GA_NO_PLATE[gaNoPlateKind(v)])}</span>`, plate(gaPlateSay(g.plates[k].to)));
     if (k && (g.upgrades[k] || []).length) {
       const have = v.upgrades?.installed || [];
       row('<span>Upgrades</span>', have.length ? have.map(x => `<span>${esc(GA_UP_LABELS[x] || x)}</span>`).join(', ') : '<span>Stock</span>',
@@ -16183,7 +16183,7 @@
     const G = S.garage[file], g = gaDraft(file), pills = [];
     const plateEdit = v.key && g.plates[v.key], shownPlate = plateEdit ? plateEdit.to : v.plate;
     if (shownPlate) {
-      pills.push(`<span class="ga-mini-plate${plateEdit ? ' is-edited' : ''}"${v.key ? ` id="ga-mp-${esc(v.key)}"` : ''} data-no-i18n dir="ltr" title="${esc(T('License plate'))}">${esc(shownPlate)}</span>`);
+      pills.push(`<span class="ga-mini-plate${plateEdit ? ' is-edited' : ''}"${v.key ? ` id="ga-mp-${esc(v.key)}"` : ''} data-no-i18n dir="ltr" title="${esc(T('License plate'))}">${esc(gaPlateSay(shownPlate))}</span>`);
     } else pills.push(gaNoPlate(v, v.key ? `ga-mp-${esc(v.key)}` : ''));
     if (v.upgradeEdit && v.key && v.upgrades) {
       const items = G?.upgrades?.items || [];
@@ -24816,6 +24816,20 @@
         mp.textContent = pe ? gaPlateSay(pe.to) : v.plate ? gaPlateSay(v.plate) : T(GA_NO_PLATE[gaNoPlateKind(v)]);
         mp.classList.toggle('is-edited', !!pe); mp.classList.toggle('is-none', none);
         if (none) mp.removeAttribute('data-no-i18n'); else mp.setAttribute('data-no-i18n', '');
+        mp.title = none ? T(GA_NO_PLATE_HELP[gaNoPlateKind(v)]) : T('License plate');   // not a stale placeholder tooltip once a plate is typed
+      }
+      // the card's "Changes waiting" summary is part of its own HTML, which only a full redraw rebuilds; keep its plate
+      // row in step with the live preview so the two don't show different plates until a refresh (#429)
+      if (li) {
+        const body = li.querySelector('.ga-vcard-body'), diff = li.querySelector('.ga3-diff'), fresh = ga3Diff(file, v);
+        if (diff && fresh) diff.outerHTML = fresh;
+        else if (diff) diff.remove();
+        else if (fresh && body) {
+          const strip = body.querySelector('.ga-car-meta'), acts = body.querySelector('.ga-car-acts');
+          if (strip) strip.insertAdjacentHTML('afterend', fresh);
+          else if (acts) acts.insertAdjacentHTML('beforebegin', fresh);
+          else body.insertAdjacentHTML('beforeend', fresh);
+        }
       }
       const rst = document.getElementById('ga-plate-reset-' + v.key);
       if (rst) rst.hidden = !g.plates[v.key];
