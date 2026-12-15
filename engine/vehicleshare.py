@@ -1318,6 +1318,14 @@ def notes(car):
     if skipped:
         out.append({'kind': 'parts_skipped', 'count': len(skipped), 'why': 'no_slot', 'slots': _slot_labels(skipped),
                     'words': [x['word'] for x in skipped]})
+    # UNSAVED STATE (sharecodemodel-164, Discord threads SLED HOSS 1581183661271678986, Titan Marshall, weaponized v2):
+    # a code whose record is exactly the model's stock build carries no custom parts. A car built in the game but never
+    # saved to a garage first keeps the stock build on disk, so it shares as the plain base car and a player who
+    # expected their build is confused the code "looks fine". Said honestly on the import card, never a refusal.
+    stock = _base(mh, BASE_STOCK, 0)
+    if stock is not None and not kept \
+            and sorted(int(x, 16) for x in car['words']) == sorted(stock):
+        out.append({'kind': 'stock'})
     return out
 
 

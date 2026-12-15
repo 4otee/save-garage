@@ -15273,6 +15273,11 @@
           <p>${esc(T('This car has no place for them: the game has no such slot on this model.'))}</p></div></div>`;
       if (n.kind === 'police_spec') return `<div class="w3e-note is-warn vsh-park vsh-pspec">${ic('sign-caution')}<div><p>${esc(T('It was shared on its police spec and goes in on it: the game treats it as a police car, and on the police spec it takes no fuel and no mods.'))}</p>
           ${n.tested ? '' : `<p>${esc(T('Police spec on this model hasn’t been tested on a PS5 yet.'))}</p>`}${n.crash && G.crashWarnText ? `<p>${esc(T(G.crashWarnText))}</p>` : ''}</div></div>`;
+      // UNSAVED STATE (sharecodemodel-164): the code's record is exactly the model's stock build, so it comes in as the
+      // plain base car. A car built in the game but never parked and saved first shares this way. Said honestly, so a
+      // player whose build "looks fine" in the code knows why the car looks stock.
+      if (n.kind === 'stock') return `<div class="w3e-note is-warn vsh-park vsh-stock">${ic('sign-caution')}<div><p>${esc(T('This code’s record is the model’s stock build: no custom parts, upgrades or mod rows.'))}</p>
+          <p>${esc(T('If you expected a custom build, the car it was shared from may not have been saved in the game first (a car built but never parked and saved shares as its stock version), or a different code was shared.'))}</p></div></div>`;
       return '';
     }).join('');
   }
@@ -15311,13 +15316,21 @@
       : pl?.error ? `<p class="w3e-save-bad">${ic('sign-caution')}<span>${esc(vshSays(pl.error))}</span></p>`
       : VSH.checking || !tr ? `<p>${esc(T('Checking it against this save…'))}</p>`
       : tr.refused ? `<p class="w3e-save-bad">${ic('sign-caution')}<span>${esc(vshSays(tr.refused))}</span></p>`
-      : `<p>${ic('check-circle')}<span>${esc(T('It goes in: Save Garage tried the whole change on this save and read the car back exactly.'))}</span></p>`;
+      : `<p>${ic('check-circle')}<span><span>${esc(T('This code is for:'))} <span data-no-i18n>${esc(title)}</span>.</span> <span>${esc(T('It goes in: Save Garage tried the whole change on this save and read the car back exactly.'))}</span></span></p>`;
     const ok = !!(VSH.target && tr && !tr.refused && !VSH.checking && !pl?.error);
     const notes = vshNotes(G, x);
+    // MODEL MISMATCH (sharecodemodel-164): a code pasted to replace a car of another model. The player may expect the
+    // car they are standing on; say plainly that the spot takes the code's model instead, naming both the way the garage
+    // does. Only a note: replacing across models is allowed (the trial still has the final say).
+    const repl = (VSH.target || '').startsWith('r:') ? gaCarAt(s.file, VSH.target.slice(2)) : null;
+    const mismatch = repl && repl.v && repl.v.model && repl.v.model !== x.car.model
+      ? `<div class="w3e-note is-warn vsh-park vsh-model">${ic('sign-caution')}<div><p>${esc(T('This code is a different model from the car it replaces.'))}</p>
+          <p><span data-no-i18n>${esc(title)}</span> ${esc(T('replaces'))} <span data-no-i18n>${esc(repl.label)}</span>. <span>${esc(T('The spot will hold the code’s model, not the one there now.'))}</span></p></div></div>`
+      : '';
     const park = vshParking(VSH.target) ? `<div class="w3e-note is-warn vsh-park">${ic('sign-caution')}<p>${esc(T('On a PS5, cars put in a parking spot never showed in the phone’s vehicle app, so you may not be able to call this one. A garage spot, or a car to replace, avoids that.'))}</p></div>` : '';
     return `<div class="vsh-card">${head}
       <div class="vsh-opts">${target}${plateIn}<div class="ga-sel vsh-name" role="group" aria-label="${esc(T('Name in the phone app'))}"><span>Name in the phone app</span><span class="vsh-name-row">${nameSel(0)}${nameSel(1)}</span></div></div>
-      ${notes}${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
+      ${mismatch}${notes}${park}<div class="w3e-save${tr?.refused || pl?.error ? ' is-bad' : ''}"><div class="w3e-save-txt" role="status" aria-live="polite">${verdict}</div></div>
       <div class="row"><button type="button" class="btn primary" data-act="vsh-add" ${ok ? '' : 'disabled'}>${ic('plus')}<span>Add to my changes</span></button></div>
       <p class="w3e-fine">Nothing is saved yet: it joins your other changes, and Save writes it with them. Experimental: two shared cars have loaded on a PS5 so far. Back up your save first.</p></div>`;
   }
