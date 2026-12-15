@@ -776,11 +776,21 @@ LOOK_NOTES[('jason', 'drequan')] = {
     'note': 'Players report mixed results: some see Dre’Quan, others see only the hair change and Jason’s beard gone, '
             'with Jason’s own face. If Jason’s face is still there, load the same save once more.'}
 # 1.62.0 (vickihair-162; VICKI'S HAIR COLOUR): her hair came out black; the row says what it takes now, that this isn't
-# tested on a console yet, and where to change the colour
+# tested on a console yet, and where to change the colour.
+# 1.63.0 (vickitats-162; Discord dari.anis and others, GitHub #400/#424): players report the Vicki look loads with no
+# tattoos and only a mark on Lucia's right hand. That mark is Mandy's make-up (MAKEUP_DECALS bdee046e/a28df068, the
+# shared Mandy base), already surfaced in the Tattoos list and removed by the own look (mandydecal, #424). Vicki's own
+# tattoo kit 4ddc4266 is written (her body group), and Lucia's own tattoos stay (KEEP_ROLES); her other tattoos are in
+# her body skin, and the confirmed recipe keeps Lucia's own upper-body skin (KEEP_KITS c4a50ff5), so the upper-body
+# ones do not come across (666_mastema: lower body shows, upper doesn't). None of this changes what the look writes;
+# the row now says so. The hair guidance (reused verbatim for its translations) stays as the last sentence.
 LOOK_NOTES[('lucia', 'vicki')] = {
     'tattoos': frozenset(),
-    'note': 'Vicki’s hair now takes the look’s hair colour, Light Blonde, instead of coming out black (not tested on a '
-            'console yet). To change it, pick a hair colour at the Barber after writing the look.'}
+    'note': 'The mark on Lucia’s right hand is Mandy’s make-up, which every look built on the Mandy save carries; it '
+            'now shows in the Tattoos list, and putting Lucia’s own look back takes it off. Vicki’s body tattoos are '
+            'part of her skin: Lucia keeps her own upper-body skin, so the upper-body ones do not come across, though '
+            'her lower body shows. Vicki’s hair now takes the look’s hair colour, Light Blonde, instead of coming out '
+            'black (not tested on a console yet). To change it, pick a hair colour at the Barber after writing the look.'}
 # 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
 # on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
 # Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
