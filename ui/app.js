@@ -27605,8 +27605,9 @@
     const was = nf2.format(c.profile), sign = v => (v > 0 ? '+' : '') + nf.format(v);
     const tier = (P.profiles || []).find(x => x.key === c.profileTier);
     // what the draft asks for, falling back to the save, so the pick and the fields stay in step
-    const edited = dc.profile != null || dc.profileLevel != null;
-    const scoreNow = dc.profile ?? c.profile;
+    // the override on its own is an edit too: it writes the score as well, Professional when none is picked (player.py)
+    const edited = dc.profile != null || dc.profileLevel != null || !!dc.profileForce;
+    const scoreNow = dc.profile ?? (dc.profileForce ? (P.profiles?.[0]?.value ?? 4) : c.profile);
     const levelNow = dc.profileForce ? (P.profileForceLevel ?? 0) : (dc.profileLevel ?? c.profileLevel ?? 0);
     const preset = edited ? (P.profiles || []).find(x => Math.fround(x.value) === Math.fround(scoreNow) && (x.level ?? 0) === levelNow) : null;
     const help = `Now ${was}.` + (tier ? ` The game shows this as ${tier.name}.` : '')
@@ -27634,7 +27635,7 @@
       + `</select></label><span class="was">${dc.profileLevel != null ? 'was ' + esc(nf.format(c.profileLevel)) : ''}</span></div>`;
     // a free score field for values between the presets (its own range note and was-label, like the other number cells)
     const scoreCtl = worldCell({what: 'profile', who: c.key, label: 'Custom score', min: P.profileMin, max: P.profileMax, step: 0.5,
-      value: scoreNow, init: c.profile, was: was, changed: dc.profile != null});
+      value: scoreNow, init: c.profile, was: was, changed: dc.profile != null || Math.fround(scoreNow) !== Math.fround(c.profile)});
     const line = 'How the game rates your crimes, from Professional (best) to Irredeemable (worst).' + (tier ? ` The game shows this as ${tier.name}.` : '');
     return worldField('Criminal profile', P.risk?.profile?.[c.key] || 'experimental', help, `<div class="cell ${edited ? 'changed' : ''}"><label class="ga-sel"><span>Profile</span>
       <select data-world-profile data-who="${c.key}">${opts.join('')}</select></label><span class="was">${wasTxt}</span></div>${levelCtl}${scoreCtl}${force ? `<div class="world-acts">${force} ${riskTag(P.risk?.profileForce || 'experimental')}</div>` : ''}`, line);
