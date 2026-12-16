@@ -12463,8 +12463,11 @@
     let held = 0;
     const add = (c, g, shown) => {
       const list = (shown ? wdFiltered : wdOffered)(file, who, c, g);
+      // 1.64.0 (vestpolish-160): a category's own Add all (Other clothing holds the vests) leaves the body armour vest
+      // slot out too, like Add everything and Unlock all clothing (wdBulkOK), so it never stages vest colours the game
+      // collapses to one row. Picking one vest by hand still works (wdSet, not this filter).
       for (const e of c === 'gear' ? wdGearBulk(file, who, g, shown ? list : list.filter(wdBulkOK)) : list)
-        if (shown ? !e.tg.includes('anycamo') : wdBulkOK(e)) {
+        if (shown ? (!e.tg.includes('anycamo') && e.s !== WD_VEST_SLOT) : wdBulkOK(e)) {
           if (pend.has(e.id)) { held++; heldIds.push(e.id); continue; }
           const gg = c === 'gear' ? g : e.k === 'weapon_kit' ? e.g?.[0] : '', key = wdKey(who, e.id, gg);
           if (!draftOf(file).items?.[key]) added.push([key, e, gg]);
