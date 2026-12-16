@@ -10595,7 +10595,11 @@
     if (!c || c.problem || !k) return c;
     if (CLN.key[s.file] !== k) { if (CLN.busy[s.file] !== k) setTimeout(() => clNowLoad(s)); return null; }
     const w = CLN.data[s.file]?.characters?.[who];
-    return w && !w.problem ? {...c, now: w.now, cacheMissing: !!w.cacheMissing} : c;   // not readable: the download's, as before
+    // shapesync-164 (GitHub #506): carry the body-slider shape the save holds as last written, so the Body sliders
+    // panel and its actions work on the effective state after a saved body/look swap (not the download's). An older
+    // engine or the web demo has no 'shape': the download's, as before.
+    return w && !w.problem ? {...c, now: w.now, cacheMissing: !!w.cacheMissing,
+      shape: 'shape' in w ? (w.shape || {}) : c.shape, shapeAny: 'shapeAny' in w ? !!w.shapeAny : c.shapeAny} : c;
   }
   // a pick (or put-back, or body sliders) staged but not saved yet: the draft's differs from what the save has
   const clPending = (s, who) => clSig(clEdit(draftOf(s.file).charLooks)[who] || null) !== clSig(clEdit(s?.applied?.charLooks)[who] || null);
@@ -10953,7 +10957,12 @@
   function clSliders(s, who, R, c, pick, on, full) {
     const SL = (Array.isArray(R.sliders) ? R.sliders : []).filter(x => clHex(x?.id) && typeof x.name === 'string' && Array.isArray(x.opts) && x.opts.length);
     if (!SL.length) return '';
-    const sh = pick?.shape || {}, has = c.shape || {}, n = Object.keys(sh).length, open = !!full || !!S.wd.clSl?.[who] || n > 0;
+    // shapesync-164 (GitHub #506): the shape the save holds now is the save as last written (clNowOf), not the
+    // download, so after a saved body/look swap the sliders, Copy code and the per-row / clear-all controls reflect
+    // the body the save actually has. Putting the own look back wipes the shape, so its rows read neutral, not stuck.
+    const cw = clNowOf(s, R, who), restoring = !!pick?.restore;
+    const has = restoring ? {} : ((cw ? cw.shape : c.shape) || {}), shapeAnyNow = restoring ? false : (cw ? cw.shapeAny : c.shapeAny);
+    const sh = pick?.shape || {}, n = Object.keys(sh).length, open = !!full || !!S.wd.clSl?.[who] || n > 0;
     let grp = '';
     const rows = !open ? '' : SL.map(x => {
       const staged = x.id in sh, kit = staged ? sh[x.id] : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
@@ -10977,7 +10986,7 @@
     // clear control that puts every body-slider control back to the character's default (the build, skin, hands and feet
     // stay). shapeAny covers the body-shape kits a slider layer holds that the sliders can't show, so it is offered even
     // then; it falls back to the sliders the save holds for a reading from before the field.
-    const reset = (c.shapeAny ?? Object.keys(has).length > 0) ? `<button type="button" class="btn small primary" data-act="cl-sl-reset" data-who="${who}" ${on ? '' : 'disabled'}>${ic('refresh')}<span>${esc('Reset to default')}</span></button>` : '';
+    const reset = (shapeAnyNow ?? Object.keys(has).length > 0) ? `<button type="button" class="btn small primary" data-act="cl-sl-reset" data-who="${who}" ${on ? '' : 'disabled'}>${ic('refresh')}<span>${esc('Reset to default')}</span></button>` : '';
     return `<section class="cl-sliders" aria-labelledby="cl-sl-h-${who}"><div class="cl-sl-head"><h4 id="cl-sl-h-${who}">${esc('Body sliders')}</h4><span class="risk caution">${sign('caution')}${esc('Experimental')}</span>${testedBadge('bodySliders')}</div>
       <p class="note cl-sl-tested">${esc(CL_SL_TESTED)}</p>
       <p class="note">${esc(who === 'jason' ? 'The game’s own body controls for Jason: weight from −1.0 to +1.0 and muscle from 0 to 1.0 for each part of the body. They add to the body he has, his own or a look’s. A slider you don’t touch leaves that part as it is.'
@@ -11034,7 +11043,8 @@
     if (!send) { toast('Pick at least one part to change.'); el.checked = !el.checked; return; }
     (S.wd.clParts ||= {})[who] = parts;
     if (pick?.preset) d.charLooks[who] = {preset: pick.preset, parts: send, ...(pick.ownSkin ? {ownSkin: true} : {}), ...(pick.addPieces ? {addPieces: true} : {}),
-      ...(pick.custom ? {custom: pick.custom} : {}), ...(pick.hashes ? {hashes: pick.hashes} : {})};   // 1.62.0 (anyhash-162): custom hashes stay
+      ...(pick.custom ? {custom: pick.custom} : {}), ...(pick.hashes ? {hashes: pick.hashes} : {}),
+      ...(pick.shape ? {shape: pick.shape} : {})};   // 1.62.0 (anyhash-162): custom hashes stay; shapesync-164 (#506): a staged body-slider edit stays too
     wdRender(true);
     $(`[data-cl-part="${CSS.escape(p)}"][data-who="${CSS.escape(who)}"]`)?.focus({preventScroll: true});
   }
@@ -11087,6 +11097,11 @@
     const R = S.items[s.file]?.charLooks, c = R?.characters?.[who], d = draftOf(s.file);
     if (!c || c.problem) return;
     const shapeNow = clEdit(d.charLooks)[who]?.shape;        // BODY SLIDERS stay staged when a look is picked or its pick removed
+    // shapesync-164 (GitHub #506): the body-slider kits the save holds now, from the save as last written (clNowOf),
+    // not the download, so Copy code, per-row remove, clear-all and apply act on the effective state after a saved
+    // body/look swap. clNowOf is null while that is read: the download's, as before. The kept own-look copy and the
+    // "own look now" guards below stay on the download (c), as the edits themselves are applied to the download.
+    const cwNow = clNowOf(s, R, who), eff = (cwNow ? cwNow.shape : c.shape) || {};
     // 1.62.0 (anyhash-162): custom hashes stay staged with a look picked or its pick removed (not with a way back), and
     // every look and custom pick carries the ones written before ('hashes', ahHashes)
     const customNow = clEdit(d.charLooks)[who]?.custom;
@@ -11103,10 +11118,10 @@
     else if (a === 'cl-unpick') set(shapeNow ? {shape: shapeNow} : null);
     else if (a === 'cl-sl-x' || a === 'cl-sl-clear') {       // one slider, or all of them, back to what the save holds / taken out of the save
       const sh = {...(shapeNow || {})}, pk = clEdit(d.charLooks)[who] || {};
-      const l = b.dataset.layer, out = a === 'cl-sl-x' ? !(l in sh) && !!c.shape?.[l] : b.dataset.all === 'save';
+      const l = b.dataset.layer, out = a === 'cl-sl-x' ? !(l in sh) && !!eff?.[l] : b.dataset.all === 'save';
       if (out && !wdExp()) return;                           // taking a kit out of the save is a write: Experimental options on
-      if (a === 'cl-sl-x') { if (l in sh) delete sh[l]; else if (c.shape?.[l]) sh[l] = ''; }
-      else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys(c.shape || {})) sh[k] = ''; }
+      if (a === 'cl-sl-x') { if (l in sh) delete sh[l]; else if (eff?.[l]) sh[l] = ''; }
+      else { for (const k of Object.keys(sh)) delete sh[k]; if (b.dataset.all === 'save') for (const k of Object.keys(eff)) sh[k] = ''; }
       const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : pk.restore ? {restore: pk.restore} : null;
       const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
       d.charLooks = clEdit(d.charLooks);
@@ -11122,7 +11137,7 @@
       if (!clCount(d.charLooks)) delete d.charLooks;
     }
     else if (a === 'cl-sl-copy') {                           // the body as it would be saved, as a code to share
-      const code = clShapeCode(R, {...(c.shape || {}), ...(shapeNow || {})}), box = $(`#cl-sl-code-${CSS.escape(who)}`);
+      const code = clShapeCode(R, {...eff, ...(shapeNow || {})}), box = $(`#cl-sl-code-${CSS.escape(who)}`);
       if (!code) { toast(T('No sliders are set, so there is no code to copy.')); return; }
       if (box) { box.value = code; box.select(); }
       const ok = () => toast(T('Body code copied. Anyone can paste it under Body sliders.'), 'ok'), no = () => toast(T('The code is in the box: copy it from there.'));
@@ -11134,8 +11149,13 @@
       const got = clShapeRead(R, $(`#cl-sl-code-${CSS.escape(who)}`)?.value), pk = clEdit(d.charLooks)[who] || {};
       if (!got) { toast(T('That isn’t a body code. A code starts with SGBODY1.'), 'error'); return; }
       if (pk.restore) { toast(T('Sliders can’t go with putting the own look back. Undo that first.')); return; }
-      const sh = {};
-      for (const x of R.sliders || []) { const k = got[x.id] || '', has = c.shape?.[x.id] || ''; if (k !== has) sh[x.id] = k; }
+      // shapesync-164 (GitHub #506): make the save hold exactly the code. With no look staged, only the controls that
+      // differ from what the save holds now (eff) are staged. With a look staged, its own body is the baseline the
+      // engine writes under the sliders and the page doesn't hold that look's shape, so pin every slider layer (the
+      // code's kit, or '' to take it out): the write is the code's body, never the look's values for controls the code
+      // did not set.
+      const sh = {}, pinAll = !!pk.preset;
+      for (const x of R.sliders || []) { const k = got[x.id] || '', has = eff?.[x.id] || ''; if (pinAll || k !== has) sh[x.id] = k; }
       if (c.now === 'own' && c.own && !Object.keys(c.shape || {}).length && Object.keys(sh).length) clKeep(s.file, who, c.own);
       const rest0 = pk.preset ? {preset: pk.preset, parts: pk.parts, ...(pk.ownSkin ? {ownSkin: true} : {}), ...(pk.addPieces ? {addPieces: true} : {})} : null;
       const rest = pk.custom ? {...(rest0 || {}), custom: pk.custom, ...(pk.hashes ? {hashes: pk.hashes} : {})} : rest0;   // 1.62.0 (anyhash-162): custom hashes stay
