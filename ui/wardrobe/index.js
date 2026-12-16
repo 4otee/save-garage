@@ -521,7 +521,7 @@ function npcWear(ctx, who, o, d) {
   return `<div class="wdx-npc-wear"><p class="wdx-npc-t">${icon('user')}<span>${ctx.esc(x.label)}</span></p><p class="wdx-fine">${ctx.esc(NPC_WEAR)}</p>
     ${staged ? `<p class="wdx-fine" role="status">${icon('check')}<span>${ctx.esc(ctx.t('Worn now when you save: {0} pieces, with the NPC look kept.', staged.length))}</span></p>
       <button type="button" class="btn quiet" data-wdx-wear-undo>Don’t wear it now</button>`
-      : `<button type="button" class="btn" data-wdx-wear-now${exp && !blocked ? '' : ' disabled'}>${icon('hanger')}<span>Wear it now with this look</span></button>`}</div>`;
+      : `<button type="button" class="btn" data-wdx-wear-now${exp && !blocked ? '' : ' disabled'}>${icon('hanger')}<span>Wear it now with this look</span></button>${exp ? '' : '<p class="wdx-fine">Turn on Experimental options at the top of Wardrobe and gear to use it.</p>'}`}</div>`;
 }
 function wearNow(ctx, on) {
   const who = ctx.store.get().who, dlg = q(ctx, '[data-wdx-write-dlg]');
