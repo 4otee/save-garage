@@ -661,7 +661,8 @@ breaks a caller.
   - words: dev_scratch/i18n/delta_158_wdx_polish.py.
 
 - Contract 1, wdx-studio-157 (the studio pass, additions only): viewer.js's standing pose, "Arms out" switch, clothes
-  inset, still picture and contact shadows; private files viewer-stances.js and viewer-still.js; lighting.js's neutral
+  inset, still picture and contact shadows; private file viewer-still.js and viewer-stances.js (the standing poses; since
+  1.64.0 also shared by the editor's Body sliders 3D preview, slideranim-164); lighting.js's neutral
   mood as the studio (RIGS `studio`, `tone`); ui/viewer3d.js's Viewer `setStance`, `studioEnv`, `drawHook`, and
   `changedAt` (set by `render()`). Words: dev_scratch/i18n/delta_158_wdx_studio.py.
 
@@ -754,7 +755,8 @@ breaks a caller.
     camera bar is one dock at the floor: Camera presets (`data-wdx-cam-menu`, the seven presets with their keys and turn
     and zoom in `data-wdx-cam-pop`), then Turntable, Idle animation (`data-wdx-idle`), Arms out and Reset view. The
     stage is one of the page's night places on the light theme (ui/appearance.css), so its tools read on the dark booth.
-  - Idle animation (lane A, private file viewer-idle.js): breathing, a weight shift (the thighs turn back, so the feet
+  - Idle animation (lane A, viewer-idle.js; since 1.64.0 also shared by the editor's Body sliders 3D preview,
+    slideranim-164): breathing, a weight shift (the thighs turn back, so the feet
     stay planted), the head and arms moving a little, built over the standing pose; skinned clothes follow their bones,
     grafted bones turn as the body's, strand hair and loose pieces follow their bone. No blink: the export's eyelids
     are not rigged. On by default (`ctx.prefs` 'idle'; off by default on a software graphics driver), off with

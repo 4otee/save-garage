@@ -3,7 +3,9 @@
 // app.js loads Lucia's or Jason's base model through the models3d plumbing (viewer3d.js loadBase), then hands this
 // module's bodyPose() to viewer.setPose(). Nothing is downloaded or embedded here; this file is pure maths, no three.js
 // and no game asset. It turns the Body slider amounts into a body shape {bones: {name: {s}}} the viewer lays over the
-// base skeleton's rest pose, so the real mesh morphs the way the game's body sliders do.
+// base skeleton's rest pose, so the real mesh morphs the way the game's body sliders do. Since 1.64.0 the preview runs
+// the Wardrobe's own idle animation (ui/wardrobe/viewer-idle.js) over this shape, so the body breathes and shifts while
+// a slider reshapes it; the idle only turns bones (quaternions), this only scales them, so the two never fight.
 //
 // APPROXIMATE. The game's body sliders are blend shapes on its own rig; here we scale the matching skeleton bones, which
 // is an honest approximation of that blend on the real body (the section's banner says so). A slider left alone (absent)
@@ -28,8 +30,8 @@
 const clamp = (v, lo, hi) => (Number.isFinite(v) ? (v < lo ? lo : v > hi ? hi : v) : lo);
 
 // the lowest and highest world girth a region may reach, so a maxed slider is clearly visible but still a body
-export const BODY_MIN = 0.82;
-export const BODY_MAX = 1.3;
+export const BODY_MIN = 0.80;
+export const BODY_MAX = 1.34;
 
 // A body shape for viewer3d's setPose, from the Body slider amounts. regions: {sliderName: amount}. Returns
 // {bones: {boneName: {s: [x, y, z]}}} with only the bones that move; an untouched region is left out (rest pose).
@@ -41,20 +43,25 @@ export function bodyPose(regions) {
   const F = x => clamp(x, BODY_MIN, BODY_MAX);        // a region's world girth: never collapses or spikes
 
   // the world girth of each region (1 is rest). An absent slider adds 0, so a region with no slider touched is 1.
-  const hip = F(1 + 0.15 * w('Weight: hip') + 0.09 * m('Muscle: hip')
-    + 0.12 * p('Butt: shape') + 0.12 * w('Weight: butt') + 0.08 * m('Muscle: butt'));
-  const lowBelly = F(1 + 0.17 * w('Weight: belly') + 0.10 * w('Weight: obliques')
-    - 0.05 * m('Muscle: belly') + 0.04 * m('Muscle: obliques'));
-  const waist = F(1 + 0.13 * w('Weight: belly') + 0.12 * w('Weight: obliques')
-    - 0.04 * m('Muscle: belly') + 0.05 * m('Muscle: obliques'));
-  const chest = F(1 + 0.16 * w('Chest: volume') + 0.12 * w('Weight: chest') + 0.10 * w('Weight: back')
-    + 0.14 * m('Muscle: chest') + 0.10 * m('Muscle: back'));
+  // Weight axes run slim (-1) to full (+1); Muscle axes 0 to 1 always ADD girth (more muscle = a fuller segment, the
+  // honest read of a bone scale); Chest: volume is the headline chest/bust slider, so it carries the most weight on the
+  // upper chest. Abs/obliques muscle adds only a touch (a firmed stomach is not a round one). The girth of butt and
+  // hips sits on the pelvis, and feeds a little into the thigh tops so the seat and the legs grow together.
+  const hip = F(1 + 0.16 * w('Weight: hip') + 0.10 * m('Muscle: hip')
+    + 0.13 * p('Butt: shape') + 0.13 * w('Weight: butt') + 0.09 * m('Muscle: butt'));
+  const lowBelly = F(1 + 0.18 * w('Weight: belly') + 0.10 * w('Weight: obliques')
+    + 0.03 * m('Muscle: belly') + 0.03 * m('Muscle: obliques'));
+  const waist = F(1 + 0.12 * w('Weight: belly') + 0.13 * w('Weight: obliques')
+    + 0.02 * m('Muscle: belly') + 0.04 * m('Muscle: obliques'));
+  const chest = F(1 + 0.20 * w('Chest: volume') + 0.13 * w('Weight: chest') + 0.10 * w('Weight: back')
+    + 0.15 * m('Muscle: chest') + 0.11 * m('Muscle: back'));
   const neck = F(1 + 0.15 * w('Weight: neck') + 0.13 * m('Muscle: neck'));
   const shoulder = F(1 + 0.16 * w('Weight: shoulder') + 0.16 * m('Muscle: shoulder'));
   const armBulk = Math.max(m('Muscle: upper arm'), m('Muscle: biceps'), m('Muscle: triceps'));
-  const upperArm = F(1 + 0.16 * w('Weight: upper arm') + 0.17 * armBulk);
+  const upperArm = F(1 + 0.16 * w('Weight: upper arm') + 0.18 * armBulk);
   const forearm = F(1 + 0.15 * w('Weight: forearm') + 0.15 * m('Muscle: forearm'));
-  const thigh = F(1 + 0.16 * w('Weight: thigh') + 0.15 * m('Muscle: thigh') + 0.13 * p('Thigh: upper width'));
+  const thigh = F(1 + 0.16 * w('Weight: thigh') + 0.15 * m('Muscle: thigh') + 0.13 * p('Thigh: upper width')
+    + 0.05 * p('Butt: shape') + 0.05 * w('Weight: butt'));
   const calf = F(1 + 0.15 * w('Weight: calf') + 0.14 * m('Muscle: calf'));
 
   const bones = {};

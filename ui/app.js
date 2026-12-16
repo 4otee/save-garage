@@ -6869,7 +6869,7 @@
     }
     if (W3.viewer) { W3.ctl?.abort(); W3.ctl = null; W3.viewer.dispose(); W3.viewer = null; W3.who = ''; W3.base = ''; W3.redo = !!W3.run; }
     if (GN.viewer) { GN.ctl?.abort(); GN.viewer.dispose(); GN.viewer = null; GN.key = ''; GN.failed = ''; }   // the gun in 3D (gn3dMount loads it again)
-    if (B3.viewer) { B3.ctl?.abort(); B3.ctl = null; B3.viewer.dispose(); B3.viewer = null; B3.who = ''; B3.base = ''; B3.key = ''; B3.quality = ''; B3.framed = false; if (B3.failed === 'lost') B3.failed = ''; }   // the Body sliders' body (b3dSync loads it again on the new quality)
+    if (B3.viewer) { B3.ctl?.abort(); B3.ctl = null; B3.viewer.dispose(); b3dIdleStop(); B3.viewer = null; B3.who = ''; B3.base = ''; B3.key = ''; B3.quality = ''; B3.framed = false; if (B3.failed === 'lost') B3.failed = ''; }   // the Body sliders' body (b3dSync loads it again on the new quality)
     if (W3.failed === 'lost') W3.failed = '';
     if (viewFor(S.state || {}) === 'edit') { S.mainKey = ''; renderMain(); }
     if (fk) { try { main.querySelector(fk)?.focus({preventScroll: true}); } catch { /* not a selector */ } }
@@ -9255,7 +9255,62 @@
   // Wardrobe view does, and draws nothing.
   let B3_MOD = null, B3_POSE = null;
   const b3dModule = () => (B3_MOD ||= import('./body3d.js' + m3dVer()).then(m => { B3_POSE = m.bodyPose; return m; }).catch(e => { B3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
-  const B3 = {host: null, viewer: null, who: '', base: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false};
+  const B3 = {host: null, viewer: null, who: '', base: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false,
+    idle: {rig: null, clock: 0, prev: 0, drawn: 0, amp: 0, active: false, bound: null}};
+  // the preview plays the SAME idle animation the new Wardrobe shows (ui/wardrobe/viewer-idle.js, createIdle), over the
+  // same viewer3d.js Viewer the Wardrobe drives: the character stands in the game's relaxed idle pose (viewer-stances.js)
+  // and breathes / shifts a little while the sliders reshape the body on top (body3d.js bodyPose, setPose scales the
+  // bones; the idle only turns them, so the two compose). Lazy and best effort: if the idle/stances modules can't load,
+  // the preview falls back to the still posed body. Off (still, in the standing pose) with prefers-reduced-motion or on a
+  // software graphics driver, as the Wardrobe's idle is.
+  let B3_IDLE = null, B3_I = null, B3_ST = null, B3_THREE = null;
+  const b3dIdleModule = () => (B3_IDLE ||= Promise.all([
+    import('./wardrobe/viewer-idle.js' + m3dVer()), import('./wardrobe/viewer-stances.js' + m3dVer()), import('three')])
+    .then(([I, St, THREE]) => { B3_I = I; B3_ST = St.STANCES; B3_THREE = THREE; return true; })
+    .catch(() => { B3_IDLE = null; return false; }));
+  const b3dIdleOk = () => !!B3_I && !!B3.viewer?.base && !B3.viewer.software && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function b3dStance(who) {                                     // the game's relaxed standing pose, as the Wardrobe shows it
+    if (!B3.viewer?.base) return;
+    B3.viewer.setStance(B3_ST?.[who]?.idle || null, false);
+  }
+  function b3dIdleBind() {                                      // the idle rig over the body as it stands now (after setStance)
+    const v = B3.viewer, I = B3_I;
+    if (!v?.base || !I) return;
+    B3.idle.rig ||= I.createIdle(B3_THREE);
+    B3.idle.rig.forget();
+    const grafted = [];
+    for (const sl of v.slots.values()) for (const b of sl.root.userData.sgGrafted || []) grafted.push(b);
+    B3.idle.rig.bind(v.base, {grafted});
+    B3.idle.bound = v.base;
+  }
+  function b3dIdleStop() {                                      // drop the rig and settle the amount (a dispose or a reload)
+    B3.idle.rig?.forget();
+    Object.assign(B3.idle, {rig: null, clock: 0, prev: 0, drawn: 0, amp: 0, active: false, bound: null});
+  }
+  // one animation frame (viewer3d onTick, onDemand): ease the idle in or out, advance its clock and turn the bones over the
+  // standing pose. Returns whether it wants the next frame, so the view keeps drawing only while the idle is moving.
+  function b3dTick(now) {
+    const idle = B3.idle, v = B3.viewer, I = B3_I;
+    if (!v?.renderer || !I) return false;
+    const dt = idle.prev ? Math.min(I.IDLE.maxStepMs, Math.max(0, now - idle.prev)) : 0;
+    idle.prev = now;
+    const want = b3dIdleOk() && !!B3.key && !B3.loading;
+    idle.amp = want ? Math.min(1, idle.amp + dt / I.IDLE.inMs) : Math.max(0, idle.amp - dt / I.IDLE.outMs);
+    if (!want && idle.amp <= 0) {                               // settled: put the standing pose back and stop
+      if (idle.rig?.posed) { idle.rig.neutral(); v.dirty = true; }
+      idle.active = false; idle.drawn = 0;
+      return false;
+    }
+    idle.clock += dt / 1000;
+    const fps = v.software ? I.IDLE.fps.slow : v.quality === 'simple' ? I.IDLE.fps.phone : I.IDLE.fps.desktop;
+    if (idle.drawn && now - idle.drawn < 1000 / fps - 2) return true;   // a gentle frame rate: not every frame
+    idle.drawn = now;
+    if (!idle.rig || idle.bound !== v.base) b3dIdleBind();
+    if (!idle.rig) { idle.active = false; return false; }
+    idle.rig.apply(idle.clock, I.ease(idle.amp));
+    v.dirty = true; idle.active = true;
+    return true;
+  }
   const B3D_KEYS = 'Arrow keys turn the figure, plus and minus zoom, and 0 resets the view.';
   // the amounts the sliders show now (the save's own and any staged pick), read straight from the rendered sliders so
   // the figure matches what the player sees, live while a slider is dragged. A slider the game doesn't name, or one left
@@ -9308,6 +9363,7 @@
   function b3dClose() {
     B3.ctl?.abort();
     B3.viewer?.dispose();
+    b3dIdleStop();
     B3.host?.remove();
     Object.assign(B3, {host: null, viewer: null, who: '', base: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false});
   }
@@ -9317,6 +9373,7 @@
     const L = m3dLost(q || B3.viewer?.quality);
     B3.ctl?.abort(); B3.ctl = null;
     B3.viewer?.dispose();
+    b3dIdleStop();
     Object.assign(B3, {viewer: null, who: '', base: '', key: '', quality: '', framed: false, loading: false, failed: L.again ? '' : 'lost'});
     if (L.again) { S.mainKey = ''; renderMain(); } else b3dMarks();
   }
@@ -9356,19 +9413,25 @@
         B3.loading = true; B3.failed = ''; b3dMarks();
         try {
           const [mod, CC] = [await m3dModule(), (await b3dModule(), w3dChar(want.who))];
+          await b3dIdleModule();                                 // the Wardrobe's idle + standing poses (best effort; a still body if it can't load)
           if (!B3.host || ctl.signal.aborted) { done(); break; }
           if (!CC) { done(); B3.failed = 'none'; break; }
           if (!B3.viewer?.renderer || B3.quality !== want.q) {
             B3.viewer?.dispose();
-            B3.viewer = new mod.Viewer(B3.host.querySelector('.b3d-canvas'), {quality: want.q, view: [0.42, 0.1, 1]});
+            b3dIdleStop();
+            B3.viewer = new mod.Viewer(B3.host.querySelector('.b3d-canvas'), {quality: want.q, view: [0.42, 0.1, 1], onDemand: true, onTick: b3dTick});
             B3.quality = want.q; B3.who = ''; B3.base = ''; B3.framed = false; B3.viewer.setSpin(B3.spin);
           }
           // the character's worn look when the assets carry it (w3dLook, HD), else the plain base: the same choice
           // w3dApply makes, so the figure is the body the Wardrobe preview shows; the sliders shape it just the same
           const L = w3dLook(want.who, want.look), base = L ? `look:${want.look}` : want.who;
-          if (B3.base !== base) { await B3.viewer.loadBase(m3dTier(L ? L.src : CC.base), {meshLayers: L ? {} : CC.layers, signal: ctl.signal}); B3.who = want.who; B3.base = base; B3.framed = false; }
+          if (B3.base !== base) { await B3.viewer.loadBase(m3dTier(L ? L.src : CC.base), {meshLayers: L ? {} : CC.layers, signal: ctl.signal}); B3.who = want.who; B3.base = base; B3.framed = false; b3dIdleStop(); }
           if (!B3.viewer.renderer) { done(); break; }
-          B3.viewer.setPose(B3_POSE(b3dRegions(want.who)));
+          // the slider body shape, then the game's relaxed standing pose over it, then bind the idle rig to that pose so
+          // the breathing turns the bones on top (the same layering the Wardrobe uses: setPose shape, setStance stance, idle)
+          B3.viewer.setPose(B3_POSE(b3dRegions(want.who)), false);
+          b3dStance(want.who);
+          b3dIdleBind();
           if (!B3.framed) { B3.viewer.frame(); B3.framed = true; } else B3.viewer.render();
           B3.key = want.key; B3.failed = '';
           m3dDrawn(done);
