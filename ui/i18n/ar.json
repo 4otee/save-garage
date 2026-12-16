@@ -5924,7 +5924,6 @@
 "The game treats it as a police vehicle: on a PS5 traffic made way for a Bison {0} on its police spec when its siren was on.": "تعاملها اللعبة كمركبة شرطة: على جهاز PS5 أفسحت السيارات الطريق لسيارة Bison {0} بمواصفات الشرطة حين كانت صفارتها تعمل.",
 "A police vehicle takes no fuel at a gas station and a mod shop won’t work on it, so switch it back before you customise it.": "مركبة الشرطة لا تتزوّد بالوقود في المحطة ولا تعمل عليها ورشة التعديل، لذا أعدها قبل أن تعدّلها.",
 "Tested on a PS5 on a Bison {0} (ALT-F4-sudo).": "اختُبر على جهاز PS5 على سيارة Bison {0} (ALT-F4-sudo).",
-"Police look for this car": "مظهر الشرطة لهذه السيارة",
 "Police spec": "مواصفات الشرطة",
 "Police spec (unmarked)": "مواصفات الشرطة (بلا علامات)",
 "Unmarked": "بلا علامات",
@@ -10493,5 +10492,7 @@
 "A full SWAT or tactical kit: body armour, a duty belt and a mask the wardrobe does not put together. Not tested on a PS5 yet.": "طقم SWAT أو تكتيكي كامل: درع للجسم وحزام مهام وقناع لا تجمعها خزانة الملابس معًا. لم يُختبَر على PS5 بعد.",
 "Adding more hair, make-up or tattoos than your current style can break the in-game salon, so hair, make-up and nail colours stop applying: they show a tick at the salon and mirror but none goes on.": "Adding more hair, make-up or tattoos than your current style can break the in-game salon, so hair, make-up and nail colours stop applying: they show a tick at the salon and mirror but none goes on.",
 "If that happens, use the Remove hair, make-up and tattoos button under Tools and hair, then buy them again in the game.": "If that happens, use the Remove hair, make-up and tattoos button under Tools and hair, then buy them again in the game.",
-"To change your hair, the Story hairstyle picker writes the look safely. Go on?": "To change your hair, the Story hairstyle picker writes the look safely. Go on?"
+"To change your hair, the Story hairstyle picker writes the look safely. Go on?": "To change your hair, the Story hairstyle picker writes the look safely. Go on?",
+"Police spec for this car": "مواصفات الشرطة لهذه السيارة",
+"This car’s record isn’t laid out the way the game writes one, so it can’t be switched to the police spec here.": "سجل هذه السيارة ليس بالشكل الذي تكتبه اللعبة، لذا لا يمكن تبديله إلى مواصفات الشرطة هنا."
 }

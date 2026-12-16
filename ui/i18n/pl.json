@@ -5924,7 +5924,6 @@
 "The game treats it as a police vehicle: on a PS5 traffic made way for a Bison {0} on its police spec when its siren was on.": "Gra traktuje go jak pojazd policyjny: na PS5 ruch ustępował Bisonowi {0} ze specyfikacją policyjną, gdy miał włączoną syrenę.",
 "A police vehicle takes no fuel at a gas station and a mod shop won’t work on it, so switch it back before you customise it.": "Pojazd policyjny nie zatankuje na stacji i warsztat go nie zmodyfikuje, więc przełącz go z powrotem, zanim go przerobisz.",
 "Tested on a PS5 on a Bison {0} (ALT-F4-sudo).": "Przetestowano na PS5 na Bisonie {0} (ALT-F4-sudo).",
-"Police look for this car": "Wygląd policyjny dla tego auta",
 "Police spec": "Specyfikacja policyjna",
 "Police spec (unmarked)": "Specyfikacja policyjna (nieoznakowany)",
 "Unmarked": "Nieoznakowany",
@@ -10493,5 +10492,7 @@
 "A full SWAT or tactical kit: body armour, a duty belt and a mask the wardrobe does not put together. Not tested on a PS5 yet.": "Pełny zestaw SWAT lub taktyczny: kamizelka kuloodporna, pas służbowy i maska, których garderoba nie łączy. Jeszcze nie przetestowane na PS5.",
 "Adding more hair, make-up or tattoos than your current style can break the in-game salon, so hair, make-up and nail colours stop applying: they show a tick at the salon and mirror but none goes on.": "Adding more hair, make-up or tattoos than your current style can break the in-game salon, so hair, make-up and nail colours stop applying: they show a tick at the salon and mirror but none goes on.",
 "If that happens, use the Remove hair, make-up and tattoos button under Tools and hair, then buy them again in the game.": "If that happens, use the Remove hair, make-up and tattoos button under Tools and hair, then buy them again in the game.",
-"To change your hair, the Story hairstyle picker writes the look safely. Go on?": "To change your hair, the Story hairstyle picker writes the look safely. Go on?"
+"To change your hair, the Story hairstyle picker writes the look safely. Go on?": "To change your hair, the Story hairstyle picker writes the look safely. Go on?",
+"Police spec for this car": "Specyfikacja policyjna dla tego auta",
+"This car’s record isn’t laid out the way the game writes one, so it can’t be switched to the police spec here.": "Rekord tego auta nie ma układu, w jakim zapisuje go gra, więc nie można go tutaj przełączyć na specyfikację policyjną."
 }

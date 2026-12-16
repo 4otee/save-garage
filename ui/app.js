@@ -17479,12 +17479,27 @@
   // only with Experimental on. Neon Tide's PS5 test of the same spec: no fuel at a gas station, no mods in a mod shop
   const GA_PSPEC_NOTE = 'The game treats it as a police vehicle: on a PS5 traffic made way for a Bison 1800 on its police spec when its siren was on. A police vehicle takes no fuel at a gas station and a mod shop won’t work on it, so switch it back before you customise it.';
   const GA_PSPEC_TESTED = 'Tested on a PS5 on a Bison 1800 (ALT-F4-sudo).';
+  // #523 (StackTheFennec): the record's layout isn't the shape the game writes, so the police spec can't be switched here
+  const GA_SPEC_LAYOUT = 'This car’s record isn’t laid out the way the game writes one, so it can’t be switched to the police spec here.';
+  // A (#523): the heading names the Police spec, the switch this control toggles (it used to name the police look,
+  // which this block has nothing to do with). B (#523): when the model has a police spec (gaIndex policeSpec) but this
+  // car's record can't take the switch (specEdit false), the control gave no reason at all; now it says why, from
+  // specWhy: not_parked/no_record need the car parked in a garage spot with its own record (the plate and mod edits'
+  // precondition), layout/shared is a record not in the game's shape. no_police_spec (the model has none) shows nothing
   function gaSpecCtl(file, v) {
-    if (!v?.specEdit || !v.key) return '';
+    if (!v?.key) return '';
+    const m = gaIndex(S.garage[file]).byId.get(v.model);
+    if (!v.specEdit) {
+      if (!m?.policeSpec) return '';
+      const why = v.specWhy === 'not_parked' || v.specWhy === 'no_record'
+        ? T('Park it in a garage spot in the game, save, then open the save here again.') : T(GA_SPEC_LAYOUT);
+      return `<div class="ga-mod-sec ga-spec-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">Police spec for this car</span></div>
+      <p class="ga-mod-note">${esc(why)}</p></div>`;
+    }
     const g = gaDraft(file), expOn = gaExpOn(file);
     const want = typeof g.specs?.[v.key] === 'boolean' ? g.specs[v.key] : !!v.policeSpec;
     const held = !want && !v.specTested && !expOn;      // switching it on needs Experimental unless a PS5 has shown it
-    return `<div class="ga-mod-sec ga-spec-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">Police look for this car ${v.specTested ? '' : riskTag('experimental')}</span></div>
+    return `<div class="ga-mod-sec ga-spec-sec"><div class="ga-mod-sec-head"><span class="ga-mod-sec-title">Police spec for this car ${v.specTested ? '' : riskTag('experimental')}</span></div>
       <label class="toggle" for="ga-pspec-${esc(v.key)}"><input type="checkbox" role="switch" id="ga-pspec-${esc(v.key)}" data-ga-pspec="${esc(v.key)}" ${want ? 'checked' : ''} ${held ? 'disabled' : ''}><span class="track" aria-hidden="true"></span> Police spec</label>
       <p class="ga-mod-note">${esc(GA_PSPEC_NOTE)}</p>${v.specTested ? `<p class="ga-mod-note">${esc(GA_PSPEC_TESTED)}</p>` : ''}${held ? `<p class="ga-mod-note">${esc(T('Turn on Experimental at the top of this tab.'))}</p>` : ''}</div>`;
   }
