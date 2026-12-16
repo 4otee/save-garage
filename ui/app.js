@@ -12000,6 +12000,23 @@
   // and tattoo shops working, and point to Story hairstyles and the Remove button. Hair picks are one per character per
   // edit (a new pick replaces the earlier one) unless S.wd.hairMulti, the override switch shown in the Hair category.
   const WD_SALON = new Set(['hair', 'cosmetics', 'tattoos']);
+  // 1.64.0 (GitHub #108, gta-main-41): hand-picking from the Hair, Makeup and Tattoos category lists can recreate the
+  // same salon break Add everything avoids (WD_ADD_ALL_SKIP). The first staged pick from one of these categories, per
+  // character per session, asks the player to confirm they have read what it can do and points at the recovery button
+  // and the Story hairstyle picker. Confirming records that category and character so it does not nag again this
+  // session; it changes nothing about how a pick is staged or written.
+  const wdSalonSeen = new Set();
+  function wdSalonConfirm(cat, who) {
+    if (!WD_SALON.has(cat)) return true;
+    const key = who + '|' + cat;
+    if (wdSalonSeen.has(key)) return true;
+    const msg = [T('Adding more hair, make-up or tattoos than your current style can break the in-game salon, so hair, make-up and nail colours stop applying: they show a tick at the salon and mirror but none goes on.'),
+      T('If that happens, use the Remove hair, make-up and tattoos button under Tools and hair, then buy them again in the game.'),
+      T('To change your hair, the Story hairstyle picker writes the look safely. Go on?')];
+    if (!confirm(msg.join('\n\n'))) return false;
+    wdSalonSeen.add(key);
+    return true;
+  }
   // 1.52.0, "Worn by other characters" (engine npcgarments.py, dev_notes/npc_clothing.md): catalogue garments that story
   // characters wear in the game's own data, exactly (wb) or the same garment in another colour (wm). Only items Lucia or
   // Jason can own are listed; the rest of the NPCs' clothes have no shop item, and the game takes them off on reload.
@@ -12599,6 +12616,9 @@
   function onWardrobe(el) {
     const s = slotOf(S.slot), e = WDX?.byId.get(el.dataset.wdItem);
     if (!s || !e) return;
+    // 1.64.0 (GitHub #108): the first staged pick from Hair, Makeup or Tattoos (per character, per session) confirms the
+    // player has read what hand-picking more of these can do to the salon; declining leaves the box clear and stages nothing
+    if (el.checked && WD_SALON.has(e.cat) && !wdSalonConfirm(e.cat, S.wd.who)) { el.checked = false; return; }
     if (e.cat === 'hair' && el.checked && !S.wd.hairMulti && wdHairTrim(s.file, S.wd.who, e.id)) {   // one hairstyle per character per edit
       wdSet(s.file, S.wd.who, e, '', true);
       toast('Only one hairstyle per character in one edit, so the new pick replaces the earlier one.');
