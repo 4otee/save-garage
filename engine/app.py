@@ -3811,12 +3811,36 @@ def read_slot(name, top, standalone=False):
             'dir': str(top), 'account': sfo['_account'], 'items': info['items'], 'ledger': info['ledger'], 'ammo': ammo,
             'size': len(data), 'sizeLimit': savedit.AUTOSAVE_MAX if name == savedit.AUTOSAVE_FILE else None,
             'savedAt': savetimes.from_params(sfo.get('PARAMS')), 'modified': False, 'changes': [], 'applied': None,
-            'draftKey': drafts.key_for(name, data)}     # which save the page's unsaved edits belong to (drafts.py)
+            'draftBase': drafts.base_key(name, data)}   # the save's bytes the page's unsaved edits are against; the
+                                                        # draftKey folds in the download/file scope (scoped_draft_key)
 
 
 def draft_store():
     """The unsaved edits the page keeps here across a restart (drafts.py), in the data folder."""
     return drafts.Store(DATA / 'drafts')
+
+
+def draft_scope():
+    """What a PS5 download's draft belongs to besides its bytes (GitHub #517): the very download it is being edited in,
+    and the console and user on a shared computer. The very download, not just its account, so a fresh download of the
+    same save starts clean and a stale draft does not come back; another user or console is another scope, so one PS5
+    user's unsaved draft never surfaces in another's on the same computer. None for a file opened on its own (localEdit:
+    a decrypted file, an Xbox save, a save edited here), which keeps the content key alone, so the player's own unsaved
+    edits on the file they are editing still come back (the 1.53.0 resume). None when no save is open. Called with LOCK
+    held."""
+    sess = STATE.get('session')
+    if not sess or STATE.get('localEdit'):
+        return None
+    host = (STATE.get('console') or {}).get('hostId') or ''
+    owner = (STATE.get('user') or {}).get('id') or ''
+    return 'ps5|%s|%s|%s' % (host, owner, source_snapshot(Path(sess)).name)
+
+
+def scoped_draft_key(slot):
+    """A save's draftKey from its content key (slot['draftBase'], read_slot) under the current download or opened file
+    (draft_scope), or None when the save has no bytes read yet or no save is open. Called with LOCK held."""
+    base = slot.get('draftBase')
+    return drafts.key_for(draft_scope(), base) if base else None
 
 
 def build_preset_store():
@@ -3977,9 +4001,10 @@ def set_slot_note(body):
 
 
 def draft_keys():
-    """The draftKeys of the saves open now: the only drafts the page may read or write."""
+    """The draftKeys of the saves open now (scoped to this very download or opened file, GitHub #517): the only drafts
+    the page may read or write."""
     with LOCK:
-        return {s.get('draftKey') for s in STATE.get('slots') or [] if s.get('draftKey')}
+        return {k for k in (scoped_draft_key(s) for s in STATE.get('slots') or []) if k}
 
 
 # ---------------- detail data for the editor ----------------
@@ -8949,6 +8974,10 @@ def public_state(polling=False):
             except (OSError, ValueError):
                 sl['noteKey'] = None
             sl['note'] = notes.get(sl['noteKey'])
+            # #517: the draftKey the page's unsaved edits belong to, scoped to this very download or opened file, so a
+            # stale or another user's draft never comes back (scoped_draft_key); draftBase stays on this computer only
+            sl['draftKey'] = scoped_draft_key(sl)
+            sl.pop('draftBase', None)
             if sl['file'] in stale:
                 sl['decryptStale'] = True       # no progress for a long time: the page offers Try again (GitHub #279)
             for it in sl['items']:
