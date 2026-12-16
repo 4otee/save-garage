@@ -57,6 +57,18 @@ ORANGE MASCOT (1.57.0, GitHub #297, xlukesmashx-dot on an Xbox)
   37d14207, tail 918a3c27, as the game wears them) with the orange head, another colour of the outfit's own head model
   (its garment family). The same shape as the Eagle mascot. This mix is not tested on a console (combo 'orange_head').
 
+THE TACTICAL LOOK (1.64.0, group modded, experimental, not tested on a PS5): "SWAT tactical" for each, the top-demand
+  NOOSE / SWAT / operator look, built only from pieces Save Garage already catalogues (no new hashes). Jason's is the
+  game's own SWAT outfit (outfitdata j-b8a05664: armortorsoswat, armorarmswat, armorlegswat, bootstactical, pantstactical
+  and the SWAT base top) with his Police duty belt 03b49e0f, black fingerless tactical gloves 7b3dc03d, a combat helmet
+  098e4f2d and the 1 Hole Ski Mask e05b6c78; combos 'costume_plus' (a whole game outfit with pieces added), 'tactical_kit'
+  and 'mask_helmet' (the mask under the helmet is untested). Lucia has no SWAT game outfit, so hers is the same idea built
+  from her own pieces: SWAT body armour 4336720c, SWAT arm pads 98a2b988, the SWAT base top e5690c42 (the state that goes
+  under the vest), Tactical Cargos 62aa5568, her duty belt ccffceef, black tactical gloves e91b96f1, the Lightweight
+  Tactical Boots f4f941c2 and the 1 Hole Ski Mask 44f79a15; combo 'tactical_kit'. Each carries allowUnwritten: the armour
+  and duty belt are not ordinary wardrobe items (the Outfit editor refuses them as unowned_garment otherwise). There is no
+  "NOOSE" faction in GTA VI; this is a built look.
+
 IDEAS NOT USED
   Two pieces at one wardrobe slot (a second pair of trousers, a mask over a ski mask): 'slot_clash', which hid a whole
   outfit on a PS5. Jason's sports gloves d63d6549, Lucia's military vest 39fc8baa and work boots e54125f5 (equip.HIDES).
@@ -101,6 +113,9 @@ COMBOS = {
     # 1.57.0 (GitHub #297): the rebuilt orange look (ORANGE MASCOT in the module docstring)
     'orange_head': {'evidence': 'untested', 'blocked': True,
                     'note': 'Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.'},
+    # 1.64.0: the NOOSE / SWAT tactical look (THE TACTICAL LOOK in the module docstring)
+    'tactical_kit': {'evidence': 'untested', 'blocked': True,
+                     'note': 'A full SWAT or tactical kit: body armour, a duty belt and a mask the wardrobe does not put together. Not tested on a PS5 yet.'},
 }
 
 
@@ -234,6 +249,26 @@ LOOKS = [
               ['7dcfb6c3', BASE],                                       # Slim Classic Cargos
               ['c906e1c8', BASE],                                       # Lightweight Tactical Boots
               ['88c33563', BASE]]},                                     # Hockey Mask (Black & White Spikes)
+    # ---- 1.64.0: the NOOSE / SWAT tactical look (THE TACTICAL LOOK below), for both. Jason's is the game's own SWAT
+    # outfit (outfitdata j-b8a05664) with his Police duty belt, tactical gloves, a combat helmet and a ski mask; Lucia's
+    # is the same idea built from her own pieces (she has no SWAT game outfit). All pieces Save Garage already catalogues.
+    {'id': 'j-md-swat-tactical', 'who': 'jason', 'title': 'SWAT tactical', 'base': 'j-b8a05664',
+     'combos': ['costume_plus', 'tactical_kit', 'mask_helmet'], 'allowUnwritten': True,
+     'kits': _whole('j-b8a05664',
+                    ['03b49e0f', 'f4fa40f6'],                           # Police duty belt, as his Police outfit wears it
+                    ['7b3dc03d', BASE],                                 # black fingerless tactical gloves
+                    ['098e4f2d', '79928467'],                           # tactical combat helmet, the state the SWAT/Soldier look uses
+                    ['e05b6c78', BASE])},                               # 1 Hole Ski Mask (Black Rib Knit)
+    {'id': 'l-md-swat-tactical', 'who': 'lucia', 'title': 'SWAT tactical', 'base': None,
+     'combos': ['tactical_kit'], 'allowUnwritten': True,
+     'kits': [['4336720c', BASE],                                       # SWAT body armour (Black)
+              ['98a2b988', BASE],                                       # SWAT arm pads (Black)
+              ['e5690c42', '2b487652'],                                 # SWAT base top (long sleeves), the state that goes under the vest
+              ['62aa5568', BASE],                                       # Tactical Cargos (grey)
+              ['ccffceef', BASE],                                       # her duty belt (Black), as her Police outfit wears it
+              ['e91b96f1', BASE],                                       # black tactical gloves
+              ['f4f941c2', LACED],                                      # Lightweight Tactical Boots (Black)
+              ['44f79a15', BASE]]},                                     # 1 Hole Ski Mask (Black Rib Knit)
 ]
 
 # ---- 1.54.0: costume looks (COSTUME LOOKS above). Pieces marked (try on) are tryonpieces.py's; (costume) a game

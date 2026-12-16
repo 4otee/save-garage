@@ -5776,6 +5776,14 @@ LABELS = {
 }
 import tryonpieces as _tryon  # noqa: E402  (1.54.0: other characters' pieces to try on, names in English)
 LABELS.update(_tryon.labels())
+# 1.64.0 (ADDED BY HAND, put back after a regeneration): the English names of the three item-database colour slots
+# 1.64.0 adds to the garment-families table (a51741f8/92501c6a Military Body Armor, d6c55241 Lucia Classic Foam Slides),
+# so they read with a name, not a hash. Names the game's own (gamewardrobeitems); other languages come from the
+# translated-names table.
+for _h, _w in (("a51741f8", "Body Armor (Brown)"),
+               ("92501c6a", "Body Armor (Brown Camo)"),
+               ("d6c55241", "Classic Foam Slides (Slate Blue)")):
+    LABELS.setdefault(_h, [_w, None, None, None, "game"])
 ALSO = {
     "c3a087dc": ["Tomás Pendant", "Tomás necklace"],
     "c8d69f59": ["costume cap"],
