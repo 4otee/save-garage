@@ -84,5 +84,63 @@ class Card(unittest.TestCase):
         self.assertEqual(self.out['presetProfessional'], {'profile': 'professional', 'level': '0', 'score': ['4', 'true'], 'waiting': False, 'button': True})
 
 
+NODE_LEVEL = r"""
+const fs = require('node:fs');
+const js = fs.readFileSync(process.argv[1], 'utf8');
+const take = (a, b) => { const i = js.indexOf(a); if (i < 0) throw new Error(a); return js.slice(i, js.indexOf(b, i)); };
+const P = JSON.parse(process.argv[2]);
+const S = {slot: 0, world: {f: {player: P}}, mainKey: ''}, D = {world: {}};
+const slotOf = () => ({file: 'f'}), draftOf = () => D, $ = () => null;
+const renderMain = () => {}, renderPending = () => {}, renderCounts = () => {};
+eval(take('  function onProfileLevel(', '  function onWorld('));
+const out = {};
+for (const [name, who, draft, value] of JSON.parse(process.argv[3])) {
+  D.world = {[who]: draft};
+  onProfileLevel({dataset: {who}, value: String(value)});
+  out[name] = D.world[who] || {};
+}
+// the Changes list's rows for the two characters (renderPending), on the same reads
+const rows = eval('(w, who, P) => [' + take("      ...['lucia', 'jason'].flatMap(k => {", '      ...Object.entries(w.levels').trimEnd().replace(/,$/, '') + '].filter(Boolean)');
+const who = k => P.characters.find(x => x.key === k);
+out.rows = rows({lucia: {profileForce: true}, jason: {profileForce: true}}, who, P).map(r => [r.label, r.value, r.newValue]);
+console.log(JSON.stringify(out));
+"""
+
+LEVEL_CASES = [('ownLevel', 'lucia', {'profileForce': True}, 3),
+               ('ownLevelKeepsTheScore', 'lucia', {'profileForce': True, 'profile': -25}, 3),
+               ('otherLevel', 'lucia', {'profileForce': True}, 2),
+               ('overrideLevel', 'lucia', {'profileForce': True}, 0),
+               ('notANumber', 'lucia', {'profileForce': True}, 'x')]
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+class LevelMenuAndChanges(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.read = player.read(save_bytes(lucia=-100.0, jason=4.0, lucia_level=3, jason_level=3))
+        r = nodescript.run(['node', '-e', NODE_LEVEL, str(UI), json.dumps(cls.read), json.dumps(LEVEL_CASES)],
+                           capture_output=True, text=True, timeout=60)
+        assert r.returncode == 0, r.stderr[-3000:]
+        cls.out = json.loads(r.stdout.strip().splitlines()[-1])
+
+    def test_the_saves_own_level_takes_the_override_off(self):
+        # 'they clear each other': Level 3 picked on a save at level 3 leaves nothing to write, where the override stayed on
+        self.assertEqual(self.out['ownLevel'], {})
+        self.assertEqual(self.out['ownLevelKeepsTheScore'], {'profile': -25})
+
+    def test_another_level_replaces_the_override_as_before(self):
+        self.assertEqual(self.out['otherLevel'], {'profileLevel': 2})
+        self.assertEqual(self.out['overrideLevel'], {'profileLevel': 0})
+        self.assertEqual(self.out['notANumber'], {'profileForce': True})
+
+    def test_the_changes_list_matches_what_the_engine_logs(self):
+        # Lucia: level and score. Jason's score is +4 already, so only his level is written and listed (no '4 to 4' row)
+        b = save_bytes(lucia=-100.0, jason=4.0, lucia_level=3, jason_level=3)
+        log = player.apply(b, {'lucia': {'profileForce': True}, 'jason': {'profileForce': True}})[1]
+        self.assertEqual([[x['label'], x['from'], x['to']] for x in log], self.out['rows'])
+        self.assertEqual(self.out['rows'], [['Criminal profile level (Lucia)', 3, 0], ['Criminal profile (Lucia)', -100, 4],
+                                            ['Criminal profile level (Jason)', 3, 0]])
+
+
 if __name__ == '__main__':
     unittest.main()

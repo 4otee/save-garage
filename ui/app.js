@@ -27664,7 +27664,8 @@
     if (!s || !S.world[s.file]?.player) return;
     const P = S.world[s.file].player, who = el.dataset.who, c = P.characters.find(x => x.key === who);
     const d = draftOf(s.file).world, ch = d[who] || {}, v = Number(el.value);
-    if (!Number.isInteger(v) || v < P.profileLevelMin || v > P.profileLevelMax || v === c.profileLevel) delete ch.profileLevel;
+    if (!Number.isInteger(v) || v < P.profileLevelMin || v > P.profileLevelMax) delete ch.profileLevel;
+    else if (v === c.profileLevel) { delete ch.profileLevel; delete ch.profileForce; }   // the save's own level: nothing to write, the override neither
     else { ch.profileLevel = v; delete ch.profileForce; }
     if (Object.keys(ch).length) d[who] = ch; else delete d[who];
     S.mainKey = ''; renderMain(); renderPending(); renderCounts();
@@ -30850,7 +30851,8 @@
           e.profile != null && {label: `Criminal profile (${name})`, value: c?.profile ?? '', newValue: e.profile},
           e.profileLevel != null && {label: `Criminal profile level (${name})`, value: c?.profileLevel ?? '', newValue: e.profileLevel},
           e.profileForce && {label: `Criminal profile level (${name})`, value: c?.profileLevel ?? '', newValue: P?.profileForceLevel ?? 0},
-          e.profileForce && e.profile == null && {label: `Criminal profile (${name})`, value: c?.profile ?? '', newValue: 4},
+          // the override alone sets the score to Professional (+4); a score there already isn't changed (player.py logs only the level)
+          e.profileForce && e.profile == null && Math.fround(c?.profile) !== Math.fround(4) && {label: `Criminal profile (${name})`, value: c?.profile ?? '', newValue: 4},
           e.vest && {label: `Vest (${name})`, value: c?.vest?.armour ?? '', newValue: P?.vestArmour ?? 150},
           e.wearVest && {label: `Wear the vest (${name})`, value: '', newValue: 'on'},
           e.removeVest && {label: `Remove body armour (${name})`, value: c?.vest?.vests ?? '', newValue: 'removed'}];
