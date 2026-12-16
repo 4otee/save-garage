@@ -6571,7 +6571,9 @@ def _clean_tracking(t, drop_serials):
 
 def _apply_removes(b, req):
     """Take out every car named by req['remove'] and the car each req['replace'] names, in one inventory and one
-    Vehicles-section write. Returns (new bytes, log, freed) where freed[target id] is ('ok', spot) for a car taken out
+    Vehicles-section write. Returns (new bytes, log, freed, rm_keys, rm_guids) where rm_keys/rm_guids are the record ids
+    and row GUIDs of the cars this edit takes out or swaps (so _apply_main can drop an in-place edit keyed on one of
+    them rather than fail with stale_item), and freed[target id] is ('ok', spot) for a car taken out
     of a garage spot, ('ok', None) for one taken from elsewhere, or ('absent', None) when no car matched (a clean
     no-op, so removing a car that isn't there changes nothing). Refuses (nothing written) with record_shared (the
     record is used by more than this car), remove_unsupported (a part outside the main and vehicle lists, which no
@@ -6629,7 +6631,11 @@ def _apply_removes(b, req):
             picked.add(row['guid'])
             chosen.append((row, spot, where))
     if not chosen:
-        return b, [], freed
+        return b, [], freed, set(), set()
+    # the record ids and row GUIDs of the cars this edit takes out (remove) or swaps (replace): an in-place experimental
+    # edit keyed on one of these has no car left to land on and is dropped, not raised as stale_item (_apply_main)
+    rm_keys = {row['cols'][V_KEY] & M32 for row, _s, _w in chosen if row['cols'][V_KEY] & M32}
+    rm_guids = {row['guid'] for row, _s, _w in chosen} | {row['guid'] & M64 for row, _s, _w in chosen}
     removed, drop_recs, log, seen, removed_serials = [], set(), [], set(), set()
     for row, spot, where in chosen:
         for r in _subtree(v, row['guid']):
@@ -6686,7 +6692,7 @@ def _apply_removes(b, req):
             tt2, changed = _clean_tracking(tt, drop_serials)
             if changed:
                 s.set_text(SEC_TRACK, tt2)
-    return s.build(), log, freed
+    return s.build(), log, freed, rm_keys, rm_guids
 
 
 # ---------------------------------------------------------------- removing a garage (REMOVING A GARAGE; GitHub #313)
@@ -7389,18 +7395,72 @@ def _write_repair_costs(t, v, plan):
     return t, v2
 
 
+def _drop_edits_for_removed(req, log, rm_keys, rm_guids):
+    """A car this same edit takes out (remove) or swaps (replace) has no record id left for an in-place experimental
+    edit to land on, so any such edit keyed on that car's record id or GUID is dropped here, with a log line, instead of
+    raising stale_item and failing the whole save. This matches the trunk and condition idiom (skip, say so, carry on).
+    The per-edit stale_item guard still catches a key that no remove in this same edit accounts for: those keys are not
+    in rm_keys/rm_guids, so they are left in place to be caught as a genuine stale draft."""
+    def _skip(step, what, key):
+        log.append({'what': 'garage', 'step': step, 'skipped': 'removed', 'key': fl.hexid(key) if key else None,
+                    'label': 'Skipped a %s on a car this save also removes.' % what})
+
+    for name, step, what in (('specs', 'spec', 'vehicle spec change'), ('mods', 'mods', 'mod change'),
+                             ('mmSwaps', 'mods', 'part swap'), ('bulletproof', 'mods', 'bulletproof change'),
+                             ('finishes', 'mods', 'paint finish'), ('sirens', 'siren', 'siren change'),
+                             ('plates', 'plate', 'plate change'), ('upgrades', 'upgrade', 'performance upgrade')):
+        lst = req.get(name)
+        if not lst:
+            continue
+        kept = []
+        for e in lst:
+            if (e['key'] & M32) in rm_keys:
+                _skip(step, what, e['key'] & M32)
+            else:
+                kept.append(e)
+        req[name] = kept
+
+    for name, step, what in (('untrack', 'untrack', 'tracker removal'), ('untag', 'untag', 'red tag clear'),
+                             ('renumber', 'renumber', 'record number change')):
+        lst = req.get(name)
+        if not lst or lst == 'all':                     # "all" only ever names cars still present, nothing to drop
+            continue
+        kept = []
+        for key in lst:
+            if (key & M32) in rm_keys:
+                _skip(step, what, key & M32)
+            else:
+                kept.append(key)
+        req[name] = kept
+
+    for name, step, what in (('owners', 'owner', 'registered character change'), ('moves', 'move', 'car move')):
+        lst = req.get(name)
+        if not lst:
+            continue
+        kept = []
+        for e in lst:
+            gone = (e['val'] in rm_guids) if e['kind'] == 'guid' else ((e['val'] & M32) in rm_keys)
+            if gone:
+                _skip(step, what, None if e['kind'] == 'guid' else (e['val'] & M32))
+            else:
+                kept.append(e)
+        req[name] = kept
+
+
 def _apply_main(b, req):
     """_apply less the trunk edits. The trunk edit of a car an add puts in ("trunkEdit") goes to req['_added_trunks'],
     with the car's GUID."""
     log = []
     if req['remove'] or req['replace']:
-        b, log, freed = _apply_removes(b, req)
+        b, log, freed, rm_keys, rm_guids = _apply_removes(b, req)
         for rep in req['replace']:
             status, spot = freed.get(rep['tid'], ('absent', None))
             if status == 'ok':                          # the car was there and in a garage spot; fill the freed spot
                 if spot is not None and spot[0] in (req.get('unown') or ()):
                     raise fl.FeatureError('bad_spot', 'that garage is removed in this same edit')
                 req['add'].append(_replace_add(rep, spot, req['experimental']))
+        if rm_keys or rm_guids:                         # a car this edit removes/replaces can't also be edited in place
+            _drop_edits_for_removed(req, log, rm_keys, rm_guids)
     if req.get('unown'):                                # REMOVING A GARAGE (#313), after the cars the edit takes out
         b, ulog = _apply_unown(b, req)
         log += ulog
