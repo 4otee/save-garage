@@ -459,7 +459,8 @@ WHERE IT WRITES (PlayerAppearance 9653b39d, the character's entry, like storyhai
 WHAT IT CHANGES ({'experimental': True, 'lucia': {'preset': id, 'parts': ['face', 'hair', 'body', 'outfit'],
                   'ownSkin': True (any look that brings another character's skin, own_skin_strips: 1.60.0 for an
                   unsure look, 1.63.0 for a confirmed look too as an opt-in), 'addPieces': True (a recipe look with
-                  RECIPE_PIECES only, 1.62.0)} |
+                  RECIPE_PIECES only, 1.62.0), 'redraw': True (EXPERIMENTAL FIRST-ZONE REDRAW, vickiredraw2-164: a
+                  confirmed look in REDRAW_ZONE1 only; OFF by default)} |
                   {'restore': {'records': {...}, 'size': n, 'worn': {'active', 'last'}}}, 'jason': {...}})
   The kit lists of the records above and, for every look but a story disguise (and to take one off), the worn record
   9d26590d, the render cache and the two outfit pointers; nothing else. 1.60.0 (nikolook): Niko Bellic's recipe also
@@ -1420,7 +1421,7 @@ def _text(kits):
 
 
 def _choice(who, c):
-    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
+    if not isinstance(c, dict) or set(c) - {'preset', 'parts', 'restore', 'shape', 'size', 'ownSkin', 'addPieces', 'redraw', 'custom', 'hashes', 'resetShape'} or ('preset' in c and 'restore' in c):
         raise fl.FeatureError('bad_request', who)
     if 'resetShape' in c:                          # BODY SLIDERS reset (resetsliders-164): take every slider kit out, alone
         if c['resetShape'] is not True or set(c) - {'resetShape'}:
@@ -1438,6 +1439,8 @@ def _choice(who, c):
     if 'ownSkin' in c and (not isinstance(c['ownSkin'], bool) or 'preset' not in c):     # 1.60.0 (npcskin)
         raise fl.FeatureError('bad_request', who)
     if 'addPieces' in c and (not isinstance(c['addPieces'], bool) or 'preset' not in c):  # 1.62.0 (nikoraid)
+        raise fl.FeatureError('bad_request', who)
+    if 'redraw' in c and not isinstance(c['redraw'], bool):   # EXPERIMENTAL first-zone redraw (vickiredraw2-164)
         raise fl.FeatureError('bad_request', who)
     shape = _sliders(who, c['shape']) if 'shape' in c else None          # BODY SLIDERS: with a look, or alone
     if 'preset' not in c and 'restore' not in c:
@@ -1505,6 +1508,10 @@ def _choice(who, c):
         if not recipe_of(p) or (who, pid) not in RECIPE_PIECES:
             raise fl.FeatureError('bad_request', who)
         p = {**p, 'pieces': [list(x) for x in RECIPE_PIECES[(who, pid)]['kits']]}
+    if c.get('redraw'):               # EXPERIMENTAL first-zone redraw (vickiredraw2-164): a confirmed look only
+        if (who, pid) not in REDRAW_ZONE1:
+            raise fl.FeatureError('bad_request', who)
+        p = {**p, 'redraw': True, 'id': pid}
     if hashes:                        # 1.62.0 (anyhash-162): the custom hashes written before come out with the look's parts
         if recipe_of(p):
             raise fl.FeatureError('bad_request', who)
@@ -2020,6 +2027,86 @@ def _cache_seq(entries, zone, after, src, gone=()):
     return entries[:CACHE_A] + zb + [entries[CACHE_A + CACHE_B]] + seq[CACHE_B:]
 
 
+# ---------------------------------------------------------------- EXPERIMENTAL first-zone redraw (vickiredraw2-164)
+# THE FIRST-ZONE REDRAW (OFF BY DEFAULT; module docstring, EXPERIMENTAL FIRST-ZONE REDRAW)
+# The game reads a look's hair colour and body shape from the FIRST render-cache zone (entries 0..11). Save Garage's
+# normal write never touches that zone: entries 0..11 are save-specific and partly game-owned (the leading entries a
+# genuinely game-drawn save holds, e.g. the confirmed Vicki save SARC0007's 7e57da41 / bc3515b9, are game-state the
+# game produced and cannot be reconstructed offline), so a fresh apply leaves the hair-colour entry 103632d5 past the
+# first zone and the game can draw black hair (todo_164/vickifix.md, vicki-dari.md). This flag is a SAFE, holes-only
+# experiment: for a confirmed look it may copy the look's own hair-colour and body/shape render-cache entries - the
+# EXACT bytes the confirmed game-drawn save holds in its first zone and Save Garage already produces for the look
+# (every entry below is in ALL_CACHE byte-for-byte equal to SARC0007's first-zone entry, verified in
+# tests/test_vickiredraw2_164.py) - into the EMPTY (hole) slots of the FIRST zone ONLY. HARD INVARIANTS (all proved by
+# that test): it NEVER overwrites a non-empty first-zone slot (it writes only where the slot is EMPTY_ENTRY, and
+# asserts so before writing); if there are not enough holes it writes nothing more; with the flag off the cache is
+# byte-identical to a normal apply (the place step never runs, and the reverse step is a no-op on any save we did not
+# redraw); and it is reversible - taking the look off (Put own look back, 'own', another look) removes exactly the
+# entries it placed. The reverse is proved safe, not guessed: a first-zone slot holding one of a look's REDRAW_ZONE1
+# entries is cleared back to EMPTY_ENTRY only when re-running the place step over the cleared zone reproduces the
+# current zone byte-for-byte (_redraw_zone1), which the hair-colour-first order below makes true only for a zone this
+# redraw itself produced - never for a genuinely game-drawn zone (SARC0007 holds the hair-colour entry LAST, so the
+# round-trip fails there and its first zone is left untouched). EXPERIMENTAL: it writes into spare render-cache slots
+# the game may or may not read, so it may change nothing in game; keep a backup.
+# {(who, look id): the entries to place, as ordered kit ids - the hair colour FIRST (so it lands whenever any hole is
+#  free, and so the round-trip reverse recognises only our own layout), then the body/shape entries}.
+REDRAW_ZONE1 = {
+    ('lucia', 'vicki'): ('103632d5',                                     # Light Blonde hair colour (what the game reads)
+                         '9187134f', '9c73231c', '0a4780c5', 'c16b785b', '535c3858',   # Vicki's body/shape entries,
+                         '01f83d44', '4a8df156', '55bc168d', '3845e72b'),              # SARC0007's first-zone look set
+}
+if any(k not in ALL_CACHE for ks in REDRAW_ZONE1.values() for k in ks):  # every redraw entry must have its game bytes
+    raise ValueError('redraw zone1 kit without a cache entry')
+
+
+def _fz_place(fz, kits):
+    """The first zone (list of 12 entry bytes) with each of `kits` (ordered kit ids) not already in it copied into the
+    next EMPTY_ENTRY hole, in order, until the holes run out. Only EMPTY_ENTRY slots are ever written (asserted); a
+    non-empty (game-owned) slot is never touched. Deterministic (the reverse relies on it)."""
+    fz = list(fz)
+    present = {_kitid(e) for e in fz}
+    for k in kits:
+        if k in present:
+            continue
+        hole = next((i for i, e in enumerate(fz) if e == EMPTY_ENTRY), None)
+        if hole is None:
+            break
+        assert fz[hole] == EMPTY_ENTRY                       # holes only: never overwrite a non-empty first-zone slot
+        fz[hole] = ALL_CACHE[k]
+        present.add(k)
+    return fz
+
+
+def _fz_clear(fz, kits):
+    """The first zone with every slot holding one of `kits` set back to EMPTY_ENTRY."""
+    kset = set(kits)
+    return [EMPTY_ENTRY if _kitid(e) in kset else e for e in fz]
+
+
+def _redraw_zone1(got, who, look):
+    """Apply the first-zone redraw to a built cache `got` and return it (the first zone only is ever changed).
+    PLACE: when `look` is a confirmed look picked with the redraw flag on (look['redraw'] and (who, id) in
+    REDRAW_ZONE1), copy its REDRAW_ZONE1 entries into the first zone's holes. REVERSE (any other write, including a
+    restore where look is None, 'own', or a look picked without the flag): clear a first zone this redraw produced back
+    to its holes - only when re-placing over the cleared zone reproduces the current zone exactly, so a genuinely
+    game-drawn first zone (which orders the entries differently) is never touched."""
+    if len(got) < CACHE_N:
+        return got
+    fz = got[:CACHE_A]
+    if look and look.get('redraw') and (who, look.get('id')) in REDRAW_ZONE1:
+        new_fz = _fz_place(fz, REDRAW_ZONE1[(who, look['id'])])
+    else:
+        new_fz = fz
+        for (w, _), kits in REDRAW_ZONE1.items():
+            if w != who:
+                continue
+            cleared = _fz_clear(fz, kits)
+            if cleared != fz and _fz_place(cleared, kits) == fz:   # proved this zone is one our own redraw produced
+                new_fz = cleared
+                break
+    return new_fz + got[CACHE_A:] if new_fz != fz else got
+
+
 def look_pieces(p, parts):
     """The pieces of a look's own outfit (LOOK_PIECES, 1.60.0 kodakchain) this write wears: with its 'outfit' part."""
     return [tuple(x) for x in p.get('pieces') or []] if 'outfit' in parts else []
@@ -2288,9 +2375,15 @@ def _cache_extras(t, who, st, new, drawn, looked, look, whole, out, info, gone=(
             if why:
                 if any(k in ALL_CACHE for k, _ in drawn):
                     info['cacheSkipped'] = why
-            elif got != entries:
-                out.append((cspan[0], cspan[1], b'[' + b','.join(got) + b']'))
-                info['cache'] = got
+            else:
+                # EXPERIMENTAL first-zone redraw (vickiredraw2-164): place a confirmed look's hair-colour and body/shape
+                # entries into the first zone's holes (flag on), or take back the ones a redraw placed (any other write).
+                # Only the first zone changes, and only its EMPTY_ENTRY holes; the way back above (checked on the normal
+                # layout) is unaffected. Off / nothing to reverse: a no-op, so the cache stays byte-identical.
+                got = _redraw_zone1(got, who, look)
+                if got != entries:
+                    out.append((cspan[0], cspan[1], b'[' + b','.join(got) + b']'))
+                    info['cache'] = got
     elif any(k in ALL_CACHE for k, _ in drawn):
         info['cacheSkipped'] = 'missing'
 
@@ -2625,6 +2718,7 @@ def read(b, lazy=False):
                                     'faceOnly': bool(p.get('faceOnly')),
                                     **({'skinUnsure': True} if skin_unsure(p) else {}),
                                     **({'ownSkin': True} if own_skin_strips(p) else {}),    # 1.63.0 (lucskintoggle)
+                                    **({'redraw': True} if (who, pid) in REDRAW_ZONE1 else {}),   # vickiredraw2-164
                                     **({'fromSave': True} if p.get('community') else {}), **pieces_entry(p),
                                     **add_pieces_entry(p), **look_note(p)}, p))
     try:
