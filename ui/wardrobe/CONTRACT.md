@@ -87,6 +87,7 @@ version query (`new URL(import.meta.url).search`).
 | `esc(s)` | HTML escape |
 | `lang()` | the page language code ('en', 'ar', ...) |
 | `experimental()` | the Wardrobe's Experimental options switch |
+| `platform()` | the platform this save is for: `'xbox'` (opened as an Xbox save, or the Xbox cloud console chosen on Windows), else its source (`'ps5'` by default). The Write sheet warns, only on Xbox, that the Xbox game may drop an outfit holding an experimental / non-wardrobe piece on load, while a PS5 keeps it (xboxwarn-164) |
 | `models3d()` | the page's 3D state: `{assets: {base}, manifest, sameSite?, failed?, error?}` or null; `manifest` is app.js m3dManifest's parsed object (chars, items[who][id], looks, thumbs, backdrops, hd) |
 | `loadModels3d()` | loads it when missing (`GET /api/models3d`, then the assets' manifest.json); the page redraws when done, which reaches the editor as `host:update` |
 | `viewerModule()` | Promise of ui/viewer3d.js (the page's one copy, guard and game rooms set) |
@@ -590,7 +591,7 @@ breaks a caller.
              "item:fav", "item:select", "viewer:pick", "viewer:ready", "viewer:progress", "viewer:lost", "camera:change",
              "light:change", "photo:open", "photo:close", "quality:change", "look:wear", "check:result", "write:request",
              "write:done", "share:open", "toast", "announce", "error"],
-  "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "models3d", "loadModels3d",
+  "host": ["contract", "version", "demo", "file", "who", "api", "T", "esc", "lang", "experimental", "platform", "models3d", "loadModels3d",
            "viewerModule", "quality", "setQuality", "guard", "toast", "outfitEditor", "editorDraft", "stageSlot", "lastCheck", "outfitSlots", "lost",
            "charLooks", "useCharLook", "goTo", "close", "npcLook", "pickModel", "wearNow", "wornNow", "takeEdit"],
   "strings": ["Try the new Wardrobe (preview)",
