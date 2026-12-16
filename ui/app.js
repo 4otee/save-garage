@@ -11059,9 +11059,13 @@
     const cw = clNowOf(s, R, who), restoring = !!pick?.restore;
     const has = restoring ? {} : ((cw ? cw.shape : c.shape) || {}), shapeAnyNow = restoring ? false : (cw ? cw.shapeAny : c.shapeAny);
     const sh = pick?.shape || {}, n = Object.keys(sh).length, open = !!full || !!S.wd.clSl?.[who] || n > 0;
+    // resetpreview-160: a staged shape reset (Reset to default) renders every slider at its neutral base, not at the
+    // body the save holds now, so the sliders and the 3D preview (b3dRegions reads these live DOM values) show the
+    // plain build the reset will produce. Picking a shape still stages over the save as before; no reset, no change.
+    const resetting = pick?.resetShape === true;
     let grp = '';
     const rows = !open ? '' : SL.map(x => {
-      const staged = x.id in sh, kit = staged ? sh[x.id] : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
+      const staged = x.id in sh, kit = staged ? sh[x.id] : resetting ? '' : has[x.id] || '', i = x.opts.findIndex(o => o[1] === kit), zero = Math.max(0, x.opts.findIndex(o => o[0] === 0));
       // the name in the language as one key ("Muscle: back"; a lone "back" would be another text's), split for the row
       const [g, part] = x.name.split(': '), tn = T(x.name), [tg, tp] = tn !== x.name && tn.split(': ').length === 2 ? tn.split(': ').map(y => y.trim()) : [T(g), part];
       const head = g !== grp ? `<div class="cl-sl-g" data-no-i18n>${esc(tg)}</div>` : '';
