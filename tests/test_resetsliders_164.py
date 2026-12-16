@@ -82,6 +82,27 @@ class Filter(unittest.TestCase):
         out = {layer: '' for layer in {L.SHAPE_LAYER[k] for k, _ in kits if L.SHAPE_LAYER.get(k) in L.SLIDER_LAYERS}}
         self.assertEqual(L.reset_shape('lucia', kits), L.body_shape('lucia', kits, out))
 
+    def test_no_slider_layer_kit_is_a_face_or_skin_kit(self):
+        """reset_shape removes every kit on a slider layer by layer alone, not by role, so no kit a slider layer
+        holds may be a head, eyes, skin, hands, feet, hair, brows, lashes, complexion, tattoo or decal kit of any
+        character's data. If the body-shape table ever folded such a kit onto a slider layer, Reset would silently
+        delete a face or skin, a save-breaker. This pins that it cannot (every slider-layer kit is a body-shape
+        control: 'shape' or the game's build)."""
+        import charlooksdata as C          # noqa: E402
+        import charlooksnpc as NPC         # noqa: E402
+        slider_kits = {k for k, v in L.SHAPE_LAYER.items() if v in L.SLIDER_LAYERS}
+        self.assertTrue(slider_kits)
+        npc = {k: r for r, ks in NPC.ROLES.items() for k in ks.split()}
+        sources = [('NPC', npc), ('C.ROLES', C.ROLES), ('SAVE_ROLES', L.SAVE_ROLES), ('VICKI_BODY_ROLES', L.VICKI_BODY_ROLES),
+                   ('OWN.lucia', C.OWN['lucia']), ('OWN.jason', C.OWN['jason'])]
+        bad = []
+        for k in slider_kits:
+            for name, d in sources:
+                r = d.get(k)
+                if r is not None and r not in ('shape', 'build'):
+                    bad.append((k, name, r))
+        self.assertEqual(bad, [], 'a slider-layer kit is tagged as a non-body-shape role (Reset would delete it)')
+
 
 class Apply(unittest.TestCase):
     def test_sliders_then_reset_is_base(self):
