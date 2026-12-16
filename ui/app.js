@@ -6869,7 +6869,7 @@
     }
     if (W3.viewer) { W3.ctl?.abort(); W3.ctl = null; W3.viewer.dispose(); W3.viewer = null; W3.who = ''; W3.base = ''; W3.redo = !!W3.run; }
     if (GN.viewer) { GN.ctl?.abort(); GN.viewer.dispose(); GN.viewer = null; GN.key = ''; GN.failed = ''; }   // the gun in 3D (gn3dMount loads it again)
-    if (B3.viewer) { B3.ctl?.abort(); B3.ctl = null; B3.viewer.dispose(); B3.viewer = null; B3.who = ''; B3.key = ''; B3.quality = ''; B3.framed = false; if (B3.failed === 'lost') B3.failed = ''; }   // the Body sliders' body (b3dSync loads it again on the new quality)
+    if (B3.viewer) { B3.ctl?.abort(); B3.ctl = null; B3.viewer.dispose(); B3.viewer = null; B3.who = ''; B3.base = ''; B3.key = ''; B3.quality = ''; B3.framed = false; if (B3.failed === 'lost') B3.failed = ''; }   // the Body sliders' body (b3dSync loads it again on the new quality)
     if (W3.failed === 'lost') W3.failed = '';
     if (viewFor(S.state || {}) === 'edit') { S.mainKey = ''; renderMain(); }
     if (fk) { try { main.querySelector(fk)?.focus({preventScroll: true}); } catch { /* not a selector */ } }
@@ -9242,9 +9242,12 @@
   }
 
   // ---- the APPROXIMATE 3D body preview for the Body sliders section (GitHub #465). Since 1.64.0 it shapes the SAME real
-  // character body the Wardrobe's 3D view uses: viewer3d.js (m3dModule) loads Lucia's or Jason's base model through the
-  // models3d plumbing (the same w3dChar(who).base and layers), then the Body slider amounts are turned into a body shape
-  // (ui/body3d.js bodyPose: per-bone scales over the base skeleton's rest pose) and laid on with viewer.setPose. It stays
+  // character body the Wardrobe's 3D view uses: viewer3d.js (m3dModule) loads the character's model through the models3d
+  // plumbing, the same choice w3dApply makes (b3dLook) - the whole baked look the character is wearing now when the
+  // assets carry it (w3dLook, HD only), else Lucia's or Jason's plain base body (w3dChar(who).base and layers). So a
+  // character with a look / NPC swap applied gets that look's own body, matching the Wardrobe preview. Then the Body
+  // slider amounts are turned into a body shape (ui/body3d.js bodyPose: per-bone scales over the base skeleton's rest
+  // pose) and laid on with viewer.setPose, on the look model or the base alike. It stays
   // an approximate guide (the bone scale is not the game's blend; the banner says so), but on the real mesh, not a
   // primitive mannequin. Lazy, like the other on-page 3D views: the viewer and the model load only when the preview is
   // opened, and it is let go when the section leaves the page (b3dMount/b3dClose, from the render's after-pass). Inside
@@ -9252,7 +9255,7 @@
   // Wardrobe view does, and draws nothing.
   let B3_MOD = null, B3_POSE = null;
   const b3dModule = () => (B3_MOD ||= import('./body3d.js' + m3dVer()).then(m => { B3_POSE = m.bodyPose; return m; }).catch(e => { B3_MOD = null; throw Object.assign(e, {code: 'module'}); }));
-  const B3 = {host: null, viewer: null, who: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false};
+  const B3 = {host: null, viewer: null, who: '', base: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false};
   const B3D_KEYS = 'Arrow keys turn the figure, plus and minus zoom, and 0 resets the view.';
   // the amounts the sliders show now (the save's own and any staged pick), read straight from the rendered sliders so
   // the figure matches what the player sees, live while a slider is dragged. A slider the game doesn't name, or one left
@@ -9264,6 +9267,16 @@
       if (x && o && typeof o[0] === 'number') out[x.name] = o[0];
     }
     return out;
+  }
+  // the model the Wardrobe 3D view loads for this character's current state (w3dApply's own choice): the game outfit
+  // the character is wearing now (outfits.py 'worn'), when the assets carry its whole baked look (w3dLook, HD only). So
+  // a character wearing a look / NPC swap the assets know gets that look's own body sculpted, matching the Wardrobe
+  // preview. Otherwise '' and the plain base body, exactly as the Wardrobe falls back on Light quality, offline, or a
+  // look the assets have no baked model of.
+  function b3dLook(who) {
+    const f = slotOf(S.slot)?.file, oc = f ? ofChar(f, who) : null;
+    const id = oc && !oc.problem ? (oc.outfits || []).find(o => o.worn)?.gameOutfit || '' : '';
+    return w3dLook(who, id) ? id : '';
   }
   function b3dMount() {
     const ph = main.querySelector('[data-b3d-host]');
@@ -9296,7 +9309,7 @@
     B3.ctl?.abort();
     B3.viewer?.dispose();
     B3.host?.remove();
-    Object.assign(B3, {host: null, viewer: null, who: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false});
+    Object.assign(B3, {host: null, viewer: null, who: '', base: '', want: null, key: '', quality: '', run: null, ctl: null, framed: false, failed: '', loading: false, spin: false});
   }
   // the view's WebGL context lost (out of graphics memory): Simple from now on, and the body again on it (once); on
   // Simple already it says so and waits for the open button or a quality pick (m3dLost, as the other 3D views do)
@@ -9304,7 +9317,7 @@
     const L = m3dLost(q || B3.viewer?.quality);
     B3.ctl?.abort(); B3.ctl = null;
     B3.viewer?.dispose();
-    Object.assign(B3, {viewer: null, who: '', key: '', quality: '', framed: false, loading: false, failed: L.again ? '' : 'lost'});
+    Object.assign(B3, {viewer: null, who: '', base: '', key: '', quality: '', framed: false, loading: false, failed: L.again ? '' : 'lost'});
     if (L.again) { S.mainKey = ''; renderMain(); } else b3dMarks();
   }
   function b3dMarks() {
@@ -9331,9 +9344,9 @@
       b3dMarks();
       return;
     }
-    const key = `${who}|${q}`;
-    B3.want = {who, q, key};
-    // already on this character and quality: re-shape from the sliders now, live, with no reload
+    const look = b3dLook(who), key = `${who}|${q}|${look}`;
+    B3.want = {who, q, look, key};
+    // already on this character, quality and look: re-shape from the sliders now, live, with no reload
     if (B3.viewer?.renderer && B3.key === key && B3_POSE) { B3.viewer.setPose(B3_POSE(b3dRegions(who))); b3dMarks(); return; }
     if (B3.run) return;                                      // a load is under way; it takes B3.want when it is free
     B3.run = (async () => {
@@ -9348,9 +9361,12 @@
           if (!B3.viewer?.renderer || B3.quality !== want.q) {
             B3.viewer?.dispose();
             B3.viewer = new mod.Viewer(B3.host.querySelector('.b3d-canvas'), {quality: want.q, view: [0.42, 0.1, 1]});
-            B3.quality = want.q; B3.who = ''; B3.framed = false; B3.viewer.setSpin(B3.spin);
+            B3.quality = want.q; B3.who = ''; B3.base = ''; B3.framed = false; B3.viewer.setSpin(B3.spin);
           }
-          if (B3.who !== want.who) { await B3.viewer.loadBase(m3dTier(CC.base), {meshLayers: CC.layers, signal: ctl.signal}); B3.who = want.who; B3.framed = false; }
+          // the character's worn look when the assets carry it (w3dLook, HD), else the plain base: the same choice
+          // w3dApply makes, so the figure is the body the Wardrobe preview shows; the sliders shape it just the same
+          const L = w3dLook(want.who, want.look), base = L ? `look:${want.look}` : want.who;
+          if (B3.base !== base) { await B3.viewer.loadBase(m3dTier(L ? L.src : CC.base), {meshLayers: L ? {} : CC.layers, signal: ctl.signal}); B3.who = want.who; B3.base = base; B3.framed = false; }
           if (!B3.viewer.renderer) { done(); break; }
           B3.viewer.setPose(B3_POSE(b3dRegions(want.who)));
           if (!B3.framed) { B3.viewer.frame(); B3.framed = true; } else B3.viewer.render();
@@ -11833,9 +11849,12 @@
     const pick = clEdit(draftOf(s.file).charLooks)[who], card = clSliders(s, who, R, c, pick, on || !!pick, true);
     if (!card) return wrap(head + whoHtml + `<div class="callout">${esc('Character looks can’t read this save.')}</div>`);
     // the approximate 3D preview (GitHub #465): a button that opens a live figure built from the slider amounts, and
-    // the figure's host, both inside this section only (never NPC swap or Wardrobe)
+    // the figure's host, both inside this section only (never NPC swap or Wardrobe). Once open, the figure docks to the
+    // side on a wide screen (CSS .bs-grid.is-docked: a position:sticky column) so it stays in view and updates live
+    // while the sliders below are dragged; on a narrow screen it falls back to stacking above the sliders as before
     const preview = `<div class="bs-3d"><div class="row bs-3d-head">${b3dButton(who)}</div>${b3dPlace(who)}</div>`;
-    return wrap(head + gate + whoHtml + `<section class="group bs-sec" aria-label="${esc(T('Body sliders'))}">${bsCode(who, on)}${preview}${card}</section>`);
+    const grid = `<div class="bs-grid${S.wd.body3d ? ' is-docked' : ''}">${preview}${card}</div>`;
+    return wrap(head + gate + whoHtml + `<section class="group bs-sec" aria-label="${esc(T('Body sliders'))}">${bsCode(who, on)}${grid}</section>`);
   }
   // open Body sliders (for a character); on another step it opens the Edit step first
   function bsOpen(who) {
