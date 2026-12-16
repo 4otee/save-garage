@@ -17193,6 +17193,10 @@
     if (!v.plateEdit || !v.key) return '';
     const p = gaDraft(file).plates[v.key], k = esc(v.key), h = p ? gaParsePlate(p.to) : gaHalves(v.plate) || {l: '', r: ''};
     const x8 = p && !h.error ? h.p8 : v.plate ? String(v.plate).padEnd(GA_LEN) : '';     // the 8 positions box
+    // a parked plate the two halves can't show (leading blanks, so the left half is empty: "      30", or a blank plate):
+    // open in All-8-positions mode holding the current plate, the way gaPickPlate does for a car being added, so the plate
+    // is loaded and editable instead of two empty boxes that look like a lost plate (Discord 1582523016439664802)
+    const cur = !p && v.plate ? gaParsePlate(String(v.plate).padEnd(GA_LEN)) : null;
     // the stored plate is too short to stay (its last spot is blank): the game shows the car's registered plate instead,
     // so warn until the player sets one that sticks. Clears once they type a new plate.
     // 1.51.0: a placeholder plate or a street-form record can be changed too, not tested on a PS5 yet
@@ -17202,7 +17206,7 @@
     // the error's id goes last: the typing handler finds the error box as the last of them
     const desc = [`${sid}-n`, untested ? `ga-plate-untested-${k}` : '', v.plateReverts && !p ? `ga-plate-revert-${k}` : '', `ga-plate-err-${k}`].filter(Boolean).join(' ');
     return gaPlateField({id: `ga-plate-${k}`, data: `data-ga-plate="${k}"`, l: h.l, r: h.r, pic: p && !h.error ? h.p8 : v.plate || '',
-      x: x8, exact: !!(p && (h.exact || h.blank)), describe: desc}) + gaPlateErr('ga-plate-err-' + k) + warn;
+      x: x8, exact: !!(p ? (h.exact || h.blank) : cur && !cur.error && (cur.exact || cur.blank)), describe: desc}) + gaPlateErr('ga-plate-err-' + k) + warn;
   }
   function gaUpgradeCtl(file, v, sid) {
     const G = S.garage[file], items = G?.upgrades?.items;
