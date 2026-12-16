@@ -6838,6 +6838,10 @@
     lost: 'The 3D view ran out of memory, so Save Garage switched it to Simple. You can pick another 3D quality here.'};
   // the note beside a view while Simple is Save Garage's choice rather than the player's (gone with the next pick)
   const m3dWhyNote = () => { const w = Q3?.why(); return w ? `<p class="note m3d-why">${esc(T(M3D_WHY[w]))}</p>` : ''; };
+  // the showroom's Paint colour input recolours the 3D render only (viewer3d.js Showroom.setPaint): it never writes to
+  // the save. The real paint write is the experimental Paint finish in the car editor (geFinishUi, g.finish). Users
+  // kept thinking the preview colour would stick (GitHub #491, #365; Discord), so this note sits under that picker.
+  const M3D_PAINT_NOTE = 'This colour is a preview only and is not saved. To keep paint on the car, use the experimental Paint finish in the Car Editor Studio.';
   // before a 3D load (the model, the game room): the unsaved edits kept first (POST /api/drafts and this browser's
   // copy), so a page that ends during the load offers them back ("You have N unsaved changes"), then the load marked
   // (Q3.begin: a Normal or High load the page doesn't come back from means Simple next time). Answers done(), called
@@ -6968,7 +6972,8 @@
         ${kind === 'garment' ? `<button type="button" class="btn small quiet" data-m3d="spin" aria-pressed="false" disabled>Turntable</button>` : ''}
       </div>
       ${wearable ? `<div class="m3d-opts"><label class="toggle small"><input type="checkbox" role="switch" data-m3d-wear disabled${wear ? ' checked' : ''}><span class="track" aria-hidden="true"></span> ${esc(T(`On ${whoName(r.who)}`))}</label></div>` : ''}
-      ${veh && (r.paint?.length || gv) ? `<div class="m3d-opts"><label class="m3d-opt">Paint colour <input type="color" value="${esc(gv?.configs[gvFirst]?.paint || '#b01818')}" data-m3d-paint disabled></label>` : veh && configs.length ? '<div class="m3d-opts">' : ''}${veh && configs.length ? `<label class="m3d-opt">Configuration <select data-m3d-config disabled>${gv ? '' : '<option value="">Standard</option>'}${configs.map(c => `<option value="${esc(c)}" data-no-i18n${c === gvFirst ? ' selected' : ''}>${esc(c)}${gv?.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}${veh && (r.paint?.length || gv || configs.length) ? '</div>' : ''}
+      ${veh && (r.paint?.length || gv) ? `<div class="m3d-opts"><label class="m3d-opt">Paint colour <input type="color" value="${esc(gv?.configs[gvFirst]?.paint || '#b01818')}" data-m3d-paint aria-describedby="m3d-paint-note" disabled></label>` : veh && configs.length ? '<div class="m3d-opts">' : ''}${veh && configs.length ? `<label class="m3d-opt">Configuration <select data-m3d-config disabled>${gv ? '' : '<option value="">Standard</option>'}${configs.map(c => `<option value="${esc(c)}" data-no-i18n${c === gvFirst ? ' selected' : ''}>${esc(c)}${gv?.configs[c].emergency ? ' · ' + esc(T('Police or emergency')) : ''}</option>`).join('')}</select></label>` : ''}${veh && (r.paint?.length || gv || configs.length) ? '</div>' : ''}
+      ${veh && (r.paint?.length || gv) ? `<p class="note m3d-paint-note" id="m3d-paint-note">${esc(T(M3D_PAINT_NOTE))}</p>` : ''}
       ${r.from === 'assets' ? `<div class="m3d-opts">${m3dQualitySel('m3d-opt', 'data-m3d-q')}</div>${m3dWhyNote()}` : ''}
       ${r.from === 'assets' ? `<p class="note m3d-src">${esc(T('Model from Save Garage 3D assets'))} <span data-no-i18n>(${esc(host)})</span>.</p>` : ''}
       <div class="m3d-foot"></div>
