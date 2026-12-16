@@ -1237,6 +1237,11 @@ def catalogue_check(car):
     rows = [(int(a, 16), int(b, 16), eq, q) for a, b, eq, q in car['rows']]
     if bad or any(it in g.TRACKER_ITEMS or sl == tslot for it, sl, _, _ in rows):
         raise _err('share_tracker')
+    # BOOST ON A VEHICLE WITH NO ENGINE (garage.py BOOST_CRASH_MODELS, nitrocrash-164): a shared code can't bring a
+    # nitrous/KERS boost onto the firetruck or wheelchair either -- the game crashes when one is called/spawned with it
+    # fitted. Refused as the add/parked/swap/upgrade paths do (mod_boost_crash), so no write path lets one through.
+    if mh in g.BOOST_CRASH_MODELS and any(w in g.BOOST_WORDS for w in words):
+        raise _err('mod_boost_crash')
     # PARTS FROM OTHER CARS IN A CODE (truckcode-160): another model's body part is kept where this model has its slot
     # and left out where it doesn't (other_parts), never a refusal of the whole car
     kept, skipped = other_parts(car)
