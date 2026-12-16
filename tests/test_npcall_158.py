@@ -504,15 +504,19 @@ class GameData(unittest.TestCase):
             jo = p['model'][2:] if p['model'].startswith('0x') else by_name[p['model']]
             vs = data[res[jo]]
             have = {it['item'] for v in vs for it in v['items']}
-            # 1.61.0 (bones): a bald character's look keeps the player's own hair (gen_charlooksnpc BALD, OWN_HAIR)
-            own = set(N.OWN_HAIR[p['who']]) if p['model'] in N.BALD else set()
+            # 1.61.0 (bones): a bald character's look keeps the player's own hair (gen_charlooksnpc BALD, OWN_HAIR);
+            # 1.64.0 (npcadds): a BIGBODY face-only look does the same when its data has no hairstyle (Francisco Delgado)
+            own = set(N.OWN_HAIR[p['who']]) if p['model'] in N.BALD | N.BIGBODY else set()
             for g in ('face', 'hair', 'body', 'outfit'):
                 self.assertFalse([k for k, _ in p[g] if k not in have and k not in fill | own], (p['id'], g))
             # no beard or stubble of Jason's that isn't the character's own (GitHub #312)
             self.assertFalse([k for k, _ in p['face'] if int(k, 16) in L._BEARD and k not in have], p['id'])
             kinds = G.classify(vs, {})
             fits = {f for _, i, _, f in N.heads(vs, kinds) if i in {k for k, _ in p['face']}}
-            self.assertEqual(fits, {'fr1' if p['who'] == 'lucia' else 'mr1'}, p['id'])
+            # 1.64.0 (npcadds): a BIGBODY look is a bigger-body (mb1/fb1) head on the player's body, face and hair only
+            expect = ({'mb1'} if p['who'] == 'jason' else {'fb1'}) if p['model'] in N.BIGBODY else \
+                {'fr1' if p['who'] == 'lucia' else 'mr1'}
+            self.assertEqual(fits, expect, p['id'])
 
     def test_generated_up_to_date(self):
         r = subprocess.run([sys.executable, '-I', str(ROOT / 'tools' / 'gen_charlooksnpc.py')] + GEN_ARGS + ['--check'],
