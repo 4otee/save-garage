@@ -10484,5 +10484,9 @@
 "On Xbox, the game may drop this outfit when it loads, because it has a piece that is not a normal wardrobe item. The same outfit keeps these pieces on PS5. If the outfit does not show in the game, that is the Xbox game and not your save.": "Xbox では、クローゼットの通常のアイテムではないパーツが含まれているため、読み込み時にこの衣装が外されることがあります。PS5 では同じ衣装でもこれらのパーツは残ります。衣装がゲームに表示されない場合、それは Xbox のゲーム側の問題であり、あなたのセーブデータの問題ではありません。",
 "Redraw the hair colour and body (experimental)": "髪の色と体を描き直す（実験的）",
 "Experimental and not tested on a console. It copies this look’s own hair colour and body into empty render slots the game may read, so the colour can come out right instead of black. It only fills empty slots and never changes anything the game already wrote, so it is safe to try. It may do nothing in game, so keep a backup of your save.": "実験的で、コンソールでは未検証です。このルックの髪の色と体を、ゲームが読み込むかもしれない空のレンダースロットにコピーし、色が黒ではなく正しく出るようにします。空のスロットだけを埋め、ゲームがすでに書き込んだものは何も変えないので、試しても安全です。ゲーム内では何も変わらないことがあるので、セーブのバックアップを取ってください。",
-"Only for a look confirmed by a working save, which carries the drawing data for this.": "動作するセーブで確認され、その描画データを持つルックにのみ使えます。"
+"Only for a look confirmed by a working save, which carries the drawing data for this.": "動作するセーブで確認され、その描画データを持つルックにのみ使えます。",
+"Or get a custom role": "またはカスタムロールを手に入れる",
+"A custom role on the Save Garage Discord: your own name and colour, cosmetic only with no extra permissions. £10, paid once.": "Save Garage Discordのカスタムロール：自分だけの名前と色で、見た目だけ、追加の権限はありません。£10、1回払いのみ。",
+"Get a custom role": "カスタムロールを手に入れる",
+"Or get a custom role on the Save Garage Discord, £10 paid once, with Get a custom role below: your own name and colour, cosmetic only with no extra permissions. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "Save Garage Discordでカスタムロールも手に入れられます（£10、1回払いのみ）。下の「カスタムロールを手に入れる」からどうぞ：自分だけの名前と色で、見た目だけ、追加の権限はありません。Save Garageを支援する方法の一つです。復号が速くなったり、キューの順番が変わったりすることはありません。"
 }

@@ -10487,5 +10487,9 @@
 "On Xbox, the game may drop this outfit when it loads, because it has a piece that is not a normal wardrobe item. The same outfit keeps these pieces on PS5. If the outfit does not show in the game, that is the Xbox game and not your save.": "在 Xbox 上，游戏在读取时可能会丢弃这套服装，因为其中有一件不是衣柜里的普通物品。在 PS5 上，同样的服装会保留这些部件。如果服装在游戏里没有显示，那是 Xbox 游戏的问题，而不是你的存档的问题。",
 "Redraw the hair colour and body (experimental)": "重绘发色和身体（实验性）",
 "Experimental and not tested on a console. It copies this look’s own hair colour and body into empty render slots the game may read, so the colour can come out right instead of black. It only fills empty slots and never changes anything the game already wrote, so it is safe to try. It may do nothing in game, so keep a backup of your save.": "实验性，尚未在主机上测试。它会把这个造型自身的发色和身体复制到游戏可能读取的空渲染槽中，让颜色正确显示而不是黑色。它只填充空槽，不会改动游戏已经写入的任何内容，所以可以放心尝试。在游戏里可能没有任何效果，请保留存档的备份。",
-"Only for a look confirmed by a working save, which carries the drawing data for this.": "仅适用于由可用存档确认、并带有相应绘制数据的造型。"
+"Only for a look confirmed by a working save, which carries the drawing data for this.": "仅适用于由可用存档确认、并带有相应绘制数据的造型。",
+"Or get a custom role": "或者获取自定义身份组",
+"A custom role on the Save Garage Discord: your own name and colour, cosmetic only with no extra permissions. £10, paid once.": "Save Garage Discord 上的自定义身份组：你专属的名称和颜色，仅为装饰，没有任何额外权限。£10，一次性付款。",
+"Get a custom role": "获取自定义身份组",
+"Or get a custom role on the Save Garage Discord, £10 paid once, with Get a custom role below: your own name and colour, cosmetic only with no extra permissions. It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.": "你也可以用下面的“获取自定义身份组”在 Save Garage Discord 上获取自定义身份组，£10，一次性付款：你专属的名称和颜色，仅为装饰，没有任何额外权限。这是支持 Save Garage 的一种方式：它不会加快解密，也不会改变任何队列。"
 }

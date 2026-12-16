@@ -3635,6 +3635,9 @@ a.mast-pill { text-decoration: none; }
 .vip-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
 .vip-pick > * { margin: 0; min-width: 0; }
 .vip-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
+/* Custom Roles, under VIP: a third way to support, the same quiet treatment, set apart by its own hairline */
+.roles-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
+.roles-pick > * { margin: 0; min-width: 0; }
 /* the occasional, dismissible line on the Edit home: quiet, nothing lit, and it blocks nothing */
 .support-nudge { display: flex; align-items: center; gap: var(--sg-space-3); flex-wrap: wrap; margin-block-end: var(--sg-space-4); padding: var(--sg-space-3) var(--sg-space-4); border: 1px solid var(--sg-line); border-radius: var(--sg-radius-lg); background: var(--sg-surface-2); }
 .support-nudge .porthole.heart { flex: none; width: 2.25rem; height: 2.25rem; }
