@@ -11321,14 +11321,18 @@ class H(BaseHTTPRequestHandler):
                 # exactly as the real write (patch_edits) does.
                 raw = body.get('edit') or {}
                 xbox = not is_ps5_session()
-                edit = {**{w: v for w, v in raw.items() if w in outfiteditor.WHO}, 'xbox': xbox}
+                # 1.64.0 (slotclash-164): the client's top-level 'allowSlotClash' must ride through to the preview too,
+                # exactly as the real write (patch_edits) carries it, or oeGate's pre-save check keeps refusing a
+                # slot-clash outfit the write would allow. Passed through unchanged so _norm validates it (bad_request).
+                clash = {'allowSlotClash': raw['allowSlotClash']} if 'allowSlotClash' in raw else {}
+                edit = {**{w: v for w, v in raw.items() if w in outfiteditor.WHO}, 'xbox': xbox, **clash}
                 try:
                     pieces = outfiteditor.check_pieces(b, edit)
                 except _fl.FeatureError:
                     pieces = None
                 try:
                     problems = outfiteditor.check(b, edit)
-                    _, plog = outfiteditor.apply(b, {**{w: {**v, 'acknowledgeUnverified': True} for w, v in raw.items() if w in outfiteditor.WHO}, 'xbox': xbox})
+                    _, plog = outfiteditor.apply(b, {**{w: {**v, 'acknowledgeUnverified': True} for w, v in raw.items() if w in outfiteditor.WHO}, 'xbox': xbox, **clash})
                     return self._send(200, {'problems': problems, 'preview': plog, 'pieces': pieces})
                 except _fl.FeatureError as e:
                     return self._send(200, {'refused': str(e), 'detail': getattr(e, 'detail', None), 'field': getattr(e, 'field', None),
