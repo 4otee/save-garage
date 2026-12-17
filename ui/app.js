@@ -5192,10 +5192,17 @@
   const ccEdit = c => Object.fromEntries(['lucia', 'jason'].map(w => [w, consWho(c?.[w])]).filter(([, v]) => Object.keys(v).length));
   // Equip item by hash (equip.py) draft: d.equip[who] = {equip: [hash], unequip: [hash], addIfMissing, acknowledgeUnverified}
   const eqCount = e => Object.values(e || {}).reduce((n, v) => n + (v?.equip?.length || 0) + (v?.unequip?.length || 0), 0);
-  // Custom Outfit Editor (outfiteditor.py) draft: d.outfitEditor[who] = {slots: {slotHex: target | null}, acknowledgeUnverified, allowUntested}
+  // Custom Outfit Editor (outfiteditor.py) draft: d.outfitEditor[who] = {slots: {slotHex: target | null}, acknowledgeUnverified, allowUntested, allowSlotClash}
   const oeCount = e => Object.values(e || {}).reduce((n, v) => n + Object.keys(v?.slots || {}).length, 0);
-  const oeEdit = e => Object.fromEntries(Object.entries(e || {}).filter(([, v]) => Object.keys(v?.slots || {}).length)
-    .map(([w, v]) => [w, {slots: JSON.parse(JSON.stringify(v.slots)), ...(v.acknowledgeUnverified ? {acknowledgeUnverified: true} : {}), ...(v.allowUntested ? {allowUntested: true} : {})}]));
+  // allowSlotClash is the engine's top-level, experimental slot-clash relax (outfiteditor.py _slotclash, slotclash-164):
+  // kept per character in the draft like the other switches, it rides out as one top-level flag when any edited
+  // character has it on. Only with the master Experimental switch (wdExp) is it ever set.
+  const oeEdit = e => {
+    const chars = Object.entries(e || {}).filter(([, v]) => Object.keys(v?.slots || {}).length);
+    const out = Object.fromEntries(chars.map(([w, v]) => [w, {slots: JSON.parse(JSON.stringify(v.slots)), ...(v.acknowledgeUnverified ? {acknowledgeUnverified: true} : {}), ...(v.allowUntested ? {allowUntested: true} : {})}]));
+    if (chars.some(([, v]) => v.allowSlotClash)) out.allowSlotClash = true;
+    return out;
+  };
   const eqEdit = e => Object.fromEntries(Object.entries(e || {}).filter(([, v]) => (v?.equip?.length || 0) + (v?.unequip?.length || 0)));
   // write a character's outfit draft from an add list, a clear list and the places, in the engine shape (a plain array
   // when there are no clears or places); a place only for an outfit being added
@@ -13285,11 +13292,13 @@
             <div class="w3e-adv-row"><button class="btn small quiet" data-act="osh-copy" data-key="oe:${who}:${esc(sel)}" ${t?.kits?.length && t.label !== '00000000' ? '' : 'disabled'}>${ic('copy')}<span>Copy code</span></button>
               <button class="btn small quiet" data-act="osh-file" data-key="oe:${who}:${esc(sel)}" ${t?.kits?.length && t.label !== '00000000' ? '' : 'disabled'}>${ic('download')}<span>Download file</span></button>
               <button class="btn small quiet" data-act="osh-open">${ic('upload')}<span>Import a shared outfit</span></button></div></div>
-          ${exp || t?.allowUnwritten || dr.acknowledgeUnverified || dr.allowUntested ? `<div class="w3e-adv-sec is-exp"><h5>Experimental ${riskTag('caution')}</h5>
+          ${exp || t?.allowUnwritten || dr.acknowledgeUnverified || dr.allowUntested || dr.allowSlotClash ? `<div class="w3e-adv-sec is-exp"><h5>Experimental ${riskTag('caution')}</h5>
             <label class="toggle exp-switch"><input type="checkbox" role="switch" data-oe="untested" aria-describedby="oe-untested-warn" ${dr.allowUntested ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <span>Allow pieces with an untested way of wearing</span>${expMark()}</label>
             <p class="w3e-fine" id="oe-untested-warn">For pieces marked “Not tested yet”: they are saved worn the way other colours of them are, or the usual way, and show “Untested: may not show in the game”. The game may hide the whole outfit. Pieces a PS5 showed hiding an outfit stay refused.</p>
             <label class="toggle"><input type="checkbox" role="switch" data-oe="allow" aria-describedby="oe-allow-warn" ${t?.allowUnwritten ? 'checked' : ''} ${t?.kits?.length ? '' : 'disabled'}><span class="track" aria-hidden="true"></span> Allow pieces the game hasn’t given ${esc(whoName(who))} (this outfit only)</label>
             <p class="w3e-fine" id="oe-allow-warn">The game may hide the whole outfit, or drop the piece when the save loads. Pieces a PS5 showed hiding an outfit, and the other character’s clothes, stay refused.</p>
+            <label class="toggle"><input type="checkbox" role="switch" data-oe="slotclash" aria-describedby="oe-slotclash-warn" ${dr.allowSlotClash ? 'checked' : ''}><span class="track" aria-hidden="true"></span> <span>Let two pieces share one part of the body</span>${expMark()}</label>
+            <p class="w3e-fine" id="oe-slotclash-warn">Lets you keep both pieces that go on the same part of the body, like fishnets under a thong or a second layer of socks, instead of one knocking the other off. The game may not show an outfit that has two pieces on one part of the body on a console, so keep a backup. Every other check still applies.</p>
             <label class="toggle"><input type="checkbox" role="switch" data-oe="ack" ${dr.acknowledgeUnverified ? 'checked' : ''}><span class="track" aria-hidden="true"></span> Also save untested ways of wearing a piece and untested names</label></div>`
           : `<p class="w3e-fine">${esc('More options, untested on a PS5, show when you turn on Experimental options at the top of Wardrobe and gear.')}</p>`}
         </div></details>`;
@@ -13467,6 +13476,9 @@
     if (k === 'untested') {                                    // per character (outfiteditor.py UNTESTED)
       const d = oeDraft(s.file, who); if (el.checked) d.allowUntested = true; else delete d.allowUntested;
       delete OE.check[s.file]; oeAutoCheck(s.file); wdRender(true); $('[data-oe="untested"]')?.focus({preventScroll: true}); return; }
+    if (k === 'slotclash') {                                   // experimental slot-clash relax (outfiteditor.py _slotclash, slotclash-164)
+      const d = oeDraft(s.file, who); if (el.checked) d.allowSlotClash = true; else delete d.allowSlotClash;
+      delete OE.check[s.file]; oeAutoCheck(s.file); wdRender(true); $('[data-oe="slotclash"]')?.focus({preventScroll: true}); return; }
     if (k === 'with-props' || !c || sel === 'current') return;
     const t = oeNow(s.file, who, c, sel) || {kits: [], label: '00000000', flag: 0};
     if (k === 'allow') { const x = {...t}; if (el.checked) x.allowUnwritten = true; else delete x.allowUnwritten; oeSet(s.file, who, sel, x); wdRender(true); $('[data-oe="allow"]')?.focus({preventScroll: true}); return; }
