@@ -260,13 +260,14 @@ def rekeep(b, held):
 
 # ---------------------------------------------------------------- wear it now
 def _norm(edit):
-    if not isinstance(edit, dict) or set(edit) - {'experimental', 'lucia', 'jason', 'force', 'wear'}:
+    if not isinstance(edit, dict) or set(edit) - {'experimental', 'lucia', 'jason', 'force', 'wear', 'xbox'}:
         raise fl.FeatureError('bad_request')
     if edit.get('experimental') is not True:
         raise fl.FeatureError('experimental_off')
     force = edit.get('force', False)
     wear = edit.get('wear', False)              # 1.64.0 (forcewear, #500): load a forced piece on, not only hold it
-    if not isinstance(force, bool) or not isinstance(wear, bool):
+    xbox = edit.get('xbox', False)              # 1.64.0 (noshow-164, #297): the save's platform, set by app.py
+    if not isinstance(force, bool) or not isinstance(wear, bool) or not isinstance(xbox, bool):
         raise fl.FeatureError('bad_request')
     out = {}
     for who in WHO:
@@ -285,7 +286,7 @@ def _norm(edit):
         out[who] = kits
     if not out:
         raise fl.FeatureError('bad_request')
-    return out, force, wear
+    return out, force, wear, xbox
 
 
 def _slot(kit, rowmap):
@@ -296,7 +297,7 @@ def _slot(kit, rowmap):
     return equip._kit_slot(h, rowmap)
 
 
-def plan(t, inv, who, want, force=False, wear=False):
+def plan(t, inv, who, want, force=False, wear=False, xbox=False):
     """(span of the worn record's kits, old kits, new kits, [catalogue garments to add], {garment: on}, [declined
     (kit, state)], [(kit, state) put on], [(kit, state) whose worn flag is console-bound]) for one character; the
     refusals of the module docstring. When nothing is put on (put empty: every piece was declined or already there),
@@ -308,7 +309,10 @@ def plan(t, inv, who, want, force=False, wear=False):
     #497) rather than written; apply() surfaces it in the log. wear True (1.64.0, forcewear, GitHub #500) also writes
     EquippedFlags for a forced piece so the game loads it on, but only when the character already owns a plain (non-vest)
     wardrobe row for it; a forced piece with no such row can't be marked safely offline (GitHub #312) and is reported
-    console-bound instead. Every other guard still runs."""
+    console-bound instead. xbox True (1.64.0, noshow-164, GitHub #297): the save's platform is Xbox, where a
+    noshow='xbox' piece (tryonpieces) stays refused as 'not_shown'; on a non-Xbox target such a piece is let through (it
+    still needs force, being npc-only), while any reason other than 'xbox' stays refused everywhere. Every other guard
+    still runs."""
     st, kits = _state(t, who)
     if kits is None:
         raise fl.FeatureError('looks_layout', '%08x' % WORN)
@@ -342,7 +346,11 @@ def plan(t, inv, who, want, force=False, wear=False):
             continue
         if h in garmentdrops.DROPPED and k not in now:
             raise fl.FeatureError('garment_dropped', k)
-        if k in tryonpieces.NO_SHOW_IDS.get(who, ()) and k not in now:
+        if k in tryonpieces.NO_SHOW_IDS.get(who, ()) and k not in now and (
+                xbox or int(k, 16) not in tryonpieces.NO_SHOW_XBOX_INT):
+            # 1.64.0 (noshow-164, GitHub #297): a noshow='xbox' piece stays refused on Xbox and any reason other than
+            # 'xbox' (none today) stays refused everywhere; on a non-Xbox target it is let through (force already
+            # downgraded npc_only/not_compatible) and written through the same guards as any other forced piece.
             raise fl.FeatureError('not_shown', k)
         sh = int(s, 16)
         if not (s == now.get(k) or sh in equip.STATES or any(g == h and x == sh for g, x in recs)):
@@ -449,13 +457,13 @@ def _declined_entry(who, dk):
 
 def apply(b, edit):
     """-> (bytes, log). Wear it now (module docstring)."""
-    want, force, wear = _norm(edit)
+    want, force, wear, xbox = _norm(edit)
     s = fl.Save(b)
     try:
         t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
     except Exception as e:
         raise fl.FeatureError('looks_layout', 'section') from e
-    plans = {who: plan(t, inv, who, kits, force, wear) for who, kits in want.items()}
+    plans = {who: plan(t, inv, who, kits, force, wear, xbox) for who, kits in want.items()}
     log = []
     add = [{'owner': who, 'item': k} for who, p in plans.items() for k in p[3]]
     if add:                                             # a catalogue garment not owned yet goes into the wardrobe first
@@ -463,7 +471,7 @@ def apply(b, edit):
         log += ilog
         s = fl.Save(b)
         t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
-        plans = {who: plan(t, inv, who, kits, force, wear) for who, kits in want.items()}
+        plans = {who: plan(t, inv, who, kits, force, wear, xbox) for who, kits in want.items()}
     t0, inv0 = t, inv
     declined = {who: p[5] for who, p in plans.items() if p[5]}   # 1.64.0 (forceverify, #497): look pieces left off
     bound = {who: p[7] for who, p in plans.items() if p[7]}      # 1.64.0 (forcewear, #500): worn flag is console-bound
