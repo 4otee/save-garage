@@ -10468,6 +10468,8 @@
 "The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "此人形是刻意風格化的。體重、肌肉、胸部、臀部、胯部和大腿會改變對應的身體部位。",
 "Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "方向鍵旋轉人形，加號和減號縮放，{0} 重設檢視。",
 "Try NPC-only clothes (experimental, may not show in game)": "Try NPC-only clothes (experimental, may not show in game)",
+"Also try to load it on when the save opens (experimental)": "Also try to load it on when the save opens (experimental)",
+"This only works for a piece the character already owns; clothes only NPCs wear are left for you to put on in the game. A console may still not show it, so keep a backup.": "This only works for a piece the character already owns; clothes only NPCs wear are left for you to put on in the game. A console may still not show it, so keep a backup.",
 "Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "未新增的防彈背心（Lucia），她已經有一件背心，遊戲會保留其顏色；請先在「世界」中使用「移除防彈背心」，再在遊戲中選擇新顏色：{0}",
 "Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "未新增的防彈背心（Jason），他已經有一件背心，遊戲會保留其顏色；請先在「世界」中使用「移除防彈背心」，再在遊戲中選擇新顏色：{0}",
 "This car has bulletproof windows and body armour but no run-flat tyre armour, which the game drops when the wheels are changed in game. Make Bulletproof fits the full set back.": "這輛車有防彈車窗和車身裝甲，但沒有防爆輪胎，在遊戲中更換輪圈時遊戲會移除它。設為防彈會重新裝回整套。",
