@@ -1007,6 +1007,44 @@ def skin_fill(who, group):
     return out
 
 
+# 1.64.0 (redneck17b-164): a HAND-BUILT, BEST-EFFORT experimental 'people' look for a heavily-requested female redneck
+# ambient ped (model 0x5d4c75e3a4f64366, her look 17 of 20; the "white hair" redneck). Her ped-variation data is not on
+# this machine and the mod menu could not give a per-slot dump, so tools/gen_charlooksnpc.py cannot build her and this
+# look is NOT in the generated engine/charlooksnpc.py block (the generator's --check is untouched). It is carried here,
+# in the hand-maintained module, like the other hand-made looks. The face and hair kits were classified from the
+# trainer outfit her look 17 holds (look17-untrusted/redneck.json, identical to Vice Outfit 17), by charlooks.ROLES:
+# FACE group = head 85b3e49b (distinctive, in 3 of her 20 looks) with the female base her sibling 'people' rows also
+# carry (eyes 9aafe86d, teeth 9a20772d, eyecaps adb206b7, lashes da4d2c04, brows ed030e9a); HAIR group = her hairstyle
+# d0ca3df5 (in only 2 of 20, her identity) with her two hair-colour kits 2610cc2d and b729b424 (her white strand
+# colour, as near as the ped-variation kits represent it). Her clothing and body kits are dropped, and so is her skin
+# (the complexion kit 69967828): a 'people' look is face and hair only, like Yacht Crew Mid (F) and the Nudist rows, so
+# the player's own body AND skin stay (no skin role is written, skin_unsure stays off). Her head 85b3e49b is also the Yacht Crew
+# Mid (F) head, so now() tells them apart by the share of each look's kits the records hold (she writes all of hers);
+# no SHARED entry is needed. EXPERIMENTAL and never console-tested: built from incomplete data, the hair colour may be
+# wrong or load as a default, and it NEEDS a PS5 A/B. 'gen' marks it never-tested like the generated people looks;
+# LOOK_NOTES says the rest. Safety is proven here: it applies on SARC0000, round-trips byte for byte, a reapply is a
+# no-op, and it never touches the body or any other look (tests/test_redneck17_164.py).
+EXPERIMENTAL = (
+    {'id': 'redneck17b', 'model': '0x5d4c75e3a4f64366', 'who': 'lucia', 'fit': 'fr1', 'name': 'Redneck Pool (F)',
+     'about': '', 'src': 'gen', 'gen': True, 'kind': 'people', 'outfits': 20,
+     'face': [['9aafe86d', BASE], ['9a20772d', BASE], ['adb206b7', BASE], ['85b3e49b', BASE], ['da4d2c04', BASE],
+              ['ed030e9a', BASE]],
+     'hair': [['d0ca3df5', BASE], ['2610cc2d', BASE], ['b729b424', BASE]],
+     'body': [], 'outfit': []},
+)
+# The hand-added experimental looks, by (who, id): they carry 'gen' so the page marks them never console-tested, but
+# they are NOT in the generated charlooksnpc catalogue and are deliberate exceptions to its whole-look invariants
+# (they may share a head with another 'people' look, told apart by now()'s share tiebreak, and need no outfit or
+# resolvable ped-data model). test_npcall_158 excludes them from those generated-catalogue checks.
+EXPERIMENTAL_IDS = frozenset((p['who'], p['id']) for p in EXPERIMENTAL)
+LOOK_NOTES[('lucia', 'redneck17b')] = {
+    'tattoos': frozenset(),
+    'note': 'This is a hand-built, best-effort look for a requested redneck character, made from incomplete save data '
+            'without the game’s ped files, so it is experimental and not tested on a console. Her face and hair '
+            'are written; your own body and skin stay. Her white hair may load in a different or default colour. To '
+            'take it off again, put Lucia’s own look back.'}
+
+
 def _presets():
     out = {}
     for p in C.PRESETS:
@@ -1047,6 +1085,11 @@ def _presets():
         pc = LOOK_PIECES.get((p['who'], p['id']))
         if pc:                                             # pieces of its outfit its 'outfit' part wears (1.60.0)
             p['pieces'] = [list(x) for x in pc['kits']]
+        out.setdefault((p['who'], p['id']), p)
+    for p in EXPERIMENTAL:                              # 1.64.0 (redneck17b-164): hand-built best-effort looks, not from
+        p = {**p, 'face': [list(x) for x in p['face']], 'hair': [list(x) for x in p['hair']],   # a generator
+             'body': [list(x) for x in p['body']], 'outfit': [list(x) for x in p['outfit']]}
+        p['worn'], p['faceOnly'] = worn_of(p), face_only(p)
         out.setdefault((p['who'], p['id']), p)
     for who in WHO:
         out[(who, 'own')] = {'id': 'own', 'who': who, 'name': P.NAME[who], 'model': ('player_story000_00' if who == 'lucia'
