@@ -6774,6 +6774,19 @@
   let m3dHqHigh = () => false;
   const m3dQuality = () => (Q3 ? (!Q3.picked() && m3dHqHigh() ? 'hd' : Q3.current()) : 'web');
   const m3dTier = t => (t ? (m3dQuality() === 'hd' && t.hd) || t.web : null);
+  // the new Wardrobe's HD+ super-detail tier (ui/wardrobe: avatar-stream tiersFor, index.js drawQuality). The on-page
+  // body preview reaches it only when the assets carry the tier (manifest.hdplus), the 3D quality is High, and the
+  // player turned HD+ on in the new Wardrobe (its own pref, sg-wdx-prefs 'hdplus'): the same gate the Wardrobe uses,
+  // so the two views pick the same tier. The shared quality menu has no HD+ option; picking it in the Wardrobe sets
+  // this pref and sets the shared quality to High (index.js setQuality -> host.setQuality -> m3dPick)
+  const m3dHdPlus = () => {
+    if (m3dQuality() !== 'hd' || !S.models3d?.manifest?.hdplus) return false;
+    try { return JSON.parse(localStorage.getItem('sg-wdx-prefs') || '{}').hdplus === true; } catch { return false; }
+  };
+  // the best file of a tiered body / look for the body preview: HD+ when it is on and this one carries it (the
+  // Wardrobe's tiersFor best: hdp, else hd, else web), else the shared hd / web pick. Falls back the same way the
+  // Wardrobe does when a piece has no HD+ file
+  const m3dBestTier = t => (t ? (m3dHdPlus() && t.hdp) || m3dTier(t) : null);
   const M3D_QS = [['simple', 'Simple'], ['web', 'Normal'], ['hd', 'High']];
   // the 3D quality menu, the same beside every 3D view and in Help. Never disabled: a quality can be picked while a
   // view loads, which stops that load and starts the new one (#172: the Mod shop's menu was disabled while High loaded)
@@ -9255,8 +9268,10 @@
   // ---- the APPROXIMATE 3D body preview for the Body sliders section (GitHub #465). Since 1.64.0 it shapes the SAME real
   // character body the Wardrobe's 3D view uses: viewer3d.js (m3dModule) loads the character's model through the models3d
   // plumbing, the same choice w3dApply makes (b3dLook) - the whole baked look the character is wearing now when the
-  // assets carry it (w3dLook, HD only), else Lucia's or Jason's plain base body (w3dChar(who).base and layers). So a
-  // character with a look / NPC swap applied gets that look's own body, matching the Wardrobe preview. Then the Body
+  // assets carry it (w3dLook, HD only), else Lucia's or Jason's plain base body (w3dChar(who).base and layers), at the
+  // same tier the Wardrobe shows (m3dBestTier: the HD+ super-detail model on High when HD+ is on and the assets carry
+  // it, else hd, else web). So a character with a look / NPC swap applied gets that look's own body at the Wardrobe's
+  // own detail, matching the Wardrobe preview. Then the Body
   // slider amounts are turned into a body shape (ui/body3d.js bodyPose: per-bone scales over the base skeleton's rest
   // pose) and laid on with viewer.setPose, on the look model or the base alike. It stays
   // an approximate guide (the bone scale is not the game's blend; the banner says so), but on the real mesh, not a
@@ -9434,9 +9449,11 @@
             B3.quality = want.q; B3.who = ''; B3.base = ''; B3.framed = false; B3.viewer.setSpin(B3.spin);
           }
           // the character's worn look when the assets carry it (w3dLook, HD), else the plain base: the same choice
-          // w3dApply makes, so the figure is the body the Wardrobe preview shows; the sliders shape it just the same
+          // w3dApply makes, so the figure is the body the Wardrobe preview shows; the sliders shape it just the same.
+          // m3dBestTier reaches the HD+ super-detail model when the Wardrobe would (High, assets carry it, HD+ on), and
+          // falls back to the hd / web file the same way the Wardrobe falls back when there is no HD+ file
           const L = w3dLook(want.who, want.look), base = L ? `look:${want.look}` : want.who;
-          if (B3.base !== base) { await B3.viewer.loadBase(m3dTier(L ? L.src : CC.base), {meshLayers: L ? {} : CC.layers, signal: ctl.signal}); B3.who = want.who; B3.base = base; B3.framed = false; b3dIdleStop(); }
+          if (B3.base !== base) { await B3.viewer.loadBase(m3dBestTier(L ? L.src : CC.base), {meshLayers: L ? {} : CC.layers, signal: ctl.signal}); B3.who = want.who; B3.base = base; B3.framed = false; b3dIdleStop(); }
           if (!B3.viewer.renderer) { done(); break; }
           // the slider body shape, then the game's relaxed standing pose over it, then bind the idle rig to that pose so
           // the breathing turns the bones on top (the same layering the Wardrobe uses: setPose shape, setStance stance, idle)
