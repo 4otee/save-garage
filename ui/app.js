@@ -9482,7 +9482,7 @@
         <span class="note">${esc(who(t))}</span></div>`;
     }).join('');
     return `<section class="group wd-tool-sec wd-givetools"><h3>${ic('wrench')}${esc('Give tools early')} ${riskTag('experimental')}</h3>
-      <p class="note">${esc('Gives a tool to Lucia and Jason before the story hands it over, the way the game records it: the item, its award, its unlock and the “acquired” stat. On an Xbox Series X the Snap Gun worked straight away, and the mission that hands it over still played, without its hand-over cutscene. The Key Cloner isn’t tested yet. Keep a backup of this save.')}</p>
+      <p class="note">${esc('Gives a tool to Lucia and Jason before the story hands it over, the way the game records it: the item, its award, its unlock and the “acquired” stat. On an Xbox Series X both worked straight away. The story still plays where it hands them over, without the Snap Gun’s hand-over cutscene or the Key Cloner’s phone install, and nothing is given twice. Keep a backup of this save.')}</p>
       ${rows}</section>`;
   }
   // ---- Story hairstyles (Lucia) (engine/storyhair.py): one of Lucia's hairstyles from the story, which no barber sells,
