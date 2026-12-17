@@ -28,7 +28,11 @@ WHAT IS EDITABLE, AND WHAT COUNTS AS EVIDENCE
     kits) and none of the 34 bundled outfits has two garments at one slot, and on a PS5 two lower-body pieces in one
     saved outfit hid it. A garment's slot is its wardrobe row's in this save, else the catalogue's; costume pieces with
     neither are not compared. One exception (1.57.0, TIGHTS UNDER UNDERWEAR below): Lucia's fishnet tights with one
-    pair of briefs, bikini bottoms or a thong, which the game draws on two layers.
+    pair of briefs, bikini bottoms or a thong, which the game draws on two layers. 1.64.0 (slotclash-164, _slotclash):
+    the experimental top-level 'allowSlotClash' flag lets two garments share a wardrobe slot instead of this refusal,
+    off by default, only with the master Experimental switch on, and warned that the game may hide the whole outfit on a
+    console (keep a backup). Only this one refusal is downgraded: every other guard, and the apply verify / round-trip,
+    still fire, so a relaxed outfit that cannot re-parse to the plan is still refused (verify_failed), never written garbage.
   * A garment's StateName must be one this garment has somewhere in that evidence; a garment never seen worn gets
     equip.state_for's answer (BASE only where every garment seen at its slot is BASE), or the one state the other colours
     of its model have in that evidence (family_state, 1.51.0), or a state the game's own outfit definitions give it
@@ -771,9 +775,11 @@ def _target(x):
 def _norm(edit):
     """{who: {'slots': {slot hex: target | None}, 'acknowledgeUnverified': bool, 'allowUntested': bool}} ->
     {who: ({slot int: target}, ack, untested)}."""
-    if not isinstance(edit, dict) or set(edit) - set(WHO) - {'xbox'}:
+    if not isinstance(edit, dict) or set(edit) - set(WHO) - {'xbox', 'allowSlotClash'}:
         raise fl.FeatureError('bad_request')
     if not isinstance(edit.get('xbox', False), bool):   # 1.64.0 (noshow-164): the save's platform, set by app.py (_xbox)
+        raise fl.FeatureError('bad_request')
+    if not isinstance(edit.get('allowSlotClash', False), bool):   # 1.64.0 (slotclash-164): the experimental slot-clash relax (_slotclash)
         raise fl.FeatureError('bad_request')
     out = {}
     for who in WHO:
@@ -803,6 +809,16 @@ def _xbox(edit):
     the session (not is_ps5_session()). Default False (a non-Xbox / PS5-default / unknown target), so a noshow='xbox'
     piece is only relaxed through the slot's allowUnwritten, never on Xbox. Read after _norm has checked it is a bool."""
     return bool((edit or {}).get('xbox'))
+
+
+def _slotclash(edit):
+    """Whether two garments may share one wardrobe slot in this edit (1.64.0, slotclash-164, experimental opt-in, off by
+    default): the top-level 'allowSlotClash' flag the UI sends only with the master Experimental switch on. Default False
+    is the current refusal, byte for byte. KNOWN CONSOLE HAZARD: a PS5 hid the WHOLE outfit that had two pieces at one
+    wardrobe slot (moddedlooks.py IDEAS NOT USED), so this is experimental-only and warned, and never the default. Only
+    the slot_clash refusal is downgraded: every other guard, and the apply verify / round-trip, still fire. Read after
+    _norm has checked it is a bool."""
+    return bool((edit or {}).get('allowSlotClash'))
 
 
 def _allowed(edit):
@@ -860,6 +876,7 @@ def check(b, edit):
     plan = _norm(edit)
     allowed = _allowed(edit)
     xbox = _xbox(edit)
+    clash = _slotclash(edit)
     s = fl.Save(b)
     t = s.text(SEC)
     O._layout(t)
@@ -882,7 +899,7 @@ def check(b, edit):
                     if hard in p:
                         raise _where(fl.FeatureError(hard, _hex(g)), who, si)
                 probs += [x for x in p if x not in probs]
-            if slot_clash([(g, equip._kit_slot(g, ev.rowmap)) for g, _ in kits]):   # one garment a wardrobe slot (docstring)
+            if not clash and slot_clash([(g, equip._kit_slot(g, ev.rowmap)) for g, _ in kits]):   # one garment a wardrobe slot (docstring); relaxed only by allowSlotClash (slotclash-164, _slotclash)
                 raise _where(fl.FeatureError('slot_clash'), who, si)
             if label and label not in ev.labels:
                 if label not in gamelabels.OWNER_LABELS:

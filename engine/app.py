@@ -6056,7 +6056,8 @@ def patch_edits(body):
         if not isinstance(body['outfitEditor'], dict):
             raise ValueError('outfitEditor must be an object')
         # 1.64.0 (noshow-164, GitHub #297): the save's platform, set here from the session, not the client. On Xbox a
-        # noshow='xbox' piece stays refused; on PS5/unknown the outfit's experimental switch may let it through.
+        # noshow='xbox' piece stays refused; on PS5/unknown the outfit's experimental switch may let it through. The
+        # client's top-level 'allowSlotClash' (slotclash-164, experimental slot-clash relax) rides through unchanged.
         edits['outfitEditor'] = {**body['outfitEditor'], 'xbox': not is_ps5_session()}
     if body.get('equip'):                       # equip/unequip an item by hash (equip.py, experimental)
         if not isinstance(body['equip'], dict):
