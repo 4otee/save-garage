@@ -1,4 +1,10 @@
 {
+"Belly: roundness": "Bụng: độ tròn",
+"Breasts: plastic": "Ngực: silicon",
+"Breasts: spacing": "Ngực: khoảng cách",
+"Rounds the belly, from a light change ({0}) to the strongest ({1}).": "Làm cho bụng tròn trịa hơn, từ thay đổi nhẹ ({0}) đến mạnh nhất ({1}).",
+"Makes the breasts larger, rounder and higher, from the base look ({0}) to the strongest ({1}).": "Làm cho ngực lớn hơn, tròn trịa hơn và cao hơn, từ dáng cơ bản ({0}) đến mạnh nhất ({1}).",
+"Sets how far apart the breasts sit, from −{0} at one end to {1} at the other.": "Đặt khoảng cách giữa hai bầu ngực, từ −{0} ở một đầu đến {1} ở đầu kia.",
 "${0} of ${1}": "${0} của ${1}",
 "&offset=": "&offset=",
 "&path=": "&path=",

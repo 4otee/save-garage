@@ -11029,10 +11029,16 @@
   const clAmt = a => (a > 0 ? '+' : '') + a.toFixed(1);
   // 1.60.0 (slidehelp, Discord aevyre_ "explain what each slider affects"): what each named slider changes in the game
   // and what its ends mean, from its name and its amounts in bodysliders.json (Weight −1.0 to +1.0, Muscle 0 to 1.0,
-  // Butt: shape 0.1 to 1.0, Thigh: upper width 0 to 1.0). The game doesn't name the "Other: control ..." ones, so they
-  // get CL_SL_CONTROL, no guessed effect. Shown under each row (wider screens), and as the label's and the slider's
-  // title and the slider's aria-describedby everywhere.
+  // Butt: shape 0.1 to 1.0, Thigh: upper width 0 to 1.0). The three sliders the game showed only as a hash ("Other:
+  // control ...") are named now from their control names in SixNG (holdmysocks/SixNG, GPLv3, crates/sixng-core/src/
+  // bodyshape.rs CONTROLS at eac4748: gcbreastspacing, gcbellyround, gcplasticbreasts; joaat of each name is exactly
+  // the hash the old name carried). A slider still shown as a control hash gets CL_SL_CONTROL, no guessed effect.
+  // Shown under each row (wider screens), and as the label's and the slider's title and the slider's
+  // aria-describedby everywhere.
   const CL_SL_HELP = {
+    'Belly: roundness': 'Rounds the belly, from a light change (0.2) to the strongest (1.0).',
+    'Breasts: plastic': 'Makes the breasts larger, rounder and higher, from the base look (0) to the strongest (1.0).',
+    'Breasts: spacing': 'Sets how far apart the breasts sit, from −1.0 at one end to +1.0 at the other.',
     'Butt: shape': 'Changes the shape of the butt, from a light change (0.1) to the strongest (1.0).',
     'Chest: height': 'Sets the chest lower (−1.0) or higher (+1.0) on the body.',
     'Chest: lift': 'Makes the chest sag more (−1.0) or sit more lifted (+1.0).',
