@@ -6055,7 +6055,9 @@ def patch_edits(body):
     if body.get('outfitEditor'):                # the Custom Outfit Editor's saved-outfit slots (outfiteditor.py, experimental)
         if not isinstance(body['outfitEditor'], dict):
             raise ValueError('outfitEditor must be an object')
-        edits['outfitEditor'] = body['outfitEditor']
+        # 1.64.0 (noshow-164, GitHub #297): the save's platform, set here from the session, not the client. On Xbox a
+        # noshow='xbox' piece stays refused; on PS5/unknown the outfit's experimental switch may let it through.
+        edits['outfitEditor'] = {**body['outfitEditor'], 'xbox': not is_ps5_session()}
     if body.get('equip'):                       # equip/unequip an item by hash (equip.py, experimental)
         if not isinstance(body['equip'], dict):
             raise ValueError('equip must be an object')
@@ -6087,7 +6089,9 @@ def patch_edits(body):
     if body.get('npcDress'):                    # clothes worn now over an NPC look (npcdress.py, 1.60.0, experimental)
         if not isinstance(body['npcDress'], dict):
             raise ValueError('npcDress must be an object')
-        edits['npcDress'] = body['npcDress']
+        # 1.64.0 (noshow-164, GitHub #297): the save's platform, set here from the session; a noshow='xbox' piece stays
+        # refused on Xbox, let through (with force) on a non-Xbox target.
+        edits['npcDress'] = {**body['npcDress'], 'xbox': not is_ps5_session()}
     if body.get('nails'):                       # the nail salon: keep one manicure/pedicure, or take them off (nails.py, experimental)
         if not isinstance(body['nails'], dict):
             raise ValueError('nails must be an object')
@@ -11311,13 +11315,19 @@ class H(BaseHTTPRequestHandler):
                 if not slot:
                     raise Fail('bad_slot')
                 b = slot_bytes(slot)
+                # 1.64.0 (noshow-164, GitHub #297): the save's platform, set here from the session (not the client), so
+                # the preview refuses a noshow='xbox' piece on Xbox and lets it through the experimental switch on PS5,
+                # exactly as the real write (patch_edits) does.
+                raw = body.get('edit') or {}
+                xbox = not is_ps5_session()
+                edit = {**{w: v for w, v in raw.items() if w in outfiteditor.WHO}, 'xbox': xbox}
                 try:
-                    pieces = outfiteditor.check_pieces(b, body.get('edit'))
+                    pieces = outfiteditor.check_pieces(b, edit)
                 except _fl.FeatureError:
                     pieces = None
                 try:
-                    problems = outfiteditor.check(b, body.get('edit'))
-                    _, plog = outfiteditor.apply(b, {w: {**v, 'acknowledgeUnverified': True} for w, v in (body.get('edit') or {}).items()})
+                    problems = outfiteditor.check(b, edit)
+                    _, plog = outfiteditor.apply(b, {**{w: {**v, 'acknowledgeUnverified': True} for w, v in raw.items() if w in outfiteditor.WHO}, 'xbox': xbox})
                     return self._send(200, {'problems': problems, 'preview': plog, 'pieces': pieces})
                 except _fl.FeatureError as e:
                     return self._send(200, {'refused': str(e), 'detail': getattr(e, 'detail', None), 'field': getattr(e, 'field', None),

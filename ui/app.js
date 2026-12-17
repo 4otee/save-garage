@@ -7898,8 +7898,12 @@
   // to this character ('x'), or it isn't owned and can't be, outside the game outfit it comes with ('own')); 'allowed'
   // (one of those, let through by the outfit's experimental switch); 'untested' (how the game wears it isn't known:
   // refused) or 'guess' (the same, let through by "Allow pieces with an untested way of wearing", outfiteditor UNTESTED)
+  // 1.64.0 (noshow-164, GitHub #297): the save's platform. A noshow='xbox' piece (c.noShow) is hard-refused only on an
+  // Xbox save; on a PS5 or unknown/PS5-default save it is treated like any other unverified try-on piece below, which
+  // the outfit's experimental switch (allowUnwritten) can let through. Matches app.js host.platform() and the engine.
+  const oeTargetXbox = () => { try { if (window.SGPlatformChoice?.getPlatform?.() === 'xbox') return true; } catch { /* no choice made */ } return S.state?.platform?.source === 'xbox'; };
   function w3eStatus(c, who, id, kitIds = [], allow = false) {
-    if (c?.noShow?.includes(id)) return {k: 'no', why: 'noshow'};    // 1.57.0 (GitHub #297): never written, allowed or not
+    if (c?.noShow?.includes(id) && oeTargetXbox()) return {k: 'no', why: 'noshow'};    // 1.57.0/1.64.0 (GitHub #297): hard-refused on Xbox; on PS5 it falls to the unverified path below
     const e = WDX?.byId?.get(id), mine = !!(e && e.l === 4 && e.c.includes(who === 'jason' ? 'J' : 'L'));
     // 1.60.0 (npccodes): another character's outfit piece says so (NPC_NOTE); npcword: its chip points to the switch
     if (!w3dWritable(c, who, id)) { const why = !e && npcOf(id) ? 'npc' : 'x'; return allow ? {k: 'allowed', why} : {k: 'no', why}; }

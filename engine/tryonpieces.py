@@ -983,12 +983,20 @@ NOT_SHOWN_NOTE = ('Not offered any more: the game doesn’t show it on Lucia. On
                   'with it on, worn directly and from the car trunk alike. Pick one of her own shoes instead.')
 _WHO = {'jason': 'Jason', 'lucia': 'Lucia'}
 # 1.57.0 (GitHub #297, NOT SHOWN ON XBOX in the module docstring): pieces still offered that a player's console test
-# showed the game doesn't show on the character. {id: the console}. The Outfit editor refuses them in every outfit, even
-# one that allows pieces the game hasn't given ('not_shown', a hard refusal like hides_outfit), and the pickers flag
-# them "Won't show in the game" with NO_SHOW_NOTE's reason (outfiteditor read() 'noShow')
+# showed the game doesn't show on the character. {id: the console}. The only reason so far is 'xbox': a single Xbox
+# player test (xlukesmashx-dot). Until 1.64.0 the Outfit editor refused these in every outfit on every platform, even
+# one that allows pieces the game hasn't given ('not_shown', a hard refusal like hides_outfit).
+# 1.64.0 (GitHub #297, noshow-164): an 'xbox'-only reason is platform-gated. A PS5 keeps pieces an Xbox strips, so on a
+# PS5 or a save of unknown/PS5-default platform the piece is let through the outfit's own experimental switch
+# (allowUnwritten) like any other try-on piece the game hasn't given, written through the same verify/round-trip guards;
+# it stays refused on Xbox, and a reason other than 'xbox' (none today) stays refused on every platform. NO_SHOW_XBOX_INT
+# is the ids whose reason is exactly 'xbox' (the ones a non-Xbox target may relax). The pickers still flag them "Won't
+# show in the game" with NO_SHOW_NOTE's reason (outfiteditor read() 'noShow'); on a non-Xbox save the picker treats them
+# as an unverified try-on piece the experimental switch can allow.
 NO_SHOW = {p['id']: p['noshow'] for p in PIECES if p['noshow']}
 NO_SHOW_IDS = {w: sorted(p['id'] for p in PIECES if p['noshow'] and p['who'] == w) for w in ('jason', 'lucia')}
 NO_SHOW_INT = frozenset(int(g, 16) for g in NO_SHOW)
+NO_SHOW_XBOX_INT = frozenset(int(g, 16) for g, v in NO_SHOW.items() if v == 'xbox')
 NO_SHOW_NOTE = ('Doesn’t show on Xbox (player test): on an Xbox (GitHub #297) the game never showed it on Jason, so the '
                 'Outfit editor refuses it. Wear the Mascot outfit’s own piece instead.')
 
