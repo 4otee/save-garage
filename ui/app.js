@@ -11583,6 +11583,18 @@
     return S.wd.ndForce;
   }
   const ND_FORCE_LABEL = 'Try NPC-only clothes (experimental, may not show in game)';
+  // 1.64.0 (forcewear, GitHub #500; dari.anis): a second opt-in, under "Try NPC-only clothes", kept in this browser. On
+  // its own the forced clothes only sit in the outfit the character has on; with this on, a forced piece the character
+  // already owns is also marked worn, so the game loads it on. Off by default; mirrored into the draft (d.npcDress.wear)
+  // only when "Try NPC-only clothes" is also on. A piece only NPCs wear (one the character doesn't own) can't be marked
+  // worn safely offline, so that is left to the console; the engine (npcdress.py) decides per piece.
+  const ND_WEAR_ON = 'sg-npcdress-wear';
+  function ndWearOn() {
+    if (S.wd.ndWearOn == null) { try { S.wd.ndWearOn = localStorage.getItem(ND_WEAR_ON) === '1'; } catch { S.wd.ndWearOn = false; } }
+    return S.wd.ndWearOn;
+  }
+  const ND_WEAR_ON_LABEL = 'Also try to load it on when the save opens (experimental)';
+  const ND_WEAR_ON_NOTE = 'This only works for a piece the character already owns; clothes only NPCs wear are left for you to put on in the game. A console may still not show it, so keep a backup.';
   // the model a character is dressed as: {id: preset id, name} of an NPC look, {mixed: true}, or {own: true}; staged:
   // picked and not in the save yet. null while the save's looks aren't read
   function ndLook(f, who) {
@@ -11646,6 +11658,7 @@
     if (!k.length) return false;
     const next = {...ndEdit(d.npcDress), [who]: {kits: k}};
     if (ndForce()) next.force = true;                  // 1.63.1 (npcforce): carry the opt-in into the sent edit
+    if (ndForce() && ndWearOn()) next.wear = true;     // 1.64.0 (forcewear, #500): also ask the game to load it on
     d.npcDress = next;
     return true;
   }
@@ -11659,6 +11672,8 @@
     const wear = !npc ? '' : staged ? `<p class="nd-staged" role="status">${ic('check')}<span>${esc(T(`Worn now when you save: ${nf.format(staged.kits.length)} pieces, with the NPC look kept.`))}</span>
         <button type="button" class="btn small quiet" data-act="nd-unwear" data-who="${who}">${esc('Don’t wear it now')}</button></p>`
       : `<div class="nd-wear"><label class="check nd-force"><input type="checkbox" data-act="nd-force" data-who="${who}" ${ndForce() ? 'checked' : ''}><span>${esc(T(ND_FORCE_LABEL))}</span></label>
+        ${ndForce() ? `<label class="check nd-wear-on"><input type="checkbox" data-act="nd-wear-on" data-who="${who}" ${ndWearOn() ? 'checked' : ''}><span>${esc(T(ND_WEAR_ON_LABEL))}</span></label>
+        <p class="w3e-fine">${esc(ND_WEAR_ON_NOTE)}</p>` : ''}
         <button type="button" class="btn small" data-act="nd-wear" data-who="${who}" ${kits.length && wdExp() ? '' : 'disabled aria-describedby="nd-wear-why"'}>${ic('hanger')}<span>${esc('Wear it now with this look')}</span></button>
         ${!wdExp() ? `<span class="w3e-fine" id="nd-wear-why">${esc(WD_EXP_GO)}</span>` : kits.length ? '' : `<span class="w3e-fine" id="nd-wear-why">${esc('Pick or make an outfit first, then wear it now.')}</span>`}</div>`;
     return `<section class="nd-card${npc ? ' is-npc' : ''}" aria-labelledby="nd-h-${who}">
@@ -11678,7 +11693,16 @@
       S.wd.ndForce = !ndForce();
       try { localStorage.setItem(ND_FORCE, S.wd.ndForce ? '1' : '0'); } catch {}
       const d = draftOf(s.file);
-      if (d.npcDress && ndCount(d.npcDress)) { if (S.wd.ndForce) d.npcDress.force = true; else delete d.npcDress.force; }
+      if (d.npcDress && ndCount(d.npcDress)) {
+        if (S.wd.ndForce) d.npcDress.force = true; else { delete d.npcDress.force; delete d.npcDress.wear; }
+        if (!(S.wd.ndForce && ndWearOn())) delete d.npcDress.wear;   // 1.64.0 (forcewear, #500): wear needs force on
+      }
+    }
+    else if (a === 'nd-wear-on') {                     // 1.64.0 (forcewear, #500): the load-it-on opt-in, kept in this browser
+      S.wd.ndWearOn = !ndWearOn();
+      try { localStorage.setItem(ND_WEAR_ON, S.wd.ndWearOn ? '1' : '0'); } catch {}
+      const d = draftOf(s.file);
+      if (d.npcDress && ndCount(d.npcDress)) { if (S.wd.ndWearOn && ndForce()) d.npcDress.wear = true; else delete d.npcDress.wear; }
     }
     else if (a === 'nd-unwear') { ndWear(s.file, who, null); toast('It won’t be worn now. The outfit stays in your edits.', 'ok'); }
     else if (a === 'nd-wear') {

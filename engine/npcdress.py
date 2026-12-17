@@ -35,7 +35,7 @@ THE GUARD (hold() and rekeep(), savedit runs them)
   so when it does. The look parts (Story hairstyles, the Barber, Tattoos, Character looks, Character glitches) change a
   look on purpose and come after it.
 
-WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 'jason': ..., 'force': False})
+WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 'jason': ..., 'force': False, 'wear': False})
   The clothes of the outfit the character has on (the worn record) become exactly these garments; everything else in
   it (the look pieces, the player's own kits that aren't clothes) stays where it is, byte for byte, and so do the render
   cache and the outfit pointers. 1.60.0 (kodakoutfit): so does a piece of the look's own outfit the worn record holds
@@ -55,8 +55,12 @@ WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 
     given a worn flag. Every other refusal below still fires with force on. 1.64.0 (forceverify, GitHub #497): a forced
     piece that is a look piece of some NPC (charlooks.WORN_KITS: a drawn head, hair or overlay, the pieces of a full
     Roxy outfit), not its clothes, can't be written as a worn-record kit without pieces() counting it as a look piece
-    and breaking the read-back guard, so it is not written; it is declined on its own (npc_look_piece) and the rest of
-    the outfit still goes on. (1.63.1 wrote it and then failed the read-back with a bare verify_failed.);
+    and breaking the read-back guard, so it is not written; it is declined on its own and the rest of the outfit still
+    goes on. (1.63.1 wrote it and then failed the read-back with a bare verify_failed.) 1.64.0 (forcewear, GitHub #500):
+    when every requested piece is declined this way (a forced outfit that is only look pieces, or nothing wearable
+    anywhere), apply() no longer raises a blocking error at save; it writes nothing for that character, surfaces the
+    declined pieces in the log the UI shows, and lets the rest of the Save edits go through. (1.63.1 raised
+    npc_look_piece here, which failed the whole save.);
   * not one a PS5 showed hiding an outfit (equip.HIDES, 'hides_outfit'), dropped after a load (garmentdrops,
     'garment_dropped') or never shown on a console (tryonpieces.NO_SHOW_IDS, 'not_shown');
   * worn in a StateName the game writes: a known word (equip.STATES) or one this garment has in the character's records
@@ -66,14 +70,24 @@ WEAR IT NOW ({'experimental': True, 'lucia': {'kits': [[garment, state], ...]}, 
   "add if missing"). The worn marks follow, as equip.py writes them: the garments put on get EquippedFlags true on their
   wardrobe row at their own slot, any other row flagged at that slot loses it, and a catalogue garment taken off loses
   its own. The new clothes go where the first of the old ones was (at the start when there were none).
+  WEAR IT ON (the top-level 'wear' flag, default False, experimental, opt-in, GitHub #500: dari.anis wanted the forced
+  clothes to load on, not only sit in the record). A garment is "equipped" in two marks (equip.py): its kit in the worn
+  outfit (every put piece already has this) and EquippedFlags true on its wardrobe row. With 'wear' on, EquippedFlags is
+  written for a forced piece too, so the game loads it on - but ONLY when the character already owns a plain wardrobe row
+  for it, at an ordinary (not a vest) slot, so the mark is the exact one equip.py writes and the usual read-back and
+  round-trip guards hold. A genuinely NPC-only piece has no wardrobe row for this body (slot_wearable is False, nothing
+  is added to the catalogue, GitHub #312): a row for it can't be verified offline and fabricating one risks a bad load,
+  so the worn flag is NOT written (the piece still goes into the worn record, to equip in-game; the log calls it
+  console-bound). A look piece is never given a worn flag; it is declined as above. 'wear' off: unchanged.
   Checked before writing: the section parses to the old one with exactly the planned worn record, the inventory's
   flags change only on the planned rows, every look piece is still there in the same order, and the same edit again
   changes nothing. Refused (FeatureError, nothing written): experimental_off, bad_request, no_npc_look, npc_only,
   not_compatible, hides_outfit, garment_dropped, not_shown, bad_state, slot_clash, looks_layout, equip_layout,
-  verify_failed, npc_look_piece (force on, every piece asked for is a look piece), and items.apply's refusals for a
-  garment it adds. With force on and some pieces a look piece but others wearable, the wearable ones go on and the look
-  pieces are left off (the log's 'declined').
-  NOT TESTED ON A PS5: the game may swap clothes on another character's model, or rebuild the worn outfit at a load.
+  verify_failed, and items.apply's refusals for a garment it adds. With force on and some pieces a look piece but others
+  wearable, the wearable ones go on and the look pieces are left off (the log's 'declined'); a forced outfit that is
+  only look pieces (or has nothing wearable) now writes nothing and surfaces 'declined' rather than failing the save.
+  NOT TESTED ON A PS5: the game may swap clothes on another character's model, rebuild the worn outfit at a load, or
+  leave a forced piece empty; even an EquippedFlags-marked forced piece drawing on the player is a console render limit.
 """
 import json
 
@@ -246,12 +260,13 @@ def rekeep(b, held):
 
 # ---------------------------------------------------------------- wear it now
 def _norm(edit):
-    if not isinstance(edit, dict) or set(edit) - {'experimental', 'lucia', 'jason', 'force'}:
+    if not isinstance(edit, dict) or set(edit) - {'experimental', 'lucia', 'jason', 'force', 'wear'}:
         raise fl.FeatureError('bad_request')
     if edit.get('experimental') is not True:
         raise fl.FeatureError('experimental_off')
     force = edit.get('force', False)
-    if not isinstance(force, bool):
+    wear = edit.get('wear', False)              # 1.64.0 (forcewear, #500): load a forced piece on, not only hold it
+    if not isinstance(force, bool) or not isinstance(wear, bool):
         raise fl.FeatureError('bad_request')
     out = {}
     for who in WHO:
@@ -270,7 +285,7 @@ def _norm(edit):
         out[who] = kits
     if not out:
         raise fl.FeatureError('bad_request')
-    return out, force
+    return out, force, wear
 
 
 def _slot(kit, rowmap):
@@ -281,15 +296,19 @@ def _slot(kit, rowmap):
     return equip._kit_slot(h, rowmap)
 
 
-def plan(t, inv, who, want, force=False):
+def plan(t, inv, who, want, force=False, wear=False):
     """(span of the worn record's kits, old kits, new kits, [catalogue garments to add], {garment: on}, [declined
-    (kit, state)], [(kit, state) put on]) for one character; the refusals of the module docstring. When nothing is put
-    on (put empty: every piece was declined or already there), new is the old kits unchanged and the clothes stay.
+    (kit, state)], [(kit, state) put on], [(kit, state) whose worn flag is console-bound]) for one character; the
+    refusals of the module docstring. When nothing is put on (put empty: every piece was declined or already there),
+    new is the old kits unchanged and the clothes stay.
     force True (experimental, may not render)
     lets an npc_only or not_compatible piece through: it is written only as a worn-record kit, never added to the
-    catalogue or given a worn flag. A forced piece that is a look piece (is_piece: an NPC's own drawn piece, not its
-    clothes) can't round-trip, so it is declined per piece into `declined` (1.64.0, forceverify, GitHub #497) rather
-    than written; apply() surfaces it as npc_look_piece. Every other guard still runs."""
+    catalogue or (with wear off) given a worn flag. A forced piece that is a look piece (is_piece: an NPC's own drawn
+    piece, not its clothes) can't round-trip, so it is declined per piece into `declined` (1.64.0, forceverify, GitHub
+    #497) rather than written; apply() surfaces it in the log. wear True (1.64.0, forcewear, GitHub #500) also writes
+    EquippedFlags for a forced piece so the game loads it on, but only when the character already owns a plain (non-vest)
+    wardrobe row for it; a forced piece with no such row can't be marked safely offline (GitHub #312) and is reported
+    console-bound instead. Every other guard still runs."""
     st, kits = _state(t, who)
     if kits is None:
         raise fl.FeatureError('looks_layout', '%08x' % WORN)
@@ -334,7 +353,7 @@ def plan(t, inv, who, want, force=False):
     if equip_slot_clash(put, rowmap):
         raise fl.FeatureError('slot_clash')
     if not put:                                           # nothing to put on (every piece asked for was declined or
-        return st['kits'][0], kits, kits, add, {}, declined, put   # already there): leave the worn record as it is
+        return st['kits'][0], kits, kits, add, {}, declined, put, []   # already there): leave the worn record as it is
     first = next((i for i, (k, _) in enumerate(kits) if is_clothes(who, k)), 0)
     stay = kept_pieces(who, kits, put)
     keep = [(i, x) for i, x in enumerate(kits) if not is_clothes(who, x[0]) or x[0] in stay]
@@ -346,7 +365,26 @@ def plan(t, inv, who, want, force=False):
     for k, _ in kits:
         if is_clothes(who, k) and k not in {x for x, _ in put} and L.slot_wearable(who, k):
             flags.setdefault(int(k, 16), False)
-    return st['kits'][0], kits, new, add, flags, declined, put
+    # 1.64.0 (forcewear, GitHub #500): 'wear' asks the game to load a forced piece on, not only hold it in the worn
+    # record. The second "equipped" mark (EquippedFlags, equip.py) lives on a wardrobe row. A forced piece is npc_only
+    # BECAUSE it has no such row for this body (slot_wearable is False; nothing is added to the catalogue, GitHub #312):
+    # a fabricated row is unverifiable offline and risks a bad load, so it is not written - the piece still goes into the
+    # worn record and its worn flag is left to the console (wear_bound). Only when the character already owns a plain
+    # (non-vest; a vest couples WearStatusHashes) row for the piece is the mark completed here, exactly as equip.py does.
+    wear_bound = []
+    if wear:
+        rowslot = {}
+        for ih, sl, _f in rows:
+            rowslot.setdefault(ih, sl)
+        for k, s in put:
+            h = int(k, 16)
+            if L.slot_wearable(who, k):
+                continue                                  # an ordinary wearable piece already got its worn flag above
+            if h in rowslot and rowslot[h] not in items.VEST_SLOTS:
+                flags[h] = True                           # the character owns a plain row for it: complete the equip
+            elif k not in now:                            # a forced piece newly put on, no safe row to mark it worn
+                wear_bound.append((k, s))
+    return st['kits'][0], kits, new, add, flags, declined, put, wear_bound
 
 
 def kept_pieces(who, kits, put):
@@ -401,15 +439,23 @@ def _flag_rows(inv, who, flags):
     return inv, changed
 
 
+def _declined_entry(who, dk):
+    """The log line for look pieces left off (1.64.0, forceverify/forcewear, GitHub #497/#500): pieces only NPCs wear
+    that are part of a look, not clothes, so they can't be worn even with the option; surfaced, never a save error."""
+    return {'what': FEATURE, 'feature': FEATURE, 'step': 'declined', 'character': who, 'experimental': True,
+            'label': "Left off %d of %s's pieces that only NPCs wear (part of a look, not clothes): they can't be worn "
+                     'even with the option' % (len(dk), P.NAME[who]), 'declined': [k for k, _ in dk]}
+
+
 def apply(b, edit):
     """-> (bytes, log). Wear it now (module docstring)."""
-    want, force = _norm(edit)
+    want, force, wear = _norm(edit)
     s = fl.Save(b)
     try:
         t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
     except Exception as e:
         raise fl.FeatureError('looks_layout', 'section') from e
-    plans = {who: plan(t, inv, who, kits, force) for who, kits in want.items()}
+    plans = {who: plan(t, inv, who, kits, force, wear) for who, kits in want.items()}
     log = []
     add = [{'owner': who, 'item': k} for who, p in plans.items() for k in p[3]]
     if add:                                             # a catalogue garment not owned yet goes into the wardrobe first
@@ -417,21 +463,24 @@ def apply(b, edit):
         log += ilog
         s = fl.Save(b)
         t, inv = s.text(L.LOOKS), s.text(money.SEC_INV)
-        plans = {who: plan(t, inv, who, kits, force) for who, kits in want.items()}
+        plans = {who: plan(t, inv, who, kits, force, wear) for who, kits in want.items()}
     t0, inv0 = t, inv
     declined = {who: p[5] for who, p in plans.items() if p[5]}   # 1.64.0 (forceverify, #497): look pieces left off
+    bound = {who: p[7] for who, p in plans.items() if p[7]}      # 1.64.0 (forcewear, #500): worn flag is console-bound
     done = {}
-    for who, (span, old, new, _add, flags, _declined, _put) in sorted(plans.items(), key=lambda x: -x[1][0][0]):
+    for who, (span, old, new, _add, flags, _declined, _put, _bound) in sorted(plans.items(), key=lambda x: -x[1][0][0]):
         if new != old:
             t = t[:span[0]] + L._text(new) + t[span[1]:]
         inv, rows = _flag_rows(inv, who, flags)
         if new != old or rows:
             done[who] = (old, new, rows)
     if not done:
-        # nothing changed. If the only reason is that every piece asked for was a look piece (nothing wearable to put
-        # on anywhere), say so clearly instead of writing nothing silently; otherwise it was already worn: return quiet.
-        if declined and not any(p[6] for p in plans.values()):
-            raise fl.FeatureError('npc_look_piece', ', '.join(k for dk in declined.values() for k, _ in dk))
+        # 1.64.0 (forcewear, GitHub #497/#500): nothing is being written. If every requested piece was declined (a
+        # forced outfit that is only look pieces, or nothing wearable anywhere), surface that gracefully - the save
+        # still goes through for everything else - instead of raising a blocking error that failed the whole save.
+        # Already-worn only (no declined): return quiet.
+        for who, dk in declined.items():
+            log.append(_declined_entry(who, dk))
         return b, log
     # the read-back: the section is the old one with exactly the planned worn records, the look pieces untouched
     try:
@@ -457,23 +506,27 @@ def apply(b, edit):
     again = fl.Save(out)
     t2, inv2 = again.text(L.LOOKS), again.text(money.SEC_INV)
     for who, kits in want.items():                     # the same edit again changes nothing
-        p = plan(t2, inv2, who, kits, force)
+        p = plan(t2, inv2, who, kits, force, wear)
         if p[3] or p[2] != p[1] or _flag_rows(inv2, who, p[4])[1]:
             raise fl.FeatureError('verify_failed')
     for who, (old, new, rows) in done.items():
         on = [k for k, _ in new if is_clothes(who, k)]
         off = [k for k, _ in old if is_clothes(who, k) and k not in on]
+        flags = plans[who][4]                          # the pieces forced on with a worn flag completed on an owned row
+        wear_on = [k for k, _ in plans[who][6] if not L.slot_wearable(who, k) and flags.get(int(k, 16)) is True]
+        bnd = [k for k, _ in bound.get(who, [])]       # 1.64.0 (forcewear, #500): worn flag left to the console
         log.append({'what': FEATURE, 'feature': FEATURE, 'step': 'wear', 'character': who, 'experimental': True,
-                    'label': 'Clothes worn now over the NPC look (%s): %d on, %d taken off%s' % (
+                    'label': 'Clothes worn now over the NPC look (%s): %d on, %d taken off%s%s' % (
                         P.NAME[who], len([k for k in on if k not in {x for x, _ in old}]), len(off),
-                        ', left off %d that only NPCs wear' % len(declined[who]) if declined.get(who) else ''),
+                        ', left off %d that only NPCs wear' % len(declined[who]) if declined.get(who) else '',
+                        ', %d marked to load on, %d left to equip on a console' % (len(wear_on), len(bnd))
+                        if wear and (wear_on or bnd) else ''),
                     'from': len(old), 'to': len(new), 'on': on, 'off': off, 'flags': len(rows),
-                    'declined': [k for k, _ in declined.get(who, [])], 'pieces': [k for k, _ in pieces(who, new)]})
+                    'declined': [k for k, _ in declined.get(who, [])], 'wearOn': wear_on, 'wearBound': bnd,
+                    'pieces': [k for k, _ in pieces(who, new)]})
     # 1.64.0 (forceverify, #497): pieces only NPCs wear that are part of a look and can't be worn as clothes, so left off
     for who, dk in declined.items():
         if who in done:
             continue                                    # already noted on this character's wear entry above
-        log.append({'what': FEATURE, 'feature': FEATURE, 'step': 'declined', 'character': who, 'experimental': True,
-                    'label': "Left off %d of %s's pieces that only NPCs wear (part of a look, not clothes): they can't "
-                             'be worn even with the option' % (len(dk), P.NAME[who]), 'declined': [k for k, _ in dk]})
+        log.append(_declined_entry(who, dk))
     return out, log
