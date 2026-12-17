@@ -11,10 +11,11 @@ FEATURE = 'giveTools'
 SLOT_TOOL = money.joaat('slotid_tool')
 STAT_ACQUIRED, STAT_UNIQUE = 'acquired', 'uniqueequipmentacquired'
 
-Tool = namedtuple('Tool', 'name item award state stat evidence')
+Tool = namedtuple('Tool', 'name item award unlocks stat evidence')
 TOOLS = {
-    'snapgun': Tool('Snap Gun', money.joaat('tool_snap_gun'), 0x38da323f, 6, 'snapgun', 'seen'),
-    'keycloner': Tool('Key Cloner', money.joaat('tool_key_cloner'), None, 2, 'keycloner', 'partial'),   # award not yet pinned down
+    'snapgun': Tool('Snap Gun', money.joaat('tool_snap_gun'), 0x38da323f, ((money.joaat('tool_snap_gun'), 6),), 'snapgun', 'seen'),
+    'keycloner': Tool('Key Cloner', money.joaat('tool_key_cloner'), 0x8970c92f,
+                      ((money.joaat('tool_key_cloner'), 2), (0x05be160e, 6)), 'keycloner', 'seen'),   # 05be160e: unnamed, the game raised it with the Key Cloner
 }
 
 
@@ -51,7 +52,8 @@ def _plan(b):
         got = {who: (tool.award in awards[who]) if tool.award and awards[who] is not None else None for who in views}
         loc = where.get((money.joaat(STAT_ACQUIRED), money.joaat(tool.stat)))
         acquired = bool(groups[loc[0]]['value'][loc[1]]) if loc else None
-        out[k] = {'have': have, 'award': got, 'state': found[tool.item][2] if tool.item in found else None, 'acquired': acquired}
+        unlocks = {u: found[u][2] for u, _ in tool.unlocks if u in found}
+        out[k] = {'have': have, 'award': got, 'state': unlocks.get(tool.item), 'unlocks': unlocks, 'acquired': acquired}
     return out, views, invs
 
 
@@ -99,10 +101,10 @@ def _mark_unlocked(b, todo, log):
     found, lists = weaponunlocks._lists(s)
     raised = {}
     for k in todo:
-        item, state = TOOLS[k].item, TOOLS[k].state
-        if item in found and found[item][2] & state != state:
-            n, pos, old = found[item]
-            raised[item] = (n, pos, old, old | state)
+        for item, state in TOOLS[k].unlocks:
+            if item in found and found[item][2] & state != state:
+                n, pos, old = found[item]
+                raised[item] = (n, pos, old, old | state)
     if not raised:
         return b
     log.append({'what': 'items', 'step': FEATURE + '_unlock', 'label': 'Tools marked given in the unlock lists',
@@ -144,7 +146,7 @@ def _check_given(b, todo):
     for k in todo:
         p = after[k]
         if not all(p['have'].values()) or (TOOLS[k].award and not all(p['award'].values())) or p['acquired'] is not True \
-                or (p['state'] is not None and p['state'] & TOOLS[k].state != TOOLS[k].state):
+                or any(p['unlocks'][u] & state != state for u, state in TOOLS[k].unlocks if u in p['unlocks']):
             raise fl.FeatureError('verify_failed')
 
 

@@ -19,6 +19,7 @@ sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'vendor')]
 import app  # noqa: E402
 
 SNAP, KEY, AWARD = fl.joaat('tool_snap_gun'), fl.joaat('tool_key_cloner'), 0x38da323f
+KEY_AWARD, KEY_EXTRA = 0x8970c92f, 0x05be160e
 SLOT = fl.joaat('slotid_tool')
 CROWBAR = fl.joaat('tool_crowbar')
 K_AW, K_IDS, K_CNT = guns.K_AWARDS, guns.K_AWARD_IDS, guns.K_AWARD_COUNTS
@@ -59,7 +60,7 @@ def tool_save(lucia_has=False, jason_has=False, lucia_award=False, acquired=Fals
     s = fl.Save(b)
     secs = [(e[0], synth.stats_section(stats) if e[0] == M.SEC_STAT else t) for e, t in zip(s.ents, s.secs)]
     secs += [(A, unlock_section(A, 0, [(0x11111111, 15), (SNAP, 6 if lucia_has or jason_has else 0)])),
-             (B, unlock_section(B, 1, [(KEY, 0), (fl.joaat('tool_slim_jim'), 6)])),
+             (B, unlock_section(B, 1, [(KEY, 0), (KEY_EXTRA, 0), (fl.joaat('tool_slim_jim'), 6)])),
              (C, unlock_section(C, 2, [])), (D, unlock_section(D, 3, []))]
     return synth.container(secs)
 
@@ -147,13 +148,14 @@ class OneAlreadyHasIt(unittest.TestCase):
 
 
 class KeyCloner(unittest.TestCase):
-    def test_row_state_and_stat_but_no_award(self):
+    def test_row_award_unlocks_and_stat(self):
         old = tool_save()
         out, _ = GT.apply(old, {'experimental': True, 'give': ['keycloner']})
         for who in ('lucia', 'jason'):
             self.assertEqual(rows(out, who, KEY), [(1, SLOT, True, 1, False)])
-            self.assertEqual(awards(out, who), awards(old, who))
+            self.assertEqual(awards(out, who), awards(old, who) + [(KEY_AWARD, 1)])
         self.assertEqual(state(out, KEY), 2)
+        self.assertEqual(state(out, KEY_EXTRA), 6)
         self.assertIs(stat(out, 'acquired', 'keycloner'), True)
         self.assertEqual(stat(out, 'uniqueequipmentacquired'), 9)
 
