@@ -10467,7 +10467,6 @@
 "A rough 3D guide built from the slider values. It is not the exact body the game shows, which can only be made in the game.": "根據滑桿數值產生的粗略 3D 參考。它不是遊戲顯示的精確體型，精確體型只能在遊戲中製作。",
 "The figure is stylized on purpose. Weight, muscle, chest, butt, hips and thighs change the matching part of the body.": "此人形是刻意風格化的。體重、肌肉、胸部、臀部、胯部和大腿會改變對應的身體部位。",
 "Arrow keys turn the figure, plus and minus zoom, and {0} resets the view.": "方向鍵旋轉人形，加號和減號縮放，{0} 重設檢視。",
-"Vicki now comes with her own skin, so her tattoos carry over, and her hair takes the look’s colour, Light Blonde, instead of coming out black. This is as close to Vicki as the save data allows (not tested on a console yet). To change the hair, pick a colour at the Barber after writing the look, and to take everything off again put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking with it.": "Vicki 現在會帶上她自己的皮膚，所以她的刺青也會一起保留，頭髮也會使用該造型的顏色 Light Blonde，不再顯示為黑色。這已是存檔資料所能做到、最接近 Vicki 的效果（尚未在主機上測試）。如需更改頭髮，請在寫入造型後到理髮店選擇顏色；要再次全部去掉，請把 Lucia 自己的造型放回。感謝 dari.anis 與我們一起測試並堅持到底。",
 "Try NPC-only clothes (experimental, may not show in game)": "Try NPC-only clothes (experimental, may not show in game)",
 "Body armour left out (Lucia), she already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "未新增的防彈背心（Lucia），她已經有一件背心，遊戲會保留其顏色；請先在「世界」中使用「移除防彈背心」，再在遊戲中選擇新顏色：{0}",
 "Body armour left out (Jason), he already has a vest and the game keeps its colour; use Remove body armour under World first to pick a new colour in the game: {0}": "未新增的防彈背心（Jason），他已經有一件背心，遊戲會保留其顏色；請先在「世界」中使用「移除防彈背心」，再在遊戲中選擇新顏色：{0}",
@@ -10494,5 +10493,6 @@
 "If that happens, use the Remove hair, make-up and tattoos button under Tools and hair, then buy them again in the game.": "If that happens, use the Remove hair, make-up and tattoos button under Tools and hair, then buy them again in the game.",
 "To change your hair, the Story hairstyle picker writes the look safely. Go on?": "To change your hair, the Story hairstyle picker writes the look safely. Go on?",
 "Police spec for this car": "這輛車的警用規格",
-"This car’s record isn’t laid out the way the game writes one, so it can’t be switched to the police spec here.": "這輛車的記錄不是遊戲寫入的格式，所以無法在這裡切換到警用規格。"
+"This car’s record isn’t laid out the way the game writes one, so it can’t be switched to the police spec here.": "這輛車的記錄不是遊戲寫入的格式，所以無法在這裡切換到警用規格。",
+"Vicki now comes with her own skin, so her tattoos carry over, and her hair is written as her own magenta and black two-tone, the way her confirmed save holds it, instead of coming out blonde. This is as close to Vicki as the save data allows (the two-tone is not tested on a console yet). To take everything off again, put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking with it.": "Vicki 現在會帶上她自己的皮膚，所以她的刺青也會一起保留，頭髮會按照她已確認存檔所保存的那樣，寫成她自己的洋紅與黑色雙色，而不是顯示為金色。這已是存檔資料所能做到、最接近 Vicki 的效果（該雙色尚未在主機上測試）。要再次全部去掉，請把 Lucia 自己的造型放回。感謝 dari.anis 與我們一起測試並堅持到底。"
 }

@@ -14,12 +14,15 @@ lucia now == 'vicki') and nails each of the three to its real cause, so none is 
       body tattoos) exactly as SARC0007 holds it. Nothing of Vicki's own tattoo/skin kits is being dropped, so there is
       nothing to add: the look already carries everything the confirmed save does.
 
-  (3) BLACK HAIR - the fresh write is correct offline: Light Blonde 18661102 is written, the bun 49ac91c5's render-cache
-      entry is tinted 255, and Lucia's own upper-body skin c4a50ff5 is dropped. The residual black draw is the
-      render-cache FIRST-ZONE limit, not a conflicting data item: in SARC0007 the hair-colour cache entry 103632d5 sits
-      in the first zone (entries 0..11), where the game reads it; a fresh Save Garage apply cannot place it there (the
-      first zone must never be rewritten blind - that needs a PS5 A/B), so its hair-colour entry lands past the first
-      zone. This test documents that boundary rather than crossing it.
+  (3) HAIR - 1.64.0 (vickihair-164): dari's PS5 breakthrough showed the 1.62.0 Light Blonde direction was wrong. Vicki's
+      real hair is her bun 49ac91c5's own MAGENTA/BLACK two-tone. The bun is now written at its confirmed-save tint 0
+      (byte-identical to SARC0007), so its two-tone palette draws and her tattoos show; forcing 255 (the reverted-away
+      1.62.0 write) made the game override it with the external Light Blonde 18661102, giving sunburnt + blonde + no tats.
+      18661102 stays in the look records exactly as SARC0007 holds it, but it has no render-cache entry, so it is never
+      the drawn colour. Getting the full two-tone to DRAW on a fresh (not game-drawn) save also wants the hair-colour
+      entry 103632d5 in the first render-cache zone (entries 0..11, where the game reads it), which only the
+      off-by-default first-zone redraw does (vickiredraw2); the tint-0 bun restores her tattoos regardless. This test
+      pins the tint-0 write and documents the first-zone boundary rather than crossing it.
 
 EXPERIMENTAL / read-only on the game-written saves when they are on this machine; skips otherwise, like
 tests/test_vickibody_163.py and tests/test_lookredraw_163.py. No engine change is warranted (nothing is dropped or
@@ -133,19 +136,22 @@ class VickiFix(unittest.TestCase):
             u = rec_kits(fresh)
             self.assertIn('0e906361', u, (p.name, 'must write Vicki own upper-body skin (carries her body tattoos)'))
 
-    # (3) BLACK HAIR: the offline write is correct (Light Blonde + bun tinted 255 + drops c4a50ff5). The residual is
-    # the render-cache first-zone limit, documented here, NOT a conflicting black hair-colour kit.
-    def test_hair_write_is_correct_offline(self):
+    # (3) HAIR: 1.64.0 - the bun is written at its confirmed-save tint 0 (its own magenta/black two-tone), byte-matching
+    # SARC0007, NOT forced to 255 (which made the game override it with the external Light Blonde). 18661102 stays in the
+    # records as SARC0007 holds it but has no render entry (never the drawn colour); c4a50ff5 is dropped.
+    def test_hair_write_matches_confirmed_tint0(self):
+        self.assertEqual(bun_tints(SARC0007.read_bytes()), (0, 0, 0),
+                         'the confirmed save holds the bun at tint 0 (its own two-tone)')
         own = self._own_saves()
         if not own:
             self.skipTest('no clean own save')
         for p in own:
             fresh, _ = go(p.read_bytes())
             u = rec_kits(fresh)
-            self.assertIn('18661102', u, (p.name, 'Light Blonde colour kit must be written'))
+            self.assertIn('18661102', u, (p.name, 'Light Blonde kit stays in the records, as SARC0007 holds it'))
             self.assertIn('49ac91c5', u, (p.name, 'bun must be written'))
             self.assertNotIn('c4a50ff5', u, (p.name, "Lucia's own upper-body skin must be dropped for Vicki"))
-            self.assertEqual(bun_tints(fresh), (255, 255, 255), (p.name, 'bun cache entry must be tinted 255'))
+            self.assertEqual(bun_tints(fresh), (0, 0, 0), (p.name, 'bun must be written at its confirmed tint 0'))
 
     def test_no_conflicting_black_hair_colour_entry(self):
         """No render-cache hair-colour entry forces black: the hair-colour entry that draws the colour (103632d5) is
