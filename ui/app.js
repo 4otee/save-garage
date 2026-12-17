@@ -530,6 +530,7 @@
     save_range_not_gold: 'The shooting range rewards go with gold on all 42 courses. Pick the shooting ranges under Activities too, or win the rest in the game first.',
     save_range_character: 'This save doesn’t say which character it was made as, so the shooting range rewards can’t be given. Try a save the game wrote itself.',
     save_range_rewards_layout: 'This save’s inventory or unlock lists don’t look the way Save Garage expects, so the shooting range rewards are left out.',
+    save_tools_layout: 'This save’s inventory, awards or stats don’t look the way Save Garage expects, so the tools are left as they are.',
     // a shooting-range course's medal other than gold (activities2.py COURSE MEDALS, 1.60.0, experimental)
     save_range_medals_experimental: 'Bronze, silver, None and a lower shooting-range medal are experimental: turn on Experimental at the top of the Completion tab first.',
     save_read_only: 'That part of the save is read-only.',
@@ -5122,6 +5123,7 @@
     if (a.removeClothing) d.removeClothes = {all: [...(a.removeClothing.all || [])], pick: Object.fromEntries((a.removeClothing.remove || []).map(p => [`${p.owner}:${p.item}`, p])),
       ...(Array.isArray(a.removeClothing.wornFix) && a.removeClothing.wornFix.length ? {wornFix: [...a.removeClothing.wornFix]} : {})};
     if (a.fixVariants === true) d.fixVariants = true;              // saved with the weapon variants made equippable
+    if (Array.isArray(a.giveTools?.give) && a.giveTools.give.length) d.giveTools = [...a.giveTools.give];
     if (Array.isArray(a.fixInventory?.characters)) d.fixInventory = [...a.fixInventory.characters];   // saved with an inventory repaired
     if (a.storyHair && typeof a.storyHair === 'object') d.storyHair = JSON.parse(JSON.stringify(a.storyHair));   // saved with a story hairstyle
     for (const op of ['add', 'remove']) for (const p of a.tattoos?.[op] || []) (d.tattoos ||= {})[`${p.owner}:${p.item}`] = {owner: p.owner, item: p.item, op};   // saved with tattoos
@@ -5205,6 +5207,7 @@
                            ...(scCount(d.slotsCleanup) ? {slotsCleanup: {bankRows: [...d.slotsCleanup.bankRows]}} : {}),
                            ...(ggCount(d.gunGear) ? {gunGear: ggEdit(d.gunGear)} : {}),
                            ...(d.fixVariants ? {fixVariants: true} : {}),
+                           ...(gtCount(d.giveTools) ? {giveTools: {experimental: true, give: [...d.giveTools]}} : {}),
                            ...(fiCount(d.fixInventory) ? {fixInventory: {characters: [...d.fixInventory]}} : {}),
                            ...(shCount(d.storyHair) ? {storyHair: shEdit(d.storyHair)} : {}),
                            ...(ttCount(d.tattoos) ? {tattoos: ttEdit(d.tattoos)} : {}),
@@ -5288,7 +5291,7 @@
   const gunCount = g => ['lucia', 'jason'].reduce((n, w) => n + gunPicksOf(g, w).length, 0) + armoryCount(g) + legendaryCount(g)
     + (Array.isArray(g?.standout) ? g.standout.length : 0);
   const editCount = (d, file) => Object.keys(d.money).length + Object.keys(d.ammo).length + Object.keys(d.stats).length + worldCount(d.world)
-                         + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gaCount(d.garage)
+                         + Object.keys(d.raw || {}).length + compCount(d.completion, file) + gunCount(d.guns) + wdCount(d.items) + rmCount(d.removeItems) + rcCount(d.removeClothes) + scCount(d.slotsCleanup) + ggCount(d.gunGear) + (d.fixVariants ? 1 : 0) + gtCount(d.giveTools) + gaCount(d.garage)
                          + shCount(d.storyHair) + ttCount(d.tattoos) + bbCount(d.barber) + nlCount(d.nails) + clCount(d.charLooks) + ndCount(d.npcDress) + fiCount(d.fixInventory) + mcCount(d.mmChar) + lpCount(d.lookPiercings)
                          + ccCount(d.consumables) + consCount(d.missingAmmo) + ofCount(d.outfits) + eqCount(d.equip) + oeCount(d.outfitEditor);
   const stable = v => v && typeof v === 'object' && !Array.isArray(v) ? `{${Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',')}}` : JSON.stringify(v);
@@ -5311,7 +5314,7 @@
   const norm = e => JSON.stringify(['money', 'ammo', 'stats'].map(k => (e?.[k] || []).map(c => [c.inv, c.idx, c.group, c.row, c.newValue]).sort())) + worldKey(e?.world)
     + JSON.stringify((e?.raw || []).map(c => [rawKey(c.section, c.path), c.newValue]).sort()) + worldKey(e?.completion) + gunsKey(e?.guns) + '|' + itemsKey(e?.items) + '|' + rmKey(e?.removeItems) + '|' + rcKey(e?.removeClothing) + scKey(e?.slotsCleanup) + '|' + ggKey(e?.gunGear) + '|' + gaSig(e?.garage)
     + '|' + stable(shEdit(e?.storyHair)) + '|' + ttKey(e) + '|' + stable(bbEdit(e?.barber)) + '|' + stable(nlEdit(e?.nails)) + '|' + stable(clEdit(e?.charLooks)) + (lpCount(e?.lookPiercings) ? '|lp' + stable(lpEdit(e.lookPiercings)) : '') + (ndCount(e?.npcDress) ? '|nd' + (e.npcDress?.force ? 'F' : '') + stable(ndEdit(e.npcDress)) : '') + (e?.mmChar ? '|mc' + stable(e.mmChar) : '')
-    + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
+    + '|' + stable(ccEdit(e?.consumables)) + '|' + gunsKey(e?.missingAmmo) + '|' + ofKey(e?.outfits) + '|' + stable(eqEdit(e?.equip)) + '|' + stable(oeEdit(e?.outfitEditor)) + '|' + (e?.fixVariants === true ? 'v' : '') + '|' + [...(e?.fixInventory?.characters || [])].sort().join(',') + '|' + [...(e?.giveTools?.give || [])].sort().join(',');          // missing ammo's picks have the guns' shape {who: [ids]}; consumables' {who: {id: count | 'max'}} (ccEdit); outfits add {who: {add, clear}}
   const dirty = s => norm(draftList(draftOf(s.file))) !== norm(s.applied);
 
   // ---- unsaved edits kept across a restart (1.53.0, sv3; engine/drafts.py). Each save's draft goes to Save Garage's
@@ -8641,6 +8644,7 @@
     .concat((r?.wornFix || []).map(k => ({label: `Worn clothes taken out of the wardrobe list (${whoName(k)})`, value: '',
       newValue: S.items[file]?.removableClothing?.[k]?.wornUnmarked?.length || 'all'})));
   const fiCount = f => (Array.isArray(f) ? f.length : 0);           // characters whose inventory is staged for repair (fixInventory draft)
+  const gtCount = f => (Array.isArray(f) ? f.length : 0);
   // guns that will be there after the edit: owned, picked here as weapons, or picked on the Ammo tab
   function wdGuns(file, who) {
     const c = wdChar(file, who), out = new Set(Object.keys(c?.guns || {}));
@@ -8757,6 +8761,8 @@
     const v = R?.variantStates;
     if (v && !v.problem && (v.count || v.garments || v.stale)) avail++;
     if (d.fixVariants) staged++;
+    if (R?.giveTools?.tools?.some(x => x.canGive)) avail++;
+    staged += gtCount(d.giveTools);
     const inv = R?.invRepair?.characters?.find(x => x.key === who);
     if (inv && inv.state === 'repairable') avail++;
     if ((d.fixInventory || []).includes(who)) staged++;
@@ -8890,6 +8896,7 @@
       <section class="group wd-tool-sec">${shBlock(s, true)}</section>
       <section class="group wd-tool-sec">${eqMain(s, who)}</section>
       <section class="group wd-tool-sec mc-sec">${mcBlock(s, who)}</section>
+      ${gtBlock(s)}
       ${fixes ? `<div class="wd-fixes-wrap">${fixes}</div>` : ''}</div>`;
   }
   // 1.53.0 redesign: the title and one sentence (the rest under How it works), Who (two big toggles), the five parts as
@@ -9463,6 +9470,20 @@
           ? (v.count || st ? 'Leave the weapon variants as they are' : 'Leave the garments as they are')
           : v.count ? `Make added weapon variants equippable (${nf.format(v.count)})` : st ? `Fix weapon variants taken out of guns (${nf.format(st)})` : `Show owned garments in the wardrobe (${nf.format(g)})`}</button></div>
         ${vNote ? `<p class="note">${vNote}</p>` : ''}${sNote ? `<p class="note">${sNote}</p>` : ''}${gNote ? `<p class="note">${gNote}</p>` : ''}</div>`;
+  }
+  const GT_NAMES = {snapgun: 'Snap Gun', keycloner: 'Key Cloner'};
+  function gtBlock(s) {
+    const g = S.items[s.file]?.giveTools, picked = draftOf(s.file).giveTools || [];
+    if (!g || g.problem || !g.tools?.length || (!wdExp() && !picked.length)) return '';
+    const who = t => t.lucia && t.jason ? 'Lucia and Jason have it' : t.lucia ? 'Only Lucia has it' : t.jason ? 'Only Jason has it' : 'Not given yet';
+    const rows = g.tools.map(t => {
+      const on = picked.includes(t.id);
+      return `<div class="row"><button class="btn${on ? ' quiet' : ''}" data-act="wd-give-tool" data-tool="${esc(t.id)}" aria-pressed="${on}"${!t.canGive && !on ? ' disabled' : ''}>${ic(on ? 'restore' : 'check')}${esc(on ? `Don’t give the ${GT_NAMES[t.id] || t.name}` : `Give the ${GT_NAMES[t.id] || t.name}`)}</button>
+        <span class="note">${esc(who(t))}${t.evidence === 'partial' ? esc('. Its award isn’t known yet, so only the item, its unlock and its stat are written.') : ''}</span></div>`;
+    }).join('');
+    return `<section class="group wd-tool-sec wd-givetools"><h3>${ic('wrench')}${esc('Give tools early')} ${riskTag('experimental')}</h3>
+      <p class="note">${esc('Gives a tool to Lucia and Jason before the story hands it over, the way the game records it: the item, its award, its unlock and the “acquired” stat. Not tested on a console yet: the mission that gives the tool may not play as written. Keep a backup of this save.')}</p>
+      ${rows}</section>`;
   }
   // ---- Story hairstyles (Lucia) (engine/storyhair.py): one of Lucia's hairstyles from the story, which no barber sells,
   // given by swapping the hair kit in each of her looks in the save (her inventory and saved outfits stay as they are).
@@ -29078,7 +29099,7 @@
   // save_bad_request with the part of the edit the engine refused and what in it (savedit.named, 1.51.0): the part as the
   // page names it, so a report says where to look. The field is the engine's own words, left in English.
   const BAD_PART = {garage: 'Garage', guns: 'Weapons', items: 'Wardrobe and gear', removeItems: 'Wardrobe and gear', removeClothing: 'Wardrobe and gear', gunGear: 'Weapon parts',
-    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', consumables: 'Consumables',
+    fixInventory: 'Wardrobe and gear', storyHair: 'Wardrobe and gear', tattoos: 'Wardrobe and gear', barber: 'Barber', charLooks: 'Character looks', lookPiercings: 'Character looks', npcDress: 'Outfit editor', mmChar: 'Wardrobe and gear', fixVariants: 'Weapon variants', giveTools: 'Give tools early', consumables: 'Consumables',
     missingAmmo: 'Ammo', ammo: 'Ammo', money: 'Money', stats: 'Stats', raw: 'Save data', outfits: 'Saved outfits',
     outfitEditor: 'Outfit editor', equip: 'Equip item by hash', 'completion.missedEvents': 'Missed events',
     'completion.storyFixes': 'Story fixes', 'completion.hideoutWatches': 'Hideout watch repair', 'completion.heistPrep': 'Heist prep', 'completion.shopIntros': 'Mod shop intros', 'completion.rangeRewards': 'Shooting range rewards', 'completion.storyBlock': 'Stuck story missions', 'completion.encounters': 'Street encounters', 'world.radio': 'Radio tracks', 'world.contacts': 'Phone contacts', 'world.news': 'News articles', 'completion.cheats': 'Cheats', 'completion.sidemissions': 'Record optional tasks', 'world.teleport': 'Teleport', 'world.fog': 'Map',
@@ -30903,6 +30924,7 @@
     const itemList = ['lucia', 'jason'].map(k => [k, Object.values(d.items || {}).filter(p => p.owner === k).length]).filter(([, n]) => n)
       .map(([k, n]) => ({label: k === 'lucia' ? 'Items added (Lucia)' : 'Items added (Jason)', value: '', newValue: n}))
       .concat(d.fixVariants && S.items[s.file]?.variantStates?.count !== 0 ? [{label: 'Weapon variants made equippable', value: '', newValue: S.items[s.file]?.variantStates?.count || 'all'}] : [])
+      .concat((Array.isArray(d.giveTools) ? d.giveTools : []).map(k => ({label: 'Tool given early (experimental)', value: '', newValue: GT_NAMES[k] || k})))
       .concat(rmReview(d.removeItems), rcReview(d.removeClothes, s.file), scReview(d.slotsCleanup, s.file), ggReview(d.gunGear))
       .concat(shReview(d.storyHair, s.file))
       .concat(ttReview(d.tattoos, s.file))
@@ -31985,6 +32007,14 @@
         wdRender(true);
         return;
       }
+      if (a === 'wd-give-tool') {
+        const k = b.dataset.tool, cur = new Set(d.giveTools || []);
+        if (cur.has(k)) cur.delete(k); else cur.add(k);
+        if (cur.size) d.giveTools = [...cur]; else delete d.giveTools;
+        wdRender(true);
+        $(`[data-act="wd-give-tool"][data-tool="${CSS.escape(k)}"]`)?.focus({preventScroll: true});
+        return;
+      }
       if (a === 'wd-fix-inventory') {             // stage or unstage repairing a character's inventory (invrepair.py)
         const who = b.dataset.who, cur = new Set(d.fixInventory || []);
         if (cur.has(who)) cur.delete(who); else cur.add(who);
@@ -32539,7 +32569,7 @@
     if (running()) { saveRefused('busy', STAGE[S.state.job.stage] || S.state.job.stage || ''); return false; }
     S.saveAsk = null;
     const d = draftList(draftOf(s.file));
-    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
+    const none = !d.money.length && !d.ammo.length && !d.stats.length && !Object.keys(d.world).length && !d.raw.length && !compCount(d.completion, s.file) && !gunCount(d.guns) && !d.items?.add?.length && !d.removeItems?.remove?.length && !d.removeClothing && !d.gunGear && !d.fixVariants && !d.giveTools && !d.fixInventory && !d.garage && !d.consumables && !d.missingAmmo && !d.outfits && !d.equip && !d.outfitEditor && !d.storyHair && !ttCount(d.tattoos) && !bbCount(d.barber) && !d.mmChar
       && !d.charLooks && !d.lookPiercings && !d.npcDress && !d.nails && !d.slotsCleanup;   // 1.58.0: a Character look, nails or a bank cleanup alone is an edit too (Discord
     // 1580835771663908890, Xbox, 1.57.0: a look picked on an untouched save was refused as no_change, on any console)
     if (none && !s.modified) { saveRefused('no_change'); return false; }          // was a silent return
