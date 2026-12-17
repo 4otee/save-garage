@@ -238,6 +238,17 @@ VICKI'S HAIR COLOUR (1.62.0, vickihair-162; Discord thread 1581871338828603516, 
   LOOK; hair_tints()). Her look keeps Light Blonde as the working save holds it: Vicki's own colour kit (2ad6cf0d
   "cs_vicki_000", in her ped data and the community file) is no colour the Barber sells, so the Barber couldn't change
   it. Not tested on a console yet; the look's row says so (LOOK_NOTES).
+  1.64.0 (vickihair-164; same thread, dari.anis on a PS5, with screenshots): the 1.62.0 theory was WRONG. The bun's own
+  render entry holds a TWO-tone palette (two colour layers 0x44e21c90 + 0x612d31ea, a $0x12f85293 palette): Vicki's real
+  MAGENTA-over-BLACK hair. At its confirmed-save tint 0 (SARC0007's own bytes) that two-tone draws and her tattoos show;
+  writing 255 made the game override it with the external Light Blonde 18661102, so she came out sunburnt and blonde
+  with no tattoos. dari: "make the magenta and black the main hair for vicki and not the blonde". So HAIR_TINT is now
+  EMPTY (the bun is written with its own tint 0 again, byte-identical to SARC0007 - a pure correction back to the
+  confirmed save); 18661102 stays in the records as the save holds it (no render entry, never the drawn colour); the
+  lever was the tint, not the kit list. Getting the full two-tone to draw on a FRESH (not game-drawn) save also wants
+  the hair-colour entry 103632d5 in the first render-cache zone, which only the off-by-default first-zone redraw does
+  (EXPERIMENTAL FIRST-ZONE REDRAW); the tint-0 bun restores her tattoos regardless. Not re-tested on a console after
+  this change yet; the look's row says so (LOOK_NOTES).
 
 A LOOK WRITTEN WITHOUT ITS RENDER-CACHE ENTRIES (1.59.0; GitHub #328)
   1.58.0's looksfix writes the look without its cache entries where the cache can't be changed safely (CACHE_SKIP),
@@ -594,15 +605,26 @@ DROP_OWN_KEEP = {('lucia', 'vicki'): frozenset({'c4a50ff5'})}
 LOOK_BODY_EXTRA = {('lucia', 'vicki'): ('4f23a9d1', 'dd500b66', '1da907af')}
 OWN_ONE = ('eyecaps', 'teeth')                             # one per look: the look's own one, when it brings one, replaces it
 # 1.62.0 (vickihair-162; module docstring, VICKI'S HAIR COLOUR): a hair whose working-save entry carries the hair
-# data's fixed tint (Tint0, Tint1, Tint2 = 0) is written with 255, as every other working look's hair is, so the hair
-# colour kit of the look records (or the Barber's) shows. Vicki's bun only.
-HAIR_TINT = frozenset({'49ac91c5'})
+# data's fixed tint (Tint0, Tint1, Tint2 = 0) was written with 255, on the theory that 0 is a fixed black and 255 lets
+# the look's hair colour kit (or the Barber's) show. Vicki's bun 49ac91c5 was the only such hair.
+# 1.64.0 (vickihair-164; Discord thread 1581871338828603516, dari.anis on a PS5, with screenshots): that theory was
+# WRONG for Vicki. Her bun's own render-cache entry carries a TWO-tone palette (two colour layers 0x44e21c90 + 0x612d31ea
+# and a $0x12f85293 palette): her real MAGENTA-over-BLACK hair. At its confirmed-save tint 0 (the exact bytes the proven
+# game-drawn Vicki save SARC0007 holds - verified from the save: the bun is 0,0,0 there) that two-tone draws and her
+# tattoos render. Writing 255 makes the game OVERRIDE the two-tone with the external Light Blonde colour kit 18661102 in
+# her look records: she comes out SUNBURNT + BLONDE with NO tattoos - the wrong hair dari reported ("make the magenta and
+# black the main hair for vicki and not the blonde"). So HAIR_TINT is now EMPTY: the bun is written with its own tint 0
+# again, byte-identical to SARC0007. This is a pure correction back to the confirmed save, not a new unconfirmed output.
+# 18661102 stays in the look records exactly as SARC0007 holds it - it has NO render-cache entry, so it is never the
+# drawn colour; the lever was the tint, not the kit list. tinted()/hair_tints() stay as the (now inert) machinery.
+HAIR_TINT = frozenset()                                    # was {'49ac91c5'}; see the 1.64.0 note above
 _TINT0 = b'"$0xc4d75d79":0,"$0xf4fb3dec":0,"$0xab5d2a85":0,'
 _TINT255 = b'"$0xc4d75d79":255,"$0xf4fb3dec":255,"$0xab5d2a85":255,'
 
 
 def tinted(kit, e):
-    """A render-cache entry (bytes) with 255 in its three tints when it is a HAIR_TINT kit's entry holding 0 there."""
+    """A render-cache entry (bytes) with 255 in its three tints when it is a HAIR_TINT kit's entry holding 0 there.
+    HAIR_TINT is empty since 1.64.0 (vickihair-164), so this is currently a no-op for every kit."""
     return e.replace(_TINT0, _TINT255) if kit in HAIR_TINT and e.count(_TINT0) == 1 else e
 
 
@@ -803,8 +825,11 @@ LOOK_NOTES[('jason', 'drequan')] = {
     'tattoos': frozenset(),
     'note': 'Players report mixed results: some see Dre’Quan, others see only the hair change and Jason’s beard gone, '
             'with Jason’s own face. If Jason’s face is still there, load the same save once more.'}
-# 1.62.0 (vickihair-162; VICKI'S HAIR COLOUR): her hair came out black; the row says what it takes now, that this isn't
-# tested on a console yet, and where to change the colour.
+# 1.62.0 (vickihair-162; VICKI'S HAIR COLOUR): her hair came out black; the row said what it took and where to change
+# the colour. 1.64.0 (vickihair-164; dari.anis on a PS5): the 1.62.0 Light Blonde direction was wrong - her real hair is
+# her bun's own magenta/black two-tone, and forcing it blonde made her sunburnt with no tattoos. The row now says the
+# look writes her own magenta/black two-tone (as her confirmed save holds it), that the two-tone is not console-tested
+# yet, and drops the Barber-colour line (the bun draws its own two-tone, not an external colour).
 # 1.63.0 (vickitats-162; Discord dari.anis and others, GitHub #400/#424): players report the Vicki look loads with no
 # tattoos and only a mark on Lucia's right hand. That mark is Mandy's make-up (MAKEUP_DECALS bdee046e/a28df068, the
 # shared Mandy base), already surfaced in the Tattoos list and removed by the own look (mandydecal, #424). Vicki's own
@@ -812,17 +837,16 @@ LOOK_NOTES[('jason', 'drequan')] = {
 # her body skin. 1.63.0 (vicki1to1) then stopped keeping Lucia's own upper-body skin for the Vicki look (DROP_OWN_KEEP
 # c4a50ff5, dropped_keep), so the look writes Vicki's own upper-body skin and her tattoos come across the way the
 # confirmed working save (SARC0007) holds them, which did change what the Vicki look writes (666_mastema: before this
-# only the lower body showed). The hair guidance (reused verbatim for its translations) stays as the last sentence.
+# only the lower body showed). The hair sentence was rewritten in 1.64.0 (vickihair-164); the dari.anis thanks is last.
 # 1.63.0 (vickidecal; GitHub #400/#424): the Mandy base also leaves a body decal (BODY_DECALS d7ecebfc), which drew on
 # Lucia as a stray arm mark that could not be taken off. It is now in the Tattoos list and removed by the own look too,
 # so the row names it alongside the hand mark. Still display only; the look writes the same bytes.
 LOOK_NOTES[('lucia', 'vicki')] = {
     'tattoos': frozenset(),
-    'note': 'Vicki now comes with her own skin, so her tattoos carry over, and her hair takes the look’s colour, Light '
-            'Blonde, instead of coming out black. This is as close to Vicki as the save data allows (not tested on a '
-            'console yet). To change the hair, pick a colour at the Barber after writing the look, and to take '
-            'everything off again put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking '
-            'with it.'}
+    'note': 'Vicki now comes with her own skin, so her tattoos carry over, and her hair is written as her own magenta '
+            'and black two-tone, the way her confirmed save holds it, instead of coming out blonde. This is as close to '
+            'Vicki as the save data allows (the two-tone is not tested on a console yet). To take everything off again, '
+            'put Lucia’s own look back. Thanks to dari.anis for testing this with us and sticking with it.'}
 # 1.63.0 (mandydecal; GitHub #424, EstVsq): the two skin decals Mandy's make-up carries (bdee046e and a28df068, a mark
 # on the right hand among them). The community Mandy save and the Lucia looks built on it (Mandy, Sexyy Red, Valentina,
 # Vicki and Nicole) draw them in the Face and make-up part, in the look records' face group, not as tattoo kits (their
@@ -2051,7 +2075,7 @@ def _cache_seq(entries, zone, after, src, gone=()):
 # {(who, look id): the entries to place, as ordered kit ids - the hair colour FIRST (so it lands whenever any hole is
 #  free, and so the round-trip reverse recognises only our own layout), then the body/shape entries}.
 REDRAW_ZONE1 = {
-    ('lucia', 'vicki'): ('103632d5',                                     # Light Blonde hair colour (what the game reads)
+    ('lucia', 'vicki'): ('103632d5',                 # Vicki's own hair-colour entry (magenta/black; read from zone 1)
                          '9187134f', '9c73231c', '0a4780c5', 'c16b785b', '535c3858',   # Vicki's body/shape entries,
                          '01f83d44', '4a8df156', '55bc168d', '3845e72b'),              # SARC0007's first-zone look set
 }

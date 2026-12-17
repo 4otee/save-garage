@@ -2,27 +2,29 @@
 (1.64.0, vickihairimport; Discord thread 1581871338828603516, dari.anis: "I have two imported saves with an accurate
 Vicki could that be the reason why I can't get it anymore? ... Like I have two saves with her tats ... But Yerky gave
 it to me and it's 100% end game. I want to do it on my chapter 2 save tho." One of her imported saves, a 100% "The End
-of the Road" container, loads as a Vicki with the correct body and tattoos but BLACK/PINK hair, not the look's Light
-Blonde).
+of the Road" container, loads as a Vicki with the correct body and tattoos but the hair not fully drawn, because the
+file lacks Vicki's own bun two-tone).
 
 Her imported save (saves/0000-Save Game Data (1), an ASAV container decoded with the Xbox codec keys) already reads as
 lucia now == 'vicki': it carries Vicki's body-shape kits (4f23a9d1/dd500b66/1da907af, the 1.63.1 fix) and Vicki's skin,
 but its look records hold NO Light Blonde colour kit 18661102 and NO bun 49ac91c5, its render cache has NO bun entry at
 all, and it still keeps Lucia's own upper-body skin c4a50ff5 (which the 1.63.0 vicki1to1 fix drops). That is why its
-hair draws black: the imported save is a partial/old Vicki, a data gap in the file she was given, not what Save Garage's
-current Vicki writes.
+hair does not draw her own two-tone: the imported save is a partial/old Vicki, a data gap in the file she was given,
+not what Save Garage's current Vicki writes.
 
 This pins that reapplying Save Garage's current Vicki over such a save REPAIRS the hair colour, and does so without
 touching the render cache's first zone (entries 0..CACHE_A-1, the game's own resolved entries, which this imported save
 holds NO look entries in, so the lookredraw-163 render-cache limit does not bite here):
   * before: now == 'vicki', no 18661102, no bun kit, no bun cache entry, Lucia's own skin c4a50ff5 kept;
-  * after a Vicki apply: 18661102 and the bun 49ac91c5 are in the records, the bun's render-cache entry carries the
-    255 tints (HAIR_TINT, tinted()), Lucia's own skin c4a50ff5 is dropped, the first cache zone is byte-for-byte the
-    same (no stale entries of Save Garage's making), the save still reads as Vicki, and a second apply is a no-op.
+  * after a Vicki apply: 18661102 and the bun 49ac91c5 are in the records, the bun's render-cache entry carries its own
+    tint 0 (the magenta/black two-tone; 1.64.0 vickihair revert, HAIR_TINT now empty), Lucia's own skin c4a50ff5 is
+    dropped, the first cache zone is byte-for-byte the same (no stale entries of Save Garage's making), the save still
+    reads as Vicki, and a second apply is a no-op.
 
-The hair colour the IMPORTED file shows black is the file's own data gap; Save Garage's Vicki writes Light Blonde.
-Whether a repaired save then draws the colour in-game over an ALREADY game-drawn save is the lookredraw-163 render-cache
-limit and needs a PS5 A/B; this save is not that case (its first zone holds no look entries).
+The imported file has no bun entry at all (a data gap), so its hair does not draw Vicki's own two-tone; Save Garage's
+Vicki writes her bun with its magenta/black two-tone (tint 0) and keeps 18661102 in the records as the confirmed save
+holds it. Whether a repaired save then draws the colour in-game over an ALREADY game-drawn save is the lookredraw-163
+render-cache limit and needs a PS5 A/B; this save is not that case (its first zone holds no look entries).
 
 On the imported save and the Xbox codec keys when they are on this machine (read only); skips otherwise, like
 tests/test_vickibody_163.py and tests/test_lookredraw_163.py."""
@@ -99,15 +101,15 @@ class VickiHairImport(unittest.TestCase):
         self.assertEqual([k for k in _zone1(self.b) if k in L.ALL_CACHE], [])
 
     def test_apply_repairs_hair_without_touching_first_zone(self):
-        """Reapplying Save Garage's Vicki writes the Light Blonde colour kit and the bun with 255 tints, drops Lucia's
-        own skin, and leaves the render cache's first zone byte-for-byte unchanged."""
+        """Reapplying Save Garage's Vicki writes the bun (its magenta/black two-tone at tint 0), keeps the Light Blonde
+        kit in the records, drops Lucia's own skin, and leaves the render cache's first zone byte-for-byte unchanged."""
         before = _zone1(self.b)
         out, log = _apply(self.b)
         self.assertEqual(len(log), 1, 'the imported Vicki is a partial/old look, so the apply is not a no-op')
         u = _rec_union(out)
         self.assertIn(LIGHT_BLONDE, u)
         self.assertIn(BUN, u)
-        self.assertEqual(_bun_tint(out), '255')
+        self.assertEqual(_bun_tint(out), '0')
         self.assertNotIn(LUCIA_SKIN, u)
         self.assertEqual(_zone1(out), before, 'Save Garage must not touch the first cache zone')
         self.assertEqual(L.read(out)['characters']['lucia'].get('now'), 'vicki')
