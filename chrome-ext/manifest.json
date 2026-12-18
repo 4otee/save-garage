@@ -1,22 +1,26 @@
 {
   "manifest_version": 3,
   "name": "Save Garage",
-  "version": "1.0.0",
-  "description": "Save Garage editor inside Google Chrome",
+  "version": "1.1.0",
+  "description": "Save Garage for PS5 & Xbox inside Google Chrome / Brave",
   "icons": {
     "128": "icon.png"
   },
   "action": {
-    "default_title": "Open Save Garage"
+    "default_title": "Open Save Garage (PS5 & Xbox)"
   },
   "background": {
     "service_worker": "background.js"
   },
   "permissions": [
     "nativeMessaging",
-    "tabs"
+    "tabs",
+    "cookies"
   ],
   "host_permissions": [
-    "http://127.0.0.1:7283/*"
+    "http://127.0.0.1:7283/*",
+    "https://*.xbox.com/*",
+    "https://*.xboxlive.com/*",
+    "https://*.live.com/*"
   ]
 }

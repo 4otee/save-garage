@@ -99,7 +99,7 @@ class Controller:
 
     def public(self):
         with self.app.LOCK:
-            return {'supported': os.name == 'nt', 'experimental': True, 'tested': False, 'identity': self.identity,
+            return {'supported': True, 'experimental': True, 'tested': False, 'identity': self.identity,
                     'games': [{'id': g['id'], 'name': g['name'], 'inHistory': bool(g.get('inHistory'))} for g in self.games],
                     'otherDownloads': self.others if self.batch is None else 0,
                     'connected': self.storage is not None, 'batch': self.batch.name if self.batch else None,
@@ -116,6 +116,9 @@ class Controller:
                     'pending': len(self.pending()), 'sent': bool(self.batch and self.sent)}
 
     def broker_for(self, target=None):
+        from .chrome_broker import ChromeBroker, get_chrome_session
+        if os.name != 'nt' or get_chrome_session():
+            return ChromeBroker(target)
         from . import native_bridge
         return native_bridge.start(target, data_dir=self.root, scripts_dir=Path(__file__).parent / 'windows', log=self.app.log)
 
@@ -816,8 +819,15 @@ class Controller:
         if action == 'backups':                 # what is kept on this computer: read only, answered at once
             with self.app.LOCK:
                 return self.history()
-        if os.name != 'nt':
-            raise self.app.Fail('xbox_windows_required')
+        if action == 'chromesession':
+            from .chrome_broker import set_chrome_session
+            set_chrome_session(
+                body.get('xuid', ''),
+                body.get('gamertag', ''),
+                body.get('uhs', ''),
+                body.get('xsts_token', '')
+            )
+            return {'ok': True}
         if action == 'app':
             # 1.57.0 (jaycippedits, Discord, 1.56.0: Open Xbox app gave "Problem: internal ... FileNotFoundError(2, 'The
             # system cannot find the file specified')"): Windows has no Xbox app for this Windows user (not installed, or
