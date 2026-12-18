@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Save Garage",
+  "version": "1.0.0",
+  "description": "Save Garage editor inside Google Chrome",
+  "icons": {
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "Open Save Garage"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:7283/*"
+  ]
+}
